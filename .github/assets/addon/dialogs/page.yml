@@ -1,0 +1,101 @@
+# Identica-Dialogs' description page, rendered by Pictura: pictura render <this folder>
+name: Identica-Dialogs
+accent: "#FF961F"
+images: https://github.com/whereareiam/Identica/blob/dev/.github/assets/addon/dialogs/render/{file}?raw=true
+
+views:
+  - header:
+      logo: {text: IDENTICA, small: DIALOGS, creeper: 7, color: "#FF7A00", small_border: 0, width: 620}
+      pitch: >-
+        Identica's questions as <accent>Minecraft dialogs</>: players log in, register and enter codes
+        in a window with fields and buttons, before they enter any server.
+      badge: badge-light
+      badge_font: minecraft-ten
+      badge_width: 104
+      badge_gap: 39
+      platforms: [Velocity, BungeeCord]
+      versions: "Dialogs from 1.21.6, chat below"
+      versions_badge: button-green-rim
+      versions_gap: 25
+
+  - board:
+      title: Dependencies & Information
+      cards:
+        - {title: Identica, text: "An addon for Identica. Install it on the proxy next to Identica, from the same release."}
+        - {title: Velocity, text: "Needs PacketEvents 2.14 or newer, because Velocity cannot show dialogs itself."}
+        - {title: BungeeCord, text: "Works with BungeeCord and Waterfall builds that support Minecraft 1.21.6 or newer."}
+        - {title: Good to know, tone: warning, text: "Players on Minecraft 1.21.5 or older answer in chat, as without the addon."}
+
+  - feature:
+      title: Questions players can click
+      icon: key
+      text: >-
+        When Identica asks for a password or a code, the player gets a <accent>dialog</> with a field and buttons
+        instead of a command to type.
+      points:
+        - {label: Ready to use, text: "dialogs for login, registration, moving an account and two-factor codes are included."}
+        - {label: Before any server, text: "players are asked on the loading screen and then go straight to where they play."}
+        - {label: Answers inside, text: "after a wrong password the dialog says what was wrong and asks again."}
+
+  - feature:
+      title: Your dialogs, your words
+      icon: gear
+      text: Every dialog is <accent>one file</>. Change the included ones or add your own, in folders as you like.
+      points:
+        - {label: Its own question, text: "each dialog says what it asks, and for which host or scenario."}
+        - {label: Fields and buttons, text: "text, toggles, options and sliders; buttons answer, run commands or open links."}
+        - {label: Every language, text: "the words are in language files of their own, ready to translate."}
+        - {label: Chat where you want it, text: "delete a dialog to ask in chat, or add a button for chat."}
+
+  - config:
+      title: A dialog for an event
+      file: dialogs/event/register.yml
+      code: |
+        question:
+          prompt: credential:new-password
+          host: event.example.net
+
+        window:
+          fields:
+            password:
+              maxLength: 64
+          buttons:
+            submit: ANSWER
+            leave: DISCONNECT
+
+  - config:
+      title: And its words
+      file: languages/en/dialogs/event/register.yml
+      code: |
+        window:
+          title: "<gold>Spring Event"
+          body: "<white>Choose a password to take part."
+          fields:
+            password: "{@dialogs.general.password}"
+          buttons:
+            submit: "<green>Take part"
+            leave: "{@dialogs.general.leave}"
+
+  - steps:
+      title: Getting started
+      steps:
+        - {title: Install, text: "Put Identica-Dialogs next to Identica; on Velocity add PacketEvents."}
+        - {title: Start, text: "Start the proxy once; the addon writes its dialogs and their words."}
+        - {title: Adjust, text: "Edit the files, then run /identica admin reload."}
+
+  - list:
+      title: Works with
+      rows:
+        - {name: identica, icon: shield, title: Identica, tag: Required, link: "https://modrinth.com/plugin/identica",
+           text: "The identity plugin whose questions the addon shows, from any provider."}
+        - {name: credential, icon: key, title: Credential Provider, tag: Free, link: "https://modrinth.com/plugin/identica-credential-provider",
+           text: "Dialogs for login, registration, migration and two-factor codes come with the addon."}
+        - {name: premium, icon: diamond, title: Premium Provider, tag: Free, link: "https://modrinth.com/plugin/identica-premium-provider",
+           text: "Dialogs for its two-factor codes come with the addon."}
+
+  - support:
+      style: panel
+      player: whereareiam
+      link: https://discord.arcadeya.com/
+      text: Stuck? The team and the community answer fast.
+      button: Join Discord

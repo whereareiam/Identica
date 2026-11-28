@@ -3,9 +3,8 @@ package me.whereareiam.identica.feature.verification.command.executor;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
 import me.whereareiam.identica.command.SessionBoundCommand;
 import me.whereareiam.identica.feature.verification.VerificationMessageDefinitions;
 import me.whereareiam.identica.feature.verification.VerificationRegistry;
@@ -23,6 +22,7 @@ import me.whereareiam.identica.model.message.MessageDefinition;
 import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.keystone.Actor;
 import me.whereareiam.keystone.model.SerializerOptions;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

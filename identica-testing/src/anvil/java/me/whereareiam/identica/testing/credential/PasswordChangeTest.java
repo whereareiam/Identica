@@ -74,7 +74,7 @@ class PasswordChangeTest {
 		loggedIn(anvil)
 				.command("changepassword " + PASSWORD)
 				.sees(m -> m.identica().getCommands().getExceptions().getInvalidSyntax())
-				.with(m -> m.identica().getCommands().getHelp().getArgumentFormat().getOptionalArgument());
+				.with(m -> m.identica().getCommands().getHelp().getOptionalArgument());
 	}
 
 	@Test
@@ -83,7 +83,7 @@ class PasswordChangeTest {
 		loggedIn(anvil)
 				.command("changepassword " + PASSWORD)
 				.sees(m -> m.identica().getCommands().getExceptions().getInvalidSyntax())
-				.without(m -> m.identica().getCommands().getHelp().getArgumentFormat().getOptionalArgument());
+				.without(m -> m.identica().getCommands().getHelp().getOptionalArgument());
 	}
 
 	@Test

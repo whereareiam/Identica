@@ -5,8 +5,9 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.Pagination;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.annotation.*;
+import me.whereareiam.identica.adapter.command.serializer.HelpTranslator;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
@@ -21,8 +22,13 @@ import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.persistence.AccountPersistenceService;
 import me.whereareiam.identica.util.UniqueIdUtil;
 import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerOptions;
 import me.whereareiam.keystone.template.message.TemplateSection;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
+import org.incendo.cloud.annotation.specifier.Range;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.Default;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
@@ -42,6 +48,7 @@ public class SessionsCommand {
 	private final AccountPersistenceService accountPersistenceService;
 	private final SessionService sessionService;
 	private final IdentityService identityService;
+	private final HelpTranslator translator;
 
 	@Definition("admin-session")
 	@Command("identica admin session [page]")
@@ -61,7 +68,6 @@ public class SessionsCommand {
 		Messages.Commands.Admin.Sessions messages = messagesProvider.get().getCommands().getAdmin().getSessions();
 		Messages.Commands.Admin.Sessions.Listing listMessages = messages.getListing();
 		int pageSize = commandsProvider.get().getBehavior().getSessions().getListPageSize();
-		SerializerOptions.PlaceholderFormat format = Serializer.getEngine().getPlaceholderFormat();
 
 		SessionService.Page pageData = sessionService.list(page, pageSize).join();
 		int total = pageData.total();
@@ -99,22 +105,23 @@ public class SessionsCommand {
 					: messages.getUnknown());
 			return new EntryData(placeholders, isPresent(username) && isPresent(provider));
 		});
-		sender.sendMessage(Serializer.serialize(
+		Component body = Serializer.serialize(
 				sender,
-				Pagination.builder(messagesProvider.get().getCommands().getPagination())
-						.placeholderFormat(format)
-						.build()
-						.build(
-								Serializer.template(bodyTemplate(listMessages.getBody()))
-										.section("entries", section -> section
-												.lines(entries)
-												.onMissing(TemplateSection.MissingSectionPolicy.APPEND))
-										.render(),
-								page,
-								pageSize,
-								total
-						)
-		));
+				Serializer.template(bodyTemplate(listMessages.getBody()))
+						.section("entries", section -> section
+								.lines(entries)
+								.onMissing(TemplateSection.MissingSectionPolicy.APPEND))
+						.render()
+		);
+		Messages.Commands.Pagination pagination = messagesProvider.get().getCommands().getPagination();
+		Optional<Component> line = Pagination.builder(HelpTranslator.PAGINATION, HelpTranslator.ARGUMENTS)
+				.pageCommand(next -> "/identica admin session list " + next)
+				.showIfOnePage(pagination.isShowIfOnePage())
+				.showPreviousOnFirst(pagination.isShowPreviousOnFirst())
+				.showNextOnLast(pagination.isShowNextOnLast())
+				.build()
+				.build(total, page, pageSize);
+		sender.sendMessage(line.map(shown -> Component.join(JoinConfiguration.newlines(), body, translator.render(shown))).orElse(body));
 	}
 
 	@Definition("admin-session-info")

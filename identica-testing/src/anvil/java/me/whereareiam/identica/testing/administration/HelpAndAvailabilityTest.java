@@ -26,7 +26,7 @@ class HelpAndAvailabilityTest {
 	void helpListsOnlyTheCommandsTheReaderMayRun(ScenarioContext anvil) {
 		loggedIn(anvil, "Alice")
 				.command("identica help")
-				.sees(m -> m.identica().getCommands().getHelp().getFormat())
+				.sees(m -> m.identica().getCommands().getHelp().getTitle())
 				.with(m -> "/identica availability username")
 				.without(m -> "/identica admin");
 

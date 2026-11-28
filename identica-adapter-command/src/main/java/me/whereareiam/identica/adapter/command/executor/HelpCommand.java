@@ -3,25 +3,24 @@ package me.whereareiam.identica.adapter.command.executor;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.commandant.Help;
 import me.whereareiam.commandant.CommandantKeys;
+import me.whereareiam.commandant.Help;
+import me.whereareiam.commandant.Pagination;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.builder.HelpBuilder;
+import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
-import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Default;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.annotation.Range;
+import me.whereareiam.identica.adapter.command.serializer.HelpTranslator;
 import me.whereareiam.identica.command.CommandService;
 import me.whereareiam.identica.model.CommandDefinition;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.Registry;
-import me.whereareiam.keystone.Actor;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.keystone.model.SerializerOptions;
-import net.kyori.adventure.text.Component;
+import me.whereareiam.identica.model.config.Messages;
+import me.whereareiam.keystone.Actor;
 import org.incendo.cloud.CommandManager;
+import org.incendo.cloud.annotation.specifier.Range;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
+import org.incendo.cloud.annotations.Default;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
@@ -34,6 +33,7 @@ public class HelpCommand implements Reloadable {
 	private final Provider<Messages> messagesProvider;
 	private final Provider<CommandManager<Actor>> commandManagerProvider;
 	private final Provider<CommandService> commandServiceProvider;
+	private final HelpTranslator translator;
 
 	private HelpBuilder<Actor> helpBuilder;
 
@@ -43,36 +43,42 @@ public class HelpCommand implements Reloadable {
 			@NotNull Provider<Messages> messagesProvider,
 			@NotNull Provider<CommandManager<Actor>> commandManagerProvider,
 			@NotNull Provider<CommandService> commandServiceProvider,
+			@NotNull HelpTranslator translator,
 			@NotNull Registry<Reloadable> reloadableRegistry
 	) {
 		this.commandsProvider = commandsProvider;
 		this.messagesProvider = messagesProvider;
 		this.commandManagerProvider = commandManagerProvider;
 		this.commandServiceProvider = commandServiceProvider;
+		this.translator = translator;
 		reloadableRegistry.register(this);
 	}
 
 	@Definition("help")
 	@Command("identica help [page]")
 	public void command(@NotNull Actor sender, @Argument("page") @Default("1") @Range(min = "1") int page) {
-		String helpMessage = getHelpBuilder().build(getFilteredCommands(sender), page);
-		Component component = Serializer.serialize(sender, helpMessage);
-		sender.sendMessage(component);
+		sender.sendMessage(translator.render(getHelpBuilder().build(getFilteredCommands(sender), page)));
 	}
 
 	@NotNull
 	private HelpBuilder<Actor> getHelpBuilder() {
 		if (helpBuilder == null) {
 			Commands commands = commandsProvider.get();
-			Messages messages = messagesProvider.get();
-			SerializerOptions.PlaceholderFormat placeholderFormat = Serializer.getEngine().getPlaceholderFormat();
+			Messages.Commands messages = messagesProvider.get().getCommands();
+			Messages.Commands.Pagination pagination = messages.getPagination();
 
-			helpBuilder = Help.<Actor>builder(messages.getCommands().getHelp())
-					.customArgumentNames(collectArgumentDescriptions())
-					.paginationMessages(messages.getCommands().getPagination())
+			helpBuilder = Help.<Actor>builder(HelpTranslator.HELP, HelpTranslator.ARGUMENTS)
+					.host("Identica")
+					.argumentNames(collectArgumentDescriptions())
+					.pagination(Pagination.builder(HelpTranslator.PAGINATION, HelpTranslator.ARGUMENTS)
+							.pageCommand(page -> "/identica help " + page)
+							.showIfOnePage(pagination.isShowIfOnePage())
+							.showPreviousOnFirst(pagination.isShowPreviousOnFirst())
+							.showNextOnLast(pagination.isShowNextOnLast())
+							.build())
+					.itemsPerPage(messages.getHelp().getCommandsPerPage())
 					.sortAlphabetically(commands.getBehavior().getHelp().isSortAlphabetically())
 					.dedupeByDefinitionId(true)
-					.placeholderFormat(placeholderFormat)
 					.build();
 		}
 		return helpBuilder;

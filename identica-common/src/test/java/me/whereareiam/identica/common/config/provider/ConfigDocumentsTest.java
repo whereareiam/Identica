@@ -110,13 +110,13 @@ class ConfigDocumentsTest {
 		write("messages", """
 				commands:
 				  help:
-				    format: []
+				    title: []
 				""");
 
 		Messages messages = new MessagesProvider(dataPath, registry()).get();
 
-		assertEquals(List.of(), messages.getCommands().getHelp().getFormat());
-		assertTrue(read("messages").contains("format: []"));
+		assertEquals(List.of(), messages.getCommands().getHelp().getTitle());
+		assertTrue(read("messages").contains("title: []"));
 	}
 
 	@DisplayName("Persistence binds the model its type names and completes that model")

@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import me.whereareiam.commandant.model.message.ExceptionMessages;
-import me.whereareiam.commandant.model.message.HelpMessages;
-import me.whereareiam.commandant.model.message.PaginationMessages;
 import me.whereareiam.identica.model.config.type.DateTimePattern;
 import org.jetbrains.annotations.NotNull;
 
@@ -59,14 +57,92 @@ public class Messages implements MessageDocument {
 	public static class Commands {
 		private @NotNull String currentSessionRequired;
 		private @NotNull ExceptionMessages exceptions;
-		private @NotNull PaginationMessages pagination;
-		private @NotNull HelpMessages help;
+		private @NotNull Pagination pagination;
+		private @NotNull Help help;
 		private @NotNull Enroll enroll;
 		private @NotNull Availability availability;
 
 		private @NotNull Migration migration;
 		private @NotNull Reload reload;
 		private @NotNull Admin admin;
+
+		/**
+		 * The help of {@code /identica help}, built by Commandant from these texts.
+		 */
+		@Getter
+		@Setter
+		@ToString
+		public static class Help {
+			/**
+			 * Lines above the commands; {@code {host}}.
+			 */
+			private @NotNull List<String> title;
+
+			/**
+			 * One command; {@code {command}}, {@code {arguments}} (empty or starting with a space),
+			 * {@code {description}}.
+			 */
+			private @NotNull String command;
+
+			/**
+			 * A required argument; {@code {name}}. Also the syntax shown when a command is typed wrongly.
+			 */
+			private @NotNull String argument;
+
+			/**
+			 * An optional argument; {@code {name}}. Also the syntax shown when a command is typed wrongly.
+			 */
+			private @NotNull String optionalArgument;
+
+			/**
+			 * Instead of the commands when a page has none.
+			 */
+			private @NotNull String empty;
+
+			/**
+			 * Commands on one page.
+			 */
+			private int commandsPerPage;
+		}
+
+		/**
+		 * The page line of the help and of the lists that have pages.
+		 */
+		@Getter
+		@Setter
+		@ToString
+		public static class Pagination {
+			/**
+			 * The line; {@code {current}}, {@code {max}}, and {@code {previous}} and {@code {next}}, the arrows or
+			 * nothing.
+			 */
+			private @NotNull String line;
+
+			/**
+			 * The arrow to the previous page, which opens it when clicked; {@code {page}}.
+			 */
+			private @NotNull String previous;
+
+			/**
+			 * The arrow to the next page, which opens it when clicked; {@code {page}}.
+			 */
+			private @NotNull String next;
+
+			/**
+			 * Whether the line is shown when everything fits on one page.
+			 */
+			private boolean showIfOnePage;
+
+			/**
+			 * Whether the previous arrow is shown on the first page.
+			 */
+			private boolean showPreviousOnFirst;
+
+			/**
+			 * Whether the next arrow is shown on the last page.
+			 */
+			private boolean showNextOnLast;
+		}
 
 		/**
 		 * Configuration for enroll command messages.

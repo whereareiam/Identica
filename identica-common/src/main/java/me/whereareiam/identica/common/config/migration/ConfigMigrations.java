@@ -75,6 +75,7 @@ public final class ConfigMigrations {
 				.migration(UsernameConflictRulesMigration.VERSION, UsernameConflictRulesMigration.NAME, new UsernameConflictRulesMigration(extension))
 				.migration(SessionPolicyMigration.VERSION, SessionPolicyMigration.NAME, new SessionPolicyMigration(extension))
 				.migration(JourneyChoiceMigration.VERSION, JourneyChoiceMigration.NAME, new JourneyChoiceMigration(extension))
+				.migration(HelpTextsMigration.VERSION, HelpTextsMigration.NAME, new HelpTextsMigration(extension))
 				.build();
 	}
 

@@ -2,15 +2,15 @@ package me.whereareiam.identica.adapter.command.executor.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Provider;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
-import me.whereareiam.identica.model.config.Settings;
 import me.whereareiam.identica.model.config.Messages;
+import me.whereareiam.identica.model.config.Settings;
+import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
 import me.whereareiam.keystone.Actor;
 import me.whereareiam.keystone.model.SerializerContent;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;

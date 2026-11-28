@@ -2,12 +2,9 @@ package me.whereareiam.identica.adapter.command.executor.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Provider;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.adapter.command.executor.admin.base.ConfirmableAdminCommand;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.annotation.Suggestions;
 import me.whereareiam.identica.identity.account.AccountService;
 import me.whereareiam.identica.message.AccountMessages;
 import me.whereareiam.identica.model.config.Commands;
@@ -15,6 +12,8 @@ import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.AccountOperationRequest;
 import me.whereareiam.keystone.Actor;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -36,7 +35,7 @@ public class ClearCommand extends ConfirmableAdminCommand<Account> {
 	@Command("identica admin clear <target>")
 	public void clear(
 			@NotNull Actor sender,
-			@Argument("target") @Suggestions(CrossPlayerSuggestions.KEY) String target
+			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target
 	) {
 		Messages.Commands.Admin.Clear messages = messages();
 		Account resolved = resolveTarget(

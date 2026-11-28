@@ -1,6 +1,7 @@
 package me.whereareiam.identica.adapter.command.executor.admin;
 
 import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.adapter.command.serializer.HelpTranslator;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.model.Session;
@@ -54,7 +55,8 @@ class SessionsCommandTest {
 				Commands::new,
 				mock(AccountPersistenceService.class),
 				sessions,
-				mock(IdentityService.class)
+				mock(IdentityService.class),
+				new HelpTranslator(Messages::new)
 		).end(mock(Actor.class), uniqueId.toString());
 
 		ArgumentCaptor<SessionCloseRequest> request = ArgumentCaptor.forClass(SessionCloseRequest.class);

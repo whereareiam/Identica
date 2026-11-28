@@ -3,22 +3,21 @@ package me.whereareiam.identica.feature.verification.command.executor.admin;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.annotation.Suggestions;
-import me.whereareiam.identica.persistence.AccountPersistenceService;
 import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.feature.verification.config.VerificationMessages;
 import me.whereareiam.identica.feature.verification.type.status.VerificationResetStatus;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.identity.Account;
+import me.whereareiam.identica.persistence.AccountPersistenceService;
 import me.whereareiam.identica.util.UniqueIdUtil;
 import me.whereareiam.keystone.Actor;
 import me.whereareiam.keystone.model.SerializerContent;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,7 +50,7 @@ public class VerificationResetCommand {
 	@Command("identica admin 2fa reset <target> [provider]")
 	public void reset(
 			@NotNull Actor sender,
-			@Argument("target") @Suggestions(CrossPlayerSuggestions.KEY) String target,
+			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("provider") @Nullable String providerId
 	) {
 		ResolvedTarget resolved = resolveTarget(sender, target);

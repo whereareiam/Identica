@@ -3,11 +3,9 @@ package me.whereareiam.identica.provider.credential.command;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.annotation.Argument;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
@@ -18,6 +16,8 @@ import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.pipeline.CredentialRegistrationAttempt;
 import me.whereareiam.keystone.Actor;
 import net.kyori.adventure.text.Component;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +30,7 @@ public class PassCommand {
 	@AvailableWhilePending
 	@Definition("pass")
 	@Command("pass <password>")
-	public void pass(@NotNull Actor sender, @Argument(value = "password", parser = "password") String password) {
+	public void pass(@NotNull Actor sender, @Argument(value = "password", parserName = "password") String password) {
 		if (!(sender instanceof Identity identity)) return;
 
 		handleDecision(identity, advance(identity, new CredentialRegistrationAttempt(password, false)));
@@ -39,7 +39,7 @@ public class PassCommand {
 	@AvailableWhilePending
 	@Definition("passconfirm")
 	@Command("passconfirm <password>")
-	public void passConfirm(@NotNull Actor sender, @Argument(value = "password", parser = "password") String repeat) {
+	public void passConfirm(@NotNull Actor sender, @Argument(value = "password", parserName = "password") String repeat) {
 		if (!(sender instanceof Identity identity))
 			return;
 

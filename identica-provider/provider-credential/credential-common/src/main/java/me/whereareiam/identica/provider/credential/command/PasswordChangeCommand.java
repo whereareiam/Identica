@@ -3,9 +3,7 @@ package me.whereareiam.identica.provider.credential.command;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.message.MessageService;
@@ -25,6 +23,8 @@ import me.whereareiam.identica.provider.credential.type.PasswordChangeReason;
 import me.whereareiam.identica.provider.credential.util.PasswordRules;
 import me.whereareiam.identica.util.UniqueIdGenerator;
 import me.whereareiam.keystone.Actor;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -44,9 +44,9 @@ public class PasswordChangeCommand {
 	@Command("changepassword <current> <new> [repeat]")
 	public void changePassword(
 			@NotNull Actor sender,
-			@Argument(value = "current", parser = "password") String current,
-			@Argument(value = "new", parser = "password") String next,
-			@Argument(value = "repeat", parser = "password") @Nullable String repeat
+			@Argument(value = "current", parserName = "password") String current,
+			@Argument(value = "new", parserName = "password") String next,
+			@Argument(value = "repeat", parserName = "password") @Nullable String repeat
 	) {
 		if (!(sender instanceof Identity identity))
 			return;

@@ -3,10 +3,7 @@ package me.whereareiam.identica.feature.verification.command.executor;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.annotation.Suggestions;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.feature.verification.VerificationInteraction;
 import me.whereareiam.identica.feature.verification.VerificationMessageDefinitions;
 import me.whereareiam.identica.feature.verification.VerificationService;
@@ -24,6 +21,8 @@ import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.message.MessageDefinition;
 import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.keystone.Actor;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,7 +74,7 @@ public class VerificationEnrollmentCommand extends ProtectedActionCommand<Void> 
 	@Command("2fa enroll <method>")
 	public void enroll(
 			@NotNull Actor sender,
-			@Argument("method") @Suggestions(VerificationMethodSuggestions.KEY) String methodId
+			@Argument(value = "method", suggestions = VerificationMethodSuggestions.KEY) String methodId
 	) {
 		Identity identity = requireIdentity(sender, VerificationMessageDefinitions.PLAYER_ONLY.create(messagesProvider.get()));
 		if (identity == null) return;

@@ -2,8 +2,6 @@ package me.whereareiam.identica.common.config.defaults.messages;
 
 import com.google.inject.Singleton;
 import me.whereareiam.commandant.model.message.ExceptionMessages;
-import me.whereareiam.commandant.model.message.HelpMessages;
-import me.whereareiam.commandant.model.message.PaginationMessages;
 import me.whereareiam.identica.model.config.Messages;
 
 import java.util.List;
@@ -38,34 +36,29 @@ public class MessagesCommandDefaults {
 	}
 
 	private void applyPagination(Messages.Commands commands) {
-		PaginationMessages paginationMessages = new PaginationMessages();
-		paginationMessages.setShowPaginationIfOnePage(false);
-		paginationMessages.setFormat("\n {previous}<white>Pagination</white> <gray>[{current}/{max}]</gray>{next} \n");
-		paginationMessages.setShowPreviousEvenIfFirst(false);
-		paginationMessages.setPreviousTagFormat("<red><click:run_command:/identica help {previousPage}>«</red> ");
-		paginationMessages.setShowNextEvenIfLast(false);
-		paginationMessages.setNextTagFormat(" <green><click:run_command:/identica help {nextPage}>»</green>");
-		commands.setPagination(paginationMessages);
+		Messages.Commands.Pagination pagination = new Messages.Commands.Pagination();
+		pagination.setLine("\n {previous}<white>Pagination</white> <gray>[{current}/{max}]</gray>{next} \n");
+		pagination.setPrevious("<red>«</red> ");
+		pagination.setNext(" <green>»</green>");
+		pagination.setShowIfOnePage(false);
+		pagination.setShowPreviousOnFirst(false);
+		pagination.setShowNextOnLast(false);
+		commands.setPagination(pagination);
 	}
 
 	private void applyHelp(Messages.Commands commands) {
-		HelpMessages helpMessages = new HelpMessages();
-		helpMessages.setFormat(List.of(
+		Messages.Commands.Help help = new Messages.Commands.Help();
+		help.setTitle(List.of(
 				" ",
-				" <green><bold>Identica</bold> <white>Command help",
-				" ",
-				"{commands}",
-				"{pagination}"
+				" <green><bold>{host}</bold> <white>Command help",
+				" "
 		));
-		helpMessages.setCommandFormat("  <yellow>/{command}{arguments}</yellow> <dark_gray>- <white>{description}");
-		helpMessages.setNoCommands("  <red>No commands found</red>");
-		helpMessages.setCommandsPerPage(7);
-
-		HelpMessages.Format argumentFormat = new HelpMessages.Format();
-		argumentFormat.setArgument("<gray>[{argument}]</gray>");
-		argumentFormat.setOptionalArgument("<gray>({argument})</gray>");
-		helpMessages.setArgumentFormat(argumentFormat);
-		commands.setHelp(helpMessages);
+		help.setCommand("  <yellow>/{command}{arguments}</yellow> <dark_gray>- <white>{description}");
+		help.setArgument("<gray>[{name}]</gray>");
+		help.setOptionalArgument("<gray>({name})</gray>");
+		help.setEmpty("  <red>No commands found</red>");
+		help.setCommandsPerPage(7);
+		commands.setHelp(help);
 	}
 
 	private void applyEnroll(Messages.Commands commands) {

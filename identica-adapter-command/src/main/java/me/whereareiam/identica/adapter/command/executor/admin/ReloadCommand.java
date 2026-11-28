@@ -2,16 +2,16 @@ package me.whereareiam.identica.adapter.command.executor.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Provider;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
 import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.lifecycle.IdenticaReloadedEvent;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.keystone.Actor;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

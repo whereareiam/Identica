@@ -82,7 +82,10 @@ class EarlierConfigurationUpgradeTest {
 			Pattern.compile("^messages:/(connection|scenarios)/authentication/conflictEntrypointRequired(/.*)?$"),
 			Pattern.compile(".*/scenarios/\\w+/(journeyMode|journeyPolicy)$"),
 			Pattern.compile("^messages:/(connection|engine)/journey/step/interactionRequired(/.*)?$"),
-			Pattern.compile("^messages:/(connection|engine)/journey/step/enrollment/entryFormat/(format|emptyFormat)$")
+			Pattern.compile("^messages:/(connection|engine)/journey/step/enrollment/entryFormat/(format|emptyFormat)$"),
+			// Rewritten for Commandant 2's help: the format's heading, {argument} as {name}, the arrows without clicks.
+			Pattern.compile("^messages:/commands/help/(format|argumentFormat)(/.*)?$"),
+			Pattern.compile("^messages:/commands/pagination/(previousTagFormat|nextTagFormat)$")
 	);
 
 	/**
@@ -167,8 +170,8 @@ class EarlierConfigurationUpgradeTest {
 
 		MigrationReport report = directory.migrate(FEATURES);
 
-		assertEquals(IntStream.rangeClosed(core + 1, 10).boxed().toList(), versions(report, ConfigMigrations.ID));
-		assertEquals(10, directory.tree("settings").path(StrataFeature.VERSION_KEY).asInt());
+		assertEquals(IntStream.rangeClosed(core + 1, 11).boxed().toList(), versions(report, ConfigMigrations.ID));
+		assertEquals(11, directory.tree("settings").path(StrataFeature.VERSION_KEY).asInt());
 		FEATURE_VERSIONS.forEach((stream, document) ->
 				assertEquals(2, directory.tree(document).path(StrataFeature.VERSION_KEY).asInt(), stream));
 	}
@@ -254,7 +257,7 @@ class EarlierConfigurationUpgradeTest {
 		}
 		MigrationReport again = directory.migrate(FEATURES);
 
-		assertEquals(IntStream.rangeClosed(2, 10).boxed().toList(), versions(again, ConfigMigrations.ID));
+		assertEquals(IntStream.rangeClosed(2, 11).boxed().toList(), versions(again, ConfigMigrations.ID));
 		for (String stream : FEATURE_VERSIONS.keySet())
 			assertEquals(List.of(2), versions(again, stream), stream);
 		assertEquals(migrated, directory.files());

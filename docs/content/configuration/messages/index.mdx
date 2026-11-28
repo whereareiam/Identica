@@ -136,64 +136,130 @@ A blank pattern uses each message's own default.
 
 ## commands.pagination
 
-How lists that span several pages, such as `/identica help`, show their page navigation.
+How lists that span several pages, such as `/identica help` and `/identica admin session list`, show their page line. An arrow opens its page when clicked.
 
 <Setting
-  name="showPaginationIfOnePage"
-  takes="`true` or `false`"
-  default="`false`"
-  affects="whether pagination controls are shown when there is only one page"
->
-
-</Setting>
-
-<Setting
-  name="format"
+  name="line"
   takes="a string"
   default='`"\n {previous}<white>Pagination</white> <gray>[{current}/{max}]</gray>{next} \n"`'
-  affects="the navigation line"
+  affects="the page line"
 >
 
-Placeholders: `{previous}` and `{next}` for the controls below, `{current}` for the page and `{max}` for the number of pages.
+Placeholders: `{previous}` and `{next}` for the arrows below, or nothing where there is no such page, `{current}` for the page and `{max}` for the number of pages.
 
 </Setting>
 
 <Setting
-  name="showPreviousEvenIfFirst"
-  takes="`true` or `false`"
-  default="`false`"
-  affects="whether the previous-page control is still shown on the first page"
->
-
-</Setting>
-
-<Setting
-  name="previousTagFormat"
+  name="previous"
   takes="a string"
-  default='`"<red><click:run_command:/identica help {previousPage}>«</red> "`'
-  affects="the control to the previous page"
+  default='`"<red>«</red> "`'
+  affects="the arrow to the previous page"
 >
 
-`{previousPage}` is the number of that page.
+`{page}` is the number of that page.
 
 </Setting>
 
 <Setting
-  name="showNextEvenIfLast"
-  takes="`true` or `false`"
-  default="`false`"
-  affects="whether the next-page control is still shown on the last page"
->
-
-</Setting>
-
-<Setting
-  name="nextTagFormat"
+  name="next"
   takes="a string"
-  default='`" <green><click:run_command:/identica help {nextPage}>»</green>"`'
-  affects="the control to the next page"
+  default='`" <green>»</green>"`'
+  affects="the arrow to the next page"
 >
 
-`{nextPage}` is the number of that page.
+`{page}` is the number of that page.
+
+</Setting>
+
+<Setting
+  name="showIfOnePage"
+  takes="`true` or `false`"
+  default='`false`'
+  affects="whether the page line is shown when everything fits on one page"
+>
+
+</Setting>
+
+<Setting
+  name="showPreviousOnFirst"
+  takes="`true` or `false`"
+  default='`false`'
+  affects="whether the previous arrow is shown on the first page"
+>
+
+</Setting>
+
+<Setting
+  name="showNextOnLast"
+  takes="`true` or `false`"
+  default='`false`'
+  affects="whether the next arrow is shown on the last page"
+>
+
+</Setting>
+
+## commands.help
+
+The answer of `/identica help`: a heading, then one line for each command the reader may use, then the page line of `commands.pagination`.
+
+<Setting
+  name="title"
+  takes="a list of lines"
+  default='`[" ", " <green><bold>{host}</bold> <white>Command help", " "]`'
+  affects="the heading above the commands"
+>
+
+`{host}` is `Identica`.
+
+</Setting>
+
+<Setting
+  name="command"
+  takes="a string"
+  default='`"  <yellow>/{command}{arguments}</yellow> <dark_gray>- <white>{description}"`'
+  affects="one command's line"
+>
+
+Placeholders: `{command}` for the command, `{arguments}` for its arguments, empty or starting with a space, and `{description}` for its description.
+
+</Setting>
+
+<Setting
+  name="argument"
+  takes="a string"
+  default='`"<gray>[{name}]</gray>"`'
+  affects="a required argument, in the help and in the syntax shown when a command is typed wrongly"
+>
+
+`{name}` is the argument's name.
+
+</Setting>
+
+<Setting
+  name="optionalArgument"
+  takes="a string"
+  default='`"<gray>({name})</gray>"`'
+  affects="an optional argument, in the help and in the syntax shown when a command is typed wrongly"
+>
+
+`{name}` is the argument's name.
+
+</Setting>
+
+<Setting
+  name="empty"
+  takes="a string"
+  default='`"  <red>No commands found</red>"`'
+  affects="the line instead of the commands when a page has none"
+>
+
+</Setting>
+
+<Setting
+  name="commandsPerPage"
+  takes="a number"
+  default='`7`'
+  affects="how many commands one page lists"
+>
 
 </Setting>

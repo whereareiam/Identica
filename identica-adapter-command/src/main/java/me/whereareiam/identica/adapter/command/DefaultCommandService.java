@@ -4,15 +4,16 @@ import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import me.whereareiam.commandant.AnnotatedCommands;
 import me.whereareiam.commandant.Commandant;
 import me.whereareiam.commandant.CommandantKeys;
 import me.whereareiam.commandant.CommandantSyntaxFormatter;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.exception.ExceptionHandlerRegistrar;
 import me.whereareiam.commandant.exception.format.CloudPermissionFormatters;
 import me.whereareiam.commandant.exception.format.ExceptionFormatting;
 import me.whereareiam.commandant.model.message.ExceptionMessages;
 import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.adapter.command.annotation.IdenticaAnnotationParser;
 import me.whereareiam.identica.adapter.command.definition.CommandDefinitionAdapter;
 import me.whereareiam.identica.adapter.command.executor.*;
 import me.whereareiam.identica.adapter.command.executor.admin.*;
@@ -21,23 +22,22 @@ import me.whereareiam.identica.adapter.command.serializer.ScopedSerializerEngine
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
 import me.whereareiam.identica.adapter.command.suggestion.ProviderIdSuggestions;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
-import me.whereareiam.identica.annotation.Definition;
 import me.whereareiam.identica.command.CommandService;
+import me.whereareiam.identica.lifecycle.RuntimeLifecycle;
+import me.whereareiam.identica.lifecycle.StartupPhase;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.CommandDefinition;
 import me.whereareiam.identica.model.config.Commands;
 import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.keystone.Actor;
 import me.whereareiam.keystone.serializer.SerializerEngine;
+import org.incendo.cloud.CloudCapability;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
-import org.incendo.cloud.CloudCapability;
-import org.incendo.cloud.setting.ManagerSetting;
 import org.incendo.cloud.internal.CommandNode;
 import org.incendo.cloud.permission.Permission;
+import org.incendo.cloud.setting.ManagerSetting;
 import org.incendo.cloud.suggestion.SuggestionProvider;
-import me.whereareiam.identica.lifecycle.RuntimeLifecycle;
-import me.whereareiam.identica.lifecycle.StartupPhase;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,7 +62,7 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	private final Map<String, CommandDefinition> registeredDefinitions = new HashMap<>();
 	private final Set<String> definitionIdsAvailableWhilePending = new LinkedHashSet<>();
 	private final Map<String, AtomicReference<SuggestionProvider<Actor>>> suggestionProviders = new HashMap<>();
-	private IdenticaAnnotationParser<Actor> annotationParser;
+	private AnnotatedCommands<Actor> annotatedCommands;
 
 	@Inject
 	public DefaultCommandService(
@@ -258,14 +258,12 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 
 	private void registerInternal(Object... commandInstances) {
 		CommandManager<Actor> commandManager = commandManagerProvider.get();
-		if (annotationParser == null) {
-			annotationParser = IdenticaAnnotationParser.create(commandManager, Actor.class);
-		}
+		if (annotatedCommands == null) annotatedCommands = AnnotatedCommands.of(commandManager, Actor.class);
 
 		for (Object commandInstance : commandInstances)
 			collectAvailableWhilePending(commandInstance);
 
-		Collection<Command<Actor>> parsed = annotationParser.parse(commandInstances);
+		Collection<Command<Actor>> parsed = annotatedCommands.parse(commandInstances);
 		processParsedCommands(parsed, commandManager);
 	}
 
@@ -290,7 +288,8 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 		commandManager.commandSyntaxFormatter(new CommandantSyntaxFormatter<>(
 				commandManager,
 				collectArgumentDescriptions(),
-				messages.getCommands().getHelp().getArgumentFormat(),
+				messages.getCommands().getHelp().getArgument(),
+				messages.getCommands().getHelp().getOptionalArgument(),
 				Serializer.getEngine().getPlaceholderFormat()
 		));
 	}

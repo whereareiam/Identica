@@ -4,12 +4,9 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.annotation.Suggestions;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.config.Messages;
@@ -32,6 +29,8 @@ import me.whereareiam.identica.util.UniqueIdUtil;
 import me.whereareiam.keystone.Actor;
 import me.whereareiam.keystone.model.SerializerContent;
 import me.whereareiam.keystone.template.message.TemplateSection;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -52,7 +51,7 @@ public class MigrationCommand {
 	@Command("identica migration list <target>")
 	public void list(
 			@NotNull Actor sender,
-			@Argument("target") @Suggestions(CrossPlayerSuggestions.KEY) String target
+			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target
 	) {
 		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
 		Messages.Commands.Migration.Listing listMessages = messages.getList();
@@ -92,7 +91,7 @@ public class MigrationCommand {
 	@Command("identica migration start <target> <provider>")
 	public void start(
 			@NotNull Actor sender,
-			@Argument("target") @Suggestions(CrossPlayerSuggestions.KEY) String target,
+			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("provider") String providerId
 	) {
 		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
@@ -157,7 +156,7 @@ public class MigrationCommand {
 	@Command("identica migration cancel <target>")
 	public void cancel(
 			@NotNull Actor sender,
-			@Argument("target") @Suggestions(CrossPlayerSuggestions.KEY) String target
+			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target
 	) {
 		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
 		ResolvedTarget resolved = resolveTarget(sender, target, messages);
@@ -181,7 +180,7 @@ public class MigrationCommand {
 	@Command("identica migration primary <target> <provider>")
 	public void primary(
 			@NotNull Actor sender,
-			@Argument("target") @Suggestions(CrossPlayerSuggestions.KEY) String target,
+			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("provider") String providerId
 	) {
 		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
@@ -223,7 +222,7 @@ public class MigrationCommand {
 	@Command("identica migration drop <target> <provider>")
 	public void drop(
 			@NotNull Actor sender,
-			@Argument("target") @Suggestions(CrossPlayerSuggestions.KEY) String target,
+			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("provider") String providerId
 	) {
 		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();

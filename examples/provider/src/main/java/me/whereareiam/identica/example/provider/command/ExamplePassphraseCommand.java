@@ -3,11 +3,9 @@ package me.whereareiam.identica.example.provider.command;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.annotation.Argument;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
 import me.whereareiam.identica.example.provider.ExampleMessageDefinitions;
 import me.whereareiam.identica.example.provider.ExampleProvider;
 import me.whereareiam.identica.example.provider.config.ExampleMessages;
@@ -19,6 +17,8 @@ import me.whereareiam.identica.model.auth.request.AdvanceRequest;
 import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.keystone.Actor;
 import net.kyori.adventure.text.Component;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -35,7 +35,7 @@ public class ExamplePassphraseCommand {
 	@AvailableWhilePending
 	@Definition(ExampleProvider.PASSPHRASE_COMMAND)
 	@Command("passphrase <passphrase>")
-	public void passphrase(@NotNull Actor sender, @Argument(value = "passphrase", parser = "password") String passphrase) {
+	public void passphrase(@NotNull Actor sender, @Argument(value = "passphrase", parserName = "password") String passphrase) {
 		if (!(sender instanceof Identity identity)) return;
 
 		// The pipeline looks for the pending journey in the connection's turn, so a passphrase typed before its

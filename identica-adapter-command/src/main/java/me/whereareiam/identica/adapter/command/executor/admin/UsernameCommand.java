@@ -3,13 +3,10 @@ package me.whereareiam.identica.adapter.command.executor.admin;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.adapter.command.executor.admin.base.AdminCommand;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.annotation.Suggestions;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.identity.UsernameChangedEvent;
 import me.whereareiam.identica.identity.account.AccountService;
@@ -26,6 +23,8 @@ import me.whereareiam.identica.persistence.username.AccountUsernamePersistenceSe
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
 import me.whereareiam.keystone.Actor;
 import me.whereareiam.keystone.template.message.TemplateSection;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
@@ -75,7 +74,7 @@ public class UsernameCommand extends AdminCommand {
 	@Command("identica admin username rename <target> <username>")
 	public void rename(
 			@NotNull Actor sender,
-			@Argument("target") @Suggestions(CrossPlayerSuggestions.KEY) String target,
+			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("username") String username
 	) {
 		Messages.Commands.Admin.Username.Rename messages = messagesProvider.get().getCommands().getAdmin().getUsername().getRename();

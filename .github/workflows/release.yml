@@ -92,28 +92,23 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v6
-        with:
-          name: identica-plugins-${{ needs.verify.outputs.version }}
-          path: distribution
-
       - name: Format Spigot release notes
-        uses: whereareiam/blockops/primitive/release/notes/format@v4
+        uses: whereareiam/devops/primitive/release/notes/format@v3
         with:
           format: bbcode
           release-body: ${{ needs.resolve.outputs.body }}
-          output-file: distribution/release-notes-bbcode.txt
+          output-file: release-notes-bbcode.txt
 
       # The proxy jars on their own are for Modrinth; the release ships both proxies in the platforms archive.
-      - name: Upload files
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.resolve.outputs.tag }}
-          VERSION: ${{ needs.verify.outputs.version }}
-        run: |
-          set -euo pipefail
-          rm "distribution/Identica-BUNGEECORD-$VERSION.jar" "distribution/Identica-VELOCITY-$VERSION.jar"
-          gh release upload "$TAG" distribution/* --clobber --repo "$GITHUB_REPOSITORY"
+      - uses: whereareiam/devops/primitive/release/files/attach@v3
+        with:
+          tag: ${{ needs.resolve.outputs.tag }}
+          artifact: identica-plugins-${{ needs.verify.outputs.version }}
+          exclude: |
+            Identica-BUNGEECORD-${{ needs.verify.outputs.version }}.jar
+            Identica-VELOCITY-${{ needs.verify.outputs.version }}.jar
+          files: |
+            release-notes-bbcode.txt
 
   plan:
     name: Plan store publications

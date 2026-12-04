@@ -1,7 +1,7 @@
 ---
 title: messages.yml
 description: Как записываются сообщения и какие настройки messages.yml влияют сразу на многие сообщения.
-sourceHash: 2c179a83b49f47284ae15aef4d83a977db6c55ae
+sourceHash: 3b3b4abfa764f2a95c126559edf0dd120acf018d
 ---
 
 `messages.yml` содержит то, что Identica говорит игрокам и персоналу. Каждое сообщение записано в файле со своим текстом по умолчанию; на этой странице описано, как записываются сообщения, и настройки, которые влияют сразу на многие из них.
@@ -137,64 +137,130 @@ Identica отключает игрока, если сервера, на кото
 
 ## commands.pagination
 
-Как списки на несколько страниц, например `/identica help`, показывают навигацию по страницам.
+Как списки на несколько страниц, например `/identica help` и `/identica admin session list`, показывают строку навигации. Стрелка по щелчку открывает свою страницу.
 
 <Setting
-  name="showPaginationIfOnePage"
-  takes="`true` или `false`"
-  default="`false`"
-  affects="то, показываются ли элементы навигации, когда страница всего одна"
->
-
-</Setting>
-
-<Setting
-  name="format"
+  name="line"
   takes="строку"
   default='`"\n {previous}<white>Pagination</white> <gray>[{current}/{max}]</gray>{next} \n"`'
   affects="строку навигации"
 >
 
-Плейсхолдеры: `{previous}` и `{next}` — кнопки, описанные ниже, `{current}` — номер страницы, `{max}` — число страниц.
+Плейсхолдеры: `{previous}` и `{next}` — стрелки, описанные ниже, или ничего, если такой страницы нет, `{current}` — номер страницы, `{max}` — число страниц.
 
 </Setting>
 
 <Setting
-  name="showPreviousEvenIfFirst"
-  takes="`true` или `false`"
-  default="`false`"
-  affects="то, показывается ли кнопка перехода на предыдущую страницу на первой странице"
->
-
-</Setting>
-
-<Setting
-  name="previousTagFormat"
+  name="previous"
   takes="строку"
-  default='`"<red><click:run_command:/identica help {previousPage}>«</red> "`'
-  affects="кнопку перехода на предыдущую страницу"
+  default='`"<red>«</red> "`'
+  affects="стрелку на предыдущую страницу"
 >
 
-`{previousPage}` — номер этой страницы.
+`{page}` — номер этой страницы.
 
 </Setting>
 
 <Setting
-  name="showNextEvenIfLast"
-  takes="`true` или `false`"
-  default="`false`"
-  affects="то, показывается ли кнопка перехода на следующую страницу на последней странице"
->
-
-</Setting>
-
-<Setting
-  name="nextTagFormat"
+  name="next"
   takes="строку"
-  default='`" <green><click:run_command:/identica help {nextPage}>»</green>"`'
-  affects="кнопку перехода на следующую страницу"
+  default='`" <green>»</green>"`'
+  affects="стрелку на следующую страницу"
 >
 
-`{nextPage}` — номер этой страницы.
+`{page}` — номер этой страницы.
+
+</Setting>
+
+<Setting
+  name="showIfOnePage"
+  takes="`true` или `false`"
+  default='`false`'
+  affects="то, показывается ли строка навигации, когда всё помещается на одну страницу"
+>
+
+</Setting>
+
+<Setting
+  name="showPreviousOnFirst"
+  takes="`true` или `false`"
+  default='`false`'
+  affects="то, показывается ли стрелка на предыдущую страницу на первой странице"
+>
+
+</Setting>
+
+<Setting
+  name="showNextOnLast"
+  takes="`true` или `false`"
+  default='`false`'
+  affects="то, показывается ли стрелка на следующую страницу на последней странице"
+>
+
+</Setting>
+
+## commands.help
+
+Ответ `/identica help`: заголовок, затем по строке на каждую команду, доступную читающему, затем строка навигации из `commands.pagination`.
+
+<Setting
+  name="title"
+  takes="список строк"
+  default='`[" ", " <green><bold>{host}</bold> <white>Command help", " "]`'
+  affects="заголовок над командами"
+>
+
+`{host}` — `Identica`.
+
+</Setting>
+
+<Setting
+  name="command"
+  takes="строку"
+  default='`"  <yellow>/{command}{arguments}</yellow> <dark_gray>- <white>{description}"`'
+  affects="строку одной команды"
+>
+
+Плейсхолдеры: `{command}` — команда, `{arguments}` — её аргументы, пустые или начинающиеся с пробела, `{description}` — её описание.
+
+</Setting>
+
+<Setting
+  name="argument"
+  takes="строку"
+  default='`"<gray>[{name}]</gray>"`'
+  affects="обязательный аргумент в справке и в синтаксисе, который показывается при неверно введённой команде"
+>
+
+`{name}` — имя аргумента.
+
+</Setting>
+
+<Setting
+  name="optionalArgument"
+  takes="строку"
+  default='`"<gray>({name})</gray>"`'
+  affects="необязательный аргумент в справке и в синтаксисе, который показывается при неверно введённой команде"
+>
+
+`{name}` — имя аргумента.
+
+</Setting>
+
+<Setting
+  name="empty"
+  takes="строку"
+  default='`"  <red>No commands found</red>"`'
+  affects="строку вместо команд, когда на странице их нет"
+>
+
+</Setting>
+
+<Setting
+  name="commandsPerPage"
+  takes="число"
+  default='`7`'
+  affects="сколько команд на одной странице"
+>
 
 </Setting>

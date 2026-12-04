@@ -1,7 +1,7 @@
 ---
 title: Написание провайдера
 description: Как добавить способ аутентификации в виде jar-файла провайдера, который Identica загружает из своей папки провайдеров.
-sourceHash: c1a5fec568e68a5df63dceba65d84897fcde8180
+sourceHash: a330e8e88ff7eff90050f2924479aa0acd13d9f3
 ---
 
 Провайдер — это один из способов аутентификации игроков, например пароль или лицензионный аккаунт. Identica загружает каждый провайдер из отдельного jar-файла в `plugins/identica/providers`. Провайдер решает, может ли игрок продолжить; Identica создаёт аккаунт, привязывает его к провайдеру, открывает сессию и направляет игрока дальше.
@@ -63,6 +63,21 @@ public class ExampleProvider extends IdenticaProvider {
 ```
 
 Модуль связывает документы провайдера и `SubjectResolver`. Субъект обозначает аккаунт игрока у этого провайдера, и по нему Identica узнаёт вернувшегося игрока. `ExampleMessageDefinitions` определяет, что провайдер сообщает игрокам; см. [Сообщения игрокам](../messages/index.mdx).
+
+## Команды [#commands]
+
+Команда — это класс с аннотациями Cloud, например `@Command`, `@Argument`, `@Default` и `@Permission`, и аннотацией Commandant `@Definition`, которая называет запись команды среди определений, с которыми её регистрируют. Подключите Commandant как `compileOnly`: он приносит с собой ядро и аннотации Cloud, а во время работы все три предоставляет Identica. Команда примера принимает кодовую фразу парсером Identica `password`, который читает слово в кавычках или без них:
+
+```java
+@AvailableWhilePending
+@Definition(ExampleProvider.PASSPHRASE_COMMAND)
+@Command("passphrase <passphrase>")
+public void passphrase(@NotNull Actor sender, @Argument(value = "passphrase", parserName = "password") String passphrase) {
+    // передать кодовую фразу в ожидающий сценарий игрока
+}
+```
+
+`@AvailableWhilePending` — аннотация самой Identica: она пропускает команду, пока игрок ещё не прошёл аутентификацию, см. [Аддоны](../addons/index.mdx).
 
 ## Ожидание ввода игрока [#waiting-for-the-player]
 

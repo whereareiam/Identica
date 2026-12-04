@@ -3,10 +3,8 @@ package me.whereareiam.identica.provider.credential.command;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
 import me.whereareiam.identica.identity.account.AccountService;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
@@ -29,6 +27,8 @@ import me.whereareiam.identica.type.identity.AccountUsernameSource;
 import me.whereareiam.identica.util.UniqueIdGenerator;
 import me.whereareiam.keystone.Actor;
 import me.whereareiam.keystone.model.SerializerContent;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,7 +57,7 @@ public class ManagementCommand {
 	public void forceRegister(
 			@NotNull Actor sender,
 			@Argument("username") String username,
-			@Argument(value = "password", parser = "password") String password
+			@Argument(value = "password", parserName = "password") String password
 	) {
 		CredentialMessages.Commands.Admin messages = messagesProvider.get().getCommands().getAdmin();
 		String providerSubject = offlineSubject(username);
@@ -112,7 +112,7 @@ public class ManagementCommand {
 	public void setPassword(
 			@NotNull Actor sender,
 			@Argument("username") String username,
-			@Argument(value = "password", parser = "password") String password
+			@Argument(value = "password", parserName = "password") String password
 	) {
 		CredentialMessages.Commands.Admin messages = messagesProvider.get().getCommands().getAdmin();
 		String providerSubject = subjectResolver.resolve(username);

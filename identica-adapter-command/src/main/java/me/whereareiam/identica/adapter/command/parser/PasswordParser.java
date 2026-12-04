@@ -1,11 +1,11 @@
 package me.whereareiam.identica.adapter.command.parser;
 
 import com.google.inject.Singleton;
-import me.whereareiam.identica.annotation.Parser;
+import org.incendo.cloud.annotations.parser.Parser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
-import org.incendo.cloud.parser.ArgumentParser;
 import org.incendo.cloud.parser.ArgumentParseResult;
+import org.incendo.cloud.parser.ArgumentParser;
 import org.incendo.cloud.parser.standard.StringParser;
 
 @Singleton

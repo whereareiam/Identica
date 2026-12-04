@@ -63,6 +63,21 @@ public class ExampleProvider extends IdenticaProvider {
 
 The module binds the provider's documents and a `SubjectResolver`. The subject names a player's account at this provider, and Identica recognises a returning player by it. `ExampleMessageDefinitions` defines what the provider tells players; see [Messages to players](../messages/index.mdx).
 
+## Commands
+
+A command is a class written with Cloud's annotations, such as `@Command`, `@Argument`, `@Default` and `@Permission`, and Commandant's `@Definition`, which names the command's entry among the definitions it is registered with. Compile against Commandant with `compileOnly`; it brings Cloud's core and annotations along, and Identica provides all three at runtime. The example's command takes the passphrase with Identica's `password` parser, which reads a quoted or plain word:
+
+```java
+@AvailableWhilePending
+@Definition(ExampleProvider.PASSPHRASE_COMMAND)
+@Command("passphrase <passphrase>")
+public void passphrase(@NotNull Actor sender, @Argument(value = "passphrase", parserName = "password") String passphrase) {
+    // hand the passphrase to the player's pending journey
+}
+```
+
+`@AvailableWhilePending` is Identica's own: it lets the command through while a player has not authenticated yet, see [Addons](../addons/index.mdx).
+
 ## Waiting for the player
 
 A step in the provider's stage of registration and authentication waits until the player has typed the passphrase. It reads the attempt from the state of the pipeline run, keeps waiting with the passphrase's message while there is none, and completes the stage when the passphrase is right:

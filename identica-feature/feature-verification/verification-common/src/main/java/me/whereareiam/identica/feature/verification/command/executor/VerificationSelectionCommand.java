@@ -3,11 +3,8 @@ package me.whereareiam.identica.feature.verification.command.executor;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.adapter.command.suggestion.ProviderIdSuggestions;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.annotation.Suggestions;
 import me.whereareiam.identica.feature.verification.VerificationMessageDefinitions;
 import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
@@ -24,6 +21,8 @@ import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.keystone.Actor;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -76,8 +75,8 @@ public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
 	@Command("2fa use <provider> <method>")
 	public void use(
 			@NotNull Actor sender,
-			@Argument("provider") @Suggestions(ProviderIdSuggestions.KEY) String providerId,
-			@Argument("method") @Suggestions(VerificationMethodSuggestions.KEY) String methodId
+			@Argument(value = "provider", suggestions = ProviderIdSuggestions.KEY) String providerId,
+			@Argument(value = "method", suggestions = VerificationMethodSuggestions.KEY) String methodId
 	) {
 		Identity identity = requireIdentity(sender, VerificationMessageDefinitions.PLAYER_ONLY.create(messagesProvider.get()));
 		if (identity == null) return;
@@ -92,7 +91,7 @@ public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
 	@Command("2fa disable <method>")
 	public void disable(
 			@NotNull Actor sender,
-			@Argument("method") @Suggestions(VerificationMethodSuggestions.KEY) String methodId
+			@Argument(value = "method", suggestions = VerificationMethodSuggestions.KEY) String methodId
 	) {
 		Identity identity = requireIdentity(sender, VerificationMessageDefinitions.PLAYER_ONLY.create(messagesProvider.get()));
 		if (identity == null) return;

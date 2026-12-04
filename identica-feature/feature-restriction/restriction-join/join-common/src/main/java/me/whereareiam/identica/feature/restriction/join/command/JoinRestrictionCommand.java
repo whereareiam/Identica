@@ -3,19 +3,18 @@ package me.whereareiam.identica.feature.restriction.join.command;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.annotation.Argument;
-import me.whereareiam.identica.annotation.Command;
-import me.whereareiam.identica.annotation.Definition;
-import me.whereareiam.identica.annotation.Suggestions;
-import me.whereareiam.identica.provider.ProviderOperations;
 import me.whereareiam.identica.feature.restriction.RestrictionService;
 import me.whereareiam.identica.feature.restriction.join.JoinRestrictionType;
 import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
 import me.whereareiam.identica.feature.restriction.model.RestrictionStatus;
 import me.whereareiam.identica.feature.restriction.type.RestrictionSignal;
+import me.whereareiam.identica.provider.ProviderOperations;
 import me.whereareiam.keystone.Actor;
 import me.whereareiam.keystone.template.message.TemplateSection;
+import org.incendo.cloud.annotations.Argument;
+import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,7 +31,7 @@ public class JoinRestrictionCommand {
 	@Command("identica admin provider restriction join enable <provider>")
 	public void enable(
 			@NotNull Actor sender,
-			@Argument("provider") @Suggestions("providerId") String providerId
+			@Argument(value = "provider", suggestions = "providerId") String providerId
 	) {
 		JoinRestrictionMessages.Commands messages = messages();
 		Optional<RestrictionStatus> current = restrictionService.status(JoinRestrictionType.TYPE, providerId);
@@ -54,7 +53,7 @@ public class JoinRestrictionCommand {
 	@Command("identica admin provider restriction join disable <provider>")
 	public void disable(
 			@NotNull Actor sender,
-			@Argument("provider") @Suggestions("providerId") String providerId
+			@Argument(value = "provider", suggestions = "providerId") String providerId
 	) {
 		JoinRestrictionMessages.Commands messages = messages();
 		Optional<RestrictionStatus> current = restrictionService.status(JoinRestrictionType.TYPE, providerId);
@@ -71,7 +70,7 @@ public class JoinRestrictionCommand {
 	@Command("identica admin provider restriction join status [provider]")
 	public void status(
 			@NotNull Actor sender,
-			@Argument("provider") @Suggestions("providerId") @Nullable String providerId
+			@Argument(value = "provider", suggestions = "providerId") @Nullable String providerId
 	) {
 		if (providerId == null || providerId.isBlank()) {
 			list(sender);

@@ -103,7 +103,7 @@ Identica already relies on several `whereareiam` libraries. Reuse them when work
 - `keystone`
   Shared actor and message-serialization infrastructure built around Adventure. In this repository it provides the `Actor` abstraction, serializer engine, placeholder-aware message rendering, decorators, and related messaging utilities.
 - `commandant`
-  Command convenience infrastructure built around Cloud. In this repository it is used for definition-driven command configuration, alias/usage/permission/description overrides, help generation, pagination, and other command-facing quality-of-life behavior.
+  Command convenience infrastructure built around Cloud, which it brings along (Cloud's core and annotations). In this repository it is used for definition-driven command configuration, alias/usage/permission/description overrides, help generation, pagination, and other command-facing quality-of-life behavior. Every command of Identica, its features and providers is a class written with Cloud's annotations and Commandant's `@Definition`, which `DefaultCommandService` reads with Commandant's `AnnotatedCommands`; Identica adds only `@AvailableWhilePending`. The help and the page lines are Commandant's translatable texts, which `HelpTranslator` renders from `commands.help` and `commands.pagination` of `messages.yml` before they are sent.
 
 Do not replace these libraries with unrelated alternatives in the same area unless explicitly asked.
 

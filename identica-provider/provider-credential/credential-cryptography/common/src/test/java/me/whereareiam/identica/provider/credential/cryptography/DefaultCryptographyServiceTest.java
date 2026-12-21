@@ -2,6 +2,7 @@ package me.whereareiam.identica.provider.credential.cryptography;
 
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.provider.credential.CryptographyAlgorithm;
+import me.whereareiam.identica.provider.credential.PasswordCheck;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.provider.credential.event.account.password.PasswordVerifiedEvent;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
@@ -27,7 +28,7 @@ class DefaultCryptographyServiceTest {
 	private final CredentialSettings settings = settings("first");
 	private final EventManager events = mock(EventManager.class);
 	private final DefaultCryptographyService service = new DefaultCryptographyService(
-			new DefaultCryptographyRegistry(Set.of(new Prefixing("first"), new Prefixing("second"))),
+			new DefaultCryptographyRegistry(Set.of(new Prefixing("first"), new Prefixing("second"), new Checking("legacy"))),
 			() -> settings,
 			events
 	);
@@ -87,6 +88,21 @@ class DefaultCryptographyServiceTest {
 		assertNull(service.hash("Secret-123"));
 	}
 
+	@DisplayName("Verifies a password stored with a check that cannot hash")
+	@Test
+	void verifiesWithACheckOnlyMethod() {
+		assertTrue(service.verify(account("legacy:Secret-123", "legacy"), "Secret-123"));
+		assertFalse(service.verify(account("legacy:Secret-123", "legacy"), "Secret-124"));
+	}
+
+	@DisplayName("Creates no hash while the configured algorithm can only check")
+	@Test
+	void hashesNothingWithACheckOnlyAlgorithm() {
+		settings.getCryptography().setAlgorithm("legacy");
+
+		assertNull(service.hash("Secret-123"));
+	}
+
 	private static CredentialAccount account(String hash, String method) {
 		return CredentialAccount.builder()
 				.providerId("credential")
@@ -123,6 +139,27 @@ class DefaultCryptographyServiceTest {
 		@Override
 		public @NotNull String hash(@NotNull String password, @NotNull CryptographyOptions options) {
 			return id + ":" + password;
+		}
+
+		@Override
+		public boolean verify(@NotNull String password, @NotNull String hash) {
+			return hash.equals(id + ":" + password);
+		}
+	}
+
+	/**
+	 * Stands in for a check of another plugin's hashes: it reads the same form, but makes none.
+	 */
+	private static final class Checking implements PasswordCheck {
+		private final String id;
+
+		private Checking(String id) {
+			this.id = id;
+		}
+
+		@Override
+		public @NotNull String id() {
+			return id;
 		}
 
 		@Override

@@ -1,12 +1,12 @@
 ---
 title: Переход с другого плагина
 description: Перенесите аккаунты другого плагина авторизации в Identica вместе с их UUID.
-sourceHash: 813c5df3905ca0b49701f2cf1d128175d2133811
+sourceHash: dfc2fbea5976c3d5660153ecf94e9212d883bd26
 ---
 
 Identica не поставляется с инструментами импорта из других плагинов авторизации. Аккаунты можно перенести консольными командами, которые скрипт может выполнить для каждого аккаунта прежнего плагина.
 
-Если писать такой скрипт самостоятельно не хочется, спросите в [Discord](https://discord.arcadeya.com): возможно, мы сможем предоставить скрипт, который вы проверите и запустите на своих данных.
+Если писать такой скрипт самостоятельно не хочется, спросите в [Discord](https://discord.arcadeya.com): мы можем преобразовать базу данных прежнего плагина в базу Identica с сохранением паролей игроков.
 
 ## Регистрация аккаунтов из консоли [#registering-accounts-from-the-console]
 
@@ -28,7 +28,7 @@ identica credential register Steve <password>
 
 ## Пароли [#passwords]
 
-Команда принимает пароль, а не хеш, и хеширует его согласно текущим [настройкам хеширования](../../../providers/official/credential/passwords/index.mdx#hashing) провайдера Credential. Если прежний плагин хранил только хеши, выдайте игрокам временный пароль и попросите сменить его командой `/changepassword`. Позже задать новый пароль можно командой `/identica credential setpassword <username> <password>`.
+Команда принимает пароль, а не хеш, и хеширует его согласно текущим [настройкам хеширования](../../../providers/official/credential/passwords/index.mdx#hashing) провайдера Credential. Если прежний плагин хранил только хеши, выдайте игрокам временный пароль и попросите сменить его командой `/changepassword` или преобразуйте базу данных: Credential [читает хеши SHA-2](../../../providers/official/credential/passwords/index.mdx#hashing), которые создаёт большинство плагинов, а хеши BCrypt и Argon2 — как есть. Позже задать новый пароль можно командой `/identica credential setpassword <username> <password>`.
 
 ## Лицензионные игроки [#premium-players]
 

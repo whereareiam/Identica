@@ -5,7 +5,7 @@ description: Bring the accounts of another authentication plugin into Identica, 
 
 Identica ships no importer for other authentication plugins. Accounts can be brought over with console commands, which a script can run for every account of the old plugin.
 
-If you would rather not write such a script, ask in [Discord](https://discord.arcadeya.com): we may be able to provide one that you review and run against your own data.
+If you would rather not write such a script, ask in [Discord](https://discord.arcadeya.com): we can convert your old plugin's database into one Identica uses, with the players' passwords kept.
 
 ## Registering accounts from the console
 
@@ -27,7 +27,7 @@ The command only creates accounts:
 
 ## Passwords
 
-The command takes a password, not a hash, and hashes it with Credential's current [hashing settings](../../../providers/official/credential/passwords/index.mdx#hashing). When the old plugin only kept hashes, give players a temporary password and ask them to change it with `/changepassword`. `/identica credential setpassword <username> <password>` sets a new password later.
+The command takes a password, not a hash, and hashes it with Credential's current [hashing settings](../../../providers/official/credential/passwords/index.mdx#hashing). When the old plugin only kept hashes, give players a temporary password and ask them to change it with `/changepassword`, or have the database converted: Credential [reads the SHA-2 hashes](../../../providers/official/credential/passwords/index.mdx#hashing) most plugins make, and BCrypt and Argon2 hashes as they are. `/identica credential setpassword <username> <password>` sets a new password later.
 
 ## Premium players
 

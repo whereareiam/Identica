@@ -179,6 +179,10 @@ include(":provider-credential-cryptography-bcrypt")
 project(":provider-credential-cryptography-bcrypt").projectDir =
     file("identica-provider/provider-credential/credential-cryptography/cryptography-bcrypt")
 
+include(":provider-credential-cryptography-sha")
+project(":provider-credential-cryptography-sha").projectDir =
+    file("identica-provider/provider-credential/credential-cryptography/cryptography-sha")
+
 include(":provider-credential-database")
 project(":provider-credential-database").projectDir = file("identica-provider/provider-credential/credential-database")
 

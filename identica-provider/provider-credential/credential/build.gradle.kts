@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.providerCredentialCryptographyArgon2)
     implementation(projects.providerCredentialCryptographyBcrypt)
     implementation(projects.providerCredentialCryptographyCommon)
+    implementation(projects.providerCredentialCryptographySha)
     implementation(projects.providerCredentialDatabase)
 
     compileOnly(projects.featureRecognitionApi)

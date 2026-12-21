@@ -22,6 +22,7 @@ import me.whereareiam.identica.provider.credential.completion.CredentialCompleti
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyModule;
 import me.whereareiam.identica.provider.credential.cryptography.argon2.Argon2CryptographyModule;
 import me.whereareiam.identica.provider.credential.cryptography.bcrypt.BcryptCryptographyModule;
+import me.whereareiam.identica.provider.credential.cryptography.sha.ShaCryptographyModule;
 import me.whereareiam.identica.provider.credential.database.DatabaseModule;
 import me.whereareiam.identica.provider.credential.pipeline.CredentialPipelineExtension;
 import me.whereareiam.identica.provider.credential.sentinel.BruteForceSentinelDefinition;
@@ -55,7 +56,8 @@ public class CredentialProvider extends IdenticaProvider {
 				new DatabaseModule(),
 				new CryptographyModule(),
 				new BcryptCryptographyModule(),
-				new Argon2CryptographyModule()
+				new Argon2CryptographyModule(),
+				new ShaCryptographyModule()
 		);
 	}
 

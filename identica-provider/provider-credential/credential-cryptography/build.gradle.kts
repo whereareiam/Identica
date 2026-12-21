@@ -9,6 +9,7 @@ tasks.register("cryptographyModules") {
     dependsOn(
         ":provider-credential-cryptography-common:build",
         ":provider-credential-cryptography-argon2:build",
-        ":provider-credential-cryptography-bcrypt:build"
+        ":provider-credential-cryptography-bcrypt:build",
+        ":provider-credential-cryptography-sha:build"
     )
 }

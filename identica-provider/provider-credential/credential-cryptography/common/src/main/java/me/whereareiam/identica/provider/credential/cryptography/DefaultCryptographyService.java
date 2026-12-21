@@ -8,6 +8,7 @@ import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.provider.credential.CryptographyAlgorithm;
 import me.whereareiam.identica.provider.credential.CryptographyRegistry;
+import me.whereareiam.identica.provider.credential.PasswordCheck;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.provider.credential.event.account.password.PasswordVerifiedEvent;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
@@ -47,9 +48,10 @@ public class DefaultCryptographyService implements CryptographyService {
 
 	@Override
 	public boolean verify(@NotNull String password, @NotNull String passwordHash, @NotNull String hashingMethod) {
-		CryptographyAlgorithm hasher = resolveHasher(hashingMethod);
-		if (hasher == null)return false;
-		return hasher.verify(password, passwordHash);
+		PasswordCheck check = cryptographyRegistry.check(hashingMethod);
+		if (check == null) return false;
+
+		return check.verify(password, passwordHash);
 	}
 
 	@Override
@@ -86,8 +88,8 @@ public class DefaultCryptographyService implements CryptographyService {
 			return null;
 		}
 
-		CryptographyAlgorithm hasher = resolveHasher(algorithm);
-		if (hasher == null) Logger.warn("Credential hasher %s is missing", algorithm);
+		CryptographyAlgorithm hasher = cryptographyRegistry.algorithm(algorithm);
+		if (hasher == null) Logger.warn("%s", missing(algorithm));
 
 		return hasher;
 	}
@@ -97,13 +99,15 @@ public class DefaultCryptographyService implements CryptographyService {
 		if (algorithm == null || algorithm.isBlank())
 			throw new IllegalStateException("Credential hashing algorithm is not configured");
 
-		CryptographyAlgorithm hasher = resolveHasher(algorithm);
-		if (hasher == null) throw new IllegalStateException(String.format("Credential hasher %s is missing", algorithm));
+		CryptographyAlgorithm hasher = cryptographyRegistry.algorithm(algorithm);
+		if (hasher == null) throw new IllegalStateException(missing(algorithm));
+
 		return hasher;
 	}
 
-	private @Nullable CryptographyAlgorithm resolveHasher(@Nullable String id) {
-		return cryptographyRegistry.resolve(id);
+	private String missing(String algorithm) {
+		if (cryptographyRegistry.check(algorithm) == null) return String.format("Credential hasher %s is missing", algorithm);
+		return String.format("Credential hasher %s only checks hashes another plugin made and cannot hash new passwords", algorithm);
 	}
 
 	private @Nullable CredentialSettings.Cryptography resolveCryptography() {

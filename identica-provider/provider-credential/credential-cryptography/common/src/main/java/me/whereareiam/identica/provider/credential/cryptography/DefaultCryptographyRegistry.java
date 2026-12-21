@@ -5,6 +5,7 @@ import com.google.inject.Singleton;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.provider.credential.CryptographyAlgorithm;
 import me.whereareiam.identica.provider.credential.CryptographyRegistry;
+import me.whereareiam.identica.provider.credential.PasswordCheck;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,48 +18,48 @@ import java.util.concurrent.ConcurrentMap;
 
 @Singleton
 public class DefaultCryptographyRegistry implements CryptographyRegistry {
-	private final ConcurrentMap<String, CryptographyAlgorithm> algorithms = new ConcurrentHashMap<>();
+	private final ConcurrentMap<String, PasswordCheck> checks = new ConcurrentHashMap<>();
 
 	@Inject
-	public DefaultCryptographyRegistry(@Nullable Set<CryptographyAlgorithm> hashers) {
-		if (hashers != null) {
-			for (CryptographyAlgorithm hasher : hashers) {
-				if (hasher == null) continue;
-				register(hasher);
-			}
-		}
-
-		if (algorithms.isEmpty()) Logger.warn("No password password hashers were registered");
+	public DefaultCryptographyRegistry(@NotNull Set<PasswordCheck> checks) {
+		checks.forEach(this::register);
+		if (this.checks.isEmpty()) Logger.warn("No password checks were registered");
 	}
 
 	@Override
-	public @Nullable CryptographyAlgorithm resolve(@Nullable String id) {
+	public @Nullable PasswordCheck check(@Nullable String id) {
 		if (id == null || id.isBlank()) return null;
-		return algorithms.get(normalize(id));
+		return checks.get(normalize(id));
 	}
 
 	@Override
-	public @NotNull Collection<CryptographyAlgorithm> all() {
-		return List.copyOf(algorithms.values());
+	public @Nullable CryptographyAlgorithm algorithm(@Nullable String id) {
+		return check(id) instanceof CryptographyAlgorithm algorithm ? algorithm : null;
 	}
 
 	@Override
-	public boolean register(@NotNull CryptographyAlgorithm hasher) {
-		String id = normalize(hasher.id());
+	public @NotNull Collection<PasswordCheck> all() {
+		return List.copyOf(checks.values());
+	}
+
+	@Override
+	public boolean register(@NotNull PasswordCheck check) {
+		String id = normalize(check.id());
 		if (id.isBlank()) return false;
 
-		CryptographyAlgorithm existing = algorithms.putIfAbsent(id, hasher);
+		PasswordCheck existing = checks.putIfAbsent(id, check);
 		if (existing != null) {
-			Logger.warn("Duplicate password password hasher id %s, keeping first", id);
+			Logger.warn("Duplicate password check id %s, keeping the first", id);
 			return false;
 		}
+
 		return true;
 	}
 
 	@Override
 	public boolean unregister(@NotNull String id) {
 		if (id.isBlank()) return false;
-		return algorithms.remove(normalize(id)) != null;
+		return checks.remove(normalize(id)) != null;
 	}
 
 	private String normalize(String id) {

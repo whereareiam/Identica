@@ -17,7 +17,7 @@ import me.whereareiam.identica.adapter.database.connection.DatabaseServerRequire
 import me.whereareiam.identica.adapter.database.connection.UnsupportedDatabaseServerException;
 import me.whereareiam.identica.database.DatabaseService;
 import me.whereareiam.identica.adapter.database.schema.AccountSchema;
-import me.whereareiam.identica.adapter.database.schema.DatabaseSchemaInstaller;
+import me.whereareiam.identica.adapter.database.installer.DatabaseSchemaInstaller;
 import me.whereareiam.identica.lifecycle.RuntimeLifecycle;
 import me.whereareiam.identica.lifecycle.StartupPhase;
 import me.whereareiam.identica.logging.Logger;

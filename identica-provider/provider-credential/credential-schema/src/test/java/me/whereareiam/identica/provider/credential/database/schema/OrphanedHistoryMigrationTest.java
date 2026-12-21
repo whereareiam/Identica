@@ -1,4 +1,4 @@
-package me.whereareiam.identica.provider.credential.database;
+package me.whereareiam.identica.provider.credential.database.schema;
 
 import me.whereareiam.strata.adapter.database.DatabaseContext;
 import org.jetbrains.annotations.NotNull;

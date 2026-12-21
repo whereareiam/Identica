@@ -8,7 +8,6 @@ import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.adapter.database.entity.account.AccountEntity;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameEntity;
 import me.whereareiam.identica.adapter.database.mapper.account.AccountMapper;
-import me.whereareiam.identica.adapter.database.mapper.username.UsernameMapper;
 import me.whereareiam.identica.adapter.database.repository.username.UsernameRepository;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.identity.Account;
@@ -41,7 +40,7 @@ public class DefaultAccountUsernameDuplicatePersistenceService implements Accoun
 		try {
 			Map<String, String> usernames = new TreeMap<>();
 			for (UsernameEntity keyless : usernameRepository.get().findWithoutUsernameKey())
-				usernames.putIfAbsent(UsernameMapper.usernameKey(keyless.getUsername()), keyless.getUsername());
+				usernames.putIfAbsent(UsernameEntity.keyOf(keyless.getUsername()), keyless.getUsername());
 
 			List<AccountUsernameDuplicate> duplicates = new ArrayList<>();
 			usernames.forEach((key, username) -> {

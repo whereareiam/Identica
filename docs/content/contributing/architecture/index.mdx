@@ -13,7 +13,7 @@ Identica models every way to log in as a provider, not as a mode of the core. A 
 | `identica-common` | shared behavior: configuration and its defaults, provider coordination, routing, configuration upgrades, replication, usernames and their conflicts, and the lifecycle of features |
 | `identica-engine` | the pipelines a player goes through: preparing a connection, the scenarios, and completion; see [Pipeline layout](./pipeline-layout/index.mdx) |
 | `identica-adapter-command` | commands, built on Cloud and Commandant |
-| `identica-adapter-database` | the database: `database-api` with the published contracts, `database-common` with the connection, the core schema and its persistence, and `database` binding them into Identica |
+| `identica-adapter-database` | the database: `database-api` with the published contracts, `database-schema` with the published core tables and their stream, `database-common` with the connection and the persistence, and `database` binding them into Identica |
 | `identica-adapter-replication` | Redis replication |
 | `identica-platform` | the proxies: `type/platform-velocity` and `type/platform-bungeecord` with their bootstraps, listeners and adapters; `common` with what every platform provides; `bundle` packaging both into one jar |
 | `identica-provider` | the official providers, Credential and Premium |

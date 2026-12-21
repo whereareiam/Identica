@@ -1,4 +1,4 @@
-package me.whereareiam.identica.provider.credential.database;
+package me.whereareiam.identica.provider.credential.database.schema;
 
 import me.whereareiam.dialectica.Dialectica;
 import me.whereareiam.dialectica.schema.Schema;

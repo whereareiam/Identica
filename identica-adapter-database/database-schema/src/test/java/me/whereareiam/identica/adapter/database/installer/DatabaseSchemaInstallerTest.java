@@ -1,4 +1,4 @@
-package me.whereareiam.identica.adapter.database.schema;
+package me.whereareiam.identica.adapter.database.installer;
 
 import me.whereareiam.dialectica.schema.ColumnDefinition;
 import me.whereareiam.dialectica.schema.Schema;

@@ -14,6 +14,7 @@ import me.whereareiam.dialectica.entity.annotation.Table;
 import me.whereareiam.dialectica.schema.type.ReferentialAction;
 import me.whereareiam.identica.adapter.database.entity.account.AccountEntity;
 
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -48,4 +49,15 @@ public class UsernameEntity {
 	@Length(64)
 	private String providerId;
 	private long changedAt;
+
+	/**
+	 * Returns the key of a username that no two accounts share: the username in lower case, as Java lowers it, because
+	 * SQLite lowers only ASCII letters.
+	 *
+	 * @param username the username
+	 * @return its key
+	 */
+	public static String keyOf(String username) {
+		return username.toLowerCase(Locale.ROOT);
+	}
 }

@@ -5,17 +5,8 @@ import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.username.AccountUsername;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
 
-import java.util.Locale;
 
 public final class UsernameMapper {
-	/**
-	 * Returns the key of a username that no two accounts share: the username in lower case, as Java lowers it, because
-	 * SQLite lowers only ASCII letters.
-	 */
-	public static String usernameKey(String username) {
-		return username.toLowerCase(Locale.ROOT);
-	}
-
 	public static AccountUsername toModel(UsernameEntity entity) {
 		return AccountUsername.builder()
 				.uniqueId(entity.getUniqueId())
@@ -33,7 +24,7 @@ public final class UsernameMapper {
 		return UsernameEntity.builder()
 				.uniqueId(account.getUniqueId())
 				.username(account.getUsername())
-				.usernameKey(usernameKey(account.getUsername()))
+				.usernameKey(UsernameEntity.keyOf(account.getUsername()))
 				.source(source.getId())
 				.providerId(providerId)
 				.changedAt(account.getCreatedAt())

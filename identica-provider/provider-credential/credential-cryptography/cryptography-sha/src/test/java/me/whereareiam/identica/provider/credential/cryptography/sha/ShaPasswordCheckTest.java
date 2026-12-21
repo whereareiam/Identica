@@ -10,10 +10,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ShaPasswordCheckTest {
 	private static final String SALT = "a1b2c3d4e5f60718";
 
-	private final ShaPasswordCheck sha256 = new ShaPasswordCheck("sha256", "SHA-256", false);
-	private final ShaPasswordCheck sha512 = new ShaPasswordCheck("sha512", "SHA-512", false);
-	private final ShaPasswordCheck doubleSha256 = new ShaPasswordCheck("double-sha256", "SHA-256", true);
-	private final ShaPasswordCheck doubleSha512 = new ShaPasswordCheck("double-sha512", "SHA-512", true);
+	private final ShaPasswordCheck sha256 = new ShaPasswordCheck("sha256", "SHA-256", false, ShaPasswordCheck.Hex.FULL);
+	private final ShaPasswordCheck sha512 = new ShaPasswordCheck("sha512", "SHA-512", false, ShaPasswordCheck.Hex.FULL);
+	private final ShaPasswordCheck doubleSha256 = new ShaPasswordCheck("double-sha256", "SHA-256", true, ShaPasswordCheck.Hex.FULL);
+	private final ShaPasswordCheck doubleSha512 = new ShaPasswordCheck("double-sha512", "SHA-512", true, ShaPasswordCheck.Hex.FULL);
+	private final ShaPasswordCheck trimmedSha512 = new ShaPasswordCheck(
+			"double-sha512-trimmed", "SHA-512", true, ShaPasswordCheck.Hex.TRIMMED
+	);
 
 	@DisplayName("Reads AuthMe's own SHA256 hashes, special characters included")
 	@Test
@@ -43,6 +46,23 @@ class ShaPasswordCheckTest {
 		assertTrue(doubleSha256.verify("Secret-123", SALT + "$05328d8c364c4f3d2c1d3d37b32b3c6f536432046b46276ff5b9c6b78038f303"));
 		assertTrue(doubleSha512.verify("Secret-123", SALT + "$599022f4dca65cb8abba6e319ec0ff38c82bf8a035e56246148939bc98fe980d"
 				+ "6e9791dc7877b2c260df8ff6b7cb61906d035e8b8d364358ebbf9003ac8c15f0"));
+	}
+
+	@DisplayName("Reads LibreLogin's SHA-512 hashes, whose hex drops leading zeros")
+	@Test
+	void readsTrimmedHex() {
+		String salt = "5f3c9a1e7b2d4c60";
+		String innerTrimmed = "d208bbad4b86bc7d74487bd77dbfae5eb714f4bc83797a9bae3c66697dff812c"
+				+ "c583adebe438bace41831eb39f880b2adf077806b5bf2dff10095b8994e99ad4";
+		String storedTrimmed = "a3b3f33a7d47dbb770783c635ed77a863afb7b2fa07294b191653b5ea5c6e80"
+				+ "cf259dcc4a6ea4c34279243745694ff09e7ac7c3d7227f0b3a4f25c40ff4700b";
+		String full = "79ab093663894026ec0ad3eb51d302e3c20ad1408ce35ee396d8ec77b1d58735"
+				+ "cbea7b84ffa0364eb48883d2ca8079060c5b7aceafc70d90fd8f29db3964e93c";
+
+		assertTrue(trimmedSha512.verify("Secret-1", salt + "$" + innerTrimmed));
+		assertTrue(trimmedSha512.verify("Secret-22", salt + "$" + storedTrimmed));
+		assertTrue(trimmedSha512.verify("Secret-123", salt + "$" + full));
+		assertFalse(doubleSha512.verify("Secret-1", salt + "$" + innerTrimmed));
 	}
 
 	@DisplayName("Reads a hash without a salt")

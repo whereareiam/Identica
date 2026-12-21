@@ -1,11 +1,14 @@
 plugins {
-    id("module-java")
+    id("module-api")
 }
 
-dependencies {
-    compileOnly(projects.featureVerificationApi)
-    compileOnly(projects.identicaApi)
+group = "me.whereareiam.identica.provider"
 
-    testImplementation(projects.featureVerificationApi)
-    testImplementation(projects.identicaApi)
+dependencies {
+    api(projects.featureVerificationApi)
+    api(projects.identicaApi)
+}
+
+toolkitPublish {
+    artifactId.set("credential-api")
 }

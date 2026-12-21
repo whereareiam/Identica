@@ -30,7 +30,7 @@ When changing behavior:
 - `identica-platform/*`
   The platform family. `type/platform-*` are the platforms themselves: Velocity and BungeeCord/Waterfall wiring, APIs, listeners, adapters, and bootstraps. `common` holds what every platform shares: `PlatformConfiguration`, which names the adapters a platform has to provide, the event-typed adapter contracts, and the decision processors behind them. `bundle` packages the platforms into one jar.
 - `identica-provider/*`
-  Provider-specific behavior, including the official credential and premium providers. Credential's tables are published like the core's: `credential-schema` holds its entities and `CredentialSchema`; `credential-database` reads and writes them.
+  Provider-specific behavior, including the official credential and premium providers. Credential's tables are published like the core's: `credential-schema` holds its entities and `CredentialSchema`; `credential-database` reads and writes them. `credential-api` and `premium-api` are published too, with the providers' ids and the values their rows hold.
 - `identica-feature/*`
   Compiled features: verification, recognition, sentinel, restriction, and restriction-join. Feature API, implementation, persistence, commands, and pipeline contributions stay in their owning feature modules; join restriction is nested under `feature-restriction/restriction-join`.
 - `identica-integration/*`

@@ -9,6 +9,7 @@ import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.database.schema.DatabaseSchema;
 import me.whereareiam.identica.provider.credential.database.entity.CredentialAccountEntity;
 import me.whereareiam.identica.provider.credential.database.entity.CredentialAccountHistoryEntity;
+import me.whereareiam.identica.provider.credential.database.schema.CredentialSchema;
 import org.jdbi.v3.core.Jdbi;
 
 public class DatabaseModule extends AbstractModule {

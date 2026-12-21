@@ -8,6 +8,7 @@ import me.whereareiam.identica.adapter.database.testing.SimultaneousCalls;
 import me.whereareiam.identica.adapter.database.testing.schema.TestDatabase;
 import me.whereareiam.identica.provider.credential.database.entity.CredentialAccountEntity;
 import me.whereareiam.identica.provider.credential.database.entity.CredentialAccountHistoryEntity;
+import me.whereareiam.identica.provider.credential.database.schema.CredentialSchema;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
 import me.whereareiam.identica.provider.credential.model.CredentialAccountHistory;
 import me.whereareiam.identica.provider.credential.type.PasswordChangeReason;

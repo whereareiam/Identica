@@ -31,6 +31,8 @@ dependencies {
 
 Identica loads Dialectica and Strata under their own package names and shares them with its addons, so the addon's plain jar uses them as they are: it neither bundles nor relocates them. The addon needs no Jdbi of its own; Identica keeps its Jdbi inside the plugin.
 
+Identica's own tables are published the same way: `me.whereareiam.identica:database-schema` holds the core tables, `AccountSchema` and `DatabaseSchemaInstaller`, which runs a schema's stream on a Jdbi, and `me.whereareiam.identica:credential-schema` the Credential provider's and `CredentialSchema`. A program that builds or reads Identica's database outside Identica, such as a converter from another plugin, runs their streams with Strata instead of copying them.
+
 ## Declaring the tables
 
 Each table is an entity class with Dialectica annotations. A table that belongs to an account references Identica's account table by name, through `AccountTable`, so that its rows go when the account goes:

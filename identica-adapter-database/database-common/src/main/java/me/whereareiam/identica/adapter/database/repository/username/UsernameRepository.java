@@ -2,7 +2,6 @@ package me.whereareiam.identica.adapter.database.repository.username;
 
 import me.whereareiam.dialectica.adapter.jdbi.entity.RegisterDialecticaMapper;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameEntity;
-import me.whereareiam.identica.adapter.database.mapper.username.UsernameMapper;
 import org.jdbi.v3.sqlobject.customizer.Bind;
 import org.jdbi.v3.sqlobject.statement.SqlQuery;
 
@@ -27,10 +26,10 @@ public interface UsernameRepository {
 	 * those that share it without one.
 	 */
 	default List<UsernameEntity> findByUsername(String username) {
-		String usernameKey = UsernameMapper.usernameKey(username);
+		String usernameKey = UsernameEntity.keyOf(username);
 
 		return findByUsernameKeyOrWithoutKey(usernameKey).stream()
-				.filter(row -> row.getUsernameKey() != null || UsernameMapper.usernameKey(row.getUsername()).equals(usernameKey))
+				.filter(row -> row.getUsernameKey() != null || UsernameEntity.keyOf(row.getUsername()).equals(usernameKey))
 				.toList();
 	}
 

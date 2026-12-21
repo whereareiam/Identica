@@ -48,6 +48,9 @@ project(":identica-adapter-database").projectDir = file("identica-adapter-databa
 include(":identica-adapter-database-api")
 project(":identica-adapter-database-api").projectDir = file("identica-adapter-database/database-api")
 
+include(":identica-adapter-database-schema")
+project(":identica-adapter-database-schema").projectDir = file("identica-adapter-database/database-schema")
+
 include(":identica-adapter-database-common")
 project(":identica-adapter-database-common").projectDir = file("identica-adapter-database/database-common")
 
@@ -182,6 +185,9 @@ project(":provider-credential-cryptography-bcrypt").projectDir =
 include(":provider-credential-cryptography-sha")
 project(":provider-credential-cryptography-sha").projectDir =
     file("identica-provider/provider-credential/credential-cryptography/cryptography-sha")
+
+include(":provider-credential-schema")
+project(":provider-credential-schema").projectDir = file("identica-provider/provider-credential/credential-schema")
 
 include(":provider-credential-database")
 project(":provider-credential-database").projectDir = file("identica-provider/provider-credential/credential-database")

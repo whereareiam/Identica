@@ -1,4 +1,4 @@
-package me.whereareiam.identica.adapter.database.schema;
+package me.whereareiam.identica.adapter.database.installer;
 
 import me.whereareiam.identica.database.schema.DatabaseSchema;
 import me.whereareiam.identica.database.schema.SchemaInstaller;

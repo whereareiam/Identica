@@ -5,6 +5,8 @@ plugins {
 }
 
 dependencies {
+    api(projects.providerCredentialSchema)
+
     compileOnly(projects.providerCredentialApi)
     compileOnly(projects.identicaAdapterDatabaseApi)
     compileOnly(libs.strata.adapter.database.dialectica)

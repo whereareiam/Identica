@@ -1,4 +1,4 @@
-package me.whereareiam.identica.provider.credential.database;
+package me.whereareiam.identica.provider.credential.database.schema;
 
 import me.whereareiam.identica.adapter.database.testing.schema.DatabaseSchemaContract;
 import me.whereareiam.identica.adapter.database.testing.schema.EarlierInstallation;

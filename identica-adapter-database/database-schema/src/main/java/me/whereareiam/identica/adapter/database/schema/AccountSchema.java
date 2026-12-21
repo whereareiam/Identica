@@ -16,7 +16,6 @@ import me.whereareiam.identica.adapter.database.entity.account.AccountReservatio
 import me.whereareiam.identica.adapter.database.entity.address.AccountAddressEntity;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameEntity;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameHistoryEntity;
-import me.whereareiam.identica.adapter.database.mapper.username.UsernameMapper;
 import me.whereareiam.identica.database.schema.AccountTable;
 import me.whereareiam.identica.database.schema.DatabaseSchema;
 import me.whereareiam.identica.logging.Logger;
@@ -265,7 +264,7 @@ public final class AccountSchema implements DatabaseSchema {
 						(Long) dialect.read(rows, 3, ColumnType.bigint()),
 						(Long) dialect.read(rows, 4, ColumnType.bigint())
 				);
-				usernames.computeIfAbsent(UsernameMapper.usernameKey(account.username()), key -> new ArrayList<>()).add(account);
+				usernames.computeIfAbsent(UsernameEntity.keyOf(account.username()), key -> new ArrayList<>()).add(account);
 			}
 		}
 		usernames.values().forEach(accounts -> accounts.sort(OLDEST_FIRST));

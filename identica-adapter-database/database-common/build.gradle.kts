@@ -7,6 +7,8 @@ plugins {
 }
 
 dependencies {
+    api(projects.identicaAdapterDatabaseSchema)
+
     compileOnly(projects.identicaAdapterDatabaseApi)
 
     attache(libs.dialectica.bundle)

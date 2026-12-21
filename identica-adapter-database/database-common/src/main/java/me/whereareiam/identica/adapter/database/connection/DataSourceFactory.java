@@ -20,6 +20,8 @@ import java.sql.SQLException;
  * Factory for creating HikariCP DataSource instances.
  */
 public final class DataSourceFactory {
+	private static final String SQLITE_BUSY_TIMEOUT_MILLIS = "3000";
+
 	/**
 	 * Creates a HikariCP DataSource with the given configuration.
 	 *
@@ -43,9 +45,7 @@ public final class DataSourceFactory {
 				hikariConfigObj.setUsername(external.getUsername());
 				hikariConfigObj.setPassword(external.getPassword());
 			}
-			// SQLite checks foreign keys, and cascades deletes along them, only on connections that turn them on.
-			if (persistence.getType() == DatabaseType.SQLITE)
-				hikariConfigObj.setConnectionInitSql("PRAGMA foreign_keys = ON");
+			if (persistence.getType() == DatabaseType.SQLITE) configureSqlite(hikariConfigObj);
 
 			// Apply HikariCP pool settings from config
 			hikariConfigObj.setPoolName(hikariConfig.getPoolName());
@@ -63,6 +63,20 @@ public final class DataSourceFactory {
 			handleInitializationError(e, persistence);
 			throw new RuntimeException("Failed to initialize HikariCP", e);
 		}
+	}
+
+	/**
+	 * SQLite checks foreign keys, and cascades deletes along them, only on connections that turn them on.
+	 * <p>
+	 * Its transactions take the write lock when they begin. By default they take it at their first write, and of two
+	 * transactions that have both read by then, SQLite refuses one at once with {@code SQLITE_BUSY}, because neither
+	 * could go on while the other holds its read lock. A transaction that begins with the write lock holds nothing
+	 * while it waits for its turn, so it waits up to the busy timeout.
+	 */
+	private static void configureSqlite(HikariConfig config) {
+		config.setConnectionInitSql("PRAGMA foreign_keys = ON");
+		config.addDataSourceProperty("transaction_mode", "IMMEDIATE");
+		config.addDataSourceProperty("busy_timeout", SQLITE_BUSY_TIMEOUT_MILLIS);
 	}
 
 	private static void handleInitializationError(Exception e, Persistence persistence) {

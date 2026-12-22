@@ -135,7 +135,7 @@ class SharedAuthenticatorCodeTest {
 		alice.command("2fa enroll confirm " + app.code())
 				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
 				.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().enabled(Authenticator.NAME))
+				.sees(m -> m.verification().enrollment().enabled(Authenticator.NAME))
 				.leave();
 		return new Enrolled(alice, app);
 	}

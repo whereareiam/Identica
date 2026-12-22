@@ -40,9 +40,9 @@ class MissingRoutingTargetJoinTest {
 	static final class RegistrationMessage implements Consumer<ProxyConfiguration> {
 		@Override
 		public void accept(ProxyConfiguration proxy) {
-			proxy.text("scenarios.missing-server", "{scenario, select, "
+			proxy.text("login/progress", "missing-server", "{scenario, select, "
 					+ "REGISTRATION {<white>Registration happens on a server that is not there.</white>} "
-					+ "other {{@connection.missing-server}}}");
+					+ "other {{@login.connection.missing-server}}}");
 		}
 	}
 }

@@ -56,15 +56,15 @@ public interface UsernameCommandMessages {
 	})
 	Message unseenHolder(Value uniqueId, String username, String providers);
 
-	@Default("{@messages.prefix}<white>No two accounts share a username.</white>")
+	@Default("{@general.prefix}<white>No two accounts share a username.</white>")
 	Message noDuplicates();
 
-	@Default("{@messages.prefix}<white><gray>{username}</gray> is not a username: use 3 to 16 letters, digits or underscores.</white>")
+	@Default("{@general.prefix}<white><gray>{username}</gray> is not a username: use 3 to 16 letters, digits or underscores.</white>")
 	Message invalid(String username);
 
-	@Default("{@messages.prefix}<white>Account <gray>{holder}</gray> holds the username <gray>{username}</gray> already.</white>")
+	@Default("{@general.prefix}<white>Account <gray>{holder}</gray> holds the username <gray>{username}</gray> already.</white>")
 	Message taken(String holder, String username);
 
-	@Default("{@messages.prefix}<white>Renamed <gray>{previous}</gray> to <green>{username}</green> [<gray>{uniqueId}</gray>]. Identica keeps this name until it is renamed by hand again.</white>")
+	@Default("{@general.prefix}<white>Renamed <gray>{previous}</gray> to <green>{username}</green> [<gray>{uniqueId}</gray>]. Identica keeps this name until it is renamed by hand again.</white>")
 	Message renamed(String previous, String username, String uniqueId);
 }

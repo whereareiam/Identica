@@ -8,7 +8,7 @@ import me.whereareiam.semantica.declaration.Messages;
 /**
  * The choice of how a scenario gets done, such as registering with a password or a Minecraft account.
  */
-@Messages("provider-choice")
+@Messages("login.provider-choice")
 public interface ProviderChoiceMessages {
 	/**
 	 * Asks the player to pick an option.
@@ -51,24 +51,24 @@ public interface ProviderChoiceMessages {
 	 * No option is left to choose from.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>No providers available for this account.</white>",
 			"<white>Please contact a server administrator.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message empty();
 
 	/**
 	 * The player picked an option while nothing waited for a choice.
 	 */
-	@Default("{@messages.prefix}<white>No pending enrollment available.</white>")
+	@Default("{@general.prefix}<white>No pending enrollment available.</white>")
 	Message noPending();
 
 	/**
 	 * The pick finished the scenario.
 	 */
-	@Default("{@messages.prefix}<white>Enrollment completed.</white>")
+	@Default("{@general.prefix}<white>Enrollment completed.</white>")
 	Message completed();
 }

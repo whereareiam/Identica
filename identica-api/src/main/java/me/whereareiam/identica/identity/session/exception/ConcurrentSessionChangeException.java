@@ -9,7 +9,7 @@ import java.util.UUID;
  * Fails a login whose session could not be opened because another login of the same account, typically on another
  * proxy, changed the account's sessions between the moment this login read them and the moment it wrote its own.
  * Nothing of the failed login is kept. A pipeline that meets it disconnects the connection with
- * {@code sessions.concurrent-change}, so the player logs in again on what the other login left.
+ * {@code login.session.concurrent-change}, so the player logs in again on what the other login left.
  *
  * <pre>{@code
  * sessionService.open(session).exceptionally(error -> {

@@ -27,42 +27,42 @@ public interface MigrationCommandMessages {
 	@Default("  <dark_gray>▪</dark_gray> <white>{providerId}</white>")
 	Message unloadedLink(String providerId);
 
-	@Default("{@messages.prefix}<white>No provider links found for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white>No provider links found for <gray>{target}</gray>.</white>")
 	Message noLinks(String target);
 
-	@Default("{@messages.prefix}<white><gold>{provider}</gold> is not linked for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white><gold>{provider}</gold> is not linked for <gray>{target}</gray>.</white>")
 	Message notLinked(String provider, String target);
 
-	@Default("{@messages.prefix}<white>Migration already pending for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white>Migration already pending for <gray>{target}</gray>.</white>")
 	Message pendingExists(String target);
 
-	@Default("{@messages.prefix}<white>Migration started for <gray>{target}</gray> to <gold>{provider}</gold>.</white>")
+	@Default("{@general.prefix}<white>Migration started for <gray>{target}</gray> to <gold>{provider}</gold>.</white>")
 	Message started(String target, String provider);
 
-	@Default("{@messages.prefix}<white><gold>{provider}</gold> does not support migration.</white>")
+	@Default("{@general.prefix}<white><gold>{provider}</gold> does not support migration.</white>")
 	Message providerUnsupported(String provider);
 
-	@Default("{@messages.prefix}<white><gold>{provider}</gold> is currently unavailable for migration.</white>")
+	@Default("{@general.prefix}<white><gold>{provider}</gold> is currently unavailable for migration.</white>")
 	Message providerUnavailable(String provider);
 
-	@Default("{@messages.prefix}<white>Migration cancelled for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white>Migration cancelled for <gray>{target}</gray>.</white>")
 	Message cancelled(String target);
 
-	@Default("{@messages.prefix}<white>No pending migration for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white>No pending migration for <gray>{target}</gray>.</white>")
 	Message noPending(String target);
 
-	@Default("{@messages.prefix}<white>Primary provider set to <gold>{provider}</gold> for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white>Primary provider set to <gold>{provider}</gold> for <gray>{target}</gray>.</white>")
 	Message primarySet(String provider, String target);
 
-	@Default("{@messages.prefix}<white><gold>{provider}</gold> is already primary for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white><gold>{provider}</gold> is already primary for <gray>{target}</gray>.</white>")
 	Message alreadyPrimary(String provider, String target);
 
-	@Default("{@messages.prefix}<white>Dropped <gold>{provider}</gold> for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white>Dropped <gold>{provider}</gold> for <gray>{target}</gray>.</white>")
 	Message dropped(String provider, String target);
 
-	@Default("{@messages.prefix}<white>Cannot drop primary provider. Change primary first.</white>")
+	@Default("{@general.prefix}<white>Cannot drop primary provider. Change primary first.</white>")
 	Message primaryDropDenied();
 
-	@Default("{@messages.prefix}<white>Cannot drop the only provider link.</white>")
+	@Default("{@general.prefix}<white>Cannot drop the only provider link.</white>")
 	Message lastDropDenied();
 }

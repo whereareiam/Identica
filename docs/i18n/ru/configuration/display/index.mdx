@@ -1,20 +1,20 @@
 ---
 title: display.yml
 description: Как показать текст заголовком, в строке действий, боссбаром или со звуком — вместе с чатом или вместо него.
-sourceHash: e71e27a7186b4d1c556d694ae8ecf132b7ea7e10
+sourceHash: 6fb2fffc692825e176fff20890a80bdc818e030f
 ---
 
 Каждый текст Identica показывает в чате. `display.yml` перечисляет по ключам тексты, которые показываются не только там. Сами тексты находятся в [`languages/`](../languages/index.mdx).
 
 ```yaml
-sessions.required:
+login.session.required:
   chat: false
   actionbar: true
 
-username.taken:
+account.username.taken:
   title:
     title: "<red>Taken"
-    subtitle: "{@username.taken}"
+    subtitle: "{@account.username.taken}"
     times: { in: 10, stay: 60, out: 10 }
   sound: { name: block.note_block.pling, volume: 1, pitch: 1.2 }
 ```

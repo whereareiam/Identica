@@ -5,10 +5,10 @@ import me.whereareiam.semantica.declaration.Default;
 import me.whereareiam.semantica.declaration.Messages;
 
 /**
- * What Identica's other texts build on: they pull these in as {@code {@messages.prefix}}, so a change here shows in
+ * What Identica's other texts build on: they pull these in as {@code {@general.prefix}}, so a change here shows in
  * all of them.
  */
-@Messages("messages")
+@Messages("general")
 public interface IdenticaMessages {
 	/**
 	 * Stands in front of a line in the chat.
@@ -27,4 +27,32 @@ public interface IdenticaMessages {
 	 */
 	@Default("<dark_gray>discord.arcadeya.com")
 	Message footer();
+
+	/**
+	 * No account has the username or UUID an administrator named.
+	 */
+	@Default("{@general.prefix}<white>No account found for <gray>{target}</gray>.</white>")
+	Message accountNotFound(String target);
+
+	/**
+	 * Returns the buttons other texts show.
+	 */
+	Button button();
+
+	/**
+	 * The buttons other texts show.
+	 */
+	interface Button {
+		/**
+		 * Goes on with what was asked.
+		 */
+		@Default("<green>[CONFIRM]</green>")
+		Message confirm();
+
+		/**
+		 * Gives up what was asked.
+		 */
+		@Default("<red>[CANCEL]</red>")
+		Message cancel();
+	}
 }

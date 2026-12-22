@@ -3,7 +3,7 @@ title: identity/username/
 description: Every setting of identity/username/conflicts.yml.
 ---
 
-`identity/username/conflicts.yml` holds the rules that settle two accounts wanting one username, and [`languages/en/username.yml`](../../languages/index.mdx) what players see when it happens. [Usernames and conflicts](../../../admins/guides/accounts/usernames/index.mdx) explains when a conflict comes up and what the default rules do.
+`identity/username/conflicts.yml` holds the rules that settle two accounts wanting one username, and [`languages/en/account/username.yml`](../../languages/index.mdx) what players see when it happens. [Usernames and conflicts](../../../admins/guides/accounts/usernames/index.mdx) explains when a conflict comes up and what the default rules do.
 
 ## conflicts.yml
 
@@ -131,7 +131,7 @@ Leave it out for both. See [When a conflict comes up](../../../admins/guides/acc
 
 | Outcome | Effect |
 | --- | --- |
-| `refuse` | The joining player is refused with `username.taken`; the holder keeps the name. |
+| `refuse` | The joining player is refused with `account.username.taken`; the holder keeps the name. |
 | `rename-arriving` | The holder keeps the name; the joining player's account gets a renamed one. |
 | `rename-holder` | The joining player's account gets the name; the holder gets a renamed one. |
 
@@ -220,7 +220,7 @@ Identica uses the `rename-holder` settings in two cases no rule decides:
 
 ## Texts
 
-`languages/en/username.yml` holds the texts; see [Usernames and conflicts](../../../admins/guides/accounts/usernames/index.mdx#messages) for when each is shown.
+`languages/en/account/username.yml` holds the texts; see [Usernames and conflicts](../../../admins/guides/accounts/usernames/index.mdx#messages) for when each is shown.
 
 ```yaml
 taken: "<red>{username} is taken, please join with another name.</red>"

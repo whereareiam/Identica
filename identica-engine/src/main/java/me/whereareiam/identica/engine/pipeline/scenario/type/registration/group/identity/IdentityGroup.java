@@ -53,6 +53,6 @@ public class IdentityGroup implements PipelineGroup<IdentityState> {
 	}
 
 	private @NotNull Message identityGroupMissingResultMessage() {
-		return messages.identityMissing(PipelineType.REGISTRATION);
+		return messages.pipeline().identityMissing(PipelineType.REGISTRATION);
 	}
 }

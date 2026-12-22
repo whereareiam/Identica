@@ -76,7 +76,7 @@ public class ValidateProviderPhase implements PipelinePhase<IdentityState> {
 	}
 
 	private @NotNull Message providerValidationMissingMessage() {
-		return messages.providerValidationMissing(PipelineType.REGISTRATION);
+		return messages.provider().validationMissing(PipelineType.REGISTRATION);
 	}
 
 

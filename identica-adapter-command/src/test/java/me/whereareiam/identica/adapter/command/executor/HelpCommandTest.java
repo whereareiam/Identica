@@ -48,14 +48,13 @@ class HelpCommandTest {
 	@BeforeEach
 	@SuppressWarnings("unchecked")
 	void wordTheHelp(@TempDir Path folder) throws IOException {
-		Path texts = folder.resolve("languages/en/commandant.yml");
+		Path texts = folder.resolve("languages/en/command/help.yml");
 		Files.createDirectories(texts.getParent());
 		Files.writeString(texts, """
-				help:
-				  title: '<green>{host}</green> help'
-				  command: '/{command}{arguments} - {description}'
-				  argument: '[{name}]'
-				  empty: No commands
+				title: '<green>{host}</green> help'
+				command: '/{command}{arguments} - {description}'
+				argument: '[{name}]'
+				empty: No commands
 				pagination:
 				  line: '{previous}Page {current}/{max}{next}'
 				  previous: '« '

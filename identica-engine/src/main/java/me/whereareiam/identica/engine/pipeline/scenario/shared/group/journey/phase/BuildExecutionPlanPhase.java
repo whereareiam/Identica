@@ -77,7 +77,7 @@ public class BuildExecutionPlanPhase implements PipelinePhase<JourneyState> {
 	}
 
 	private @NotNull Message journeyMissingContextMessage(@NotNull PipelineState pipelineState) {
-		return messages.journeyContextMissing(scenarioOf(pipelineState));
+		return messages.journey().contextMissing(scenarioOf(pipelineState));
 	}
 
 	private static @NotNull PipelineType scenarioOf(@NotNull PipelineState pipelineState) {

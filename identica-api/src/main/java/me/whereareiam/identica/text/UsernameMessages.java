@@ -7,18 +7,18 @@ import me.whereareiam.semantica.declaration.Messages;
 /**
  * Why a player cannot join under a username.
  */
-@Messages("username")
+@Messages("account.username")
 public interface UsernameMessages {
 	/**
 	 * Another connection is logging in under the username.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>This name is being logged in from another location.</white>",
 			"<white>Try again shortly.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message held();
 
@@ -26,12 +26,12 @@ public interface UsernameMessages {
 	 * Another account keeps the username.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>The username <green>{username}</green> is already taken.</white>",
 			"<white>Please join with another username.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message taken(String username);
 
@@ -39,12 +39,12 @@ public interface UsernameMessages {
 	 * The player held a username whose owner joined, and gets another one.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>The owner of the username <green>{username}</green> has joined.</white>",
 			"<white>Join again to play as <green>{renamed}</green>.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message holderReplaced(String username, String renamed);
 
@@ -52,12 +52,12 @@ public interface UsernameMessages {
 	 * The username could not be looked up.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>Unable to prepare your username.</white>",
 			"<white>Please contact a server administrator.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message prepareFailed();
 
@@ -65,12 +65,12 @@ public interface UsernameMessages {
 	 * The provider's username could not be taken over.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>Unable to synchronize username.</white>",
 			"<white>Please contact a server administrator.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message synchronizationFailed();
 
@@ -78,12 +78,12 @@ public interface UsernameMessages {
 	 * The username could not be saved.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>Unable to persist username changes.</white>",
 			"<white>Please contact a server administrator.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message persistenceFailed();
 }

@@ -65,9 +65,9 @@ class SilentDisconnectTest {
 	private static final class NoDisconnectMessages implements Consumer<ProxyConfiguration> {
 		@Override
 		public void accept(ProxyConfiguration proxy) {
-			proxy.text("sessions.ended", "");
-			proxy.text("accounts.cleared", "");
-			proxy.text("accounts.deleted", "");
+			proxy.text("login/session", "ended", "");
+			proxy.text("account/account", "cleared", "");
+			proxy.text("account/account", "deleted", "");
 		}
 	}
 }

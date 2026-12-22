@@ -68,7 +68,7 @@ class DefaultPromptServiceTest {
 		prompts.open(identity, PASSWORD, List.of(messages.required()));
 		prompts.open(identity, CODE, List.of(messages.playerOnly()));
 
-		assertEquals(List.of("show sessions.required", "show sessions.player-only", "close sessions.required"), events);
+		assertEquals(List.of("show login.session.required", "show login.session.player-only", "close login.session.required"), events);
 		assertEquals(Optional.of(CODE), prompts.find(connection));
 	}
 
@@ -82,7 +82,7 @@ class DefaultPromptServiceTest {
 
 		prompts.end(connection, PASSWORD);
 		assertEquals(Optional.empty(), prompts.find(connection));
-		assertEquals(List.of("show sessions.required", "close sessions.required"), events);
+		assertEquals(List.of("show login.session.required", "close login.session.required"), events);
 	}
 
 	@DisplayName("Ends the open prompt when its journey resolves")
@@ -95,7 +95,7 @@ class DefaultPromptServiceTest {
 		prompts.onScenarioResolved(resolved);
 
 		assertTrue(prompts.find(connection).isEmpty());
-		assertTrue(events.contains("close sessions.required"));
+		assertTrue(events.contains("close login.session.required"));
 	}
 
 	@DisplayName("Ends the open prompt when the player leaves")
@@ -106,7 +106,7 @@ class DefaultPromptServiceTest {
 		prompts.onIdentityDetached(new IdentityDetachedEvent(connection));
 
 		assertTrue(prompts.find(connection).isEmpty());
-		assertTrue(events.contains("close sessions.required"));
+		assertTrue(events.contains("close login.session.required"));
 	}
 
 	@DisplayName("Builds the command line that answers a prompt from the command as a player types it")

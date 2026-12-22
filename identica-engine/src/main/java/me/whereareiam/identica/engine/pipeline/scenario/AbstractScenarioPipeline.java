@@ -159,7 +159,7 @@ public abstract class AbstractScenarioPipeline {
 	}
 
 	protected @NotNull Message noCompletionMessage() {
-		return scenarioMessages.noCompletion(pipelineType);
+		return scenarioMessages.pipeline().incomplete(pipelineType);
 	}
 
 	protected @Nullable ScenarioContext resolveScenarioContext(@NotNull PipelineResult result) {
@@ -295,7 +295,7 @@ public abstract class AbstractScenarioPipeline {
 	 * Ends a run whose state another writer changed while it ran, typically the same player starting or continuing
 	 * on another proxy. The run cannot apply its work to that state, because its steps already acted on what it
 	 * read, so instead of saving over the newer state it disconnects the player with
-	 * {@code sessions.concurrent-change}; the next join continues from what the other writer saved.
+	 * {@code login.session.concurrent-change}; the next join continues from what the other writer saved.
 	 */
 	private @NotNull PipelineResult staleRunResult(@NotNull PipelineState pipelineState) {
 		ScenarioContext context = resolveScenarioContext(pipelineState);

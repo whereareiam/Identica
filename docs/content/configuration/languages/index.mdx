@@ -7,23 +7,27 @@ description: Where Identica's texts are, how they are written and translated, an
 
 ## Files
 
-Each file covers one topic, and its name is the first part of its texts' keys: `concurrent-login` in `languages/en/sessions.yml` is the text `sessions.concurrent-login`.
+The files are grouped by subject. The path of a file is the first part of its texts' keys, and nested texts add to it: `concurrent-login` in `languages/en/login/session.yml` is the text `login.session.concurrent-login`.
 
 | File | Texts |
 | --- | --- |
-| `messages.yml` | the [prefix, header and footer](#prefix-header-and-footer) other texts use |
-| `connection.yml` | why a connection is refused before a login starts, and a [missing server](#a-missing-server) |
-| `scenarios.yml` | why a login, a registration or a migration cannot go on |
-| `sessions.yml` | sessions that end or are refused, see [Sessions](../../admins/guides/logins/sessions/index.mdx#messages) |
-| `username.yml` | usernames that are taken or changed, see [Usernames and conflicts](../../admins/guides/accounts/usernames/index.mdx#messages) |
-| `accounts.yml` | an account that exists already, was cleared or was deleted |
-| `migration.yml` | a migration that was cancelled or is locked |
-| `provider-choice.yml` | the [choice among providers](../../admins/guides/logins/provider-choice/index.mdx) |
-| `commands.yml` | answers of the `/identica` commands |
-| `commandant.yml` | the help, the page line, and why a command cannot be used |
-| `sentinel.yml`, `verification.yml`, `join-restriction.yml` | texts of the features |
+| `general.yml` | the [prefix, header and footer](#prefix-header-and-footer), and the buttons and answers other texts use |
+| `login/connection.yml` | why a connection is refused before a login starts, and a [missing server](#a-missing-server) |
+| `login/progress.yml` | why a login, a registration or a migration cannot go on |
+| `login/session.yml` | sessions that end or are refused, see [Sessions](../../admins/guides/logins/sessions/index.mdx#messages) |
+| `login/provider-choice.yml` | the [choice among providers](../../admins/guides/logins/provider-choice/index.mdx) |
+| `login/completion.yml` | the titles after a login that read the same for every provider |
+| `account/account.yml` | an account that exists already, was cleared or was deleted |
+| `account/username.yml` | usernames that are taken or changed, see [Usernames and conflicts](../../admins/guides/accounts/usernames/index.mdx#messages) |
+| `account/migration.yml` | a migration that was cancelled or is locked |
+| `command/admin.yml` | answers of the `/identica` commands |
+| `command/help.yml` | the [help and the page line](#help-and-page-line) |
+| `command/error.yml` | why a command cannot be used |
+| `feature/verification.yml`, `feature/sentinel.yml`, `feature/join-restriction.yml` | texts of the features |
 
 A provider keeps its texts in its own folder, such as `providers/Credential/languages/en/credential.yml`.
+
+A text that is used in several places is written once, and the others refer to it, such as `confirm: "{@general.button.confirm}"`. Change the one it refers to and all of them change; replace the reference to change a single place.
 
 ## Formatting
 
@@ -35,7 +39,7 @@ prefix: "<green>Identica</green> <dark_gray>| "
 
 Values are written in curly braces, such as `{username}` or `{provider}`. Which values a text has depends on the text; the default uses them. A text can also:
 
-- use another text with `{@key}`, such as `{@messages.prefix}`;
+- use another text with `{@key}`, such as `{@general.prefix}`;
 - change with a number: `{seconds, plural, one {# second} other {# seconds}}`;
 - change with a value: `{scenario, select, REGISTRATION {Registration} other {Authentication}}`;
 - write a date its own way: `{enabledAt, date, dd.MM.yyyy HH:mm:ss}`, as a [Java date pattern](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html#patterns).
@@ -46,11 +50,11 @@ Put a text with braces in quotes. A text of several lines is one string with lin
 
 ```yaml
 concurrent-login-refused: |-
-  {@messages.header}
+  {@general.header}
 
   <white>This account is already logged in.</white>
 
-  {@messages.footer}
+  {@general.footer}
 ```
 
 The console names a text it cannot read, or one that uses a value the text does not have.
@@ -71,13 +75,13 @@ A text you delete from a file is shown with its default again.
 
 ## Prefix, header and footer
 
-`messages.yml` holds the parts most texts share. Change them to rebrand Identica without editing each text.
+`general.yml` holds the parts most texts share. Change them to rebrand Identica without editing each text.
 
 <Setting
   name="prefix"
   takes="a string"
   default='`"<green>Identica</green> <dark_gray>| "`'
-  affects="the start of most chat texts, as `{@messages.prefix}`"
+  affects="the start of most chat texts, as `{@general.prefix}`"
 >
 
 </Setting>
@@ -85,7 +89,7 @@ A text you delete from a file is shown with its default again.
 <Setting
   name="header, footer"
   takes="a string"
-  affects="the first and last line of the reasons a player is disconnected or refused with, as `{@messages.header}` and `{@messages.footer}`"
+  affects="the first and last line of the reasons a player is disconnected or refused with, as `{@general.header}` and `{@general.footer}`"
 >
 
 </Setting>
@@ -95,7 +99,7 @@ A text you delete from a file is shown with its default again.
 Identica disconnects a player when the server it routes them to does not exist on the proxy.
 
 <Setting
-  name="connection.missing-server"
+  name="login.connection.missing-server"
   takes="a string"
   default="a notice reading `No target server available for routing` and `Please contact a server administrator.`"
   affects="the reason shown when the route belongs to no scenario, and in every scenario that has no text of its own"
@@ -104,20 +108,20 @@ Identica disconnects a player when the server it routes them to does not exist o
 </Setting>
 
 <Setting
-  name="scenarios.missing-server"
+  name="login.progress.missing-server"
   takes="a string"
-  default='`"{@connection.missing-server}"`'
+  default='`"{@login.connection.missing-server}"`'
   affects="the reason shown to a player who is logging in, registering or migrating"
 >
 
 `{scenario}` is `AUTHENTICATION`, `REGISTRATION` or `MIGRATION`. To word one of them differently:
 
 ```yaml
-missing-server: "{scenario, select, REGISTRATION {Registration is closed right now.} other {{@connection.missing-server}}}"
+missing-server: "{scenario, select, REGISTRATION {Registration is closed right now.} other {{@login.connection.missing-server}}}"
 ```
 
 </Setting>
 
 ## Help and page line
 
-`commandant.yml` holds the help's `help.title`, with `{host}` for `Identica`, `help.command` for each command, `help.argument` and `help.optional-argument` for its arguments, and `help.empty`. `pagination.line` is the line under a list of several pages, `pagination.previous` and `pagination.next` are its arrows. How many commands a page lists and when the line is shown is set in [`commands.yml`](../commands/index.mdx#behavior).
+`command/help.yml` holds the help's `title`, with `{host}` for `Identica`, `command` for each command, `argument` and `optional-argument` for its arguments, and `empty`. `pagination.line` is the line under a list of several pages, `pagination.previous` and `pagination.next` are its arrows. How many commands a page lists and when the line is shown is set in [`commands.yml`](../commands/index.mdx#behavior).

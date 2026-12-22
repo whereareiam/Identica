@@ -93,7 +93,7 @@ public class ApplyProviderLinkPhase implements PipelinePhase<IdentityState> {
 	}
 
 	private @NotNull Message providerLinkMissingMessage() {
-		return messages.providerLinkMissing(PipelineType.MIGRATION);
+		return messages.provider().linkMissing(PipelineType.MIGRATION);
 	}
 
 }

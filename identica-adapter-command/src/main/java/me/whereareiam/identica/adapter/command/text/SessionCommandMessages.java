@@ -35,7 +35,7 @@ public interface SessionCommandMessages {
 	})
 	Message entry(Value uniqueId, Value provider, Value username, Value server);
 
-	@Default("{@messages.prefix}<white>No active sessions.</white>")
+	@Default("{@general.prefix}<white>No active sessions.</white>")
 	Message empty();
 
 	@Default({
@@ -75,9 +75,9 @@ public interface SessionCommandMessages {
 			Value effective
 	);
 
-	@Default("{@messages.prefix}<white>No active session found for <gray>{target}</gray>.</white>")
+	@Default("{@general.prefix}<white>No active session found for <gray>{target}</gray>.</white>")
 	Message notFound(String target);
 
-	@Default("{@messages.prefix}<white>Ended session for <gray>{username}</gray> [<gray>{uniqueId}</gray>].</white>")
+	@Default("{@general.prefix}<white>Ended session for <gray>{username}</gray> [<gray>{uniqueId}</gray>].</white>")
 	Message ended(Value username, String uniqueId);
 }

@@ -50,7 +50,7 @@ public class BuildSessionPhase extends AbstractBuildSessionPhase<RegistrationCon
 
 	@Override
 	protected @NotNull Message sessionBuildMissingMessage(@NotNull ScenarioMessages messages) {
-		return messages.sessionBuildMissing(PipelineType.REGISTRATION);
+		return messages.session().buildMissing(PipelineType.REGISTRATION);
 	}
 
 }

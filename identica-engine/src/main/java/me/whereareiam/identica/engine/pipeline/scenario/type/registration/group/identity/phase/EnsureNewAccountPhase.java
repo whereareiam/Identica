@@ -110,7 +110,7 @@ public class EnsureNewAccountPhase implements PipelinePhase<IdentityState> {
 	}
 
 	private @NotNull Message ensureNewAccountMissingMessage() {
-		return scenarioMessages.newAccountMissing(PipelineType.REGISTRATION);
+		return scenarioMessages.account().statusMissing(PipelineType.REGISTRATION);
 	}
 
 	private @NotNull Message accountAlreadyExistsMessage() {

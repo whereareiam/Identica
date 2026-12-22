@@ -104,7 +104,7 @@ class VerificationResultRendererTest {
 				.autoSelectedProviderId("credential")
 				.build());
 
-		assertEquals(List.of(messages.enabled("Email"), messages.autoSelected("Email", "credential")), player.getSent());
+		assertEquals(List.of(messages.enrollment().enabled("Email"), messages.selection().automatic("Email", "credential")), player.getSent());
 	}
 
 	private static VerificationEnrollmentResult<?> started(VerificationProcessDisplay display) {

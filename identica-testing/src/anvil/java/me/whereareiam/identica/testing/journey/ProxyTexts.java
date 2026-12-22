@@ -84,12 +84,12 @@ final class ProxyTexts {
 		return files;
 	}
 
-	private void collect(String languages, Map<String, String> files) {
-		for (String language : proxy.list(languages))
-			for (String name : proxy.list(languages + "/" + language)) {
-				String path = languages + "/" + language + "/" + name;
-				files.put(path, proxy.read(path));
-			}
+	private void collect(String directory, Map<String, String> files) {
+		for (String name : proxy.list(directory)) {
+			String path = directory + "/" + name;
+			if (name.endsWith(".yml")) files.put(path, proxy.read(path));
+			else collect(path, files);
+		}
 	}
 
 	private static TestTexts read(Map<String, String> files) {

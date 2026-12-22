@@ -263,7 +263,7 @@ public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 		}
 
 		if (!anySuccess)
-			return new FallbackOutcome(PipelineResult.failed(messages.stageIncomplete(pipelineType)), null);
+			return new FallbackOutcome(PipelineResult.failed(messages.journey().stageIncomplete(pipelineType)), null);
 
 		return null;
 	}
@@ -515,7 +515,7 @@ public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 			}
 
 			if (stage.isRequireCompletion() && !completedStage)
-				return PipelineResult.failed(messages.stageIncomplete(pipelineType));
+				return PipelineResult.failed(messages.journey().stageIncomplete(pipelineType));
 		}
 		return null;
 	}
@@ -548,7 +548,7 @@ public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 		try {
 			result = journeyStep.getStep().execute(context, pipelineState).join();
 			if (result == null)
-				result = StepResult.failed(messages.stepWithoutStatus(pipelineType));
+				result = StepResult.failed(messages.journey().stepWithoutStatus(pipelineType));
 		} catch (Exception exception) {
 			if (!(unwrap(exception) instanceof CancellationException))
 				Logger.severe(exception, "Step %s failed in %s", journeyStep.getStep().getName(), pipelineType);
@@ -800,11 +800,11 @@ public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 	}
 
 	private @NotNull Message journeyMissingContextMessage(@NotNull PipelineState pipelineState) {
-		return messages.journeyContextMissing(scenarioOf(pipelineState));
+		return messages.journey().contextMissing(scenarioOf(pipelineState));
 	}
 
 	private @NotNull Message journeyMissingPlanMessage(@NotNull PipelineState pipelineState) {
-		return messages.journeyPlanMissing(scenarioOf(pipelineState));
+		return messages.journey().planMissing(scenarioOf(pipelineState));
 	}
 
 	private @NotNull Message failureMessage(@Nullable PipelineType pipelineType) {

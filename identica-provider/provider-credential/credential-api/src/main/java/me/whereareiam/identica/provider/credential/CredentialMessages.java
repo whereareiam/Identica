@@ -82,38 +82,38 @@ public interface CredentialMessages {
 		/**
 		 * The password is wrong.
 		 */
-		@Default("{@messages.prefix}<white>Invalid <red>password</red>.</white>")
+		@Default("{@general.prefix}<white>Invalid <red>password</red>.</white>")
 		Message invalid();
 
 		/**
 		 * The username has no password account.
 		 */
-		@Default("{@messages.prefix}<white>No password account found.</white>")
+		@Default("{@general.prefix}<white>No password account found.</white>")
 		Message notRegistered();
 
 		/**
 		 * No login waits for a password.
 		 */
-		@Default("{@messages.prefix}<white>No pending login.</white>")
+		@Default("{@general.prefix}<white>No pending login.</white>")
 		Message noPending();
 
 		/**
 		 * Refuses the player after too many wrong passwords.
 		 */
 		@Default({
-				"{@messages.header}",
+				"{@general.header}",
 				"",
 				"<white>Too many attempts.</white>",
 				"<white>Try again in <red>{seconds}s</red>.</white>",
 				"",
-				"{@messages.footer}"
+				"{@general.footer}"
 		})
 		Message attemptsExceeded(long seconds);
 
 		/**
 		 * Warns the player who has few attempts left.
 		 */
-		@Default("{@messages.prefix}<white>You have <red>{remaining}</red> tries left.</white>")
+		@Default("{@general.prefix}<white>You have <red>{remaining}</red> tries left.</white>")
 		Message attemptsRemaining(int remaining);
 	}
 
@@ -124,26 +124,19 @@ public interface CredentialMessages {
 		/**
 		 * Asks for the code of the account's authenticator app.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Verification required for your account.</white>",
-				"  <white>Use <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to continue.</white>",
-				" "
-		})
+		@Default("{@feature.verification.login.code}")
 		Message code();
 
 		/**
 		 * The account needs a verified code before the login completes, but has no method to give one.
 		 */
-		@Default("{@messages.prefix}<white>A verification method is <red>required</red> before login.</white>")
+		@Default("{@feature.verification.login.required}")
 		Message required();
 
 		/**
 		 * The account's method cannot be used right now.
 		 */
-		@Default("{@messages.prefix}<white>Your selected verification method is <red>unavailable</red>.</white>")
+		@Default("{@feature.verification.login.unavailable}")
 		Message unavailable();
 	}
 
@@ -188,25 +181,25 @@ public interface CredentialMessages {
 		/**
 		 * Admins turned registration off.
 		 */
-		@Default("{@messages.prefix}<white>Registration is <red>disabled</red>.</white>")
+		@Default("{@general.prefix}<white>Registration is <red>disabled</red>.</white>")
 		Message disabled();
 
 		/**
 		 * The username has a password account already; asks to log in to it.
 		 */
-		@Default("{@messages.prefix}<white>Your account is already <green>registered</green>.</white>")
+		@Default("{@general.prefix}<white>Your account is already <green>registered</green>.</white>")
 		Message alreadyRegistered();
 
 		/**
 		 * The repeated password differs.
 		 */
-		@Default("{@messages.prefix}<white>Passwords do not <red>match</red>.</white>")
+		@Default("{@general.prefix}<white>Passwords do not <red>match</red>.</white>")
 		Message mismatch();
 
 		/**
 		 * No registration waits for a password to repeat.
 		 */
-		@Default("{@messages.prefix}<white>No pending registration.</white>")
+		@Default("{@general.prefix}<white>No pending registration.</white>")
 		Message noPending();
 	}
 
@@ -232,7 +225,7 @@ public interface CredentialMessages {
 		/**
 		 * The password the account already has is wrong.
 		 */
-		@Default("{@messages.prefix}<white>Your current password is <red>invalid</red>.</white>")
+		@Default("{@general.prefix}<white>Your current password is <red>invalid</red>.</white>")
 		Message passwordInvalid();
 
 		/**
@@ -272,19 +265,19 @@ public interface CredentialMessages {
 		/**
 		 * Admins turned new passwords off.
 		 */
-		@Default("{@messages.prefix}<white>Credential migration is <red>disabled</red>.</white>")
+		@Default("{@general.prefix}<white>Credential migration is <red>disabled</red>.</white>")
 		Message disabled();
 
 		/**
 		 * The repeated password differs.
 		 */
-		@Default("{@messages.prefix}<white>Migration passwords do not <red>match</red>.</white>")
+		@Default("{@general.prefix}<white>Migration passwords do not <red>match</red>.</white>")
 		Message mismatch();
 
 		/**
 		 * No migration waits for a password to repeat.
 		 */
-		@Default("{@messages.prefix}<white>No pending credential migration password step.</white>")
+		@Default("{@general.prefix}<white>No pending credential migration password step.</white>")
 		Message noPending();
 	}
 
@@ -311,49 +304,49 @@ public interface CredentialMessages {
 		 * Disconnects the player, who confirmed the move and rejoins to complete it.
 		 */
 		@Default({
-				"{@messages.header}",
+				"{@general.header}",
 				"",
 				"<white>Please rejoin the server to proceed with</white>",
 				"<white>migration to the credential provider.</white>",
 				"",
-				"{@messages.footer}"
+				"{@general.footer}"
 		})
 		Message confirmed();
 
 		/**
 		 * The move needs a verified code first.
 		 */
-		@Default("{@messages.prefix}<white>Confirm your verification code with <yellow>/credential confirm</yellow> <gray>[Code]</gray> before starting credential migration.</white>")
+		@Default("{@general.prefix}<white>Confirm your verification code with <yellow>/credential confirm</yellow> <gray>[Code]</gray> before starting credential migration.</white>")
 		Message verificationRequired();
 
 		/**
 		 * The move was cancelled.
 		 */
-		@Default("{@messages.prefix}<white>Credential migration cancelled.</white>")
+		@Default("{@general.prefix}<white>Credential migration cancelled.</white>")
 		Message cancelled();
 
 		/**
 		 * The move waited too long.
 		 */
-		@Default("{@messages.prefix}<white>Credential migration request expired.</white>")
+		@Default("{@general.prefix}<white>Credential migration request expired.</white>")
 		Message expired();
 
 		/**
 		 * No move waits to be confirmed.
 		 */
-		@Default("{@messages.prefix}<white>No pending credential migration.</white>")
+		@Default("{@general.prefix}<white>No pending credential migration.</white>")
 		Message noPending();
 
 		/**
 		 * A move already waits.
 		 */
-		@Default("{@messages.prefix}<white>Credential migration already pending.</white>")
+		@Default("{@general.prefix}<white>Credential migration already pending.</white>")
 		Message pendingExists();
 
 		/**
 		 * The account already uses the provider.
 		 */
-		@Default("{@messages.prefix}<white>Credential is already your primary provider.</white>")
+		@Default("{@general.prefix}<white>Credential is already your primary provider.</white>")
 		Message alreadyPrimary();
 	}
 
@@ -364,43 +357,43 @@ public interface CredentialMessages {
 		/**
 		 * It is too short.
 		 */
-		@Default("{@messages.prefix}<white>Credential is too <red>short</red>.</white>")
+		@Default("{@general.prefix}<white>Credential is too <red>short</red>.</white>")
 		Message tooShort();
 
 		/**
 		 * It is too long.
 		 */
-		@Default("{@messages.prefix}<white>Credential is too <red>long</red>.</white>")
+		@Default("{@general.prefix}<white>Credential is too <red>long</red>.</white>")
 		Message tooLong();
 
 		/**
 		 * It has spaces.
 		 */
-		@Default("{@messages.prefix}<white>Credential cannot contain <red>spaces</red>.</white>")
+		@Default("{@general.prefix}<white>Credential cannot contain <red>spaces</red>.</white>")
 		Message hasSpaces();
 
 		/**
 		 * It has too few uppercase letters.
 		 */
-		@Default("{@messages.prefix}<white>Credential needs an <red>uppercase</red> letter.</white>")
+		@Default("{@general.prefix}<white>Credential needs an <red>uppercase</red> letter.</white>")
 		Message missingUpper();
 
 		/**
 		 * It has too few lowercase letters.
 		 */
-		@Default("{@messages.prefix}<white>Credential needs a <red>lowercase</red> letter.</white>")
+		@Default("{@general.prefix}<white>Credential needs a <red>lowercase</red> letter.</white>")
 		Message missingLower();
 
 		/**
 		 * It has too few numbers.
 		 */
-		@Default("{@messages.prefix}<white>Credential needs a <red>number</red>.</white>")
+		@Default("{@general.prefix}<white>Credential needs a <red>number</red>.</white>")
 		Message missingNumber();
 
 		/**
 		 * It has too few special characters.
 		 */
-		@Default("{@messages.prefix}<white>Credential needs a <red>special</red> character.</white>")
+		@Default("{@general.prefix}<white>Credential needs a <red>special</red> character.</white>")
 		Message missingSpecial();
 	}
 
@@ -411,25 +404,25 @@ public interface CredentialMessages {
 		/**
 		 * The password was changed.
 		 */
-		@Default("{@messages.prefix}<white>Credential <green>updated</green>.</white>")
+		@Default("{@general.prefix}<white>Credential <green>updated</green>.</white>")
 		Message changed();
 
 		/**
 		 * The repeated password differs.
 		 */
-		@Default("{@messages.prefix}<white>Passwords do not <red>match</red>.</white>")
+		@Default("{@credential.registration.mismatch}")
 		Message mismatch();
 
 		/**
 		 * The current password is wrong.
 		 */
-		@Default("{@messages.prefix}<white>Current password is <red>invalid</red>.</white>")
+		@Default("{@general.prefix}<white>Current password is <red>invalid</red>.</white>")
 		Message invalidCurrent();
 
 		/**
 		 * The player is not logged in.
 		 */
-		@Default("{@messages.prefix}<white>You must be <red>logged in</red> to change password.</white>")
+		@Default("{@general.prefix}<white>You must be <red>logged in</red> to change password.</white>")
 		Message notLoggedIn();
 	}
 
@@ -455,7 +448,7 @@ public interface CredentialMessages {
 		/**
 		 * Title above {@link #recognition}, shown by {@code display.yml}.
 		 */
-		@Default("<gold><bold>Session Restored</bold></gold>")
+		@Default("{@login.completion.title.recognition}")
 		Message recognitionTitle();
 
 		/**
@@ -488,7 +481,7 @@ public interface CredentialMessages {
 		/**
 		 * Line below {@link #authenticationTitle}.
 		 */
-		@Default("<dark_gray>You were authenticated.</dark_gray>")
+		@Default("{@login.completion.subtitle.authentication}")
 		Message authenticationSubtitle();
 
 		/**
@@ -510,7 +503,7 @@ public interface CredentialMessages {
 		/**
 		 * Title above {@link #registration}, shown by {@code display.yml}.
 		 */
-		@Default("<gold><bold>Registered</bold></gold>")
+		@Default("{@login.completion.title.registration}")
 		Message registrationTitle();
 
 		/**
@@ -537,7 +530,7 @@ public interface CredentialMessages {
 		/**
 		 * Title above {@link #migration}, shown by {@code display.yml}.
 		 */
-		@Default("<gold><bold>Migrated</bold></gold>")
+		@Default("{@login.completion.title.migration}")
 		Message migrationTitle();
 
 		/**
@@ -554,37 +547,37 @@ public interface CredentialMessages {
 		/**
 		 * The account was registered.
 		 */
-		@Default("{@messages.prefix}<white>Credential account <green>registered</green>.</white>")
+		@Default("{@general.prefix}<white>Credential account <green>registered</green>.</white>")
 		Message registered();
 
 		/**
 		 * The password was set.
 		 */
-		@Default("{@messages.prefix}<white>Credential <green>updated</green>.</white>")
+		@Default("{@credential.password-change.changed}")
 		Message passwordSet();
 
 		/**
 		 * No password account has the username.
 		 */
-		@Default("{@messages.prefix}<white>No password account found.</white>")
+		@Default("{@credential.login.not-registered}")
 		Message notFound();
 
 		/**
 		 * The username has a password account already.
 		 */
-		@Default("{@messages.prefix}<white>Credential account already <green>registered</green>.</white>")
+		@Default("{@general.prefix}<white>Credential account already <green>registered</green>.</white>")
 		Message alreadyRegistered();
 
 		/**
 		 * An account holds the username already.
 		 */
-		@Default("{@messages.prefix}<white>Account <gray>{username}</gray> [<gray>{uniqueId}</gray>] holds <gray>{target}</gray> already, so nothing was registered.</white>")
+		@Default("{@general.prefix}<white>Account <gray>{username}</gray> [<gray>{uniqueId}</gray>] holds <gray>{target}</gray> already, so nothing was registered.</white>")
 		Message accountExists(String target, String username, String uniqueId);
 
 		/**
 		 * The UUID reserved for the username belongs to another account.
 		 */
-		@Default("{@messages.prefix}<white>The UUID <gray>{uniqueId}</gray> reserved for <gray>{target}</gray> belongs to account <gray>{username}</gray> already, so nothing was registered.</white>")
+		@Default("{@general.prefix}<white>The UUID <gray>{uniqueId}</gray> reserved for <gray>{target}</gray> belongs to account <gray>{username}</gray> already, so nothing was registered.</white>")
 		Message reservationTaken(String target, String username, String uniqueId);
 	}
 }

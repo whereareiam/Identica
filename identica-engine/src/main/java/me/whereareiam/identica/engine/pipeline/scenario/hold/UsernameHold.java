@@ -93,7 +93,7 @@ public class UsernameHold implements EventListener {
 	/**
 	 * Takes the username for a connection whose login now waits for the player. A connection that finds the
 	 * username taken by a connection from another address meanwhile, typically because both arrived at the same
-	 * moment on two proxies, is disconnected with {@code username.held}, as if it had arrived second.
+	 * moment on two proxies, is disconnected with {@code account.username.held}, as if it had arrived second.
 	 */
 	@IdenticEvent
 	public void onScenarioRequired(@NotNull ScenarioRequiredEvent event) {

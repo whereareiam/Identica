@@ -1,30 +1,34 @@
 ---
 title: languages/
 description: Где находятся тексты Identica, как их записывать и переводить, и какие тексты используются во многих других.
-sourceHash: 37283b32bd292c025d29e9d4d79af227fbef7c40
+sourceHash: fd157cb35d772cdc359f010237ca7019d6543666
 ---
 
 `languages/` содержит то, что Identica говорит игрокам и персоналу, — по одной папке на язык. При первом запуске Identica записывает английские тексты в `languages/en/`; на этой странице описано, как их изменить и перевести. Где текст показывается помимо чата, задаёт [`display.yml`](../display/index.mdx).
 
 ## Файлы [#files]
 
-Каждый файл посвящён одной теме, а его имя — первая часть ключей его текстов: `concurrent-login` в `languages/en/sessions.yml` — это текст `sessions.concurrent-login`.
+Файлы сгруппированы по темам. Путь к файлу — первая часть ключей его текстов, а вложенные тексты её продолжают: `concurrent-login` в `languages/en/login/session.yml` — это текст `login.session.concurrent-login`.
 
 | Файл | Тексты |
 | --- | --- |
-| `messages.yml` | [префикс, шапка и подвал](#prefix-header-and-footer), которые используют другие тексты |
-| `connection.yml` | почему подключение отклонено ещё до начала входа, и [несуществующий сервер](#a-missing-server) |
-| `scenarios.yml` | почему вход, регистрация или миграция не могут продолжиться |
-| `sessions.yml` | сессии, которые завершаются или отклоняются, см. [Сессии](../../admins/guides/logins/sessions/index.mdx#messages) |
-| `username.yml` | занятые или изменённые ники, см. [Ники и конфликты](../../admins/guides/accounts/usernames/index.mdx#messages) |
-| `accounts.yml` | аккаунт уже существует, очищен или удалён |
-| `migration.yml` | миграция отменена или недоступна |
-| `provider-choice.yml` | [выбор провайдера](../../admins/guides/logins/provider-choice/index.mdx) |
-| `commands.yml` | ответы команд `/identica` |
-| `commandant.yml` | справка, строка навигации и причины, по которым команду нельзя использовать |
-| `sentinel.yml`, `verification.yml`, `join-restriction.yml` | тексты функций |
+| `general.yml` | [префикс, шапка и подвал](#prefix-header-and-footer), а также кнопки и ответы, которые используют другие тексты |
+| `login/connection.yml` | почему подключение отклонено ещё до начала входа, и [несуществующий сервер](#a-missing-server) |
+| `login/progress.yml` | почему вход, регистрация или миграция не могут продолжиться |
+| `login/session.yml` | сессии, которые завершаются или отклоняются, см. [Сессии](../../admins/guides/logins/sessions/index.mdx#messages) |
+| `login/provider-choice.yml` | [выбор провайдера](../../admins/guides/logins/provider-choice/index.mdx) |
+| `login/completion.yml` | заголовки после входа, одинаковые для всех провайдеров |
+| `account/account.yml` | аккаунт уже существует, очищен или удалён |
+| `account/username.yml` | занятые или изменённые ники, см. [Ники и конфликты](../../admins/guides/accounts/usernames/index.mdx#messages) |
+| `account/migration.yml` | миграция отменена или недоступна |
+| `command/admin.yml` | ответы команд `/identica` |
+| `command/help.yml` | [справка и строка навигации](#help-and-page-line) |
+| `command/error.yml` | причины, по которым команду нельзя использовать |
+| `feature/verification.yml`, `feature/sentinel.yml`, `feature/join-restriction.yml` | тексты функций |
 
 Провайдер хранит свои тексты в собственной папке, например `providers/Credential/languages/en/credential.yml`.
+
+Текст, который нужен в нескольких местах, записан один раз, а остальные ссылаются на него, например `confirm: "{@general.button.confirm}"`. Измените исходный текст — изменятся все; замените ссылку своим текстом — изменится только одно место.
 
 ## Форматирование [#formatting]
 
@@ -36,7 +40,7 @@ prefix: "<green>Identica</green> <dark_gray>| "
 
 Значения записываются в фигурных скобках, например `{username}` или `{provider}`. Какие значения есть у текста, зависит от самого текста; они использованы в тексте по умолчанию. Кроме того, текст может:
 
-- вставить другой текст через `{@key}`, например `{@messages.prefix}`;
+- вставить другой текст через `{@key}`, например `{@general.prefix}`;
 - меняться в зависимости от числа: `{seconds, plural, one {# second} other {# seconds}}`;
 - меняться в зависимости от значения: `{scenario, select, REGISTRATION {Registration} other {Authentication}}`;
 - записать дату по-своему: `{enabledAt, date, dd.MM.yyyy HH:mm:ss}` — в виде [шаблона даты Java](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html#patterns).
@@ -47,11 +51,11 @@ prefix: "<green>Identica</green> <dark_gray>| "
 
 ```yaml
 concurrent-login-refused: |-
-  {@messages.header}
+  {@general.header}
 
   <white>This account is already logged in.</white>
 
-  {@messages.footer}
+  {@general.footer}
 ```
 
 Если текст не удаётся прочитать или он использует значение, которого у него нет, консоль назовёт этот текст.
@@ -72,13 +76,13 @@ concurrent-login-refused: |-
 
 ## Префикс, шапка и подвал [#prefix-header-and-footer]
 
-`messages.yml` содержит части, общие для большинства текстов. Изменив их, вы поменяете брендинг Identica, не правя каждый текст.
+`general.yml` содержит части, общие для большинства текстов. Изменив их, вы поменяете брендинг Identica, не правя каждый текст.
 
 <Setting
   name="prefix"
   takes="строку"
   default='`"<green>Identica</green> <dark_gray>| "`'
-  affects="начало большинства текстов в чате, вставляется как `{@messages.prefix}`"
+  affects="начало большинства текстов в чате, вставляется как `{@general.prefix}`"
 >
 
 </Setting>
@@ -86,7 +90,7 @@ concurrent-login-refused: |-
 <Setting
   name="header, footer"
   takes="строку"
-  affects="первую и последнюю строку причин, с которыми игрока отключают или не впускают; вставляются как `{@messages.header}` и `{@messages.footer}`"
+  affects="первую и последнюю строку причин, с которыми игрока отключают или не впускают; вставляются как `{@general.header}` и `{@general.footer}`"
 >
 
 </Setting>
@@ -96,7 +100,7 @@ concurrent-login-refused: |-
 Identica отключает игрока, если сервера, на который его направляет маршрутизация, нет на прокси.
 
 <Setting
-  name="connection.missing-server"
+  name="login.connection.missing-server"
   takes="строку"
   default="уведомление со строками `No target server available for routing` и `Please contact a server administrator.`"
   affects="причину, которую видит игрок, если маршрут не относится ни к одному сценарию, а также в каждом сценарии без собственного текста"
@@ -105,20 +109,20 @@ Identica отключает игрока, если сервера, на кото
 </Setting>
 
 <Setting
-  name="scenarios.missing-server"
+  name="login.progress.missing-server"
   takes="строку"
-  default='`"{@connection.missing-server}"`'
+  default='`"{@login.connection.missing-server}"`'
   affects="причину, которую видит игрок во время входа, регистрации или миграции"
 >
 
 `{scenario}` — это `AUTHENTICATION`, `REGISTRATION` или `MIGRATION`. Чтобы задать для одного из них другой текст:
 
 ```yaml
-missing-server: "{scenario, select, REGISTRATION {Registration is closed right now.} other {{@connection.missing-server}}}"
+missing-server: "{scenario, select, REGISTRATION {Registration is closed right now.} other {{@login.connection.missing-server}}}"
 ```
 
 </Setting>
 
 ## Справка и строка навигации [#help-and-page-line]
 
-В `commandant.yml` находятся заголовок справки `help.title`, где `{host}` — это `Identica`, строка каждой команды `help.command`, её аргументы `help.argument` и `help.optional-argument`, а также `help.empty`. `pagination.line` — строка под списком на несколько страниц, `pagination.previous` и `pagination.next` — её стрелки. Сколько команд помещается на странице и когда показывается строка навигации, задаётся в [`commands.yml`](../commands/index.mdx#behavior).
+В `command/help.yml` находятся заголовок справки `title`, где `{host}` — это `Identica`, строка каждой команды `command`, её аргументы `argument` и `optional-argument`, а также `empty`. `pagination.line` — строка под списком на несколько страниц, `pagination.previous` и `pagination.next` — её стрелки. Сколько команд помещается на странице и когда показывается строка навигации, задаётся в [`commands.yml`](../commands/index.mdx#behavior).

@@ -58,7 +58,7 @@ A list is taken as you wrote it, including an empty one: `[]` means "nothing", n
 
 `/identica admin reload` reads every file of the running proxy again: Identica's own, those of its features, and those of every loaded provider. Texts and settings that are read when they are used, such as the prompts players see or a provider's attempt limits, apply to the next players without a restart. The database connection is opened at startup, so a change to `persistence.yml` takes effect on the next start.
 
-A file that cannot be read keeps the values it had, and the other files are still reloaded. The command then answers with `reload.failed` from `languages/en/commands.yml`, whose `{error}` names each file that failed; it answers with `reload.done` only when every file was reloaded. Identica does not rewrite a file it could not read, so you can fix it and reload again.
+A file that cannot be read keeps the values it had, and the other files are still reloaded. The command then answers with `reload.failed` from `languages/en/command/admin.yml`, whose `{error}` names each file that failed; it answers with `reload.done` only when every file was reloaded. Identica does not rewrite a file it could not read, so you can fix it and reload again.
 
 ## Value formats
 

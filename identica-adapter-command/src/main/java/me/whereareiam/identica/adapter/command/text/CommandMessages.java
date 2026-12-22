@@ -9,7 +9,7 @@ import me.whereareiam.semantica.declaration.Messages;
  * What Identica's own commands tell their senders. The help, its pages and what a refused or mistyped command is told
  * are Commandant's texts, {@code commandant.*}.
  */
-@Messages("commands")
+@Messages("command.admin")
 public interface CommandMessages {
 	Reload reload();
 
@@ -34,17 +34,17 @@ public interface CommandMessages {
 	/**
 	 * No account answers to what the sender typed.
 	 */
-	@Default("{@messages.prefix}<white>No account found for <gray>{target}</gray>.</white>")
+	@Default("{@general.account-not-found}")
 	Message accountNotFound(String target);
 
 	/**
 	 * {@code /identica admin reload}.
 	 */
 	interface Reload {
-		@Default("{@messages.prefix}<white>Configuration reloaded <green>successfully</green>!")
+		@Default("{@general.prefix}<white>Configuration reloaded <green>successfully</green>!")
 		Message done();
 
-		@Default("{@messages.prefix}<white>An <red>error occurred</red> while reloading: <gray>{error}</gray>")
+		@Default("{@general.prefix}<white>An <red>error occurred</red> while reloading: <gray>{error}</gray>")
 		Message failed(String error);
 	}
 
@@ -52,10 +52,10 @@ public interface CommandMessages {
 	 * {@code /identica availability username}.
 	 */
 	interface Availability {
-		@Default("{@messages.prefix}<white>Username <gray>{username}</gray> is available.</white>")
+		@Default("{@general.prefix}<white>Username <gray>{username}</gray> is available.</white>")
 		Message free(String username);
 
-		@Default("{@messages.prefix}<white>Username <gray>{username}</gray> is already taken.</white>")
+		@Default("{@general.prefix}<white>Username <gray>{username}</gray> is already taken.</white>")
 		Message taken(String username);
 	}
 

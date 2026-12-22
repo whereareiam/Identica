@@ -34,7 +34,7 @@ class ConfigurationReloadTest {
 	@Test
 	@Identica(choice = JourneyChoice.PROMPTED, providers = {Provider.CREDENTIAL, Provider.EXAMPLE})
 	void showsAChangedCoreMessageAfterAReload(ScenarioContext anvil) {
-		ProxyConfiguration.editText(anvil, "provider-choice.choice", "<white>Choose how you sign in:</white>");
+		ProxyConfiguration.editText(anvil, "login/provider-choice", "choice", "<white>Choose how you sign in:</white>");
 		Administrator.at(anvil, PROXY).reloads();
 
 		Journey.offline(anvil, "Alice").join()
@@ -57,7 +57,7 @@ class ConfigurationReloadTest {
 	@Test
 	@Identica(providers = Provider.CREDENTIAL)
 	void showsAChangedProviderMessageAfterAReload(ScenarioContext anvil) {
-		ProxyConfiguration.editText(anvil, Provider.CREDENTIAL, "credential.registration.prompt", "<white>Pick a password and type it after /pass.</white>");
+		ProxyConfiguration.editText(anvil, Provider.CREDENTIAL, "credential", "registration.prompt", "<white>Pick a password and type it after /pass.</white>");
 		Administrator.at(anvil, PROXY).reloads();
 
 		Journey.offline(anvil, "Alice").join()
@@ -92,7 +92,7 @@ class ConfigurationReloadTest {
 				.on(LOBBY);
 		Accounts.credentialByAdmin(anvil, "Bob", PASSWORD);
 
-		ProxyConfiguration.editText(anvil, Provider.CREDENTIAL, "credential.login.prompt", "<white>Welcome back, sign in with /login.</white>");
+		ProxyConfiguration.editText(anvil, Provider.CREDENTIAL, "credential", "login.prompt", "<white>Welcome back, sign in with /login.</white>");
 		ProxyConfiguration.editGenerated(anvil, CREDENTIAL_SETTINGS, CredentialSettings.class, settings ->
 				settings.getScenario().getAuthentication().getBruteforce().setMaxAttempts(2));
 		Administrator.at(anvil, PROXY).reloads();

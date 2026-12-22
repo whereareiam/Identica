@@ -135,7 +135,7 @@ public class PremiumCommand extends ProtectedActionCommand<MigrationRequest> {
 		if (!requiresStepUp(accountUniqueId)) return messages.move().confirm();
 
 		return prepareStepUp(accountUniqueId, CONFIRMATION).getStatus() == StepUpPreparation.Status.SELECTION_REQUIRED
-				? verificationMessages.selectionRequired()
+				? verificationMessages.selection().required()
 				: messages.move().verificationRequired();
 	}
 
@@ -149,13 +149,13 @@ public class PremiumCommand extends ProtectedActionCommand<MigrationRequest> {
 	private @Nullable Message verify(@NotNull UUID accountUniqueId, @Nullable String code) {
 		StepUpPreparation preparation = prepareStepUp(accountUniqueId, CONFIRMATION);
 		if (preparation.getStatus() == StepUpPreparation.Status.CURRENT_SESSION_REQUIRED) return verificationMessages.sessionRequired();
-		if (preparation.getStatus() == StepUpPreparation.Status.SELECTION_REQUIRED) return verificationMessages.selectionRequired();
+		if (preparation.getStatus() == StepUpPreparation.Status.SELECTION_REQUIRED) return verificationMessages.selection().required();
 		if (code == null || code.isBlank()) return messages.move().verificationRequired();
 
 		return switch (confirmStepUp(accountUniqueId, code, CONFIRMATION).getStatus()) {
 			case INVALID_CODE -> verificationMessages.invalidCode();
 			case CURRENT_SESSION_REQUIRED -> verificationMessages.sessionRequired();
-			case SELECTION_REQUIRED -> verificationMessages.selectionRequired();
+			case SELECTION_REQUIRED -> verificationMessages.selection().required();
 			case VERIFIED -> null;
 		};
 	}

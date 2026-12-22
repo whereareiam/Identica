@@ -131,7 +131,7 @@ class PremiumCommandTest {
 		command.premium(identity);
 		command.confirm(identity, "420683");
 
-		assertEquals(List.of(VERIFICATION.selectionRequired(), VERIFICATION.selectionRequired()), identity.getSent());
+		assertEquals(List.of(VERIFICATION.selection().required(), VERIFICATION.selection().required()), identity.getSent());
 		verify(migrationService, never()).confirm(any(MigrationConfirm.class));
 	}
 

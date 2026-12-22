@@ -194,7 +194,7 @@ class ResolvePendingMigrationAccountPhaseTest {
 	@DisplayName("Cancels without showing the player anything when an admin turned the notice off")
 	@Test
 	void cancelsSilentlyWhenTheNoticeIsTurnedOff(@TempDir Path folder) throws IOException {
-		Files.writeString(folder.resolve("display.yml"), "migration.cancelled:\n  chat: false\n");
+		Files.writeString(folder.resolve("display.yml"), "account.migration.cancelled:\n  chat: false\n");
 		TestPlayer player = new TestTexts(folder).join(USERNAME);
 		pending(pendingState(TARGET));
 

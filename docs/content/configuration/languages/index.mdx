@@ -44,9 +44,9 @@ Values are written in curly braces, such as `{username}` or `{provider}`. Which 
 - change with a value: `{scenario, select, REGISTRATION {Registration} other {Authentication}}`;
 - write a date its own way: `{enabledAt, date, dd.MM.yyyy HH:mm:ss}`, as a [Java date pattern](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html#patterns).
 
-Click actions come from Identica, not from the text: a value such as `{confirm}` is already a button. Click and hover tags written into a text are left out.
+A value such as `{confirm}` is already a button: Identica adds the click that runs its command. Click and hover tags of your own work as well, such as `<click:open_url:'https://example.com'>`.
 
-Put a text with braces in quotes. A text of several lines is one string with line breaks:
+Put a text with braces in quotes. A text of several lines is one string with line breaks, or a list with one entry for each line:
 
 ```yaml
 concurrent-login-refused: |-

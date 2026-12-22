@@ -3,6 +3,7 @@ package me.whereareiam.identica.common.text;
 import me.whereareiam.identica.common.text.testing.TestPlayer;
 import me.whereareiam.identica.common.text.testing.TestTexts;
 import me.whereareiam.identica.event.lifecycle.IdenticaReloadedEvent;
+import me.whereareiam.identica.text.GeneratedIdenticaMessages;
 import me.whereareiam.identica.text.GeneratedSessionMessages;
 import me.whereareiam.identica.text.SessionMessages;
 import net.kyori.adventure.text.Component;
@@ -104,6 +105,19 @@ class DefaultTextServiceTest {
 
 		assertEquals(List.of("Identica | Bitte anmelden"), alice.getAudience().chat());
 		assertTrue(alice.getAudience().titles().containsAll(List.of("Identica | Bitte anmelden", "Hallo")), alice.getAudience().titles()::toString);
+	}
+
+	@DisplayName("An admin's own click works, while a tag in a value is shown as it is written")
+	@Test
+	void keepsAnAdminsClick() throws IOException {
+		TestPlayer alice = texts.join("Alice");
+		write("languages/en/general.yml", "account-not-found: \"<click:open_url:'https://example.com'>{target}</click>\"\n");
+		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
+
+		alice.send(new GeneratedIdenticaMessages().accountNotFound("<red>Bob"));
+
+		assertEquals(List.of("<red>Bob"), alice.getAudience().chat());
+		assertTrue(alice.getAudience().components().getFirst().toString().contains("https://example.com"));
 	}
 
 	@DisplayName("Shows everyone the fallback language when the client's language is turned off")

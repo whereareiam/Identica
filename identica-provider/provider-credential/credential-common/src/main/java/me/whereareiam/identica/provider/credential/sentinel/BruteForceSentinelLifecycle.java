@@ -8,12 +8,12 @@ import me.whereareiam.identica.event.base.IdenticEvent;
 import me.whereareiam.identica.feature.sentinel.SentinelService;
 import me.whereareiam.identica.feature.sentinel.model.SentinelContext;
 import me.whereareiam.identica.feature.sentinel.model.SentinelDecision;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.provider.credential.CredentialConstants;
 import me.whereareiam.identica.provider.credential.event.authentication.AuthenticationAttemptDecision;
 import me.whereareiam.identica.provider.credential.event.authentication.AuthenticationAttemptFailedEvent;
 import me.whereareiam.identica.provider.credential.event.authentication.AuthenticationAttemptSucceededEvent;
 import me.whereareiam.identica.provider.credential.model.authentication.AuthenticationAttemptContext;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 @Singleton
@@ -73,8 +73,8 @@ public class BruteForceSentinelLifecycle implements EventListener {
 		if (decision == null) return AuthenticationAttemptDecision.allow();
 
 		boolean deny = decision.isLimited() && decision.isDeny();
-		PlayerMessage denyMessage = deny ? decision.getMessage() : null;
-		PlayerMessage warningMessage = decision.getWarningMessage();
+		Message denyMessage = deny ? decision.getMessage() : null;
+		Message warningMessage = decision.getWarningMessage();
 		return new AuthenticationAttemptDecision(deny, denyMessage, warningMessage);
 	}
 }

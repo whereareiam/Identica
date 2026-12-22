@@ -114,7 +114,7 @@ defaults:
 
 Identica retries quietly while the policy allows another attempt. The refusal of the last attempt is left to the proxy, which handles it like any other refused connection: the player stays on their current server and sees the server's reason, unless another plugin, such as a hub or balancer plugin, sends them elsewhere. With `UNTIL_REACHED`, there is no last attempt, and the player waits until the server accepts them.
 
-A target that names a server the proxy does not know disconnects the player with `routing.missingServer` from `messages.yml`, or the scenario's own `missingServer` message when it has one.
+A target that names a server the proxy does not know disconnects the player with `connection.missing-server` from [`languages/`](../../../../configuration/languages/index.mdx#a-missing-server), which can be worded differently for a login, a registration and a migration.
 
 ## Several servers behind one target
 

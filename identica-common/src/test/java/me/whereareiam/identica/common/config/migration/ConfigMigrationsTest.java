@@ -5,7 +5,6 @@ import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
-import me.whereareiam.identica.common.config.IdenticaModule;
 import me.whereareiam.identica.common.config.provider.CommandsProvider;
 import me.whereareiam.identica.common.config.provider.EngineProvider;
 import me.whereareiam.identica.common.config.provider.ReplicationProvider;
@@ -271,7 +270,6 @@ class ConfigMigrationsTest {
 	private MigrationReport migrate() {
 		Configura configura = Config.builder()
 				.format(Format.YAML)
-				.module(new IdenticaModule())
 				.feature(new StrataFeature())
 				.build();
 		MigrationReport report = new Strata(List.of(ConfigMigrations.on(configura, dataPath))).migrate();

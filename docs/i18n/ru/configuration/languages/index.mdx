@@ -1,0 +1,124 @@
+---
+title: languages/
+description: Где находятся тексты Identica, как их записывать и переводить, и какие тексты используются во многих других.
+sourceHash: 37283b32bd292c025d29e9d4d79af227fbef7c40
+---
+
+`languages/` содержит то, что Identica говорит игрокам и персоналу, — по одной папке на язык. При первом запуске Identica записывает английские тексты в `languages/en/`; на этой странице описано, как их изменить и перевести. Где текст показывается помимо чата, задаёт [`display.yml`](../display/index.mdx).
+
+## Файлы [#files]
+
+Каждый файл посвящён одной теме, а его имя — первая часть ключей его текстов: `concurrent-login` в `languages/en/sessions.yml` — это текст `sessions.concurrent-login`.
+
+| Файл | Тексты |
+| --- | --- |
+| `messages.yml` | [префикс, шапка и подвал](#prefix-header-and-footer), которые используют другие тексты |
+| `connection.yml` | почему подключение отклонено ещё до начала входа, и [несуществующий сервер](#a-missing-server) |
+| `scenarios.yml` | почему вход, регистрация или миграция не могут продолжиться |
+| `sessions.yml` | сессии, которые завершаются или отклоняются, см. [Сессии](../../admins/guides/logins/sessions/index.mdx#messages) |
+| `username.yml` | занятые или изменённые ники, см. [Ники и конфликты](../../admins/guides/accounts/usernames/index.mdx#messages) |
+| `accounts.yml` | аккаунт уже существует, очищен или удалён |
+| `migration.yml` | миграция отменена или недоступна |
+| `provider-choice.yml` | [выбор провайдера](../../admins/guides/logins/provider-choice/index.mdx) |
+| `commands.yml` | ответы команд `/identica` |
+| `commandant.yml` | справка, строка навигации и причины, по которым команду нельзя использовать |
+| `sentinel.yml`, `verification.yml`, `join-restriction.yml` | тексты функций |
+
+Провайдер хранит свои тексты в собственной папке, например `providers/Credential/languages/en/credential.yml`.
+
+## Форматирование [#formatting]
+
+Тексты записываются в формате [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/), который поддерживает цвета и оформление текста:
+
+```yaml
+prefix: "<green>Identica</green> <dark_gray>| "
+```
+
+Значения записываются в фигурных скобках, например `{username}` или `{provider}`. Какие значения есть у текста, зависит от самого текста; они использованы в тексте по умолчанию. Кроме того, текст может:
+
+- вставить другой текст через `{@key}`, например `{@messages.prefix}`;
+- меняться в зависимости от числа: `{seconds, plural, one {# second} other {# seconds}}`;
+- меняться в зависимости от значения: `{scenario, select, REGISTRATION {Registration} other {Authentication}}`;
+- записать дату по-своему: `{enabledAt, date, dd.MM.yyyy HH:mm:ss}` — в виде [шаблона даты Java](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html#patterns).
+
+Действия по клику добавляет Identica, а не текст: значение вроде `{confirm}` — уже готовая кнопка. Теги клика и наведения, записанные в самом тексте, отбрасываются.
+
+Текст с фигурными скобками заключайте в кавычки. Текст из нескольких строк — это одна строка с переносами:
+
+```yaml
+concurrent-login-refused: |-
+  {@messages.header}
+
+  <white>This account is already logged in.</white>
+
+  {@messages.footer}
+```
+
+Если текст не удаётся прочитать или он использует значение, которого у него нет, консоль назовёт этот текст.
+
+## Языки [#languages]
+
+Игроки читают тексты на языке своего клиента, если для него есть папка. Чтобы добавить язык, скопируйте нужные для перевода файлы из `languages/en/` в папку с кодом языка, например `languages/de/` или `languages/pt-BR/` для одного региона. Текст, который вы не перевели, показывается на запасном языке, а если его нет и там — на английском.
+
+[`language`](../settings/index.mdx#language) в `settings.yml` задаёт запасной язык, на котором пишет и консоль, а также то, читает ли каждый игрок тексты на своём языке или все на одном.
+
+## Пустой текст [#emptying-a-text]
+
+Текст, заданный пустой строкой, не показывается. Это убирает только текст и больше ничего не меняет: игрок, которому отказано во входе, которого заблокировали или отключили, всё так же получит отказ, блокировку или отключение — просто без объяснения причины.
+
+Исключение — коды восстановления: они показываются один раз, и прочитать их повторно нельзя. Поэтому, если их текст пуст или не содержит кодов, коды отправляются отдельно.
+
+Если удалить текст из файла, снова показывается текст по умолчанию.
+
+## Префикс, шапка и подвал [#prefix-header-and-footer]
+
+`messages.yml` содержит части, общие для большинства текстов. Изменив их, вы поменяете брендинг Identica, не правя каждый текст.
+
+<Setting
+  name="prefix"
+  takes="строку"
+  default='`"<green>Identica</green> <dark_gray>| "`'
+  affects="начало большинства текстов в чате, вставляется как `{@messages.prefix}`"
+>
+
+</Setting>
+
+<Setting
+  name="header, footer"
+  takes="строку"
+  affects="первую и последнюю строку причин, с которыми игрока отключают или не впускают; вставляются как `{@messages.header}` и `{@messages.footer}`"
+>
+
+</Setting>
+
+## Несуществующий сервер [#a-missing-server]
+
+Identica отключает игрока, если сервера, на который его направляет маршрутизация, нет на прокси.
+
+<Setting
+  name="connection.missing-server"
+  takes="строку"
+  default="уведомление со строками `No target server available for routing` и `Please contact a server administrator.`"
+  affects="причину, которую видит игрок, если маршрут не относится ни к одному сценарию, а также в каждом сценарии без собственного текста"
+>
+
+</Setting>
+
+<Setting
+  name="scenarios.missing-server"
+  takes="строку"
+  default='`"{@connection.missing-server}"`'
+  affects="причину, которую видит игрок во время входа, регистрации или миграции"
+>
+
+`{scenario}` — это `AUTHENTICATION`, `REGISTRATION` или `MIGRATION`. Чтобы задать для одного из них другой текст:
+
+```yaml
+missing-server: "{scenario, select, REGISTRATION {Registration is closed right now.} other {{@connection.missing-server}}}"
+```
+
+</Setting>
+
+## Справка и строка навигации [#help-and-page-line]
+
+В `commandant.yml` находятся заголовок справки `help.title`, где `{host}` — это `Identica`, строка каждой команды `help.command`, её аргументы `help.argument` и `help.optional-argument`, а также `help.empty`. `pagination.line` — строка под списком на несколько страниц, `pagination.previous` и `pagination.next` — её стрелки. Сколько команд помещается на странице и когда показывается строка навигации, задаётся в [`commands.yml`](../commands/index.mdx#behavior).

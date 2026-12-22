@@ -4,7 +4,6 @@ import me.whereareiam.identica.IdenticaAPI;
 import me.whereareiam.identica.event.EventListener;
 import me.whereareiam.identica.event.base.IdenticEvent;
 import me.whereareiam.identica.event.lifecycle.IdenticaReloadedEvent;
-import me.whereareiam.identica.model.config.MessageDocument;
 import org.slf4j.Logger;
 
 import java.util.Locale;
@@ -35,8 +34,7 @@ public final class AllowedCommands implements EventListener {
 	public void rebuild() {
 		commands = Set.copyOf(identica.getCommandService().getCommandsAvailableWhilePending());
 
-		int messageDocuments = identica.getConfigCatalog().documents(MessageDocument.class).size();
-		logger.info("Example addon allows {} while authenticating and sees {} message documents", commands.stream().sorted().toList(), messageDocuments);
+		logger.info("Example addon allows {} while authenticating", commands.stream().sorted().toList());
 	}
 
 	/**

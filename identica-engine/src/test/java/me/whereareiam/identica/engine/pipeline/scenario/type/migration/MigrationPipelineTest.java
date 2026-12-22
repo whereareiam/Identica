@@ -5,6 +5,8 @@ import me.whereareiam.identica.model.auth.request.ConnectionRequest;
 import me.whereareiam.identica.pipeline.PipelineRegistry;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
@@ -31,7 +33,8 @@ class MigrationPipelineTest {
 		private TestMigrationPipeline() {
 			super(
 					mock(PipelineRegistry.class),
-					me.whereareiam.identica.model.config.Messages::new,
+					new GeneratedScenarioMessages(),
+					new GeneratedSessionMessages(),
 					me.whereareiam.identica.model.config.Engine::new,
 					mock(PipelineStateStore.class),
 					mock(PipelineExecutor.class)

@@ -1,22 +1,19 @@
 package me.whereareiam.identica.adapter.command.executor.admin;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.lifecycle.IdenticaReloadedEvent;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.keystone.Actor;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Reloads every component registered in the running proxy, in the registry's order. A component that fails to
@@ -25,13 +22,13 @@ import java.util.Map;
  */
 public class ReloadCommand {
 	private final Registry<Reloadable> reloadables;
-	private final Provider<Messages> messagesProvider;
+	private final CommandMessages messages;
 	private final EventManager eventManager;
 
 	@Inject
-	public ReloadCommand(Registry<Reloadable> reloadables, Provider<Messages> messagesProvider, EventManager eventManager) {
+	public ReloadCommand(Registry<Reloadable> reloadables, CommandMessages messages, EventManager eventManager) {
 		this.reloadables = reloadables;
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
 		this.eventManager = eventManager;
 	}
 
@@ -51,12 +48,8 @@ public class ReloadCommand {
 
 		eventManager.call(new IdenticaReloadedEvent());
 
-		Messages.Commands.Reload reload = messagesProvider.get().getCommands().getReload();
-		if (failures.isEmpty()) {
-			sender.sendMessage(Serializer.serialize(sender, reload.getSuccess()));
-			return;
-		}
-
-		sender.sendMessage(Serializer.serialize(sender, reload.getError(), Map.of("error", String.join("; ", failures))));
+		sender.send(failures.isEmpty()
+				? messages.reload().done()
+				: messages.reload().failed(String.join("; ", failures)));
 	}
 }

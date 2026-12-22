@@ -7,10 +7,11 @@ import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import com.velocitypowered.api.proxy.Player;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.identity.IdentityService;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.platform.velocity.actor.VelocityCommandConsole;
 import me.whereareiam.identica.platform.velocity.actor.VelocityCommandPlayer;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.identica.text.TextService;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.SenderMapper;
 
@@ -18,17 +19,18 @@ import org.incendo.cloud.SenderMapper;
 @RequiredArgsConstructor(onConstructor = @__(@Inject))
 public class CommandSourceMapper implements SenderMapper<CommandSource, Actor> {
 	private final IdentityService identityService;
+	private final TextService texts;
 
 	@Override
 	public @NonNull Actor map(@NonNull CommandSource source) {
 		if (source instanceof ConsoleCommandSource console)
-			return new VelocityCommandConsole(console);
+			return new VelocityCommandConsole(console, texts);
 
 		if (source instanceof Player player) {
 			Identity identity = identityService.findByConnectionUniqueId(player.getUniqueId()).orElse(null);
 			if (identity != null) return identity;
 
-			VelocityCommandPlayer created = new VelocityCommandPlayer(player);
+			VelocityCommandPlayer created = new VelocityCommandPlayer(player, texts);
 			identityService.attach(player.getUniqueId(), null, created);
 			return created;
 		}

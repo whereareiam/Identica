@@ -9,6 +9,7 @@ import me.whereareiam.identica.platform.bungeecord.actor.BungeeCordCommandPlayer
 import me.whereareiam.identica.platform.bungeecord.util.BaseComponentMapper;
 import me.whereareiam.identica.platform.common.adapter.PlatformLoginDecisionAdapter;
 import me.whereareiam.identica.platform.common.stage.login.LoginDecisionProcessor;
+import me.whereareiam.identica.text.TextService;
 import net.kyori.adventure.platform.bungeecord.BungeeAudiences;
 import net.kyori.adventure.text.Component;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
@@ -25,6 +26,7 @@ import java.util.UUID;
 public class BungeeCordLoginDecisionAdapter implements PlatformLoginDecisionAdapter<PostLoginEvent> {
 	private final @NotNull LoginDecisionProcessor processor;
 	private final @NotNull BungeeAudiences audiences;
+	private final @NotNull TextService texts;
 
 	@Override
 	public void process(@NotNull PostLoginEvent event) {
@@ -68,10 +70,10 @@ public class BungeeCordLoginDecisionAdapter implements PlatformLoginDecisionAdap
 					ConnectionIdentity.@Nullable Origin origin
 			) {
 				return new BungeeCordCommandPlayer(
-						player.getUniqueId(),
 						accountUniqueId,
 						player,
 						audiences.player(player),
+						texts,
 						username,
 						origin);
 			}

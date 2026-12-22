@@ -48,14 +48,14 @@ public final class Accounts {
 	private static Journey register(Journey client, String password) {
 		Journey player = client.join().on(IdenticaNetwork.AUTH);
 		int asked = player.seesAnyOf(
-				m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody(),
-				m -> m.credential().getScenario().getRegistration().getPrompt());
+				m -> m.providerChoice().choice(m.anyValue("options")),
+				m -> m.credential().registration().prompt());
 		if (asked == 0)
-			player.enroll(Provider.CREDENTIAL).sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+			player.enroll(Provider.CREDENTIAL).sees(m -> m.credential().registration().prompt());
 
 		return player.register(password)
 				.on(IdenticaNetwork.LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.leave();
 	}
 }

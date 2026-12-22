@@ -2,6 +2,7 @@ package me.whereareiam.identica.engine.completion;
 
 import me.whereareiam.identica.engine.pipeline.completion.lifecycle.CompletionPendingLifecycle;
 import me.whereareiam.identica.engine.pipeline.completion.runtime.CompletionPipeline;
+import me.whereareiam.identica.common.text.testing.TestIdentity;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.connection.ServerJoinedEvent;
 import me.whereareiam.identica.event.identity.IdentityDetachedEvent;
@@ -9,7 +10,6 @@ import me.whereareiam.identica.event.pipeline.attempt.PipelineAttemptFinishedEve
 import me.whereareiam.identica.event.routing.completion.CompletionRoutingReachedEvent;
 import me.whereareiam.identica.event.session.SessionOpenedEvent;
 import me.whereareiam.identica.identity.IdentityService;
-import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.config.Routing;
 import me.whereareiam.identica.model.delivery.DeliveryPayload;
@@ -27,15 +27,10 @@ import me.whereareiam.identica.type.messaging.DeliverySemantics;
 import me.whereareiam.identica.type.messaging.DeliverySource;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.routing.reason.RoutingReason;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -398,38 +393,5 @@ class CompletionPendingLifecycleTest {
 		ScenarioContext context = mock(ScenarioContext.class);
 		when(context.getConnectionUniqueId()).thenReturn(connectionUniqueId);
 		return context;
-	}
-
-	private static final class TestIdentity extends Identity {
-		private TestIdentity(UUID connectionUniqueId, UUID accountUniqueId, String username) {
-			super(connectionUniqueId, accountUniqueId, username, "127.0.0.1");
-		}
-
-		@Override
-		public void sendMessage(@NonNull Component message) {
-		}
-
-		@Override
-		public void sendTitle(@NonNull Title title) {
-		}
-
-		@Override
-		public boolean hasPermission(@NonNull String permission) {
-			return true;
-		}
-
-		@Override
-		public @NonNull Locale getLocale() {
-			return Locale.ENGLISH;
-		}
-
-		@Override
-		public @NonNull Audience getAudience() {
-			return Audience.empty();
-		}
-
-		@Override
-		public void disconnect(@NonNull Component reason) {
-		}
 	}
 }

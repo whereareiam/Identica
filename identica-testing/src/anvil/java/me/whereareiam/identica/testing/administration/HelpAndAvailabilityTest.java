@@ -26,9 +26,9 @@ class HelpAndAvailabilityTest {
 	void helpListsOnlyTheCommandsTheReaderMayRun(ScenarioContext anvil) {
 		loggedIn(anvil, "Alice")
 				.command("identica help")
-				.sees(m -> m.identica().getCommands().getHelp().getTitle())
-				.with(m -> "/identica availability username")
-				.without(m -> "/identica admin");
+				.sees(m -> m.commandant().help().title("Identica"))
+				.doesNotSeeText("/identica admin")
+				.seesText("/identica availability username");
 
 		Administrator.at(anvil, PROXY).readsHelpWith("/identica admin");
 	}
@@ -40,15 +40,15 @@ class HelpAndAvailabilityTest {
 
 		loggedIn(anvil, "Alice")
 				.command("identica availability username bob")
-				.sees(m -> m.identica().getCommands().getAvailability().getUsername().getTaken())
+				.sees(m -> m.commands().availability().taken("bob"))
 				.command("identica availability username Carol")
-				.sees(m -> m.identica().getCommands().getAvailability().getUsername().getFree());
+				.sees(m -> m.commands().availability().free("Carol"));
 	}
 
 	private static Journey loggedIn(ScenarioContext anvil, String username) {
 		return Accounts.credential(anvil, username, PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}

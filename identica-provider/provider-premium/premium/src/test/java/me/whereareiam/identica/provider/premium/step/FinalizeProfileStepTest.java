@@ -9,7 +9,6 @@ import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.model.registration.RegistrationContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
 import me.whereareiam.identica.provider.premium.pipeline.step.shared.FinalizeProfileStep;
 import me.whereareiam.identica.provider.premium.profile.PremiumProfileSnapshot;
 import me.whereareiam.identica.provider.premium.profile.PremiumProfileStore;
@@ -37,7 +36,6 @@ class FinalizeProfileStepTest {
 	@BeforeEach
 	void setUp() {
 		step = new FinalizeProfileStep(
-				PremiumMessages::new,
 				profileStore,
 				handshakeStore,
 				Engine::new

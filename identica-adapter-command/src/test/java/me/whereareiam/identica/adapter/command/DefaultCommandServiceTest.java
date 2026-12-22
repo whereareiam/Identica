@@ -1,30 +1,25 @@
 package me.whereareiam.identica.adapter.command;
 
 import com.google.inject.Injector;
-import me.whereareiam.commandant.CommandantKeys;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.commandant.model.message.ExceptionMessages;
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.commandant.key.CommandantKeys;
+import me.whereareiam.commandant.message.GeneratedCommandantMessages;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
 import me.whereareiam.identica.adapter.command.suggestion.ProviderIdSuggestions;
+import me.whereareiam.identica.adapter.command.testing.TestCommandManager;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.CommandDefinition;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import org.incendo.cloud.CloudCapability;
-import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
-import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.internal.CommandRegistrationHandler;
 import org.incendo.cloud.setting.ManagerSetting;
 import org.incendo.cloud.suggestion.SuggestionProvider;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -32,10 +27,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletionException;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.anyString;
 
 class DefaultCommandServiceTest {
 	private TestCommandManager manager;
@@ -50,6 +47,7 @@ class DefaultCommandServiceTest {
 		registrationHandler = mock(CommandRegistrationHandler.class);
 		manager = new TestCommandManager(registrationHandler);
 		actor = mock(Actor.class);
+		when(actor.hasPermission(anyString())).thenReturn(true);
 		coreSuggestions = mock(CrossPlayerSuggestions.class);
 		service = createService();
 	}
@@ -58,21 +56,11 @@ class DefaultCommandServiceTest {
 	private DefaultCommandService createService() {
 		Commands commands = new Commands();
 		commands.getCommands().put("main", definition("", "identica", "id"));
-		Messages messages = new Messages();
-		Messages.Commands commandMessages = new Messages.Commands();
-		commandMessages.setHelp(new Messages.Commands.Help());
-		commandMessages.setExceptions(new ExceptionMessages());
-		messages.setCommands(commandMessages);
-		SerializerEngine serializer = mock(SerializerEngine.class);
-		when(serializer.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
-		Serializer.initialize(() -> serializer);
 		Injector injector = mock(Injector.class);
 		when(injector.getInstance(any(Class.class))).thenAnswer(invocation -> mock((Class<?>) invocation.getArgument(0)));
 		DefaultCommandService service = new DefaultCommandService(
 				() -> commands,
-				() -> messages,
 				() -> manager,
-				() -> serializer,
 				injector,
 				coreSuggestions,
 				mock(ProviderIdSuggestions.class)
@@ -169,7 +157,7 @@ class DefaultCommandServiceTest {
 	@Test
 	void unsupportedDeletionFailsBeforeMutatingCommandsOrDefinitions() {
 		service.registerCommandInstance("feature", definition("{command}", "verify"), new FeatureCommand());
-		manager.deletionSupported = false;
+		manager.setDeletionSupported(false);
 		List<org.incendo.cloud.Command<Actor>> commands = List.copyOf(manager.commands());
 
 		assertThrows(IllegalStateException.class, () -> service.unregisterCommands(Set.of("feature")));
@@ -296,6 +284,18 @@ class DefaultCommandServiceTest {
 		assertEquals(Set.of(), service.getCommandsAvailableWhilePending());
 	}
 
+	@DisplayName("Tells a sender without the permission of a command which one is missing")
+	@Test
+	void tellsTheSenderWhichPermissionIsMissing() {
+		CommandDefinition definition = definition("{command}", "verify").toBuilder().permission("identica.verify").build();
+		service.registerCommandInstance("feature", definition, new FeatureCommand());
+		when(actor.hasPermission("identica.verify")).thenReturn(false);
+
+		assertThrows(CompletionException.class, () -> manager.commandExecutor().executeCommand(actor, "identica verify").join());
+
+		verify(actor).send(new GeneratedCommandantMessages().exception().noPermission("identica.verify"));
+	}
+
 	private static CommandDefinition definition(String usage, String... aliases) {
 		return CommandDefinition.builder().usage(usage).aliases(List.of(aliases)).build();
 	}
@@ -320,29 +320,6 @@ class DefaultCommandServiceTest {
 		@Definition("enroll")
 		@Command("identica enroll")
 		public void execute(@NotNull Actor actor) {
-		}
-	}
-
-	private static final class TestCommandManager extends CommandManager<Actor> {
-		private boolean deletionSupported = true;
-
-		private TestCommandManager(@NotNull CommandRegistrationHandler<Actor> registrationHandler) {
-			super(ExecutionCoordinator.simpleCoordinator(), registrationHandler);
-			registerCapability(CloudCapability.StandardCapabilities.ROOT_COMMAND_DELETION);
-		}
-
-		private void lock() {
-			lockRegistration();
-		}
-
-		@Override
-		public boolean hasCapability(@NotNull CloudCapability capability) {
-			return deletionSupported && super.hasCapability(capability);
-		}
-
-		@Override
-		public boolean hasPermission(@NotNull Actor sender, @NotNull String permission) {
-			return true;
 		}
 	}
 }

@@ -35,7 +35,7 @@ class FreshInstallTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	private static final class NoProvidersFile implements Consumer<ProxyConfiguration> {

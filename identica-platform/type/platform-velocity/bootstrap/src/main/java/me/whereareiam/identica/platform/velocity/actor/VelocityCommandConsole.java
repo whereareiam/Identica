@@ -3,18 +3,21 @@ package me.whereareiam.identica.platform.velocity.actor;
 import com.velocitypowered.api.proxy.ConsoleCommandSource;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.identica.identity.actor.Actor;
+import me.whereareiam.identica.text.TextService;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
-@Getter
 @RequiredArgsConstructor
 public class VelocityCommandConsole implements Actor {
+	@Getter
 	private final ConsoleCommandSource source;
+	private final TextService texts;
 
 	@Override
 	public @NotNull UUID getUniqueId() {
@@ -27,8 +30,8 @@ public class VelocityCommandConsole implements Actor {
 	}
 
 	@Override
-	public void sendMessage(@NotNull Component message) {
-		source.sendMessage(message);
+	public void send(@NotNull Message message) {
+		texts.messenger().send(this, message);
 	}
 
 	@Override
@@ -38,12 +41,17 @@ public class VelocityCommandConsole implements Actor {
 	}
 
 	@Override
-	public @NotNull Locale getLocale() {
-		return Locale.ENGLISH;
+	public @NotNull Optional<Locale> getLanguage() {
+		return Optional.empty();
 	}
 
 	@Override
 	public @NotNull Audience getAudience() {
 		return source;
+	}
+
+	@Override
+	public boolean isConsole() {
+		return true;
 	}
 }

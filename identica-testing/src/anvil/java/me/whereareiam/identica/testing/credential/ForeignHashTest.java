@@ -59,7 +59,7 @@ class ForeignHashTest {
 
 	private static void logsIn(Journey player) {
 		player.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(AUTHME_PASSWORD)
 				.on(LOBBY)
 				.leave();

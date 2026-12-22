@@ -1,32 +1,32 @@
 package me.whereareiam.identica.common.routing;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.identica.event.EventListener;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.base.IdenticEvent;
 import me.whereareiam.identica.event.routing.RoutingTargetMissingEvent;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.ConnectionMessages;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.routing.RoutingIntent;
+import me.whereareiam.identica.text.ConnectionMessages;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
-import org.jetbrains.annotations.NotNull;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.Nullable;
 
 @Singleton
 public class RoutingTargetMissingListener implements EventListener {
-	private final Provider<Messages> messagesProvider;
+	private final ConnectionMessages messages;
+	private final ScenarioMessages scenarioMessages;
 
 	@Inject
 	public RoutingTargetMissingListener(
-			Provider<Messages> messagesProvider,
+			ConnectionMessages messages,
+			ScenarioMessages scenarioMessages,
 			EventManager eventManager
 	) {
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
+		this.scenarioMessages = scenarioMessages;
 		eventManager.register(this);
 	}
 
@@ -42,21 +42,10 @@ public class RoutingTargetMissingListener implements EventListener {
 		Logger.warn("Routing target server %s not found for %s", server, actor);
 
 		event.setDisconnect(true);
-		if (event.getMessage() == null || event.getMessage().isEmpty())
-			event.setMessage(missingServerMessage(intent.getPipelineType()));
+		if (event.getMessage() == null) event.setMessage(missingServer(intent.getPipelineType()));
 	}
 
-	/**
-	 * Builds the reason from the scenario's own message, or from the shared one when the scenario
-	 * has none or the intent belongs to no scenario.
-	 */
-	private @NotNull PlayerMessage missingServerMessage(@Nullable PipelineType scenario) {
-		Messages messages = messagesProvider.get();
-		if (scenario != null) {
-			PlayerMessage message = ScenarioMessages.of(scenario).getMissingServer().create(messages);
-			if (!message.isEmpty()) return message;
-		}
-
-		return ConnectionMessages.MISSING_SERVER.create(messages);
+	private Message missingServer(@Nullable PipelineType scenario) {
+		return scenario == null ? messages.missingServer() : scenarioMessages.missingServer(scenario);
 	}
 }

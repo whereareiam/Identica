@@ -11,10 +11,10 @@ import me.whereareiam.identica.model.config.Settings;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.AccountOperationRequest;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.persistence.AccountPersistenceService;
 import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,12 +22,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.Duration;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -35,6 +29,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Default Account Service")
@@ -77,13 +76,13 @@ class DefaultAccountServiceTest {
 		service.clear(AccountOperationRequest.builder()
 				.account(account)
 				.disconnect(true)
-				.disconnectMessage(message("line one\nline two"))
+				.disconnectMessage(Message.of("test.deleted"))
 				.build());
 
 		ArgumentCaptor<SessionCloseRequest> requestCaptor = ArgumentCaptor.forClass(SessionCloseRequest.class);
 		verify(sessionService).close(requestCaptor.capture());
 		assertEquals(account.getUniqueId(), requestCaptor.getValue().getUniqueId());
-		assertEquals("line one\nline two", requestCaptor.getValue().getDisconnectMessage().getText());
+		assertEquals(Message.of("test.deleted"), requestCaptor.getValue().getDisconnectMessage());
 		assertTrue(requestCaptor.getValue().isDisconnect());
 		verify(reservationPersistenceService).reserve(
 				org.mockito.ArgumentMatchers.eq("username:player"),
@@ -106,7 +105,7 @@ class DefaultAccountServiceTest {
 				.thenReturn(CompletableFuture.completedFuture(null));
 
 		service.delete(AccountOperationRequest.builder().account(account).disconnect(true).build());
-		service.delete(AccountOperationRequest.builder().account(account).disconnectMessage(message("text")).build());
+		service.delete(AccountOperationRequest.builder().account(account).disconnectMessage(Message.of("test.deleted")).build());
 
 		ArgumentCaptor<SessionCloseRequest> requestCaptor = ArgumentCaptor.forClass(SessionCloseRequest.class);
 		verify(sessionService, org.mockito.Mockito.times(2)).close(requestCaptor.capture());
@@ -124,7 +123,7 @@ class DefaultAccountServiceTest {
 
 		service.delete(AccountOperationRequest.builder()
 				.account(account)
-				.disconnectMessage(message("deleted"))
+				.disconnectMessage(Message.of("test.deleted"))
 				.build());
 
 		ArgumentCaptor<AccountLifecycleEvent> eventCaptor = ArgumentCaptor.forClass(AccountLifecycleEvent.class);
@@ -169,9 +168,5 @@ class DefaultAccountServiceTest {
 		identity.setReservationTtl(Duration.ofMinutes(1));
 		settings.setIdentity(identity);
 		return settings;
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

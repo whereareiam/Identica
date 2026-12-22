@@ -58,7 +58,7 @@ class UniqueIdAssignmentTest {
 		UUID assigned = alice.profile().uniqueId();
 
 		Administrator.at(anvil, PROXY).clears("Alice");
-		alice.kickedWith(m -> m.identica().getCommands().getAdmin().getClear().getDisconnect());
+		alice.kickedWith(m -> m.accounts().cleared());
 
 		registered(alice.rejoin());
 		assertEquals(assigned, alice.profile().uniqueId());
@@ -71,7 +71,7 @@ class UniqueIdAssignmentTest {
 		UUID deleted = alice.profile().uniqueId();
 
 		Administrator.at(anvil, PROXY).deletes("Alice");
-		alice.kickedWith(m -> m.identica().getCommands().getAdmin().getDelete().getDisconnect());
+		alice.kickedWith(m -> m.accounts().deleted());
 
 		registered(alice.rejoin());
 		assertNotEquals(deleted, alice.profile().uniqueId(), "a deleted account's UUID must not come back");
@@ -80,17 +80,17 @@ class UniqueIdAssignmentTest {
 	private static Journey loggedIn(Journey player) {
 		return player.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
 
 	private static Journey registered(Journey joined) {
 		return joined.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	private static UUID offline(String username) {

@@ -9,10 +9,8 @@ import me.whereareiam.identica.provider.eligibility.ProviderEligibilityResolver;
 import me.whereareiam.identica.provider.migration.ProviderMigrationPrecheck;
 import me.whereareiam.identica.provider.premium.command.PremiumCommand;
 import me.whereareiam.identica.provider.premium.config.PremiumCommands;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
 import me.whereareiam.identica.provider.premium.config.PremiumSettings;
 import me.whereareiam.identica.provider.premium.config.provider.PremiumCommandsProvider;
-import me.whereareiam.identica.provider.premium.config.provider.PremiumMessagesProvider;
 import me.whereareiam.identica.provider.premium.config.provider.PremiumSettingsProvider;
 import me.whereareiam.identica.provider.premium.migration.PremiumMigrationPrecheck;
 import me.whereareiam.identica.provider.premium.policy.PremiumHandshakePolicy;
@@ -28,8 +26,7 @@ public class PremiumModule extends AbstractModule {
 		bind(PremiumSettingsProvider.class).asEagerSingleton();
 		bind(PremiumSettings.class).toProvider(PremiumSettingsProvider.class);
 		bind(PremiumProfileStore.class).asEagerSingleton();
-		bind(PremiumMessagesProvider.class).asEagerSingleton();
-		bind(PremiumMessages.class).toProvider(PremiumMessagesProvider.class);
+		bind(PremiumMessages.class).to(GeneratedPremiumMessages.class);
 		bind(PremiumCommandsProvider.class).asEagerSingleton();
 
 		bind(PremiumCommands.class)

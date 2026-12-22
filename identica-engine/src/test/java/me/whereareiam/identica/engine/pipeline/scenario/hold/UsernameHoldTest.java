@@ -1,7 +1,5 @@
 package me.whereareiam.identica.engine.pipeline.scenario.hold;
 
-import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.common.messaging.DefaultMessageService;
 import me.whereareiam.identica.common.replication.DefaultReplicationSystem;
 import me.whereareiam.identica.common.replication.lease.DefaultLeaseKeeper;
 import me.whereareiam.identica.event.EventManager;
@@ -13,26 +11,23 @@ import me.whereareiam.identica.event.scenario.authentication.AuthenticationRequi
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.SessionConnection;
 import me.whereareiam.identica.model.auth.AuthContext;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.ConnectionRequest;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.Replication;
 import me.whereareiam.identica.model.provider.selection.ProviderClaim;
 import me.whereareiam.identica.model.provider.selection.ProviderSelection;
 import me.whereareiam.identica.pipeline.PendingScenarioService;
 import me.whereareiam.identica.replication.ReplicationAdapter;
 import me.whereareiam.identica.service.Scheduler;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
+import me.whereareiam.identica.text.GeneratedUsernameMessages;
+import me.whereareiam.identica.text.SessionMessages;
+import me.whereareiam.identica.text.UsernameMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.provider.ProviderClaimOrigin;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.text.Component;
-import org.jetbrains.annotations.NotNull;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -58,6 +53,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.nullable;
 
 /**
  * Two proxies share their replicated state. A player logs in through proxy A while other clients with her username
@@ -65,12 +62,11 @@ import static org.mockito.Mockito.when;
  */
 @DisplayName("Username Hold")
 class UsernameHoldTest {
-	private static final MessageService MESSAGE_SERVICE =
-			new DefaultMessageService(() -> connection -> false, () -> null, mock(EventManager.class));
-
 	private static final String OWNER_ADDRESS = "127.0.0.1";
 	private static final String OTHER_ADDRESS = "127.0.0.2";
 
+	private final UsernameMessages usernameMessages = new GeneratedUsernameMessages();
+	private final SessionMessages sessionMessages = new GeneratedSessionMessages();
 	private final InMemoryAdapter shared = new InMemoryAdapter();
 	private final UUID account = UUID.randomUUID();
 	private final UUID connection = UUID.randomUUID();
@@ -82,32 +78,6 @@ class UsernameHoldTest {
 	private UsernameHolds holdsOfB;
 	private UsernameHold holdOfB;
 
-	@BeforeAll
-	static void initializeSerializer() {
-		Serializer.initialize(() -> TEST_SERIALIZER);
-	}
-
-	private static final SerializerEngine TEST_SERIALIZER = new SerializerEngine() {
-		@Override
-		public @NotNull String serialize(Component component) {
-			return component.toString();
-		}
-
-		@Override
-		public @NotNull Component serialize(SerializerContent content) {
-			return Component.text(content.getMessage());
-		}
-
-		public @NotNull String renderTemplate(@NotNull SerializerContent content) {
-			return content.getMessage();
-		}
-
-		@Override
-		public @NotNull SerializerOptions.PlaceholderFormat getPlaceholderFormat() {
-			return SerializerOptions.PlaceholderFormat.CURLY_BRACES;
-		}
-	};
-
 	@BeforeEach
 	void proxies() {
 		holdsOfA = holds("proxy-a", eventsOfA);
@@ -117,8 +87,8 @@ class UsernameHoldTest {
 				identitiesOfB,
 				pendingOfB,
 				eventsOfB,
-				UsernameHoldTest::messages,
-				MESSAGE_SERVICE,
+				usernameMessages,
+				sessionMessages,
 				() -> replication("proxy-b")
 		);
 	}
@@ -137,7 +107,7 @@ class UsernameHoldTest {
 		ConnectionDecision decision = holdOfB.enter(request(OTHER_ADDRESS, ProviderSelection.empty()));
 
 		assertEquals(ConnectionDecision.Status.DENY, decision.getStatus());
-		assertEquals("held", decision.getMessage().getText());
+		assertEquals(List.of(usernameMessages.held()), decision.getMessages());
 		ArgumentCaptor<Event> fired = ArgumentCaptor.forClass(Event.class);
 		verify(eventsOfB).call(fired.capture());
 		UsernameHeldEvent refused = assertInstanceOf(UsernameHeldEvent.class, fired.getValue());
@@ -196,7 +166,7 @@ class UsernameHoldTest {
 
 		holdOfB.onScenarioRequired(required(arriving));
 
-		verify(second).disconnect(any());
+		verify(second).disconnect(usernameMessages.held());
 		verify(eventsOfB).call(any(UsernameHeldEvent.class));
 		assertTrue(holdsOfB.findHolder(arriving.getConnectionUniqueId(), arriving.getIdentity()).isPresent(),
 				"the owner keeps the hold");
@@ -228,7 +198,8 @@ class UsernameHoldTest {
 
 		holdOfB.onScenarioRequired(required(proven));
 
-		verify(provenConnection, never()).disconnect(any());
+		verify(provenConnection, never()).disconnect(nullable(Message.class));
+		verify(provenConnection, never()).disconnect(anyList());
 		ConnectionIdentity owner = new ConnectionIdentity(account, "Alice", OWNER_ADDRESS);
 		assertTrue(holdsOfA.findHolder(connection, owner).isPresent(), "the owner's address now meets the proven holder");
 	}
@@ -255,9 +226,11 @@ class UsernameHoldTest {
 
 		holdOfB.onLoginSuperseded(new LoginSupersededEvent(account, "Alice", new SessionConnection("proxy-b", connection)));
 
-		verify(waiting).disconnect(any());
-		verify(loggedIn, never()).disconnect(any());
-		verify(winner, never()).disconnect(any());
+		verify(waiting).disconnect(sessionMessages.concurrentLogin());
+		verify(loggedIn, never()).disconnect(nullable(Message.class));
+		verify(loggedIn, never()).disconnect(anyList());
+		verify(winner, never()).disconnect(nullable(Message.class));
+		verify(winner, never()).disconnect(anyList());
 	}
 
 	@DisplayName("Disconnects a connection of another proxy's winner that uses the same unique id")
@@ -269,7 +242,7 @@ class UsernameHoldTest {
 
 		holdOfB.onLoginSuperseded(new LoginSupersededEvent(account, "Alice", new SessionConnection("proxy-a", connection)));
 
-		verify(waiting).disconnect(any());
+		verify(waiting).disconnect(sessionMessages.concurrentLogin());
 	}
 
 	private UsernameHolds holds(String serverId, EventManager events) {
@@ -316,15 +289,6 @@ class UsernameHoldTest {
 		when(identity.getUsername()).thenReturn(username);
 		when(identity.getConnectionUsername()).thenReturn(username);
 		return identity;
-	}
-
-	private static Messages messages() {
-		Messages messages = new Messages();
-		Messages.Engine engine = new Messages.Engine();
-		engine.setUsernameHeld(List.of("held"));
-		engine.setConcurrentLoginKick(List.of("logged in elsewhere"));
-		messages.setEngine(engine);
-		return messages;
 	}
 
 	private static Replication replication(String serverId) {

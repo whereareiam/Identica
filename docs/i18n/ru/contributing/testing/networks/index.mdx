@@ -1,7 +1,7 @@
 ---
 title: Сети
 description: Прохождения через несколько прокси и на BungeeCord.
-sourceHash: 5353bfc2ea869c47ad996191cf904eefa315a1a2
+sourceHash: 69090c21aa20b59645156776fe41e3f5e86c2143
 ---
 
 ## Несколько прокси [#several-proxies]
@@ -38,7 +38,7 @@ void disconnectsAPlayerWhoseAccountIsDeletedOnTheOtherProxy(ScenarioContext anvi
 void registersWithCredential(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)
-			.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+			.sees(m -> m.credential().registration().prompt())
 			.register("Secret-123")
 			.on(LOBBY);
 }

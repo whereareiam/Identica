@@ -1,14 +1,13 @@
 package me.whereareiam.identica.feature.restriction.join.pipeline.phase.base;
 
 import me.whereareiam.identica.feature.restriction.RestrictionService;
-import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
+import me.whereareiam.identica.feature.restriction.join.JoinRestrictionWording;
 import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionSettings;
 import me.whereareiam.identica.feature.restriction.join.config.defaults.JoinRestrictionSettingsDefaults;
 import me.whereareiam.identica.feature.restriction.join.pipeline.scenario.type.authentication.group.identity.phase.EnforceAuthenticationJoinRestrictionPhase;
 import me.whereareiam.identica.feature.restriction.join.pipeline.scenario.type.registration.group.identity.phase.EnforceRegistrationJoinRestrictionPhase;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.shared.item.IdentityMetaItem;
-import me.whereareiam.identica.provider.ProviderOperations;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -20,12 +19,12 @@ class JoinRestrictionResumeBypassTest {
 	void defaultsEnforceRestrictionsAndEachScenarioOptsInSeparately() {
 		JoinRestrictionSettings settings = new JoinRestrictionSettingsDefaults().supply(new JoinRestrictionSettings());
 		RestrictionService restrictions = mock(RestrictionService.class);
-		ProviderOperations providers = mock(ProviderOperations.class);
+		JoinRestrictionWording wording = mock(JoinRestrictionWording.class);
 		AbstractEnforceJoinRestrictionPhase<?, ?> authentication = new EnforceAuthenticationJoinRestrictionPhase(
-				restrictions, providers, JoinRestrictionMessages::new, () -> settings
+				restrictions, wording, () -> settings
 		);
 		AbstractEnforceJoinRestrictionPhase<?, ?> registration = new EnforceRegistrationJoinRestrictionPhase(
-				restrictions, providers, JoinRestrictionMessages::new, () -> settings
+				restrictions, wording, () -> settings
 		);
 		PipelineState resumed = PipelineState.initial();
 		resumed.put(IdentityMetaItem.KEY, new IdentityMetaItem(true));

@@ -10,14 +10,9 @@ import me.whereareiam.identica.feature.sentinel.model.SentinelContext;
 import me.whereareiam.identica.feature.sentinel.model.SentinelPolicy;
 import me.whereareiam.identica.feature.sentinel.type.SentinelMode;
 import me.whereareiam.identica.feature.sentinel.type.SentinelScope;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.provider.credential.CredentialConstants;
-import me.whereareiam.identica.provider.credential.CredentialMessageDefinitions;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.Map;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -30,7 +25,7 @@ public class BruteForceSentinelDefinition implements SentinelDefinition {
 
 	private final FeatureRegistry features;
 	private final Provider<CredentialSettings> settingsProvider;
-	private final Provider<CredentialMessages> messagesProvider;
+	private final CredentialMessages messages;
 
 	@Override
 	public String providerId() {
@@ -80,7 +75,7 @@ public class BruteForceSentinelDefinition implements SentinelDefinition {
 
 		policyLockout.setEnabled(lockout == null || lockout.isEnabled());
 		policyLockout.setDuration(lockout != null ? lockout.getDuration() : null);
-		policyLockout.setMessageSupplier((ignored, remainingSeconds) -> buildLockoutMessage(remainingSeconds));
+		policyLockout.setMessageSupplier((ignored, remainingSeconds) -> messages.login().attemptsExceeded(Math.max(0L, remainingSeconds)));
 
 		CredentialSettings.Scenario.Authentication.Bruteforce.Warning warning = bruteForce != null
 				? bruteForce.getWarning()
@@ -94,26 +89,8 @@ public class BruteForceSentinelDefinition implements SentinelDefinition {
 
 		policyWarning.setEnabled(warning != null && warning.isEnabled());
 		policyWarning.setThresholdPercentage(warning != null ? warning.getThresholdPercentage() : 0);
-		policyWarning.setMessageSupplier((ignored, remainingAttempts) -> buildWarningMessage(remainingAttempts));
+		policyWarning.setMessageSupplier((ignored, remainingAttempts) -> messages.login().attemptsRemaining(Math.max(0, remainingAttempts)));
 
 		return policy;
-	}
-
-	private @Nullable PlayerMessage buildLockoutMessage(long remainingSeconds) {
-		CredentialMessages messages = messagesProvider.get();
-		if (messages == null || messages.getScenario().getAuthentication().getBruteforce() == null) return null;
-
-		return CredentialMessageDefinitions.BRUTEFORCE_EXCEEDED.create(messages, Map.of(
-				"seconds", String.valueOf(Math.max(0L, remainingSeconds))
-		));
-	}
-
-	private @Nullable PlayerMessage buildWarningMessage(int remainingAttempts) {
-		CredentialMessages messages = messagesProvider.get();
-		if (messages == null || messages.getScenario().getAuthentication().getBruteforce() == null) return null;
-
-		return CredentialMessageDefinitions.BRUTEFORCE_REMAINING.create(messages, Map.of(
-				"remaining", String.valueOf(Math.max(0, remainingAttempts))
-		));
 	}
 }

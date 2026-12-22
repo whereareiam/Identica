@@ -25,10 +25,10 @@ class MixedProviderJoinTest {
 	void registersWithCredentialWhenTheUsernameIsNotPremium(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -41,10 +41,10 @@ class MixedProviderJoinTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -54,14 +54,14 @@ class MixedProviderJoinTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("premium"))
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("credential"))
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
+				.with(m -> m.premium().description())
+				.with(m -> m.credential().description())
 				.enroll(Provider.CREDENTIAL)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -69,8 +69,8 @@ class MixedProviderJoinTest {
 	void registersWithCredentialWithoutAChoiceWhenTheUsernameIsNotPremium(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.doesNotSee(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.doesNotSee(m -> m.providerChoice().choice(m.anyValue("options")))
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	@Test
@@ -80,16 +80,16 @@ class MixedProviderJoinTest {
 
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("premium"))
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
+				.with(m -> m.premium().description())
 				.enroll(Provider.PREMIUM)
-				.kickedWith(m -> m.premium().getVerification().getRejoin());
+				.kickedWith(m -> m.premium().rejoin());
 
 		alice.attemptAgain().authenticationRequired();
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	/**
@@ -104,6 +104,6 @@ class MixedProviderJoinTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 }

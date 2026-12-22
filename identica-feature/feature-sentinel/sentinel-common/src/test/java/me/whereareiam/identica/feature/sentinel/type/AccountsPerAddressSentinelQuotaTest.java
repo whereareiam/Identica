@@ -1,18 +1,18 @@
 package me.whereareiam.identica.feature.sentinel.type;
 
+import me.whereareiam.identica.feature.sentinel.GeneratedSentinelMessages;
+import me.whereareiam.identica.feature.sentinel.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.SentinelContext;
 import me.whereareiam.identica.feature.sentinel.model.SentinelQuotaPolicy;
 import me.whereareiam.identica.feature.sentinel.model.SentinelQuotaUsage;
-import me.whereareiam.identica.feature.sentinel.model.config.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.config.SentinelSettings;
 import me.whereareiam.identica.identity.address.AccountAddressService;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,11 +24,12 @@ import static org.mockito.Mockito.when;
 class AccountsPerAddressSentinelQuotaTest {
 	private static final SentinelContext CONTEXT = SentinelContext.builder().ip("203.0.113.10").build();
 
+	private final SentinelMessages messages = new GeneratedSentinelMessages();
 	private final SentinelSettings settings = settings();
 	private final AccountAddressService addresses = mock(AccountAddressService.class);
 	private final AccountsPerAddressSentinelQuota quota = new AccountsPerAddressSentinelQuota(
 			() -> settings,
-			AccountsPerAddressSentinelQuotaTest::messages,
+			messages,
 			addresses
 	);
 
@@ -85,13 +86,9 @@ class AccountsPerAddressSentinelQuotaTest {
 	void wordsTheRefusal() {
 		SentinelQuotaPolicy policy = quota.policy(CONTEXT);
 
-		PlayerMessage now = policy.getMessageSupplier().apply(CONTEXT, SentinelQuotaUsage.of(3));
-		assertEquals("sentinel:accounts-per-address", now.getId());
-		assertEquals(Map.of("maxAccounts", "3", "seconds", "0"), now.getPlaceholders());
-		String later = policy.getMessageSupplier().apply(CONTEXT, new SentinelQuotaUsage(3, System.currentTimeMillis() + 60_000L))
-				.getPlaceholders()
-				.get("seconds");
-		assertTrue(later.equals("60") || later.equals("59"), later);
+		assertEquals(messages.accountsPerAddress(3, 0L), policy.getMessageSupplier().apply(CONTEXT, SentinelQuotaUsage.of(3)));
+		Message later = policy.getMessageSupplier().apply(CONTEXT, new SentinelQuotaUsage(3, System.currentTimeMillis() + 60_000L));
+		assertTrue(List.of(messages.accountsPerAddress(3, 60L), messages.accountsPerAddress(3, 59L)).contains(later), later::toString);
 	}
 
 	private static SentinelSettings settings() {
@@ -100,13 +97,5 @@ class AccountsPerAddressSentinelQuotaTest {
 		settings.getSentinels().getAccountsPerAddress().setEnabled(true);
 		settings.getSentinels().getAccountsPerAddress().setMaxAccounts(3);
 		return settings;
-	}
-
-	private static SentinelMessages messages() {
-		SentinelMessages messages = new SentinelMessages();
-		SentinelMessages.AccountsPerAddress accountsPerAddress = new SentinelMessages.AccountsPerAddress();
-		accountsPerAddress.setDenied(List.of("At most {maxAccounts}, wait {seconds}s."));
-		messages.setAccountsPerAddress(accountsPerAddress);
-		return messages;
 	}
 }

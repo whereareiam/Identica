@@ -4,7 +4,7 @@ import me.whereareiam.identica.handshake.HandshakeStore;
 import me.whereareiam.identica.model.config.Engine;
 import me.whereareiam.identica.provider.ProviderAttemptStore;
 import me.whereareiam.identica.provider.migration.MigrationPrecheckContext;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
+import me.whereareiam.identica.provider.premium.GeneratedPremiumMessages;
 import me.whereareiam.identica.provider.premium.policy.PremiumHandshakeInstructions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,7 +14,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Duration;
-import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
@@ -34,7 +33,7 @@ class PremiumMigrationPrecheckTest {
 		precheck = new PremiumMigrationPrecheck(
 				new PremiumHandshakeInstructions(handshakeStore, this::settings),
 				attemptStore,
-				this::messages
+				new GeneratedPremiumMessages()
 		);
 	}
 
@@ -58,17 +57,5 @@ class PremiumMigrationPrecheckTest {
 		Engine settings = new Engine();
 		settings.setBehavior(behavior);
 		return settings;
-	}
-
-	private PremiumMessages messages() {
-		PremiumMessages.Commands.Premium premium = new PremiumMessages.Commands.Premium();
-		premium.setConfirmed(List.of("confirmed"));
-
-		PremiumMessages.Commands commands = new PremiumMessages.Commands();
-		commands.setPremium(premium);
-
-		PremiumMessages messages = new PremiumMessages();
-		messages.setCommands(commands);
-		return messages;
 	}
 }

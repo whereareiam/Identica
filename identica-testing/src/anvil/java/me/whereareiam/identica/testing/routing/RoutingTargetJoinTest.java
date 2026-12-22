@@ -26,9 +26,9 @@ class RoutingTargetJoinTest {
 	void registersOnTheLobbyWithoutAnyRouting(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(LOBBY)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.remainsOn(LOBBY);
 	}
 
@@ -39,9 +39,9 @@ class RoutingTargetJoinTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(LOBBY)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.remainsOn(LOBBY);
 	}
 
@@ -52,7 +52,7 @@ class RoutingTargetJoinTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.remainsOn(LOBBY);
 	}
 
@@ -75,9 +75,9 @@ class RoutingTargetJoinTest {
 	void staysOnTheStepServerWithoutACompletionTarget(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.remainsOn(AUTH);
 	}
 
@@ -86,10 +86,10 @@ class RoutingTargetJoinTest {
 	void reachesTheCompletionTargetFromTheServerItRegisteredOn(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(LOBBY)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(AUTH)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -97,9 +97,9 @@ class RoutingTargetJoinTest {
 	void completesOnTheServerItIsAlreadyOnWhenThatIsTheCompletionTarget(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(LOBBY)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.remainsOn(LOBBY);
 	}
 }

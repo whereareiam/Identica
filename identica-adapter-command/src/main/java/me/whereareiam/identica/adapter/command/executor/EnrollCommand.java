@@ -5,31 +5,26 @@ import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.message.ProviderChoiceMessages;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.ResumeRequest;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.model.provider.selection.ProviderClaim;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.provider.selection.ProviderSelector;
+import me.whereareiam.identica.text.ProviderChoiceMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.pipeline.journey.StageType;
 import me.whereareiam.identica.type.provider.ProviderClaimOrigin;
-import me.whereareiam.keystone.Actor;
-import net.kyori.adventure.text.Component;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -38,9 +33,9 @@ import java.util.List;
 public class EnrollCommand {
 	private final ConnectionCoordinator connectionCoordinator;
 	private final Provider<Engine> engineProvider;
-	private final Provider<Messages> messagesProvider;
+	private final ProviderChoiceMessages messages;
 	private final ProviderSelector providerSelector;
-	private final MessageService messageService;
+	private final DecisionDelivery delivery;
 
 	@AvailableWhilePending
 	@Definition("enroll")
@@ -60,18 +55,9 @@ public class EnrollCommand {
 				.toCompletableFuture()
 				.join();
 
-		if (decision == null || decision.getStatus() == null)
-			return;
-
-		Messages messages = messagesProvider.get();
-		switch (decision.getStatus()) {
-			case WAIT -> sendMessage(sender, decision.getMessage());
-			case DENY, REQUIRE_RECONNECT -> disconnect(sender, decision.getMessage());
-			case NO_PENDING -> sendMessage(sender, ProviderChoiceMessages.NO_PENDING.create(messages));
-			case ALLOW -> sendMessage(sender, ProviderChoiceMessages.COMPLETED.create(messages));
-			default -> {
-			}
-		}
+		if (sender instanceof Identity identity) delivery.deliver(identity, decision);
+		if (decision.getStatus() == ConnectionDecision.Status.NO_PENDING) sender.send(messages.noPending());
+		if (decision.getStatus() == ConnectionDecision.Status.ALLOW) sender.send(messages.completed());
 	}
 
 	/**
@@ -124,22 +110,5 @@ public class EnrollCommand {
 			case MIGRATION -> scenarios.getMigration();
 			case AUTHENTICATION -> scenarios.getAuthentication();
 		};
-	}
-
-	private void sendMessage(@NotNull Actor sender, @Nullable PlayerMessage message) {
-		if (message == null || message.isEmpty()) return;
-		if (sender instanceof Identity identity) {
-			messageService.send(identity, message);
-			return;
-		}
-
-		sender.sendMessage(Serializer.serialize(sender, message));
-	}
-
-	/** A denial disconnects whether or not it comes with a reason to show. */
-	private void disconnect(@NotNull Actor sender, @Nullable PlayerMessage message) {
-		if (!(sender instanceof Identity identity)) return;
-
-		identity.disconnect(message != null ? messageService.disconnectReason(identity, message) : Component.empty());
 	}
 }

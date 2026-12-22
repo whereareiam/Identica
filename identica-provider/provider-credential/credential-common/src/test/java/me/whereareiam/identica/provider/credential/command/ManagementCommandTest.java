@@ -1,7 +1,7 @@
 package me.whereareiam.identica.provider.credential.command;
 
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.identity.account.AccountService;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
 import me.whereareiam.identica.model.identity.provider.AccountProviderProfile;
@@ -9,8 +9,9 @@ import me.whereareiam.identica.model.identity.username.UsernameWriteResult;
 import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderProfilePersistenceService;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
+import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.cryptography.PasswordCandidate;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
@@ -19,12 +20,7 @@ import me.whereareiam.identica.provider.credential.type.PasswordChangeReason;
 import me.whereareiam.identica.provider.credential.util.PasswordRules;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
 import me.whereareiam.identica.util.UniqueIdGenerator;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,7 +32,6 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -59,6 +54,8 @@ class ManagementCommandTest {
 	private static final String RESERVATION = "username:playerone";
 	private static final UUID ACCOUNT = UUID.randomUUID();
 
+	private final CredentialMessages messages = new GeneratedCredentialMessages();
+
 	@Mock
 	private CredentialAccountService credentialService;
 	@Mock
@@ -80,34 +77,8 @@ class ManagementCommandTest {
 
 	private ManagementCommand command;
 
-	@BeforeAll
-	static void initializeSerializer() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class))).thenAnswer(call -> {
-			SerializerContent content = call.getArgument(0, SerializerContent.class);
-			String rendered = content.getMessage();
-			for (Map.Entry<String, String> placeholder : content.getPlaceholders().entrySet())
-				rendered = rendered.replace("{" + placeholder.getKey() + "}", placeholder.getValue());
-
-			return Component.text(rendered);
-		});
-		Serializer.initialize(() -> engine);
-	}
-
 	@BeforeEach
 	void prepare() {
-		CredentialMessages messages = new CredentialMessages();
-		CredentialMessages.Commands commands = new CredentialMessages.Commands();
-		CredentialMessages.Commands.Admin admin = new CredentialMessages.Commands.Admin();
-		admin.setRegistered("registered");
-		admin.setPasswordSet("password-set");
-		admin.setNotFound("not-found");
-		admin.setAlreadyRegistered("already-registered");
-		admin.setAccountExists("exists {target} {username} {uniqueId}");
-		admin.setReservationTaken("reservation-taken {target} {uniqueId} {username}");
-		commands.setAdmin(admin);
-		messages.setCommands(commands);
-
 		PasswordCandidate candidate = mock(PasswordCandidate.class);
 		when(candidate.getPasswordHash()).thenReturn("hash");
 		when(candidate.getHashingMethod()).thenReturn("method");
@@ -123,7 +94,7 @@ class ManagementCommandTest {
 		when(reservations.find(anyString())).thenReturn(Optional.empty());
 		when(uniqueIdGenerator.resolveConfiguredUniqueId(USERNAME, SUBJECT, null)).thenReturn(ACCOUNT);
 
-		command = new ManagementCommand(() -> messages, credentialService, cryptographyService, passwordRules,
+		command = new ManagementCommand(messages, credentialService, cryptographyService, passwordRules,
 				accountService, providerLinks, providerProfiles, reservations, uniqueIdGenerator,
 				new CredentialSubjectResolver(accountService, providerLinks));
 	}
@@ -147,7 +118,7 @@ class ManagementCommandTest {
 		verify(providerProfiles).upsert(profile.capture());
 		assertEquals(USERNAME, profile.getValue().getProviderUsername());
 		verify(credentialService).register(SUBJECT, "hash", "method", PasswordChangeReason.ADMIN_SET);
-		assertEquals("registered", answer());
+		assertAnswer(messages.admin().registered());
 	}
 
 	@Test
@@ -158,7 +129,7 @@ class ManagementCommandTest {
 
 		command.forceRegister(sender, USERNAME, "Secret-123");
 
-		assertEquals("exists " + USERNAME + " playerone " + holder, answer());
+		assertAnswer(messages.admin().accountExists(USERNAME, "playerone", holder.toString()));
 		assertRegisteredNothing();
 	}
 
@@ -174,7 +145,7 @@ class ManagementCommandTest {
 
 		command.forceRegister(sender, USERNAME, "Secret-123");
 
-		assertEquals("exists " + USERNAME + " Renamed " + ACCOUNT, answer());
+		assertAnswer(messages.admin().accountExists(USERNAME, "Renamed", ACCOUNT.toString()));
 		assertRegisteredNothing();
 	}
 
@@ -187,7 +158,7 @@ class ManagementCommandTest {
 
 		command.forceRegister(sender, USERNAME, "Secret-123");
 
-		assertEquals("exists " + USERNAME + " PLAYERONE " + holder, answer());
+		assertAnswer(messages.admin().accountExists(USERNAME, "PLAYERONE", holder.toString()));
 		verify(providerLinks, never()).upsert(any());
 		verify(credentialService, never()).register(anyString(), anyString(), anyString(), any());
 	}
@@ -230,7 +201,7 @@ class ManagementCommandTest {
 
 		command.forceRegister(sender, USERNAME, "Secret-123");
 
-		assertEquals("reservation-taken " + USERNAME + " " + reserved + " Other", answer());
+		assertAnswer(messages.admin().reservationTaken(USERNAME, "Other", reserved.toString()));
 		assertRegisteredNothing();
 		verify(reservations, never()).delete(anyString());
 	}
@@ -251,7 +222,7 @@ class ManagementCommandTest {
 		command.setPassword(sender, USERNAME, "Secret-123");
 
 		verify(credentialService).updatePassword(credential, "hash", "method", PasswordChangeReason.ADMIN_SET);
-		assertEquals("password-set", answer());
+		assertAnswer(messages.admin().passwordSet());
 	}
 
 	private void assertRegisteredNothing() {
@@ -260,10 +231,9 @@ class ManagementCommandTest {
 		verify(credentialService, never()).register(anyString(), anyString(), anyString(), any());
 	}
 
-	private String answer() {
-		ArgumentCaptor<Component> message = ArgumentCaptor.forClass(Component.class);
-		verify(sender).sendMessage(message.capture());
-		return PlainTextComponentSerializer.plainText().serialize(message.getValue());
+	private void assertAnswer(Message answer) {
+		verify(sender).send(any());
+		verify(sender).send(answer);
 	}
 
 	private AccountProviderLink storedLink() {

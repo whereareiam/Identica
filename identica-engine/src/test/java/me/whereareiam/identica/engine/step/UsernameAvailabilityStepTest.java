@@ -4,15 +4,17 @@ import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.username.UsernameAssigner;
 import me.whereareiam.identica.model.identity.username.UsernameArrival;
 import me.whereareiam.identica.model.identity.username.UsernameAssignment;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.model.registration.RegistrationContext;
+import me.whereareiam.identica.text.GeneratedUsernameMessages;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,12 +35,13 @@ class UsernameAvailabilityStepTest {
 	@Test
 	@DisplayName("Refuses a registration the username conflict rules refuse, with their message")
 	void refusesARefusedUsername() {
-		when(assigner.preview(any())).thenReturn(UsernameAssignment.refuse(message("taken alice")));
+		Message taken = new GeneratedUsernameMessages().taken("alice");
+		when(assigner.preview(any())).thenReturn(UsernameAssignment.refuse(taken));
 
 		StepResult result = step.execute(context("alice", "chosen")).join();
 
 		assertEquals(StepResult.StepStatus.DENIED, result.getStatus());
-		assertEquals("taken alice", result.getMessage().getText());
+		assertEquals(List.of(taken), result.getMessages());
 	}
 
 	@Test
@@ -83,9 +86,5 @@ class UsernameAvailabilityStepTest {
 				.build());
 
 		return context;
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

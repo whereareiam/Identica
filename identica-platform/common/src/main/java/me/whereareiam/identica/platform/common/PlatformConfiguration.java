@@ -7,7 +7,7 @@ import com.google.inject.multibindings.OptionalBinder;
 import com.google.inject.util.Types;
 import me.whereareiam.identica.handshake.HandshakeApplierRegistry;
 import me.whereareiam.identica.handshake.HandshakeContext;
-import me.whereareiam.identica.message.LoadingScreen;
+import me.whereareiam.identica.platform.adapter.LoadingScreen;
 import me.whereareiam.identica.platform.adapter.PlatformCheckpointAdapter;
 import me.whereareiam.identica.platform.adapter.PlatformForcedHostAdapter;
 import me.whereareiam.identica.platform.adapter.PlatformHandshakeApplierContributor;

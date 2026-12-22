@@ -7,8 +7,6 @@ import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.model.auth.AuthContext;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.journey.JourneyOverrideItem;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
@@ -19,6 +17,7 @@ import me.whereareiam.identica.model.pipeline.journey.stage.JourneyStage;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.JourneyStep;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
+import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.journey.step.Step;
@@ -31,11 +30,13 @@ import me.whereareiam.identica.provider.ProviderOperations;
 import me.whereareiam.identica.provider.subject.SubjectResolution;
 import me.whereareiam.identica.provider.subject.SubjectResolveContext;
 import me.whereareiam.identica.routing.RoutingCoordinator;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.pipeline.journey.JourneyChoice;
 import me.whereareiam.identica.type.pipeline.journey.JourneyExecutionPolicy;
 import me.whereareiam.identica.type.pipeline.journey.StageType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -68,7 +69,7 @@ class ExecutePlanPhaseTest {
 		ExecutePlanPhase phase = new ExecutePlanPhase(
 				eventManager,
 				this::settings,
-                Messages::new,
+				new GeneratedScenarioMessages(),
 				providerManager,
 				providerOperations(),
 				routingCoordinator,
@@ -85,7 +86,7 @@ class ExecutePlanPhaseTest {
 		});
 		Step shouldSkip = step("should-skip", context -> {
 			skippedExecuted.set(true);
-			return StepResult.failed(message("should not execute"));
+			return StepResult.failed(Message.of("test.should-not-execute"));
 		});
 		Step laterStage = step("later-stage", context -> {
 			laterStageExecuted.set(true);
@@ -163,7 +164,7 @@ class ExecutePlanPhaseTest {
 		ExecutePlanPhase phase = new ExecutePlanPhase(
 				eventManager,
 				this::settings,
-				Messages::new,
+				new GeneratedScenarioMessages(),
 				providerManager,
 				providerOperations(),
 				routingCoordinator,
@@ -193,7 +194,7 @@ class ExecutePlanPhaseTest {
 				.pipelineTypes(EnumSet.of(PipelineType.AUTHENTICATION))
 				.allowFallback(true)
 				.build();
-		Step askingStep = step("asks", ignored -> StepResult.waiting(message("prompt")));
+		Step askingStep = step("asks", ignored -> StepResult.waiting(Message.of("test.prompt")));
 		JourneyExecutionPlan plan = new JourneyExecutionPlan(List.of(new JourneyExecutionBlock(
 				"group-provider",
 				JourneyExecutionPolicy.SEQUENTIAL,
@@ -232,7 +233,7 @@ class ExecutePlanPhaseTest {
 		ExecutePlanPhase phase = new ExecutePlanPhase(
 				mock(EventManager.class),
 				this::settings,
-				Messages::new,
+				new GeneratedScenarioMessages(),
 				providerManager,
 				providerOperations(),
 				mock(RoutingCoordinator.class),
@@ -247,7 +248,7 @@ class ExecutePlanPhaseTest {
 				.allowFallback(true)
 				.build();
 		Step setup = step("setup", StepResult::proceed);
-		Step confirm = step("confirm", context -> StepResult.waitingAt(resumeStep, message("Start over.")));
+		Step confirm = step("confirm", context -> StepResult.waitingAt(resumeStep, new Prompt(), Message.of("test.start-over")));
 		JourneyExecutionPlan plan = new JourneyExecutionPlan(List.of(new JourneyExecutionBlock(
 				"group-provider",
 				JourneyExecutionPolicy.SEQUENTIAL,
@@ -289,7 +290,7 @@ class ExecutePlanPhaseTest {
 		ExecutePlanPhase phase = new ExecutePlanPhase(
 				eventManager,
 				this::settings,
-				Messages::new,
+				new GeneratedScenarioMessages(),
 				providerManager,
 				providerOperations(),
 				routingCoordinator,
@@ -349,10 +350,10 @@ class ExecutePlanPhaseTest {
 	void askingStepKeepsTheJourneyWaiting() {
 		for (JourneyChoice choice : JourneyChoice.values()) {
 			List<String> executed = new ArrayList<>();
-			PipelineResult result = providerFallbackResult(executed, choice, StepResult.waiting(message("prompt")), StepResult.complete(null));
+			PipelineResult result = providerFallbackResult(executed, choice, StepResult.waiting(Message.of("test.prompt")), StepResult.complete(null));
 
 			assertEquals(PipelineStatus.WAITING, result.getStatus(), choice.name());
-			assertEquals("prompt", result.getMessage().getText());
+			assertEquals(List.of(Message.of("test.prompt")), result.getMessages());
 			assertEquals(List.of("credential"), executed);
 		}
 	}
@@ -360,32 +361,29 @@ class ExecutePlanPhaseTest {
 	@DisplayName("A provider's denial ends the journey with that provider's message")
 	@Test
 	void providerDenialEndsTheJourneyWithItsMessage() {
-		PipelineResult result = providerFallbackResult(new ArrayList<>(), StepResult.denied(message("locked-out")));
+		PipelineResult result = providerFallbackResult(new ArrayList<>(), StepResult.denied(Message.of("test.locked-out")));
 
 		assertEquals(PipelineStatus.DENIED, result.getStatus());
-		assertEquals("locked-out", result.getMessage().getText());
+		assertEquals(List.of(Message.of("test.locked-out")), result.getMessages());
 	}
 
 	@DisplayName("A provider's denial ends the journey in the same way when the denial has no text")
 	@Test
 	void providerDenialWithoutTextEndsTheJourney() {
-		PipelineResult empty = providerFallbackResult(new ArrayList<>(), StepResult.denied(message("")));
-		PipelineResult absent = providerFallbackResult(new ArrayList<>(), StepResult.denied(null));
+		PipelineResult result = providerFallbackResult(new ArrayList<>(), StepResult.denied());
 
-		assertEquals(PipelineStatus.DENIED, empty.getStatus());
-		assertEquals("", empty.getMessage().getText());
-		assertEquals(PipelineStatus.DENIED, absent.getStatus());
-		assertNull(absent.getMessage());
+		assertEquals(PipelineStatus.DENIED, result.getStatus());
+		assertEquals(List.of(), result.getMessages());
 	}
 
 	@DisplayName("A provider's denial is not bypassed by a later provider")
 	@Test
 	void providerDenialDoesNotFallBackToTheNextProvider() {
 		List<String> executed = new ArrayList<>();
-		PipelineResult result = providerFallbackResult(executed, StepResult.denied(message("locked-out")), StepResult.complete(null));
+		PipelineResult result = providerFallbackResult(executed, StepResult.denied(Message.of("test.locked-out")), StepResult.complete(null));
 
 		assertEquals(PipelineStatus.DENIED, result.getStatus());
-		assertEquals("locked-out", result.getMessage().getText());
+		assertEquals(List.of(Message.of("test.locked-out")), result.getMessages());
 		assertEquals(List.of("credential"), executed);
 	}
 
@@ -393,7 +391,7 @@ class ExecutePlanPhaseTest {
 	@Test
 	void failedProviderFallsBackToTheNextProvider() {
 		List<String> executed = new ArrayList<>();
-		PipelineResult result = providerFallbackResult(executed, StepResult.failed(message("")), StepResult.complete(null));
+		PipelineResult result = providerFallbackResult(executed, StepResult.failed(), StepResult.complete(null));
 
 		assertEquals(PipelineStatus.COMPLETE, result.getStatus());
 		assertEquals(List.of("credential", "premium", "excluded:credential", "end"), executed);
@@ -404,7 +402,7 @@ class ExecutePlanPhaseTest {
 	void failedMethodFallsBackToTheNextMethod() {
 		List<String> executed = new ArrayList<>();
 		PipelineState pipelineState = PipelineState.initial();
-		PipelineResult result = methodFallbackResult(executed, pipelineState, StepResult.failed(message("")), StepResult.complete(null));
+		PipelineResult result = methodFallbackResult(executed, pipelineState, StepResult.failed(), StepResult.complete(null));
 
 		assertEquals(PipelineStatus.COMPLETE, result.getStatus());
 		assertEquals(List.of("website:quick", "website:guided", "end"), executed);
@@ -417,10 +415,10 @@ class ExecutePlanPhaseTest {
 	@Test
 	void lastFailedMethodExcludesItsProvider() {
 		List<String> executed = new ArrayList<>();
-		PipelineResult result = methodFallbackResult(executed, PipelineState.initial(), StepResult.failed(message("no website account")));
+		PipelineResult result = methodFallbackResult(executed, PipelineState.initial(), StepResult.failed(Message.of("test.no-website-account")));
 
 		assertEquals(PipelineStatus.FAILED, result.getStatus());
-		assertEquals("no website account", result.getMessage().getText());
+		assertEquals(List.of(Message.of("test.no-website-account")), result.getMessages());
 		assertEquals(List.of("website:quick"), executed);
 	}
 
@@ -431,7 +429,7 @@ class ExecutePlanPhaseTest {
 		ExecutePlanPhase phase = new ExecutePlanPhase(
 				mock(EventManager.class),
 				this::settings,
-				Messages::new,
+				new GeneratedScenarioMessages(),
 				mock(ProviderManager.class),
 				providerOperations(),
 				mock(RoutingCoordinator.class),
@@ -463,7 +461,7 @@ class ExecutePlanPhaseTest {
 				.build();
 		Step choice = step("choice", current -> {
 			executed.add("choice");
-			return StepResult.waiting(message("choose"));
+			return StepResult.waiting(Message.of("test.choose"));
 		});
 		Step guided = step("guided", current -> {
 			executed.add(current.getProvider().getProviderId() + ":" + current.getProvider().getMethod());
@@ -513,7 +511,7 @@ class ExecutePlanPhaseTest {
 		ExecutePlanPhase phase = new ExecutePlanPhase(
 				mock(EventManager.class),
 				() -> settings,
-				Messages::new,
+				new GeneratedScenarioMessages(),
 				mock(ProviderManager.class),
 				providerOperations(),
 				mock(RoutingCoordinator.class),
@@ -594,7 +592,7 @@ class ExecutePlanPhaseTest {
 		ExecutePlanPhase phase = new ExecutePlanPhase(
 				mock(EventManager.class),
 				() -> settings,
-				Messages::new,
+				new GeneratedScenarioMessages(),
 				mock(ProviderManager.class),
 				providerOperations(),
 				mock(RoutingCoordinator.class),
@@ -700,6 +698,11 @@ class ExecutePlanPhaseTest {
 			}
 
 			@Override
+			public Message describeProvider(String providerId) {
+				return null;
+			}
+
+			@Override
 			public boolean hasEntrypoints(String providerId) {
 				return false;
 			}
@@ -771,9 +774,5 @@ class ExecutePlanPhaseTest {
 	@FunctionalInterface
 	private interface StepExecutor {
 		@NotNull StepResult execute(@NotNull ScenarioContext context);
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

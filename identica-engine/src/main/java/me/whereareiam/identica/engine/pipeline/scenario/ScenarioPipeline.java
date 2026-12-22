@@ -1,7 +1,6 @@
 package me.whereareiam.identica.engine.pipeline.scenario;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.engine.connection.ConnectionDecisionResolver;
@@ -12,12 +11,10 @@ import me.whereareiam.identica.event.connection.attempt.ConnectionAttemptEvent;
 import me.whereareiam.identica.event.connection.attempt.ConnectionProcessAttemptEvent;
 import me.whereareiam.identica.event.connection.attempt.ConnectionResumeAttemptEvent;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
-import me.whereareiam.identica.message.ScenarioMessages;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.AdvanceRequest;
 import me.whereareiam.identica.model.auth.request.ConnectionRequest;
 import me.whereareiam.identica.model.auth.request.ResumeRequest;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.ScenarioTransitionItem;
 import me.whereareiam.identica.pipeline.ScenarioContext;
@@ -25,6 +22,7 @@ import me.whereareiam.identica.pipeline.state.PipelineInput;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.PipelineStateReference;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,7 +39,7 @@ public class ScenarioPipeline {
 	private final ConnectionRuns connectionRuns;
 	private final PipelineStateStore pipelineStateStore;
 	private final EventManager eventManager;
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages messages;
 
 	public @NotNull CompletionStage<ConnectionDecision> process(@Nullable ConnectionRequest request) {
 		return connectionRuns.submit(request != null ? request.getConnectionUniqueId() : null, () -> runProcess(request));
@@ -186,7 +184,7 @@ public class ScenarioPipeline {
 	) {
 		AbstractScenarioPipeline runner = scenarioRegistry.resolve(pipelineType);
 		if (runner == null)
-			return CompletableFuture.completedFuture(ConnectionDecision.deny(ScenarioMessages.of(pipelineType).getFailed().create(messagesProvider.get())));
+			return CompletableFuture.completedFuture(ConnectionDecision.deny(messages.failed(pipelineType)));
 
 		return execute(
 				request,

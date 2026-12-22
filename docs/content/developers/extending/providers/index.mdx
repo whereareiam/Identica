@@ -35,9 +35,9 @@ public class ExampleProvider extends IdenticaProvider {
     private PipelineExtensionRegistry pipelineExtensionRegistry;
     private ExamplePipelineExtension pipelineExtension;
     private ExamplePassphraseCommand passphraseCommand;
-    private MessageService messageService;
+    private TextService textService;
 
-    private final List<MessageService.Registration> messageRegistrations = new ArrayList<>();
+    private final List<TextService.TextSource> texts = new ArrayList<>();
 
     @Override
     public List<Module> modules() {
@@ -46,7 +46,7 @@ public class ExampleProvider extends IdenticaProvider {
 
     @Override
     public void onEnable() {
-        messageRegistrations.add(messageService.register(ExampleMessageDefinitions.all()));
+        texts.add(textService.add("example", ExampleMessages.class, workingPath));
         pipelineExtensionRegistry.register(pipelineExtension);
         commandService.registerCommandInstances(Map.of("example-passphrase", passphraseDefinition()), passphraseCommand);
     }
@@ -55,13 +55,13 @@ public class ExampleProvider extends IdenticaProvider {
     public void onDisable() {
         commandService.unregisterCommands(Set.of("example-passphrase"));
         pipelineExtensionRegistry.unregister(pipelineExtension.id());
-        messageRegistrations.forEach(MessageService.Registration::remove);
-        messageRegistrations.clear();
+        texts.forEach(TextService.TextSource::close);
+        texts.clear();
     }
 }
 ```
 
-The module binds the provider's documents and a `SubjectResolver`. The subject names a player's account at this provider, and Identica recognises a returning player by it. `ExampleMessageDefinitions` defines what the provider tells players; see [Messages to players](../messages/index.mdx).
+The module binds the provider's documents and a `SubjectResolver`. The subject names a player's account at this provider, and Identica recognises a returning player by it. `ExampleMessages` declares what the provider tells players; see [Messages to players](../messages/index.mdx).
 
 ## Commands
 
@@ -80,17 +80,17 @@ public void passphrase(@NotNull Actor sender, @Argument(value = "passphrase", pa
 
 ## Waiting for the player
 
-A step in the provider's stage of registration and authentication waits until the player has typed the passphrase. It reads the attempt from the state of the pipeline run, keeps waiting with the passphrase's message while there is none, and completes the stage when the passphrase is right:
+A step in the provider's stage of registration and authentication waits until the player has typed the passphrase. It reads the attempt from the state of the pipeline run, keeps waiting with the passphrase's prompt while there is none, and completes the stage when the passphrase is right:
 
 ```java
 public CompletableFuture<StepResult> execute(ScenarioContext context, PipelineState state) {
     ExamplePassphraseAttempt attempt = state.get(ExamplePassphraseAttempt.KEY).orElse(null);
     if (attempt == null)
-        return CompletableFuture.completedFuture(StepResult.waiting(ExampleMessageDefinitions.PASSPHRASE.create(messages.get())));
+        return CompletableFuture.completedFuture(StepResult.waiting(PASSPHRASE, messages.prompt()));
 
     state.remove(ExamplePassphraseAttempt.KEY);
     if (!settings.get().getPassphrase().equals(attempt.getPassphrase()))
-        return CompletableFuture.completedFuture(StepResult.waiting(ExampleMessageDefinitions.PASSPHRASE_INVALID.create(messages.get())));
+        return CompletableFuture.completedFuture(StepResult.waiting(PASSPHRASE, messages.invalid()));
 
     return CompletableFuture.completedFuture(StepResult.complete(context));
 }
@@ -98,9 +98,9 @@ public CompletableFuture<StepResult> execute(ScenarioContext context, PipelineSt
 
 A step runs as early as it can, while the player still logs in, so the first run of this step finds no attempt and asks. The journey then sends the player to the step's server and runs the step again there, so the prompt reaches the player, and again whenever the player answers. A step never declares whether it talks to the player: what it returns says so on each run. A step that only decides from the login and stored data, such as recognising a returning player, finishes before the proxy picks the player's first server.
 
-Both messages carry the prompt `example:passphrase`, which names the field the player fills and the command that answers it. Identica shows them in chat; their IDs, `example:passphrase` and `example:passphrase-invalid`, let an addon show them another way, such as a dialog.
+Both results carry the prompt `example:passphrase`, which names the field the player fills and the command that answers it. Identica shows their texts in chat; the prompt's ID and the keys of the texts, `example.prompt` and `example.invalid`, let an addon show them another way, such as in a dialog.
 
-A waiting journey continues at the step that waits. When the player's next answer belongs to an earlier step of the same stage, such as a new password after its repetition did not match, return `StepResult.waitingAt(step, message)` with that step's name: the journey continues there once the player answers. A name the stage does not run before the waiting step keeps the journey where it waits.
+A waiting journey continues at the step that waits. When the player's next answer belongs to an earlier step of the same stage, such as a new password after its repetition did not match, return `StepResult.waitingAt(step, prompt, message)` with that step's name: the journey continues there once the player answers. A name the stage does not run before the waiting step keeps the journey where it waits.
 
 The command hands the attempt to the pending journey with `ConnectionCoordinator.advance(...)` and shows the answer when the journey keeps waiting. It does not look for the pending journey itself: the pipeline does that in the connection's turn, after every earlier run of the connection has finished, so a passphrase typed before its prompt waits for the run that shows the prompt. When nothing is pending, the decision is `NO_PENDING` and the command shows its own message. An input that only fits some pending journeys overrides `PipelineInput.accepts(...)`; a declined input ends the same way. Mark the command with `@AvailableWhilePending`, so addons that hold back commands until a player has authenticated let it through.
 
@@ -135,7 +135,7 @@ builder.registerMethod(ProviderMethod.builder()
         .providerId("website")
         .name("guided")
         .scenario(PipelineType.MIGRATION)
-        .label(() -> messages.get().getGuidedLabel())
+        .label(messages.guided())
         .step(lookupStep)
         .step(setupStep)
         .build());
@@ -172,7 +172,7 @@ A provider that proves ownership only in a step, such as a password prompt, cann
 
 ## Configuration
 
-Each document is a `ConfigProvider` with the provider's working directory, injected as `@Named("workingPath") Path`. It writes its defaults on first start and reloads with `/identica admin reload`. A messages document implements `MessageDocument`, so addons find it through `identica.getConfigCatalog()`.
+Each document is a `ConfigProvider` with the provider's working directory, injected as `@Named("workingPath") Path`. It writes its defaults on first start and reloads with `/identica admin reload`. Texts are not a document: they are declared in an interface, see [Messages to players](../messages/index.mdx).
 
 ## Enabling it
 

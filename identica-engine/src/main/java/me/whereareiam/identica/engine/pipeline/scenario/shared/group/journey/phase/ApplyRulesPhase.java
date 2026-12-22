@@ -1,14 +1,10 @@
 package me.whereareiam.identica.engine.pipeline.scenario.shared.group.journey.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.engine.pipeline.scenario.shared.group.journey.rule.SelectProvidersRule;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.journey.JourneyRuleContext;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
@@ -23,7 +19,9 @@ import me.whereareiam.identica.pipeline.journey.rule.JourneyRuleRegistry;
 import me.whereareiam.identica.pipeline.journey.rule.JourneyRuleScope;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.shared.JourneyState;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -35,7 +33,7 @@ import java.util.concurrent.CompletionStage;
 public class ApplyRulesPhase implements PipelinePhase<JourneyState> {
 	private final JourneyRuleRegistry journeyRuleRegistry;
 	private final SelectProvidersRule selectProvidersRule;
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -170,12 +168,12 @@ public class ApplyRulesPhase implements PipelinePhase<JourneyState> {
 		return value.trim().toLowerCase(Locale.ROOT);
 	}
 
-	private @NotNull PlayerMessage journeyMissingContextMessage(@NotNull PipelineState pipelineState) {
-		return ScenarioMessages.of(scenarioOf(pipelineState)).getJourneyMissingContext().create(messagesProvider.get());
+	private @NotNull Message journeyMissingContextMessage(@NotNull PipelineState pipelineState) {
+		return messages.journeyContextMissing(scenarioOf(pipelineState));
 	}
 
-	private @NotNull PlayerMessage journeyMissingPlanMessage(@NotNull PipelineState pipelineState) {
-		return ScenarioMessages.of(scenarioOf(pipelineState)).getJourneyMissingPlan().create(messagesProvider.get());
+	private @NotNull Message journeyMissingPlanMessage(@NotNull PipelineState pipelineState) {
+		return messages.journeyPlanMissing(scenarioOf(pipelineState));
 	}
 
 	private static @NotNull PipelineType scenarioOf(@NotNull PipelineState pipelineState) {

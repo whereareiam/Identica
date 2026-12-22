@@ -12,12 +12,12 @@ import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.ConnectionRequest;
 import me.whereareiam.identica.model.auth.request.ResumeRequest;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.GroupOutcome;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.journey.JourneyOverrideItem;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
+import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
+import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.pipeline.PipelineGroup;
 import me.whereareiam.identica.pipeline.PipelineRegistry;
@@ -27,9 +27,13 @@ import me.whereareiam.identica.pipeline.state.PipelineStateReference;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
 import me.whereareiam.identica.pipeline.state.StateKey;
 import me.whereareiam.identica.pipeline.state.StoredPipelineState;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.util.EventUtil;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
@@ -54,6 +58,8 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Authentication Pipeline")
 class AuthenticationPipelineTest {
+	private static final SessionMessages SESSION_MESSAGES = new GeneratedSessionMessages();
+
 	@DisplayName("Fails to build a context when the request has no account UUID")
 	@Test
 	void buildContextRequiresPreparedAccountUniqueId() {
@@ -118,7 +124,7 @@ class AuthenticationPipelineTest {
 		when(executor.execute(any(), any(), any())).thenAnswer(invocation -> {
 			PipelineExecutor.ExecutionObserver observer = invocation.getArgument(2);
 			observer.onGroupCompleted(mock(PipelineGroup.class), new Object(),
-					GroupOutcome.result(PipelineResult.waiting(message("prompt"))), null);
+					GroupOutcome.result(PipelineResult.waiting(null, List.of(Message.of("test.prompt")))), null);
 			return CompletableFuture.completedFuture(null);
 		});
 		TestAuthenticationPipeline pipeline = new TestAuthenticationPipeline(store, executor);
@@ -211,7 +217,7 @@ class AuthenticationPipelineTest {
 		assertNull(saved.getValue().getRevision());
 	}
 
-	@DisplayName("A run whose save loses to another writer disconnects the player with engine.concurrentChangeKick")
+	@DisplayName("A run whose save loses to another writer disconnects the player with sessions.concurrentChange")
 	@Test
 	void runThatLosesItsSaveRequiresAReconnect() {
 		EventUtil.initialize(mock(EventManager.class));
@@ -223,10 +229,34 @@ class AuthenticationPipelineTest {
 		PipelineResult result = pipeline.execute(freshRequest(), null).toCompletableFuture().join();
 
 		assertEquals(PipelineStatus.REQUIRE_RECONNECT, result.getStatus());
-		assertEquals("reconnect", result.getMessage().getText());
+		assertEquals(List.of(SESSION_MESSAGES.concurrentChange()), result.getMessages());
 		ConnectionDecision decision = pipeline.mapDecision(result);
 		assertEquals(ConnectionDecision.Status.REQUIRE_RECONNECT, decision.getStatus());
-		assertEquals("reconnect", decision.getMessage().getText());
+		assertEquals(List.of(SESSION_MESSAGES.concurrentChange()), decision.getMessages());
+	}
+
+	@DisplayName("A waiting run hands its prompt and messages to the decision")
+	@Test
+	void waitingDecisionCarriesThePrompt() {
+		Prompt prompt = Prompt.builder().id("test:prompt").build();
+		List<Message> texts = List.of(Message.of("test.first"), Message.of("test.second"));
+
+		ConnectionDecision decision = new TestAuthenticationPipeline().mapDecision(PipelineResult.waiting(prompt, texts));
+
+		assertEquals(ConnectionDecision.Status.WAIT, decision.getStatus());
+		assertSame(prompt, decision.getPrompt());
+		assertEquals(texts, decision.getMessages());
+	}
+
+	@DisplayName("A refusal without a message of its own tells the player that the scenario failed")
+	@Test
+	void refusalWithoutAMessageFallsBack() {
+		PipelineResult denied = PipelineResult.fromStepResult(StepResult.denied());
+
+		ConnectionDecision decision = new TestAuthenticationPipeline().mapDecision(denied);
+
+		assertEquals(ConnectionDecision.Status.DENY, decision.getStatus());
+		assertEquals(List.of(new GeneratedScenarioMessages().failed(PipelineType.AUTHENTICATION)), decision.getMessages());
 	}
 
 	private static ConnectionRequest freshRequest() {
@@ -243,7 +273,7 @@ class AuthenticationPipelineTest {
 		when(executor.execute(any(), any(), any())).thenAnswer(invocation -> {
 			PipelineExecutor.ExecutionObserver observer = invocation.getArgument(2);
 			observer.onGroupCompleted(mock(PipelineGroup.class), new Object(),
-					GroupOutcome.result(PipelineResult.waiting(message("prompt"))), null);
+					GroupOutcome.result(PipelineResult.waiting(null, List.of(Message.of("test.prompt")))), null);
 			return CompletableFuture.completedFuture(null);
 		});
 		return executor;
@@ -270,7 +300,8 @@ class AuthenticationPipelineTest {
 		private TestAuthenticationPipeline(PipelineStateStore store, PipelineExecutor executor) {
 			super(
 					mock(PipelineRegistry.class),
-					TestAuthenticationPipeline::messages,
+					new GeneratedScenarioMessages(),
+					SESSION_MESSAGES,
 					() -> new EngineDefaults().supply(new Engine()),
 					store,
 					executor,
@@ -278,27 +309,8 @@ class AuthenticationPipelineTest {
 			);
 		}
 
-		private static Messages messages() {
-			Messages.Scenarios.Authentication authentication = new Messages.Scenarios.Authentication();
-			authentication.setNoCompletionPipeline(List.of("no completion"));
-			authentication.setAuthenticationFailed(List.of("failed"));
-			Messages.Scenarios scenarios = new Messages.Scenarios();
-			scenarios.setAuthentication(authentication);
-			Messages.Engine engine = new Messages.Engine();
-			engine.setConcurrentChangeKick(List.of("reconnect"));
-
-			Messages messages = new Messages();
-			messages.setScenarios(scenarios);
-			messages.setEngine(engine);
-			return messages;
-		}
-
 		private @Nullable ScenarioContext buildFor(@NotNull ConnectionRequest request) {
 			return buildContext(request);
 		}
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

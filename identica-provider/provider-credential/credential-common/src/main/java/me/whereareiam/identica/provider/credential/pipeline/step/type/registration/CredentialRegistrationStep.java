@@ -4,17 +4,16 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.pipeline.ScenarioContext;
-import me.whereareiam.identica.provider.credential.CredentialMessageDefinitions;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
 import me.whereareiam.identica.provider.credential.pipeline.step.base.AbstractCredentialSetupStep;
 import me.whereareiam.identica.provider.credential.util.PasswordRules;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,7 +26,7 @@ public class CredentialRegistrationStep extends AbstractCredentialSetupStep {
 
 	@Inject
 	public CredentialRegistrationStep(
-			Provider<CredentialMessages> messagesProvider,
+			CredentialMessages messages,
 			Provider<CredentialSettings> settingsProvider,
 			Provider<Engine> coreSettingsProvider,
 			CredentialAccountService credentialService,
@@ -36,7 +35,7 @@ public class CredentialRegistrationStep extends AbstractCredentialSetupStep {
 	) {
 		super(
 				NAME,
-				messagesProvider,
+				messages,
 				settingsProvider,
 				coreSettingsProvider,
 				credentialService,
@@ -64,17 +63,17 @@ public class CredentialRegistrationStep extends AbstractCredentialSetupStep {
 	}
 
 	@Override
-	protected @NotNull PlayerMessage disabledMessage(@NotNull CredentialMessages messages) {
-		return CredentialMessageDefinitions.REGISTRATION_DISABLED.create(messages);
+	protected @NotNull Message disabledMessage() {
+		return messages.registration().disabled();
 	}
 
 	@Override
-	protected @NotNull PlayerMessage registerPrompt(@NotNull CredentialMessages messages) {
-		return CredentialMessageDefinitions.NEW_PASSWORD.create(messages);
+	protected @NotNull Message registerPrompt() {
+		return messages.registration().prompt();
 	}
 
 	@Override
-	protected @NotNull PlayerMessage noPendingMessage(@NotNull CredentialMessages messages) {
-		return CredentialMessageDefinitions.NO_NEW_PASSWORD.create(messages);
+	protected @NotNull Message noPendingMessage() {
+		return messages.registration().noPending();
 	}
 }

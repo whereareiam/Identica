@@ -31,11 +31,11 @@ class ProviderEntrypointJoinTest {
 	void registersAnOfflinePlayerWithCredentialWithoutTheChoiceWhenAsked(ScenarioContext anvil) {
 		Journey.of(anvil, Client.offline("Alice").through(Provider.CREDENTIAL.getEntrypoint())).join()
 				.on(AUTH)
-				.doesNotSee(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.doesNotSee(m -> m.providerChoice().choice(m.anyValue("options")))
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -45,8 +45,8 @@ class ProviderEntrypointJoinTest {
 
 		Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
-				.doesNotSee(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
+				.doesNotSee(m -> m.providerChoice().choice(m.anyValue("options")))
+				.sees(m -> m.premium().completion().registration(m.player()));
 	}
 
 	@Test
@@ -60,8 +60,8 @@ class ProviderEntrypointJoinTest {
 
 		Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
-				.doesNotSee(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
+				.doesNotSee(m -> m.providerChoice().choice(m.anyValue("options")))
+				.sees(m -> m.premium().completion().registration(m.player()));
 	}
 
 	@Test
@@ -75,7 +75,7 @@ class ProviderEntrypointJoinTest {
 
 		Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	@Test
@@ -85,7 +85,7 @@ class ProviderEntrypointJoinTest {
 
 		Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
+				.sees(m -> m.premium().completion().registration(m.player()));
 	}
 
 	@Test
@@ -93,10 +93,10 @@ class ProviderEntrypointJoinTest {
 	void registersAnOfflinePlayerWithCredentialThroughItsHostname(ScenarioContext anvil) {
 		Journey.of(anvil, Client.offline("Alice").through(Provider.CREDENTIAL.getEntrypoint())).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -106,18 +106,18 @@ class ProviderEntrypointJoinTest {
 
 		Journey.of(anvil, Client.premium(account).through(Provider.CREDENTIAL.getEntrypoint())).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.leave();
 
 		Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -135,12 +135,12 @@ class ProviderEntrypointJoinTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.leave();
 
 		Journey.of(anvil, Client.premium(account).through(Provider.CREDENTIAL.getEntrypoint())).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.premium().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -161,7 +161,7 @@ class ProviderEntrypointJoinTest {
 
 		Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
+				.sees(m -> m.premium().completion().registration(m.player()));
 	}
 
 	@Test
@@ -175,6 +175,6 @@ class ProviderEntrypointJoinTest {
 
 		Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 }

@@ -1,12 +1,12 @@
 ---
 title: Обзор
 description: Вход игроков через лицензионный аккаунт Minecraft.
-sourceHash: 5275701e5378dee001ee0e49a077957bf740d31c
+sourceHash: 6f0d44ef67fdb709fcd5bb983f33ce2f7b461781
 ---
 
 Провайдер Premium позволяет игрокам входить через лицензионный аккаунт Minecraft, который проверяет Mojang, без пароля. Установите его, как описано в разделе [Установка](../../../installation/index.mdx), и включите в `providers/providers.yml`.
 
-Его файлы лежат в `providers/Premium/`: `settings.yml`, `messages.yml` и `commands.yml`.
+Его файлы лежат в `providers/Premium/`: `settings.yml` и `commands.yml`, тексты в `languages/` и `display.yml` с заголовками, которые показываются после входа.
 
 ## Кого просят войти через лицензионный аккаунт [#who-is-asked-for-a-premium-login]
 

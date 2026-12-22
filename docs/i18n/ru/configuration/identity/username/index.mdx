@@ -1,10 +1,10 @@
 ---
 title: identity/username/
-description: Все настройки identity/username/conflicts.yml и identity/username/messages.yml.
-sourceHash: 20249f89f3ab9f60f171052c3d3ba8d4841fccbe
+description: Все настройки identity/username/conflicts.yml.
+sourceHash: 259c2f0e73bff688e13894056c6c6cc9e208c48c
 ---
 
-`identity/username/conflicts.yml` содержит правила, которые решают, что делать, когда два аккаунта хотят один ник, а `identity/username/messages.yml` — то, что при этом видят игроки. Когда возникает конфликт и что делают правила по умолчанию, описано в разделе [Ники и конфликты](../../../admins/guides/accounts/usernames/index.mdx).
+`identity/username/conflicts.yml` содержит правила, которые решают, что делать, когда два аккаунта хотят один ник, а [`languages/en/username.yml`](../../languages/index.mdx) — то, что при этом видят игроки. Когда возникает конфликт и что делают правила по умолчанию, описано в разделе [Ники и конфликты](../../../admins/guides/accounts/usernames/index.mdx).
 
 ## conflicts.yml
 
@@ -132,7 +132,7 @@ rules:
 
 | Исход | Действие |
 | --- | --- |
-| `refuse` | Заходящему игроку отказывают с сообщением `pipeline.policy.taken`; держатель сохраняет ник. |
+| `refuse` | Заходящему игроку отказывают с текстом `username.taken`; держатель сохраняет ник. |
 | `rename-arriving` | Держатель сохраняет ник; аккаунт заходящего игрока получает новый. |
 | `rename-holder` | Аккаунт заходящего игрока получает ник; держатель получает новый. |
 
@@ -208,7 +208,7 @@ providers:
 
 С `KEEP_PLAYING` держатель играет под ником, пока не выйдет, и со следующего входа играет под новым. Оба сохранённых ника меняются сразу, поэтому заходящий игрок в этой сессии играет под ником, составленным по тем же настройкам `rename-holder`, например `Steve_premium`, а под самим ником — со следующего входа, когда держатель уже вышел.
 
-С `KICK_HOLDER` держателя отключают с сообщением `pipeline.policy.holderReplaced`, и с этого момента ник свободен. Прокси называет заходящего игрока, пока держатель ещё подключён, поэтому и здесь заходящий игрок проводит первую сессию под ником, составленным по этим настройкам.
+С `KICK_HOLDER` держателя отключают с текстом `username.holder-replaced`, и с этого момента ник свободен. Прокси называет заходящего игрока, пока держатель ещё подключён, поэтому и здесь заходящий игрок проводит первую сессию под ником, составленным по этим настройкам.
 
 </Setting>
 
@@ -219,43 +219,11 @@ Identica использует настройки `rename-holder` в двух с�
 - Два аккаунта одного провайдера с `OWNED_USERNAME` хотят один ник, значит, ник держателя устарел: провайдер переименовал держателя, а тот с тех пор не заходил. Ник получает его нынешний владелец, а держатель — ник по настройкам `rename-holder` для своего провайдера. При следующем входе держателя новый ник от провайдера проходит через правила как `PROVIDER_RENAME`.
 - На этом прокси под ником аккаунта ещё играет другой игрок, например держатель, которого переименовали, пока он был в сети, и который ещё не вышел. Тогда игрок в этой сессии играет под ником по настройкам `rename-holder` для своего провайдера.
 
-## messages.yml
+## Тексты [#texts]
 
-Сообщения применяются во всех сценариях.
-
-<Setting
-  name="pipeline.identity.synchronizationFailed"
-  takes="список строк"
-  affects="сообщение, которое показывается, когда Identica не удаётся обновить ник аккаунта"
->
-
-</Setting>
-
-<Setting
-  name="pipeline.policy.taken"
-  takes="список строк"
-  affects="сообщение, с которым игроку отказывают, когда так решают правила конфликтов"
->
-
-`{username}` — ник, который хотел игрок.
-
-</Setting>
-
-<Setting
-  name="pipeline.policy.holderReplaced"
-  takes="список строк"
-  affects="сообщение, с которым отключают держателя в сети при `holderOnline: KICK_HOLDER`"
->
-
-`{username}` — ник, который держатель потерял, `{renamed}` — ник, под которым он играет со следующего входа.
-
-</Setting>
+Тексты находятся в `languages/en/username.yml`; когда показывается каждый из них, описано в разделе [Ники и конфликты](../../../admins/guides/accounts/usernames/index.mdx#messages).
 
 ```yaml
-pipeline:
-  policy:
-    taken:
-      - "<red>{username} is taken, please join with another name.</red>"
-    holderReplaced:
-      - "<yellow>The owner of {username} has joined. Join again to play as {renamed}.</yellow>"
+taken: "<red>{username} is taken, please join with another name.</red>"
+holder-replaced: "<yellow>The owner of {username} has joined. Join again to play as {renamed}.</yellow>"
 ```

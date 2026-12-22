@@ -3,7 +3,7 @@ package me.whereareiam.identica.model.identity;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.ToString;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -26,7 +26,7 @@ public class AccountOperationRequest {
 	/**
 	 * Reason shown to a player who is disconnected, or {@code null} for a disconnect without one.
 	 */
-	private final @Nullable PlayerMessage disconnectMessage;
+	private final @Nullable Message disconnectMessage;
 	/**
 	 * Optional reason for audit or downstream listeners.
 	 */

@@ -33,7 +33,7 @@ With only `LOOKUP`, an offline player who uses a premium username is asked for a
 
 With `CLIENT_PROFILE` first, that player continues with the next provider on their first join, and a registration that asks the player does not offer them Premium.
 
-`CLIENT_PROFILE` also protects usernames linked to Premium: a client that sends another profile id than the linked one is refused with `verification.ownedUsername` from Premium's `messages.yml`, unless the username now belongs to the profile that client sent.
+`CLIENT_PROFILE` also protects usernames linked to Premium: a client that sends another profile id than the linked one is refused with `owned-username` from Premium's `languages/en/premium.yml`, unless the username now belongs to the profile that client sent.
 
 The client sends its profile id itself, so `CLIENT_PROFILE` only decides whether to ask for a premium login. The premium login itself is still verified with Mojang.
 

@@ -4,7 +4,7 @@ import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionConnection;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,7 +14,7 @@ public abstract class SessionBoundCommand extends IdentityCommand {
 	protected final @Nullable Session requireCurrentSession(@NotNull Identity identity) {
 		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) {
-			sendMessage(identity, currentSessionRequiredMessage());
+			identity.send(sessionRequired());
 			return null;
 		}
 
@@ -24,7 +24,7 @@ public abstract class SessionBoundCommand extends IdentityCommand {
 				.orElse(null);
 		if (session != null) return session;
 
-		sendMessage(identity, currentSessionRequiredMessage());
+		identity.send(sessionRequired());
 		return null;
 	}
 
@@ -32,11 +32,16 @@ public abstract class SessionBoundCommand extends IdentityCommand {
 		UUID accountUniqueId = identity.getAccountUniqueId();
 		if (accountUniqueId != null) return accountUniqueId;
 
-		sendMessage(identity, currentSessionRequiredMessage());
+		identity.send(sessionRequired());
 		return null;
 	}
 
 	protected abstract @NotNull SessionService sessionService();
 
-	protected abstract @Nullable PlayerMessage currentSessionRequiredMessage();
+	/**
+	 * Returns what a player without a session is told.
+	 *
+	 * @return the text, such as {@code SessionMessages#required()}
+	 */
+	protected abstract @NotNull Message sessionRequired();
 }

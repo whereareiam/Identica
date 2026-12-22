@@ -14,7 +14,6 @@ import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.auth.request.ConnectionRequest;
 import me.whereareiam.identica.model.auth.request.ResumeRequest;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
 import me.whereareiam.identica.model.registration.RegistrationContext;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
@@ -23,6 +22,8 @@ import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
 import me.whereareiam.identica.pipeline.state.scenario.shared.item.IdentityMetaItem;
+import me.whereareiam.identica.text.ScenarioMessages;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.ScenarioResolution;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.util.EventUtil;
@@ -38,7 +39,8 @@ public class RegistrationPipeline extends AbstractScenarioPipeline {
 	@Inject
 	public RegistrationPipeline(
 			@Named("registrationPipelineRegistry") PipelineRegistry registry,
-			Provider<Messages> messagesProvider,
+			ScenarioMessages scenarioMessages,
+			SessionMessages sessionMessages,
 			Provider<Engine> engineProvider,
 			PipelineStateStore pipelineStateStore,
 			PipelineExecutor executor,
@@ -46,7 +48,8 @@ public class RegistrationPipeline extends AbstractScenarioPipeline {
 	) {
 		super(
 				registry,
-				messagesProvider,
+				scenarioMessages,
+				sessionMessages,
 				engineProvider,
 				pipelineStateStore,
 				PipelineType.REGISTRATION,

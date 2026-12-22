@@ -1,18 +1,14 @@
 package me.whereareiam.identica.platform.common.stage.profile;
 
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.prepare.decision.PrepareDecision;
+import me.whereareiam.identica.platform.common.ReasonTexts;
 import me.whereareiam.identica.platform.common.stage.InMemoryPrepareStateStore;
-import me.whereareiam.identica.platform.common.stage.PrepareDenialMessages;
-import me.whereareiam.identica.platform.common.stage.TextSerializerEngine;
 import me.whereareiam.identica.platform.common.stage.login.PreparedRefusal;
-import me.whereareiam.keystone.model.SerializerContent;
-import net.kyori.adventure.text.Component;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.identica.text.ConnectionMessages;
+import me.whereareiam.identica.text.GeneratedConnectionMessages;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +17,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static me.whereareiam.identica.platform.common.ReasonTexts.reason;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -31,25 +28,24 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Profile Rewrite Processor")
 class ProfileRewriteProcessorTest {
+	private static final Message DENIED = Message.of("test.denied");
+	private static final Message EARLIER = Message.of("test.earlier");
+
+	private final ConnectionMessages messages = new GeneratedConnectionMessages();
 	private final UUID observedUniqueId = UUID.randomUUID();
 	private final ConnectionIdentity identity = new ConnectionIdentity("PlayerOne", "127.0.0.1");
 	private final ConnectionCoordinator connectionCoordinator = mock(ConnectionCoordinator.class);
 	private final InMemoryPrepareStateStore store = new InMemoryPrepareStateStore();
 	private final AtomicReference<ProfileOutcome.Rewritten> applied = new AtomicReference<>();
 
-	@BeforeAll
-	static void initializeSerializer() {
-		Serializer.initialize(TextSerializerEngine::new);
-	}
-
 	@DisplayName("Refuses a denied profile and stores the denial under the observed UUID and connection key")
 	@Test
 	void deniedProfileIsRefusedAndStored() {
-		PrepareDecision denied = PrepareDecision.deny(message("denied"));
+		PrepareDecision denied = PrepareDecision.deny(DENIED);
 
 		ProfileOutcome outcome = process(CompletableFuture.completedFuture(denied));
 
-		assertEquals(new ProfileOutcome.Refused(Component.text("denied")), outcome);
+		assertEquals(new ProfileOutcome.Refused(reason(DENIED)), outcome);
 		assertNull(applied.get());
 		assertEquals(Optional.of(denied), store.peek(observedUniqueId));
 		assertEquals(Optional.of(denied), store.peek(identity.connectionKey()));
@@ -58,9 +54,9 @@ class ProfileRewriteProcessorTest {
 	@DisplayName("Refuses a denial without text with the prepare denial message")
 	@Test
 	void deniedProfileWithoutTextIsRefusedWithPrepareDenialMessage() {
-		ProfileOutcome outcome = process(CompletableFuture.completedFuture(PrepareDecision.deny(message(" "))));
+		ProfileOutcome outcome = process(CompletableFuture.completedFuture(PrepareDecision.deny(null)));
 
-		assertEquals(new ProfileOutcome.Refused(Component.text("refused\ncontact us")), outcome);
+		assertEquals(new ProfileOutcome.Refused(reason(messages.handshakeDenied())), outcome);
 	}
 
 	@DisplayName("Rewrites an allowed profile through the target")
@@ -76,7 +72,7 @@ class ProfileRewriteProcessorTest {
 	@DisplayName("Reports a failed run and forgets a refusal stored by an earlier attempt")
 	@Test
 	void failedRunForgetsEarlierDecision() {
-		store.put(observedUniqueId, identity.connectionKey(), PrepareDecision.deny(message("earlier")));
+		store.put(observedUniqueId, identity.connectionKey(), PrepareDecision.deny(EARLIER));
 		IllegalStateException failure = new IllegalStateException("prepare failed");
 
 		ProfileOutcome outcome = process(CompletableFuture.failedFuture(failure));
@@ -90,7 +86,7 @@ class ProfileRewriteProcessorTest {
 	@DisplayName("Keeps this attempt's handshake decision after a failed run, so the login keeps its provider context")
 	@Test
 	void failedRunKeepsHandshakeDecision() {
-		store.put(observedUniqueId, identity.connectionKey(), PrepareDecision.deny(message("earlier")));
+		store.put(observedUniqueId, identity.connectionKey(), PrepareDecision.deny(EARLIER));
 		PrepareDecision handshake = PrepareDecision.allow();
 		store.put(identity.connectionKey(), handshake);
 
@@ -118,29 +114,11 @@ class ProfileRewriteProcessorTest {
 		ProfileRewriteProcessor processor = new ProfileRewriteProcessor(
 				connectionCoordinator,
 				store,
-				new PreparedRefusal(store, PrepareDenialMessages::messages, messageService())
+				new PreparedRefusal(store, messages, ReasonTexts.service())
 		);
 
 		return processor.process(new ProfileRewriteProcessor.Request(identity, observedUniqueId, identity.getUsername()), applied::set)
 				.toCompletableFuture()
 				.join();
 	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
-	}
-
-	private static MessageService messageService() {
-		MessageService messageService = mock(MessageService.class);
-		when(messageService.disconnectReason(any(), any())).thenAnswer(call -> {
-			PlayerMessage message = call.getArgument(1);
-			return Serializer.serialize(SerializerContent.builder()
-					.message(message.getText())
-					.placeholders(message.getPlaceholders())
-					.build());
-		});
-
-		return messageService;
-	}
-
 }

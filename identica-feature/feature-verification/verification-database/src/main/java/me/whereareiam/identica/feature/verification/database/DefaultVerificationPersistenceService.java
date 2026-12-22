@@ -5,7 +5,9 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.feature.verification.database.entity.VerificationEnrollmentEntity;
+import me.whereareiam.identica.feature.verification.database.entity.VerificationEnrollmentEntityColumns;
 import me.whereareiam.identica.feature.verification.database.entity.VerificationRecoveryCodeEntity;
+import me.whereareiam.identica.feature.verification.database.entity.VerificationRecoveryCodeEntityColumns;
 import me.whereareiam.identica.feature.verification.database.entity.VerificationSelectionEntity;
 import me.whereareiam.identica.feature.verification.database.mapper.VerificationEnrollmentMapper;
 import me.whereareiam.identica.feature.verification.database.mapper.VerificationRecoveryCodeMapper;
@@ -76,9 +78,9 @@ public class DefaultVerificationPersistenceService implements VerificationPersis
 	@Override
 	public boolean acceptCounter(@NotNull UUID uniqueId, @NotNull String methodId, @NotNull String enrollmentId, long counter) {
 		return enrollments.get().update(uniqueId, methodId, enrollmentId)
-				.set(VerificationEnrollmentEntity.ACCEPTED_COUNTER, counter)
-				.whenBelow(VerificationEnrollmentEntity.ACCEPTED_COUNTER, counter)
-				.execute();
+				.set(VerificationEnrollmentEntityColumns.ACCEPTED_COUNTER, counter)
+				.when(VerificationEnrollmentEntityColumns.ACCEPTED_COUNTER.below(counter))
+				.execute() > 0;
 	}
 
 	@Override
@@ -143,9 +145,9 @@ public class DefaultVerificationPersistenceService implements VerificationPersis
 	public boolean markRecoveryCodeUsed(@NotNull UUID uniqueId, @NotNull String methodId, @NotNull String codeHash, long usedAt) {
 		if (methodId.isBlank() || codeHash.isBlank()) return false;
 		return recoveryCodes.get().update(uniqueId, methodId, codeHash)
-				.set("used_at", usedAt)
-				.when("used_at", 0L)
-				.execute();
+				.set(VerificationRecoveryCodeEntityColumns.USED_AT, usedAt)
+				.when(VerificationRecoveryCodeEntityColumns.USED_AT.is(0L))
+				.execute() > 0;
 	}
 
 	@Override

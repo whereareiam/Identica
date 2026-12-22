@@ -17,6 +17,8 @@ dependencies {
     compileOnly(libs.bungeecord)
     compileOnly(libs.dialectica)
     compileOnly(libs.dialectica.adapter.jdbi)
+    compileOnly(libs.keystone.api)
+    compileOnly(libs.semantica.api)
     compileOnly(libs.velocity)
 
     annotationProcessor(libs.velocity)

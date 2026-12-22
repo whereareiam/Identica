@@ -33,13 +33,13 @@ class CredentialBruteForceTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(WRONG)
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
-				.without(m -> m.credential().getScenario().getAuthentication().getBruteforce().getRemaining())
+				.sees(m -> m.credential().login().invalid())
+				.doesNotSee(m -> m.credential().login().attemptsRemaining(0).with("remaining", m.any("remaining")))
 				.login(WRONG)
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
-				.with(m -> m.credential().getScenario().getAuthentication().getBruteforce().getRemaining())
+				.sees(m -> m.credential().login().invalid())
+				.sees(m -> m.credential().login().attemptsRemaining(1))
 				.remainsOn(AUTH);
 	}
 
@@ -47,7 +47,7 @@ class CredentialBruteForceTest {
 	@Identica(providers = Provider.CREDENTIAL, configure = ThreeAttempts.class)
 	void refusesAPlayerWhoReturnsDuringTheLockout(ScenarioContext anvil) {
 		lockedOut(anvil).attemptAgain()
-				.kickedWith(m -> m.credential().getScenario().getAuthentication().getBruteforce().getExceeded());
+				.kickedWith(m -> m.credential().login().attemptsExceeded(0).with("seconds", m.any("seconds")));
 	}
 
 	@Test
@@ -56,10 +56,10 @@ class CredentialBruteForceTest {
 		lockedOut(anvil).waits(LOCKOUT)
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -73,15 +73,15 @@ class CredentialBruteForceTest {
 
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		for (int attempt = 0; attempt < 5; attempt++)
 			alice.login(WRONG)
-					.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid());
+					.sees(m -> m.credential().login().invalid());
 
 		alice.remainsOn(AUTH)
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -93,7 +93,7 @@ class CredentialBruteForceTest {
 
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		for (int attempt = 0; attempt < 3; attempt++)
 			alice.login(WRONG);
 

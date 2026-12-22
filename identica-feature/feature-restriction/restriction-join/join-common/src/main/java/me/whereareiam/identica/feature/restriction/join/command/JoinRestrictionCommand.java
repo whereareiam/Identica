@@ -1,31 +1,32 @@
 package me.whereareiam.identica.feature.restriction.join.command;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.adapter.command.text.CommandLinks;
 import me.whereareiam.identica.feature.restriction.RestrictionService;
+import me.whereareiam.identica.feature.restriction.join.JoinRestrictionMessages;
 import me.whereareiam.identica.feature.restriction.join.JoinRestrictionType;
-import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
+import me.whereareiam.identica.feature.restriction.join.JoinRestrictionWording;
 import me.whereareiam.identica.feature.restriction.model.RestrictionStatus;
-import me.whereareiam.identica.feature.restriction.type.RestrictionSignal;
-import me.whereareiam.identica.provider.ProviderOperations;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.template.message.TemplateSection;
+import me.whereareiam.identica.identity.actor.Actor;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
 
+/**
+ * {@code /identica admin provider restriction join}: turns the join restriction of a provider on and off, and shows it.
+ */
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class JoinRestrictionCommand {
-	private final Provider<JoinRestrictionMessages> messagesProvider;
+	private final JoinRestrictionMessages messages;
+	private final JoinRestrictionWording wording;
 	private final RestrictionService restrictionService;
-	private final ProviderOperations providerOperations;
 
 	@Definition("admin-provider-restriction-join-enable")
 	@Command("identica admin provider restriction join enable <provider>")
@@ -33,20 +34,16 @@ public class JoinRestrictionCommand {
 			@NotNull Actor sender,
 			@Argument(value = "provider", suggestions = "providerId") String providerId
 	) {
-		JoinRestrictionMessages.Commands messages = messages();
-		Optional<RestrictionStatus> current = restrictionService.status(JoinRestrictionType.TYPE, providerId);
-		if (current.isEmpty()) {
-			sender.sendMessage(Serializer.serialize(sender, messages.getProviderNotFound(), Map.of("provider", providerId)));
+		if (restrictionService.status(JoinRestrictionType.TYPE, providerId).isEmpty()) {
+			sender.send(messages.providerNotFound(providerId));
 			return;
 		}
 
 		RestrictionStatus status = restrictionService.enable(JoinRestrictionType.TYPE, providerId);
-		if (!status.isActive()) {
-			sender.sendMessage(Serializer.serialize(sender, messages.getEnableFailed(), Map.of("provider", status.getProviderId())));
-			return;
-		}
-
-		sender.sendMessage(Serializer.serialize(sender, messages.getEnabled(), placeholders(status)));
+		String restricted = status.getProviderId();
+		sender.send(status.isActive()
+				? messages.enabled(wording.providerName(restricted), restricted, wording.allow(status.getAllow()))
+				: messages.enableFailed(restricted));
 	}
 
 	@Definition("admin-provider-restriction-join-disable")
@@ -55,15 +52,13 @@ public class JoinRestrictionCommand {
 			@NotNull Actor sender,
 			@Argument(value = "provider", suggestions = "providerId") String providerId
 	) {
-		JoinRestrictionMessages.Commands messages = messages();
-		Optional<RestrictionStatus> current = restrictionService.status(JoinRestrictionType.TYPE, providerId);
-		if (current.isEmpty()) {
-			sender.sendMessage(Serializer.serialize(sender, messages.getProviderNotFound(), Map.of("provider", providerId)));
+		if (restrictionService.status(JoinRestrictionType.TYPE, providerId).isEmpty()) {
+			sender.send(messages.providerNotFound(providerId));
 			return;
 		}
 
 		RestrictionStatus status = restrictionService.disable(JoinRestrictionType.TYPE, providerId);
-		sender.sendMessage(Serializer.serialize(sender, messages.getDisabled(), placeholders(status)));
+		sender.send(messages.disabled(wording.providerName(status.getProviderId()), status.getProviderId()));
 	}
 
 	@Definition("admin-provider-restriction-join-status")
@@ -77,84 +72,33 @@ public class JoinRestrictionCommand {
 			return;
 		}
 
-		JoinRestrictionMessages.Commands messages = messages();
-		RestrictionStatus status = restrictionService.status(JoinRestrictionType.TYPE, providerId).orElse(null);
-		if (status == null) {
-			sender.sendMessage(Serializer.serialize(sender, messages.getStatus().getNotFound(), Map.of("provider", providerId)));
-			return;
-		}
-
-		sender.sendMessage(Serializer.serialize(
-				sender,
-				Serializer.render(bodyTemplate(messages.getStatus().getBody()), placeholders(status))
-		));
+		sender.send(restrictionService.status(JoinRestrictionType.TYPE, providerId)
+				.map(status -> messages.status(
+						wording.providerName(status.getProviderId()),
+						status.getProviderId(),
+						status.isActive(),
+						wording.allow(status.getAllow())
+				))
+				.orElseGet(() -> messages.providerNotFound(providerId)));
 	}
 
 	private void list(@NotNull Actor sender) {
-		JoinRestrictionMessages.Commands.Status.Listing listing = messages().getStatus().getList();
 		List<RestrictionStatus> statuses = restrictionService.statuses(JoinRestrictionType.TYPE);
 		if (statuses.isEmpty()) {
-			sender.sendMessage(Serializer.serialize(sender, listing.getEmpty(), Map.of()));
+			sender.send(messages.noProviders());
 			return;
 		}
 
-		List<String> entries = new ArrayList<>();
-		for (RestrictionStatus status : statuses) {
-			String template = !status.getAllow().isEmpty()
-					? listing.getEntries().getPopulated()
-					: listing.getEntries().getEmpty();
-			String entry = Serializer.render(template, placeholders(status));
-			if (!entry.isBlank())
-				entries.add(entry);
-		}
-		if (entries.isEmpty()) {
-			sender.sendMessage(Serializer.serialize(sender, listing.getEmpty(), Map.of()));
-			return;
-		}
-
-		sender.sendMessage(Serializer.serialize(
-				sender,
-				Serializer.template(bodyTemplate(listing.getBody()))
-						.section("entries", section -> section
-								.lines(entries)
-								.onMissing(TemplateSection.MissingSectionPolicy.APPEND))
-						.render()
-		));
+		sender.send(messages.statuses(CommandLinks.lines(statuses.stream()
+				.<Value>map(status -> Value.nested(entry(status)))
+				.toList())));
 	}
 
-	private JoinRestrictionMessages.Commands messages() {
-		return messagesProvider.get().getCommands();
-	}
+	private @NotNull Message entry(@NotNull RestrictionStatus status) {
+		String providerId = status.getProviderId();
+		String name = wording.providerName(providerId);
+		if (status.getAllow().isEmpty()) return messages.open(name, providerId, status.isActive());
 
-	private Map<String, String> placeholders(@NotNull RestrictionStatus status) {
-		String providerName = providerOperations.displayProviderName(status.getProviderId());
-		Map<String, String> placeholders = new HashMap<>();
-		placeholders.put("provider", status.getProviderId());
-		placeholders.put("providerId", status.getProviderId());
-		placeholders.put("providerName", providerName != null ? providerName : status.getProviderId());
-		placeholders.put("status", statusLabel(status.isActive()));
-		placeholders.put("active", String.valueOf(status.isActive()));
-		placeholders.put("allow", describeAllow(status.getAllow()));
-		return placeholders;
-	}
-
-	private @NotNull String statusLabel(boolean active) {
-		JoinRestrictionMessages.Commands.Status.Labels labels = messages().getStatus().getLabels();
-		return active
-				? labels.getEnabled()
-				: labels.getDisabled();
-	}
-
-	private @NotNull String describeAllow(@NotNull Set<RestrictionSignal> allow) {
-		if (allow.isEmpty()) return "NONE";
-		return allow.stream()
-				.map(RestrictionSignal::getId)
-				.collect(Collectors.joining(", "));
-	}
-
-	private @NotNull String bodyTemplate(@NotNull List<String> lines) {
-		return String.join("\n", lines.stream()
-				.filter(Objects::nonNull)
-				.toList());
+		return messages.restricted(name, providerId, status.isActive(), wording.allow(status.getAllow()));
 	}
 }

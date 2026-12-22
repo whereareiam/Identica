@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.provider.credential.database.entity.CredentialAccountEntity;
+import me.whereareiam.identica.provider.credential.database.entity.CredentialAccountEntityColumns;
 import me.whereareiam.identica.provider.credential.database.entity.CredentialAccountHistoryEntity;
 import me.whereareiam.identica.provider.credential.database.mapper.CredentialAccountHistoryMapper;
 import me.whereareiam.identica.provider.credential.database.mapper.CredentialAccountMapper;
@@ -50,9 +51,9 @@ public class DefaultCredentialAccountPersistenceService implements CredentialAcc
 			long updatedAt
 	) {
 		credentials.get().update(providerId, providerSubject)
-				.set("password_hash", passwordHash)
-				.set("hashing_method", hashingMethod)
-				.set("updated_at", updatedAt)
+				.set(CredentialAccountEntityColumns.PASSWORD_HASH, passwordHash)
+				.set(CredentialAccountEntityColumns.HASHING_METHOD, hashingMethod)
+				.set(CredentialAccountEntityColumns.UPDATED_AT, updatedAt)
 				.execute();
 	}
 

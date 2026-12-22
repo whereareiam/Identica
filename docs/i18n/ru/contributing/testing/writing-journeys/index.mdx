@@ -1,7 +1,7 @@
 ---
 title: Написание прохождений
 description: Как объявить тестовую сеть, описать игрока и проверить, что сообщают игрок и прокси.
-sourceHash: 25274fd7eb093c5a0cc11e1b80428809d0c545be
+sourceHash: 0b2e1c8943803229d9fe1f0106e0b385fd194db6
 ---
 
 ## Написание теста [#write-a-test]
@@ -14,12 +14,12 @@ sourceHash: 25274fd7eb093c5a0cc11e1b80428809d0c545be
 void registersWithCredential(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)
-			.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
+			.sees(m -> m.providerChoice().choice(m.anyValue("options")))
 			.enroll(Provider.CREDENTIAL)
-			.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+			.sees(m -> m.credential().registration().prompt())
 			.register("Secret-123")
 			.on(LOBBY)
-			.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+			.sees(m -> m.credential().completion().registration(m.player()));
 }
 ```
 
@@ -31,9 +31,9 @@ void registersWithCredential(ScenarioContext anvil) {
 void registersOnTheLobbyWithoutAnyRouting(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(LOBBY)
-			.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+			.sees(m -> m.credential().registration().prompt())
 			.register("Secret-123")
-			.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+			.sees(m -> m.credential().completion().registration(m.player()))
 			.remainsOn(LOBBY);
 }
 ```
@@ -86,13 +86,15 @@ holder.named("Steve_credential").rejoin()
 
 Серверы `auth` и `lobby` помнят предыдущие тесты: позиция и инвентарь игрока на них не принадлежат ни одному тесту. Проверяйте то, что сообщают прокси и клиент игрока, и не полагайтесь на состояние мира бэкенд-сервера.
 
-Ожидание сообщения указывает сообщение через собственные модели конфигурации Identica: `m.identica()` — это `Messages`, `m.username()` — `UsernameMessages`, `m.credential()` — `CredentialMessages`, `m.premium()` — `PremiumMessages`, `m.sentinel()` — `SentinelMessages`, `m.verification()` — `VerificationMessages`, `m.joinRestriction()` — `JoinRestrictionMessages`, а `m.example()` — `ExampleMessages` провайдера-примера. Модели читаются из файлов, сгенерированных работающим прокси, поэтому ожидание следует настроенному тексту, а переименованное или удалённое сообщение приводит к тому, что тесты перестают компилироваться. Теги форматирования игнорируются, а плейсхолдеры совпадают с любым текстом. Добавьте в цепочку `.with(...)` и `.without(...)` после `.sees(...)`, чтобы проверить, что ещё содержит то же сообщение. Не копируйте текст сообщений в тест.
+Ожидание сообщения называет сообщение так, как его отправляет Identica, через те же интерфейсы: `m.providerChoice()`, `m.scenarios()`, `m.connection()`, `m.sessions()`, `m.username()`, `m.accounts()` и `m.migration()` — собственные сообщения Identica, `m.commands()` — ответы её команд, `m.commandant()` — справка по командам и ошибки, общие для всех команд, `m.credential()`, `m.premium()` и `m.example()` — сообщения провайдеров, а `m.sentinel()`, `m.verification()` и `m.joinRestriction()` — сообщения функций. Текст сообщения составляет на английском собственная служба текстов Identica по языковым файлам работающего прокси, поэтому ожидание следует тексту, который изменил тест, а переименованное или удалённое сообщение приводит к тому, что тесты перестают компилироваться. Форматирование игнорируется.
 
-То, что выдаёт сообщение, например секрет или список кодов, игрок считывает через `.reads(placeholder)` после `.sees(...)`, которое это сообщение нашло. `Authenticator` заменяет приложение-аутентификатор и вычисляет коды для секрета, считанного игроком:
+Сообщение принимает значения, которые передаёт ему плагин. Передавайте те, которые тест знает, — игрок должен их прочитать, например `m.username().taken("Steve")`; `m.player()` — ник, который прокси даёт игроку этого прохождения. Для значения, которого тест не знает, `m.any("secret")` совпадает с любым текстом, а `m.anyValue("codes")` — с любым списком или кнопкой. Число заменяется в самом сообщении: `m.sentinel().resumeSpam(0).with("seconds", m.any("seconds"))`. Добавьте в цепочку `.with(...)` и `.without(...)` после `.sees(...)`, чтобы проверить, какие ещё сообщения содержит тот же текст. Сообщения, которые плагин отправляет одно за другим, например о неверном пароле и об оставшихся попытках, ожидаются каждое своим `.sees(...)`. Не копируйте текст сообщений в тест.
+
+То, что выдаёт сообщение, например секрет или список кодов, игрок считывает через `.reads(name)` после `.sees(...)`, которое это сообщение нашло, — по имени, которое ожидание дало неизвестному значению. `Authenticator` заменяет приложение-аутентификатор и вычисляет коды для секрета, считанного игроком:
 
 ```java
 Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-		.sees(m -> m.verification().getMethods().getTotp().getPending())
+		.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 		.reads("secret"));
 alice.command("2fa enroll confirm " + app.code());
 ```
@@ -129,12 +131,12 @@ void endingASessionDisconnectsThePlayer(ScenarioContext anvil) {
 private static final class NoDisconnectMessages implements Consumer<ProxyConfiguration> {
 	@Override
 	public void accept(ProxyConfiguration proxy) {
-		proxy.messages().getCommands().getAdmin().getSessions().getEnd().setDisconnect(List.of());
+		proxy.text("sessions.ended", "");
 	}
 }
 ```
 
-`proxy.engine()`, `proxy.routing()`, `proxy.commands()`, `proxy.settings()`, `proxy.providers()`, `proxy.messages()`, `proxy.credential()` (настройки провайдера Credential), `proxy.sentinel()`, `proxy.recognition()`, `proxy.verification()` и `proxy.joinRestriction()` (общие настройки этих функций) возвращают модели, которые изменяет тест. `proxy.put(path, model)` добавляет ещё один файл, `proxy.omit(path)` исключает файл, `proxy.corrupt(path, content)` записывает файл, который Identica не сможет прочитать, `proxy.seed(path, file)` кладёт файл, например базу данных, оставленную более ранней версией, до первого запуска прокси, а `ProxyConfiguration.generated(anvil, path, type)` читает файл в том виде, в каком его оставил работающий прокси. Пока сеть работает, `ProxyConfiguration.editGenerated(anvil, path, type, change)` изменяет файл через его модель, а `ProxyConfiguration.corruptGenerated(anvil, path, content)` заменяет его содержимым, которое Identica не сможет прочитать; после этого `Administrator.at(anvil, PROXY).reloads()` и `.failsToReload()` перезагружают конфигурацию и ожидают соответствующий настроенный ответ.
+`proxy.engine()`, `proxy.routing()`, `proxy.commands()`, `proxy.settings()`, `proxy.providers()`, `proxy.credential()` (настройки провайдера Credential), `proxy.sentinel()`, `proxy.recognition()`, `proxy.verification()` и `proxy.joinRestriction()` (общие настройки этих функций) возвращают модели, которые изменяет тест. `proxy.text(key, text)` изменяет один из английских текстов Identica, а `proxy.text(provider, key, text)` — один из текстов провайдера, по ключу из языковых файлов. `proxy.put(path, model)` добавляет ещё один файл, `proxy.omit(path)` исключает файл, `proxy.corrupt(path, content)` записывает файл, который Identica не сможет прочитать, `proxy.seed(path, file)` кладёт файл, например базу данных, оставленную более ранней версией, до первого запуска прокси, а `ProxyConfiguration.generated(anvil, path, type)` читает файл в том виде, в каком его оставил работающий прокси. Пока сеть работает, `ProxyConfiguration.editGenerated(anvil, path, type, change)` изменяет файл через его модель, `ProxyConfiguration.editText(anvil, key, text)` изменяет текст, а `ProxyConfiguration.corruptGenerated(anvil, path, content)` заменяет его содержимым, которое Identica не сможет прочитать; после этого `Administrator.at(anvil, PROXY).reloads()` и `.failsToReload()` перезагружают конфигурацию и ожидают соответствующий настроенный ответ.
 
 Прохождение, проверяющее блокировку или срок действия, задаёт короткую длительность и пропускает её с помощью `.waits(duration)`; ожидание никогда не используется, чтобы дать прокси время отреагировать, потому что каждый другой шаг и так этого дожидается:
 
@@ -158,7 +160,7 @@ alice.waits(LOCKOUT)
 void holdsBackChat(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)
-			.sees(m -> m.example().getPrompt())
+			.sees(m -> m.example().prompt())
 			.chat("hello")
 			.doesNotSeeText("hello")
 			.seesText("Log in before you chat.");

@@ -1,16 +1,13 @@
 package me.whereareiam.identica.feature.restriction.join.pipeline.prepare.group.policy.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.feature.restriction.RestrictionService;
-import me.whereareiam.identica.feature.restriction.join.JoinRestrictionMessageDefinitions;
 import me.whereareiam.identica.feature.restriction.join.JoinRestrictionType;
-import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
+import me.whereareiam.identica.feature.restriction.join.JoinRestrictionWording;
 import me.whereareiam.identica.feature.restriction.model.RestrictionDecision;
 import me.whereareiam.identica.feature.restriction.model.RestrictionEvaluationRequest;
-import me.whereareiam.identica.feature.restriction.type.RestrictionSignal;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
 import me.whereareiam.identica.model.pipeline.prepare.PrepareAccountCandidateItem;
 import me.whereareiam.identica.model.pipeline.prepare.PrepareContextItem;
@@ -19,21 +16,16 @@ import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.pipeline.PipelinePhase;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.prepare.PrepareGroupState;
-import me.whereareiam.identica.provider.ProviderOperations;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.stream.Collectors;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class ApplyJoinRestrictionPhase implements PipelinePhase<PrepareGroupState> {
 	private final RestrictionService restrictionService;
-	private final ProviderOperations providerOperations;
-	private final Provider<JoinRestrictionMessages> messagesProvider;
+	private final JoinRestrictionWording wording;
 
 	@Override
 	public @NotNull String id() {
@@ -80,24 +72,12 @@ public class ApplyJoinRestrictionPhase implements PipelinePhase<PrepareGroupStat
 			return CompletableFuture.completedFuture(PhaseResult.pass(state));
 
 		PrepareAccountCandidateItem candidate = pipelineState.get(PrepareAccountCandidateItem.KEY).orElse(null);
-		String providerName = providerOperations.displayProviderName(provider.getProviderId());
 		pipelineState.put(PrepareDecision.KEY, PrepareDecision.deny(
-				JoinRestrictionMessageDefinitions.DENIED.create(messagesProvider.get(), Map.of(
-						"providerId", provider.getProviderId(),
-						"providerName", providerName != null ? providerName : provider.getProviderId(),
-						"allow", describeAllow(decision.getAllow())
-				)),
+				wording.denied(provider.getProviderId(), decision.getAllow()),
 				context,
 				candidate != null ? candidate.getUniqueId() : null,
 				state.getRequest().getIdentity().getUsername()
 		));
 		return CompletableFuture.completedFuture(PhaseResult.pass(state));
-	}
-
-	private @NotNull String describeAllow(@NotNull Set<RestrictionSignal> allow) {
-		if (allow.isEmpty()) return "NONE";
-		return allow.stream()
-				.map(RestrictionSignal::getId)
-				.collect(Collectors.joining(", "));
 	}
 }

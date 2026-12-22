@@ -1,99 +1,164 @@
 package me.whereareiam.identica.testing.journey;
 
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.configura.Config;
-import me.whereareiam.configura.Configura;
-import me.whereareiam.configura.type.Format;
-import me.whereareiam.identica.common.config.IdenticaModule;
-import me.whereareiam.identica.example.provider.config.ExampleMessages;
-import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
-import me.whereareiam.identica.feature.sentinel.model.config.SentinelMessages;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.config.UsernameMessages;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
-import me.whereareiam.identica.testing.environment.IdenticaFiles;
+import me.whereareiam.commandant.message.CommandantMessages;
+import me.whereareiam.commandant.message.GeneratedCommandantMessages;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
+import me.whereareiam.identica.adapter.command.text.GeneratedCommandMessages;
+import me.whereareiam.identica.example.provider.ExampleMessages;
+import me.whereareiam.identica.example.provider.GeneratedExampleMessages;
+import me.whereareiam.identica.feature.restriction.join.GeneratedJoinRestrictionMessages;
+import me.whereareiam.identica.feature.restriction.join.JoinRestrictionMessages;
+import me.whereareiam.identica.feature.sentinel.GeneratedSentinelMessages;
+import me.whereareiam.identica.feature.sentinel.SentinelMessages;
+import me.whereareiam.identica.feature.verification.GeneratedVerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
+import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
+import me.whereareiam.identica.provider.premium.GeneratedPremiumMessages;
+import me.whereareiam.identica.provider.premium.PremiumMessages;
+import me.whereareiam.identica.text.AccountMessages;
+import me.whereareiam.identica.text.ConnectionMessages;
+import me.whereareiam.identica.text.GeneratedAccountMessages;
+import me.whereareiam.identica.text.GeneratedConnectionMessages;
+import me.whereareiam.identica.text.GeneratedMigrationMessages;
+import me.whereareiam.identica.text.GeneratedProviderChoiceMessages;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
+import me.whereareiam.identica.text.GeneratedUsernameMessages;
+import me.whereareiam.identica.text.MigrationMessages;
+import me.whereareiam.identica.text.ProviderChoiceMessages;
+import me.whereareiam.identica.text.ScenarioMessages;
+import me.whereareiam.identica.text.SessionMessages;
+import me.whereareiam.identica.text.UsernameMessages;
+import me.whereareiam.semantica.Value;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Date;
+import java.util.function.Supplier;
 
 /**
- * The messages a running proxy uses, read from the files it generated into Identica's own models. A journey
- * expectation names a message through these models' getters, so it follows the configured text and a renamed
- * message no longer compiles.
+ * The messages Identica sends, by the interfaces it sends them through. A journey expectation names a message as the
+ * plugin does, so a renamed or removed message no longer compiles, and gives the values it knows, which the player
+ * then has to read. A value it does not know is {@link #any(String) any} value.
  */
-@RequiredArgsConstructor
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class IdenticaMessages {
-	/** Read as the plugin reads them, including Identica's own value types. */
-	private static final Configura CONFIGURA = Config.builder().format(Format.YAML).module(new IdenticaModule()).build();
-
-	private final IdenticaFiles files;
-	private final Map<String, Object> documents = new ConcurrentHashMap<>();
+	private final Supplier<String> player;
 
 	/**
-	 * Returns Identica's own messages.
+	 * Returns the username the proxy gives the player of this journey, for the messages that address the player.
 	 */
-	public Messages identica() {
-		return read("messages.yml", Messages.class);
+	public String player() {
+		return player.get();
 	}
 
 	/**
-	 * Returns Identica's username messages, such as the refusal of a username another account holds.
+	 * Stands for a value the journey does not know, such as a secret. It matches any text, which
+	 * {@link Journey#reads(String)} returns by its name. For a value that is a number, replace it in the message:
+	 *
+	 * <pre>{@code
+	 * player.kickedWith(m -> m.sentinel().resumeSpam(0).with("seconds", m.any("seconds")));
+	 * }</pre>
+	 *
+	 * @param name name to read the value by
 	 */
+	public String any(String name) {
+		return MessageText.any(name);
+	}
+
+	/**
+	 * Stands for a value the journey does not know that is more than a text, such as a list or a button.
+	 *
+	 * @param name name to read the value by
+	 * @see #any(String)
+	 */
+	public Value anyValue(String name) {
+		return Value.text(any(name));
+	}
+
+	/**
+	 * Stands for a time the journey does not know. A line that shows it is not compared.
+	 */
+	public Date anyTime() {
+		return ProxyTexts.ANY_TIME;
+	}
+
+	public ScenarioMessages scenarios() {
+		return new GeneratedScenarioMessages();
+	}
+
+	public ConnectionMessages connection() {
+		return new GeneratedConnectionMessages();
+	}
+
+	public SessionMessages sessions() {
+		return new GeneratedSessionMessages();
+	}
+
 	public UsernameMessages username() {
-		return read("identity/username/messages.yml", UsernameMessages.class);
+		return new GeneratedUsernameMessages();
+	}
+
+	public AccountMessages accounts() {
+		return new GeneratedAccountMessages();
+	}
+
+	public MigrationMessages migration() {
+		return new GeneratedMigrationMessages();
+	}
+
+	public ProviderChoiceMessages providerChoice() {
+		return new GeneratedProviderChoiceMessages();
+	}
+
+	/**
+	 * Returns what Identica's own commands answer.
+	 */
+	public CommandMessages commands() {
+		return new GeneratedCommandMessages();
+	}
+
+	/**
+	 * Returns what every command shares: the help, its pages and the errors, such as a wrong syntax.
+	 */
+	public CommandantMessages commandant() {
+		return new GeneratedCommandantMessages();
 	}
 
 	/**
 	 * Returns the Credential provider's messages; the provider must be enabled in the network.
 	 */
 	public CredentialMessages credential() {
-		return read("providers/Credential/messages.yml", CredentialMessages.class);
+		return new GeneratedCredentialMessages();
 	}
 
 	/**
 	 * Returns the Premium provider's messages; the provider must be enabled in the network.
 	 */
 	public PremiumMessages premium() {
-		return read("providers/Premium/messages.yml", PremiumMessages.class);
+		return new GeneratedPremiumMessages();
 	}
 
 	/**
 	 * Returns the example provider's messages; the provider must be enabled in the network.
 	 */
 	public ExampleMessages example() {
-		return read("providers/Example/messages.yml", ExampleMessages.class);
+		return new GeneratedExampleMessages();
 	}
 
-	/**
-	 * Returns the sentinel feature's messages.
-	 */
 	public SentinelMessages sentinel() {
-		return read("features/sentinel/messages.yml", SentinelMessages.class);
+		return new GeneratedSentinelMessages();
 	}
 
 	/**
 	 * Returns the verification feature's messages, which its {@code /2fa} commands answer with.
 	 */
 	public VerificationMessages verification() {
-		return read("features/verification/messages.yml", VerificationMessages.class);
+		return new GeneratedVerificationMessages();
 	}
 
-	/**
-	 * Returns the join restriction feature's messages.
-	 */
 	public JoinRestrictionMessages joinRestriction() {
-		return read("features/restriction/join/messages.yml", JoinRestrictionMessages.class);
-	}
-
-	private <T> T read(String file, Class<T> type) {
-		return type.cast(documents.computeIfAbsent(file, ignored -> {
-			if (!files.exists(file))
-				throw new IllegalStateException("The proxy generated no " + file + "; is its provider enabled?");
-
-			return CONFIGURA.read(files.read(file).getBytes(StandardCharsets.UTF_8), type);
-		}));
+		return new GeneratedJoinRestrictionMessages();
 	}
 }

@@ -69,7 +69,7 @@ class RoutingRetryTest {
 	private static Journey registered(ScenarioContext anvil) {
 		return Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.seesText(NOT_WHITELISTED)
 				.remainsOn(AUTH);

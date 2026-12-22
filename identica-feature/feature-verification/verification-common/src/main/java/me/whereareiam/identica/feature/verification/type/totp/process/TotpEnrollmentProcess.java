@@ -112,7 +112,6 @@ public class TotpEnrollmentProcess implements VerificationEnrollmentProcess<Totp
 				.label(state != null ? state.label() : null)
 				.state(state)
 				.display(result.getDisplay())
-				.methodData(result.getDisplay() != null ? result.getDisplay().getPlaceholders() : null)
 				.recoveryCodes(recoveryCodes)
 				.build();
 	}

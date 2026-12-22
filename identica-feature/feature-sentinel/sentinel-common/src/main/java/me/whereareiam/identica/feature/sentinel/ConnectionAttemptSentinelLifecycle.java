@@ -18,6 +18,8 @@ import me.whereareiam.identica.pipeline.state.PipelineStateReference;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.stream.Stream;
+
 @Singleton
 public class ConnectionAttemptSentinelLifecycle implements EventListener {
 	private final SentinelService sentinelService;
@@ -47,7 +49,7 @@ public class ConnectionAttemptSentinelLifecycle implements EventListener {
 		SentinelDecision decision = sentinelService.evaluate(scope, context).orElse(null);
 		if (decision == null || !decision.isLimited() || !decision.isDeny()) return;
 
-		event.setDecision(ConnectionDecision.deny(decision.getMessage()));
+		event.setDecision(ConnectionDecision.deny(Stream.ofNullable(decision.getMessage()).toList()));
 	}
 
 	private String providerId(ConnectionAttemptEvent event) {

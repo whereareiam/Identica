@@ -1,20 +1,16 @@
 package me.whereareiam.identica.engine.pipeline.prepare.group.profile.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.scenario.migration.MigrationResolvedEvent;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.MigrationMessages;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.delivery.DeliveryPayload;
 import me.whereareiam.identica.model.delivery.DeliveryRequest;
 import me.whereareiam.identica.model.delivery.DeliveryTarget;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.migration.MigrationContext;
 import me.whereareiam.identica.model.pipeline.migration.MigrationPendingState;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
@@ -32,14 +28,17 @@ import me.whereareiam.identica.pipeline.state.PipelineStateStore;
 import me.whereareiam.identica.pipeline.state.prepare.PrepareGroupState;
 import me.whereareiam.identica.provider.selection.ProviderSelector;
 import me.whereareiam.identica.service.DeliveryService;
+import me.whereareiam.identica.text.MigrationMessages;
 import me.whereareiam.identica.type.ScenarioResolution;
 import me.whereareiam.identica.type.messaging.DeliverySemantics;
 import me.whereareiam.identica.type.messaging.DeliverySource;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.provider.ProviderClaimOrigin;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -62,7 +61,7 @@ public class ResolvePendingMigrationAccountPhase implements PipelinePhase<Prepar
 	private final DeliveryService deliveryService;
 	private final EventManager eventManager;
 	private final ProviderSelector providerSelector;
-	private final Provider<Messages> messagesProvider;
+	private final MigrationMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -183,8 +182,8 @@ public class ResolvePendingMigrationAccountPhase implements PipelinePhase<Prepar
 			@NotNull ProviderSelection selection
 	) {
 		UUID cancelledAccountUniqueId = migration.getAccountUniqueId();
-		PlayerMessage notice = MigrationMessages.CANCELLED.create(messagesProvider.get());
-		if (cancelledAccountUniqueId != null && !notice.isEmpty()) {
+		Message notice = messages.cancelled();
+		if (cancelledAccountUniqueId != null) {
 			long now = System.currentTimeMillis();
 			deliveryService.queue(DeliveryRequest.builder()
 					.id(UUID.randomUUID())
@@ -193,7 +192,7 @@ public class ResolvePendingMigrationAccountPhase implements PipelinePhase<Prepar
 							.accountUniqueId(cancelledAccountUniqueId)
 							.build())
 					.payload(DeliveryPayload.builder()
-							.message(notice)
+							.messages(List.of(notice))
 							.build())
 					.semantics(DeliverySemantics.ONCE)
 					.createdAt(now)

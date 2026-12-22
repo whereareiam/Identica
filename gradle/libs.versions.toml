@@ -3,7 +3,7 @@
 # plugins
 shadow = "9.3.0"
 buildconfig = "6.0.7"
-toolkit = "dev-e2f8ced"
+toolkit = "0.5.0-dev.15+2a72849"
 freefair = "9.5.0"
 anvil = "3.0.0-dev.141+16fb0b7"
 
@@ -12,11 +12,12 @@ lombok = "1.18.42"
 
 # general
 attache = "2.0.0"
-configura = "2.0.1"
-commandant = "feature-annotated-commands-894a425"
-keystone = "dev-790a33e"
-dialectica = "4.0.1"
-strata = "3.2.0"
+configura = "3.0.0-dev.11+7f2f326"
+commandant = "2.0.0-dev.24+12cad3e"
+keystone = "2.0.0-dev.41+98f9feb"
+semantica = "0.0.1-dev.67+8b39e49"
+dialectica = "5.0.0-dev.10+4862bdb"
+strata = "dev-bab8644"
 
 guice = "7.0.0"
 annotations = "26.0.1"
@@ -36,7 +37,7 @@ cloud-minecraft-extras = "dev-2ac9f72"
 
 # platform api
 bungeecord = "26.1-R0.1-SNAPSHOT"
-velocity = "3.5.0-SNAPSHOT"
+velocity = "3.5.1"
 
 # database
 jdbi = "3.51.0"
@@ -76,7 +77,20 @@ configura-feature-extension = { group = "me.whereareiam.configura.feature", name
 configura-feature-polymorphic = { group = "me.whereareiam.configura.feature", name = "polymorphic", version.ref = "configura" }
 configura-feature-postprocess = { group = "me.whereareiam.configura.feature", name = "postprocess", version.ref = "configura" }
 commandant = { group = "me.whereareiam", name = "commandant", version.ref = "commandant" }
-keystone = { group = "me.whereareiam", name = "keystone", version.ref = "keystone" }
+keystone-api = { group = "me.whereareiam", name = "keystone-api", version.ref = "keystone" }
+keystone-common = { group = "me.whereareiam", name = "keystone-common", version.ref = "keystone" }
+keystone-platform-common = { group = "me.whereareiam", name = "keystone-platform-common", version.ref = "keystone" }
+keystone-platform-velocity = { group = "me.whereareiam", name = "keystone-platform-proxy-velocity", version.ref = "keystone" }
+keystone-platform-bungeecord = { group = "me.whereareiam", name = "keystone-platform-proxy-bungeecord", version.ref = "keystone" }
+keystone-integration-papiproxybridge = { group = "me.whereareiam", name = "keystone-integration-papiproxybridge", version.ref = "keystone" }
+keystone-integration-miniplaceholders = { group = "me.whereareiam", name = "keystone-integration-miniplaceholders", version.ref = "keystone" }
+semantica-api = { group = "me.whereareiam.semantica", name = "semantica-api", version.ref = "semantica" }
+semantica-common = { group = "me.whereareiam.semantica", name = "semantica-common", version.ref = "semantica" }
+semantica-configura = { group = "me.whereareiam.semantica", name = "semantica-configura", version.ref = "semantica" }
+semantica-processor = { group = "me.whereareiam.semantica", name = "semantica-processor", version.ref = "semantica" }
+semantica-syntax-icu = { group = "me.whereareiam.semantica", name = "syntax-icu", version.ref = "semantica" }
+semantica-source-file = { group = "me.whereareiam.semantica", name = "source-file", version.ref = "semantica" }
+semantica-format-adventure-v4 = { group = "me.whereareiam.semantica", name = "format-adventure-v4", version.ref = "semantica" }
 strata = { group = "me.whereareiam", name = "strata", version.ref = "strata" }
 strata-adapter-configura = { group = "me.whereareiam", name = "strata-adapter-configura", version.ref = "strata" }
 strata-adapter-database = { group = "me.whereareiam", name = "strata-adapter-database", version.ref = "strata" }
@@ -84,6 +98,7 @@ strata-adapter-database-jdbi = { group = "me.whereareiam", name = "strata-adapte
 strata-adapter-database-dialectica = { group = "me.whereareiam", name = "strata-adapter-database-dialectica", version.ref = "strata" }
 dialectica = { group = "me.whereareiam", name = "dialectica", version.ref = "dialectica" }
 dialectica-bundle = { group = "me.whereareiam", name = "dialectica-bundle", version.ref = "dialectica" }
+dialectica-processor = { group = "me.whereareiam", name = "dialectica-processor", version.ref = "dialectica" }
 dialectica-adapter-jdbi = { group = "me.whereareiam", name = "dialectica-adapter-jdbi", version.ref = "dialectica" }
 jedis = { group = "redis.clients", name = "jedis", version.ref = "jedis" }
 statistica-common = { group = "me.whereareiam", name = "statistica-common", version.ref = "statistica" }

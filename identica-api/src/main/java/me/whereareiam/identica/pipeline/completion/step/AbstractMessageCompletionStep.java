@@ -1,85 +1,37 @@
 package me.whereareiam.identica.pipeline.completion.step;
 
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.completion.CompletionContext;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
-
 /**
- * Base completion step that tells the player its completion message, with a configured title.
+ * Base completion step that tells the player their journey completed. How the text is shown, such as with a title, is
+ * decided by the display file of its owner.
  */
 public abstract class AbstractMessageCompletionStep extends AbstractCompletionStep {
 	protected AbstractMessageCompletionStep(@NotNull String name) {
 		super(name);
 	}
 
-	protected @Nullable AbstractMessageCompletionStep.TitleContent title(@NotNull CompletionContext context) {
-		return null;
-	}
-
-	protected final @NotNull AbstractMessageCompletionStep.TitleContent title(
-			@Nullable String title,
-			@Nullable String subtitle
-	) {
-		return new TitleContent(title, subtitle);
-	}
-
 	/**
-	 * Returns the message that tells the player their journey completed, or {@code null} to tell nothing. The step
-	 * sends it through {@link MessageService} with {@link #placeholders(CompletionContext)} as defaults for the
-	 * values it does not set itself.
+	 * Returns the text that tells the player their journey completed.
 	 *
 	 * @param context completion context containing the resolved identity and provider details
-	 * @return the message, or {@code null}
+	 * @return the text, or {@code null} to tell nothing
 	 */
-	protected @Nullable PlayerMessage message(@NotNull CompletionContext context) {
-		return null;
-	}
+	protected abstract @Nullable Message message(@NotNull CompletionContext context);
 
 	/**
-	 * Returns the service that shows the completion message.
-	 *
-	 * @return the message service
-	 */
-	protected abstract @NotNull MessageService messageService();
-
-	protected @NotNull Map<String, String> placeholders(@NotNull CompletionContext context) {
-		Map<String, String> placeholders = new HashMap<>();
-
-		String username = context.getIdentity().getUsername();
-		if (!username.isBlank()) placeholders.put("player", username);
-
-		String providerId = context.getProviderId();
-		if (providerId != null && !providerId.isBlank()) placeholders.put("provider", providerId);
-
-		return placeholders;
-	}
-
-	/**
-	 * Executes this completion step by telling the active identity its completion message, with its title when the
-	 * step has one, through {@link MessageService}.
+	 * Tells the player the completion text.
 	 *
 	 * @param context completion context containing the resolved identity and provider details
 	 */
 	@Override
 	public final void execute(@NotNull CompletionContext context) {
-		PlayerMessage message = Objects.requireNonNullElseGet(message(context), () -> PlayerMessage.builder().build());
-		TitleContent title = title(context);
-		if (title != null) message = message.withTitle(title.title(), title.subtitle());
-		if (message.isEmpty()) return;
+		Message message = message(context);
+		if (message == null) return;
 
-		Map<String, String> placeholders = new HashMap<>(placeholders(context));
-		placeholders.putAll(message.getPlaceholders());
-		messageService().send(context.getIdentity(), message.toBuilder().placeholders(placeholders).build());
+		context.getIdentity().send(message);
 	}
-
-	protected record TitleContent(
-			@Nullable String title,
-			@Nullable String subtitle
-	) { }
 }

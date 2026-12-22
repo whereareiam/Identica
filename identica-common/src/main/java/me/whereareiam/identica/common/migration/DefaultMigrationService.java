@@ -9,17 +9,13 @@ import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.message.MigrationMessages;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.provider.Providers;
 import me.whereareiam.identica.model.delivery.DeliveryPayload;
 import me.whereareiam.identica.model.delivery.DeliveryRequest;
 import me.whereareiam.identica.model.delivery.DeliveryTarget;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.migration.MigrationContext;
 import me.whereareiam.identica.model.migration.MigrationJourney;
 import me.whereareiam.identica.model.migration.PendingMigration;
@@ -35,15 +31,18 @@ import me.whereareiam.identica.provider.migration.MigrationPrecheckResult;
 import me.whereareiam.identica.provider.migration.ProviderMigrationPrecheck;
 import me.whereareiam.identica.service.DeliveryService;
 import me.whereareiam.identica.service.MigrationService;
+import me.whereareiam.identica.text.MigrationMessages;
 import me.whereareiam.identica.type.messaging.DeliverySemantics;
 import me.whereareiam.identica.type.messaging.DeliverySource;
 import me.whereareiam.identica.type.migration.MigrationCancelScope;
 import me.whereareiam.identica.type.migration.MigrationInitiator;
 import me.whereareiam.identica.type.migration.MigrationResultStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -64,11 +63,10 @@ public class DefaultMigrationService implements MigrationService {
 	private final IdentityService identityService;
 
 	private final DeliveryService deliveryService;
-	private final MessageService messageService;
 
 	private final Provider<Providers> providersProvider;
 	private final Provider<Commands> commandsProvider;
-	private final Provider<Messages> messagesProvider;
+	private final MigrationMessages messages;
 
 	private final Map<UUID, PendingConfirmationMigration> pending = new ConcurrentHashMap<>();
 
@@ -162,7 +160,7 @@ public class DefaultMigrationService implements MigrationService {
 			return result(MigrationResultStatus.ALREADY_PRIMARY, null);
 		}
 
-		PlayerMessage kickMessage = resolveKickMessage(confirm.getKickMessage(), precheck);
+		Message kickMessage = resolveKickMessage(confirm.getKickMessage(), precheck);
 
 		MigrationResultStatus started = startJourney(pendingMigration, accountUniqueId);
 		if (started == MigrationResultStatus.PENDING_EXISTS) pending.remove(connectionUniqueId);
@@ -214,7 +212,7 @@ public class DefaultMigrationService implements MigrationService {
 		if (link != null && link.isPrimaryLink())
 			return result(MigrationResultStatus.ALREADY_PRIMARY, null);
 
-		PlayerMessage kickMessage = resolveKickMessage(start.getKickMessage(), precheck);
+		Message kickMessage = resolveKickMessage(start.getKickMessage(), precheck);
 
 		MigrationResultStatus started = startJourney(pendingMigration, accountUniqueId);
 		if (started != MigrationResultStatus.STARTED) return result(started, null);
@@ -310,14 +308,14 @@ public class DefaultMigrationService implements MigrationService {
 				.initiatorUniqueId(pendingMigration.initiatorUniqueId())
 				.build();
 
-		PlayerMessage kickMessage = null;
+		Message kickMessage = null;
 		for (ProviderMigrationPrecheck precheck : prechecks) {
 			if (precheck == null) continue;
 
 			MigrationPrecheckResult result = precheck.precheck(context);
 			if (!result.isAllowed()) return result;
 
-			if (kickMessage == null && result.getKickMessage() != null && !result.getKickMessage().isEmpty())
+			if (kickMessage == null && result.getKickMessage() != null)
 				kickMessage = result.getKickMessage();
 		}
 
@@ -386,14 +384,14 @@ public class DefaultMigrationService implements MigrationService {
 		sessionService.close(accountUniqueId).join();
 	}
 
-	private void disconnect(@NotNull UUID connectionUniqueId, @Nullable PlayerMessage message) {
+	private void disconnect(@NotNull UUID connectionUniqueId, @Nullable Message message) {
 		Identity identity = identityService.findByConnectionUniqueId(connectionUniqueId).orElse(null);
 		if (identity == null) return;
 
-		identity.disconnect(messageService.disconnectReason(identity, message != null ? message : PlayerMessage.builder().build()));
+		identity.disconnect(message);
 	}
 
-	private @NotNull MigrationResult result(@NotNull MigrationResultStatus status, @Nullable PlayerMessage message) {
+	private @NotNull MigrationResult result(@NotNull MigrationResultStatus status, @Nullable Message message) {
 		return MigrationResult.builder()
 				.status(status)
 				.message(message)
@@ -425,8 +423,8 @@ public class DefaultMigrationService implements MigrationService {
 		return true;
 	}
 
-	private @NotNull PlayerMessage migrationLockedMessage() {
-		return MigrationMessages.LOCKED.create(messagesProvider.get());
+	private @NotNull Message migrationLockedMessage() {
+		return messages.locked();
 	}
 
 	private @Nullable String resolveUsername(@Nullable String username, @NotNull UUID accountUniqueId) {
@@ -439,8 +437,8 @@ public class DefaultMigrationService implements MigrationService {
 		return normalize(account.getUsername());
 	}
 
-	private @Nullable PlayerMessage resolveKickMessage(@Nullable PlayerMessage requested, @Nullable MigrationPrecheckResult precheck) {
-		if (precheck != null && precheck.getKickMessage() != null && !precheck.getKickMessage().isEmpty())
+	private @Nullable Message resolveKickMessage(@Nullable Message requested, @Nullable MigrationPrecheckResult precheck) {
+		if (precheck != null && precheck.getKickMessage() != null)
 			return precheck.getKickMessage();
 
 		return requested;
@@ -494,7 +492,7 @@ public class DefaultMigrationService implements MigrationService {
 						.accountUniqueId(accountUniqueId)
 						.build())
 				.payload(DeliveryPayload.builder()
-						.message(MigrationMessages.CANCELLED.create(messagesProvider.get()))
+						.messages(List.of(messages.cancelled()))
 						.build())
 				.semantics(DeliverySemantics.ONCE)
 				.createdAt(System.currentTimeMillis())

@@ -1,7 +1,6 @@
 package me.whereareiam.identica.engine.pipeline.scenario;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.identica.event.EventListener;
 import me.whereareiam.identica.event.EventManager;
@@ -15,15 +14,10 @@ import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.lifecycle.RuntimeLifecycle;
 import me.whereareiam.identica.lifecycle.StartupPhase;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.message.MigrationMessages;
-import me.whereareiam.identica.message.ScenarioMessages;
 import me.whereareiam.identica.model.auth.AuthContext;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.delivery.DeliveryPayload;
 import me.whereareiam.identica.model.delivery.DeliveryRequest;
 import me.whereareiam.identica.model.delivery.DeliveryTarget;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.migration.MigrationContext;
 import me.whereareiam.identica.model.registration.RegistrationContext;
 import me.whereareiam.identica.model.scheduler.DelayedRunnableTask;
@@ -33,6 +27,8 @@ import me.whereareiam.identica.model.scheduler.Purpose;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.service.DeliveryService;
 import me.whereareiam.identica.service.Scheduler;
+import me.whereareiam.identica.text.MigrationMessages;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.ScenarioResolution;
 import me.whereareiam.identica.type.messaging.DeliverySemantics;
 import me.whereareiam.identica.type.messaging.DeliverySource;
@@ -40,6 +36,7 @@ import me.whereareiam.identica.type.pipeline.PipelineType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 @Singleton
@@ -47,8 +44,8 @@ public class PendingPipelineKickCoordinator implements EventListener, RuntimeLif
 	private static final Origin ORIGIN = Origin.core(PendingPipelineKickCoordinator.class);
 	private static final Purpose PURPOSE = Purpose.of("pipeline-expiry");
 
-	private final Provider<Messages> messagesProvider;
-	private final MessageService messageService;
+	private final ScenarioMessages scenarioMessages;
+	private final MigrationMessages migrationMessages;
 	private final IdentityService identityService;
 	private final DeliveryService deliveryService;
 	private final EventManager eventManager;
@@ -56,15 +53,15 @@ public class PendingPipelineKickCoordinator implements EventListener, RuntimeLif
 
 	@Inject
 	public PendingPipelineKickCoordinator(
-			Provider<Messages> messagesProvider,
-			MessageService messageService,
+			ScenarioMessages scenarioMessages,
+			MigrationMessages migrationMessages,
 			IdentityService identityService,
 			DeliveryService deliveryService,
 			Scheduler scheduler,
 			EventManager eventManager
 	) {
-		this.messagesProvider = messagesProvider;
-		this.messageService = messageService;
+		this.scenarioMessages = scenarioMessages;
+		this.migrationMessages = migrationMessages;
 		this.identityService = identityService;
 		this.deliveryService = deliveryService;
 		this.eventManager = eventManager;
@@ -131,7 +128,7 @@ public class PendingPipelineKickCoordinator implements EventListener, RuntimeLif
 		queueCancelledNotice(type, context, identity);
 		if (identity == null) return;
 
-		identity.disconnect(messageService.disconnectReason(identity, resolveExpiredMessage(type)));
+		identity.disconnect(scenarioMessages.expired(type));
 	}
 
 	private void queueCancelledNotice(@NotNull PipelineType type, @NotNull ScenarioContext context, @Nullable Identity identity) {
@@ -148,7 +145,7 @@ public class PendingPipelineKickCoordinator implements EventListener, RuntimeLif
 						.accountUniqueId(accountUniqueId)
 						.build())
 				.payload(DeliveryPayload.builder()
-						.message(MigrationMessages.CANCELLED.create(messagesProvider.get()))
+						.messages(List.of(migrationMessages.cancelled()))
 						.build())
 				.semantics(DeliverySemantics.ONCE)
 				.createdAt(System.currentTimeMillis())
@@ -163,10 +160,6 @@ public class PendingPipelineKickCoordinator implements EventListener, RuntimeLif
 
 		UUID accountUniqueId = context.getAccountUniqueId();
 		return accountUniqueId != null ? identityService.findByAccountUniqueId(accountUniqueId).orElse(null) : null;
-	}
-
-	private @NotNull PlayerMessage resolveExpiredMessage(@NotNull PipelineType pipelineType) {
-		return ScenarioMessages.of(pipelineType).getPipelineExpired().create(messagesProvider.get());
 	}
 
 	private @Nullable PipelineType resolvePipelineType(@NotNull ScenarioContext context) {

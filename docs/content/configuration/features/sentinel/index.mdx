@@ -3,7 +3,7 @@ title: features/sentinel/
 description: Every setting of features/sentinel/ and its per-provider setting.
 ---
 
-`features/sentinel/` holds the sentinel's `settings.yml` and `messages.yml`. [Sentinel](../../../admins/features/sentinel/index.mdx) explains what each sentinel counts. Credential's brute-force protection is set in [Credential's settings](../../../admins/providers/official/credential/settings/index.mdx#authenticationbruteforce).
+`features/sentinel/` holds the sentinel's `settings.yml`. [Sentinel](../../../admins/features/sentinel/index.mdx) explains what each sentinel counts. Credential's brute-force protection is set in [Credential's settings](../../../admins/providers/official/credential/settings/index.mdx#authenticationbruteforce).
 
 ## settings.yml
 
@@ -183,40 +183,15 @@ When absent, the shared `enabled` applies.
 
 </Setting>
 
-## messages.yml
+## Texts
 
-<Setting
-  name="resumeSpam.denied"
-  takes="a list of lines"
-  affects="the message shown while the resume-spam lockout lasts"
->
+`languages/en/sentinel.yml` holds the reasons a locked out player is refused with. Emptying one silences the text; the player is still refused.
 
-The `{seconds}` placeholder is replaced with the remaining lockout duration.
-An empty list silences the message; the lockout still denies.
-
-</Setting>
-
-<Setting
-  name="contestedConnection.denied"
-  takes="a list of lines"
-  default="a notice reading `Too many attempts to log in under names in use.` and the time left"
-  affects="the reason shown to a connection from an address the contested-connection sentinel locked out"
->
-
-The `{seconds}` placeholder is replaced with the remaining lockout duration. An empty list silences the message; the lockout still denies.
-
-</Setting>
-
-<Setting
-  name="accountsPerAddress.denied"
-  takes="a list of lines"
-  default="a notice reading `Too many accounts were registered from your address.` and the limit"
-  affects="the reason shown to a player whose registration the account limit refuses"
->
-
-`{maxAccounts}` is replaced with `sentinels.accountsPerAddress.maxAccounts`. `{seconds}` is replaced with the time until the oldest registration that counts leaves the `window`, and with `0` without a window. An empty list silences the message; the registration is still refused.
-
-</Setting>
+| Text | Shown to |
+| --- | --- |
+| `resume-spam` | a player the resume-spam lockout refuses; `{seconds}` is the time left |
+| `contested-connection` | a connection from an address the contested-connection sentinel locked out; `{seconds}` is the time left |
+| `accounts-per-address` | a player whose registration the account limit refuses; `{maxAccounts}` is `sentinels.accountsPerAddress.maxAccounts`, `{seconds}` the time until the oldest registration that counts leaves the `window`, or `0` without a window |
 
 ## Example
 

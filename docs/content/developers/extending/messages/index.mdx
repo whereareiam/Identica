@@ -1,146 +1,120 @@
 ---
 title: Messages to players
-description: Define the messages your provider or feature tells players, and show any message as more than chat, such as a dialog or an action bar.
+description: Declare the texts your provider or feature tells players, ask players for something, and show any text as more than chat, such as a dialog.
 ---
 
-Everything Identica tells a player goes through one service, `MessageService`: what a step asks, why it asks again, why a login is refused, how a command went. Each message has a stable ID, so an addon can show it another way, such as a dialog or an action bar, without knowing who sends it. Identica itself shows every message in chat.
+What Identica tells a player is a `Message`: the key of a text and its values, never the text itself. Each reader gets it in their own language, an administrator rewords or translates it in a file, and an addon can show it another way, such as in a dialog, without knowing who sends it.
 
-## A message
+Three libraries share the work: [Semantica](https://github.com/whereareiam/semantica) holds the texts and languages, [Keystone](https://github.com/whereareiam/keystone) shows them, and Identica adds the **prompt**, which says what a player is asked for.
 
-A message is defined once by its owner, in code:
+## Declaring texts
+
+An owner of texts, such as a provider, declares them once in an interface:
 
 ```java
-public static final Prompt PASSPHRASE_PROMPT = Prompt.builder()
+@Messages("example")
+public interface ExampleMessages {
+    @Default("{@messages.prefix}<white>That passphrase is <red>wrong</red>.</white>")
+    Message invalid();
+
+    @Default("{@messages.prefix}<white>Try again in {seconds}s.</white>")
+    Message locked(long seconds);
+}
+```
+
+- The name in `@Messages` is the first part of every key; `invalid()` is `example.invalid`. Keep keys stable once released: files and addons rely on them.
+- `@Default` holds the English text. `{@messages.prefix}`, `{@messages.header}` and `{@messages.footer}` are Identica's own parts.
+- A parameter is a value of the text, named after the parameter.
+
+Semantica's annotation processor writes the implementation, `GeneratedExampleMessages`. Bind it where the module binds its other classes:
+
+```java
+bind(ExampleMessages.class).to(GeneratedExampleMessages.class);
+```
+
+A provider or addon adds its texts when it starts and closes them when it stops:
+
+```java
+TextService.TextSource texts = textService.add("example", ExampleMessages.class, workingPath);
+
+texts.close();
+```
+
+`add` writes the defaults to `languages/en/` in the folder, reads the files administrators change or add there, and reads `display.yml` in the folder. A jar that shows some of its texts as more than chat ships a `display.yml` beside the interface; it is written to the folder when there is none. See [languages/](../../../configuration/languages/index.mdx) and [display.yml](../../../configuration/display/index.mdx) for what administrators do with these files.
+
+## Telling a player
+
+Send a message to an `Actor`, which is a player's `Identity` or the console:
+
+```java
+actor.send(messages.locked(30));
+```
+
+A step does not send its texts itself. It returns them with its result, several when there is more than one thing to say, and Identica shows them once the player can see them:
+
+```java
+return StepResult.denied(messages.locked(30));
+```
+
+The reason of a refused login, a disconnect or a migration's kick is a `Message` in the same way. Such a reason can only be a text, so display files don't apply to it.
+
+A message sent while the client shows no world, before its first server or during a switch, waits until the player has joined one.
+
+## Asking a player
+
+What a step waits for is a `Prompt`: the fields the player fills and the key of the command that answers them. It belongs to the waiting result, not to a text:
+
+```java
+public static final Prompt PASSPHRASE = Prompt.builder()
         .id("example:passphrase")
         .field(Prompt.Field.of("passphrase", Prompt.FieldType.SECRET))
         .command(ExampleProvider.PASSPHRASE_COMMAND)
         .build();
 
-public static final MessageDefinition<ExampleMessages> PASSPHRASE_INVALID = MessageDefinition.<ExampleMessages>builder()
-        .id("example:passphrase-invalid")
-        .text(ExampleMessages::getInvalid)
-        .prompt(PASSPHRASE_PROMPT)
-        .build();
+return StepResult.waiting(PASSPHRASE, messages.invalid());
 ```
 
-- `id` names the message, `<owner>:<name>` in lower case. Keep it stable once released: it is what addons rely on.
-- `text` reads the configured text from the owner's messages document. Administrators keep editing the text there, and a reload applies at once, since a message is created from the document's current state.
-- `placeholder(...)` names the placeholders the text may use, so tools can list them.
-- `prompt` describes what a message asks for: the fields the player fills and the key of the command that answers them. Give every message that asks for the same thing the same prompt, such as a password asked for the first time and again after a wrong one. A message that asks nothing has no prompt.
+Use one prompt for everything that asks for the same thing, such as a password asked for the first time and again after a wrong one. Its ID is `<owner>:<name>` in lower case and stays the same once released.
 
-The repository's `examples/provider` keeps its definitions in `ExampleMessageDefinitions`. Identica's own are grouped by topic, such as `SessionMessages` or `ProviderChoiceMessages`, and `IdenticaMessages.all()` lists them all. Each official provider and feature has its own, such as `CredentialMessageDefinitions` or `VerificationMessageDefinitions`.
+A player has one open prompt at most. What its texts showed, such as a dialog, stays until:
 
-Register the definitions when your provider or feature starts and remove them when it stops, so `MessageService.definitions()` lists every message there is:
-
-```java
-private final List<MessageService.Registration> messageRegistrations = new ArrayList<>();
-
-@Override
-public void onEnable() {
-    messageRegistrations.add(messageService.register(ExampleMessageDefinitions.all()));
-}
-
-@Override
-public void onDisable() {
-    messageRegistrations.forEach(MessageService.Registration::remove);
-    messageRegistrations.clear();
-}
-```
-
-## Telling it
-
-Create the message from the document and hand it on. A step returns it with its result, and Identica shows it:
-
-```java
-return StepResult.waiting(ExampleMessageDefinitions.PASSPHRASE_INVALID.create(messages.get()));
-```
-
-A refused login, a disconnect reason or a migration's kick message is a `PlayerMessage` in the same way. Values of placeholders travel with the message, not baked into its text:
-
-```java
-CredentialMessageDefinitions.BRUTEFORCE_EXCEEDED.create(messages, Map.of("seconds", "30"));
-```
-
-A command answers through `messageService.send(identity, message)`. A command that extends `IdentityCommand` does so with `sendMessage(sender, message)`, which also answers the console with the chat text.
-
-Two messages can be told together with `append`, such as a warning below a wrong password. The result keeps the first message's ID and prompt; the appended message keeps its own ID, text and placeholders, so an addon can show it its own way, and chat shows it on the next line. A step that tells a message of its own while asking for something else, such as a broken password rule while it asks for a new password, gives it its prompt with `withPrompt(prompt)`. `withTitle(title, subtitle)` gives a message a title, such as the one a completed registration shows.
-
-## How long a message stays
-
-A message with a prompt is the player's **open prompt**. Whatever it showed, such as a dialog, stays until:
-
-- another message with a prompt replaces it, which takes the old parts down once the new ones are shown, so a dialog that asks again replaces itself without closing first;
-- the player's journey resolves, which ends the prompts of a journey;
-- its owner ends it with `messageService.endPrompt(connectionUniqueId, prompt)`, which an owner that asks outside a journey calls once it has its answer or gives up, such as two-factor enrollment once the enrollment is done;
+- another prompt replaces it, which takes the old texts down once the new ones are shown;
+- the player's journey resolves;
+- its owner ends it;
 - the player leaves.
 
-A message without a prompt is a **notice**. It never ends the open prompt: a warning or a command's answer told while a dialog asks for a password leaves the dialog open. What a notice showed stays until the next notice or until the player leaves.
+Any other message is a notice and never ends the prompt: a warning told while a dialog asks for a password leaves the dialog open.
 
-While a platform holds the player on the loading screen, or while the client joins a server, before its first one or during a switch, it shows no chat, titles or bars; those parts wait and are shown once the player has joined a server, unless the player already saw their message another way: what waited of a prompt the player saw in a dialog is dropped once another prompt replaces it or the journey resolves, while a message the player saw nowhere, such as an answer told while no dialog was shown, is shown in full. Parts the loading screen can show, such as a dialog, are shown right away.
-
-## Showing a message another way
-
-A message is shown in parts. Identica knows chat, and a title for a message that has one; an addon adds others. To show the message `credential:password-invalid` as an action bar next to chat, an addon registers a part type once and presents the message with it:
+A command that waits for an answer outside a journey, such as two-factor enrollment, opens and ends its own prompt through `PromptService`:
 
 ```java
-MessageService messages = identica.getMessageService();
-
-messages.registerPartType(PartType.<ActionBarPart>builder()
-        .id("actionbar")
-        .partClass(ActionBarPart.class)
-        .renderer(new ActionBarRenderer())
-        .build());
-
-messages.present("credential:password-invalid", Presentation.builder()
-        .part(new ActionBarPart("<red>Wrong password"))
-        .build());
+prompts.open(identity, CODE, List.of(messages.confirmDisable()));
+prompts.end(identity.getUniqueId(), CODE);
 ```
 
-A presentation can also remove parts by type, such as `.removed(ChatPart.TYPE)` to show a dialog instead of chat. To present every message that asks for the same thing, such as a password asked for the first time and again after a wrong one, present its prompt with `presentPrompt("credential:password", ...)`; it also covers messages defined later. Each call returns a `Registration`; remove it when the addon is disabled.
+## Showing texts another way
 
-When several presentations give a message the same part type, the one with the higher `priority` wins; among equals, a presentation of the message's own ID wins over one of its prompt, and then the later registration. Leave the priority at `0` for what an addon does by default and give a higher one to what an administrator configured in the addon, so a server's own choice wins over a general one.
-
-## Writing a part type
-
-A part is a small value class naming its type:
+Keystone shows a text as chat, action bar, title, boss bar or sound, as display files say. An addon adds a kind of its own, such as a dialog, to Identica's messenger, and a display file that names the texts to show with it:
 
 ```java
-public record ActionBarPart(String text) implements MessagePart {
-    public static final String TYPE = "actionbar";
+Messenger<Actor, Component> messenger = identica.getTextService().messenger();
 
-    @Override
-    public String type() {
-        return TYPE;
-    }
-}
+messenger.parts().add("my-addon", new DialogKind(identica.getPromptService()));
+messenger.displays().add("my-addon", dataFolder.resolve("display.yml"));
 ```
 
-Its renderer shows the part to one player and says whether it could:
+Remove both when the addon is disabled. Keystone's documentation covers how a kind of part is written: how it is read from a display file, how it is taken down, and what is shown instead when a client can't show it.
 
-```java
-public class ActionBarRenderer implements PartRenderer<ActionBarPart> {
-    @Override
-    public PartRendering render(ActionBarPart part, PlayerMessage message, Identity recipient) {
-        recipient.getAudience().sendActionBar(Serializer.serialize(recipient, part.text(), message.getPlaceholders()));
-        return PartRendering.shown();
-    }
-}
-```
-
-- `PartRendering.unsupported()` tells Identica the player's client cannot show the part, such as a dialog on a client that is too old. Identica then tries the type's `fallbacks` in order, each with its `defaultPart`, the part the type builds from the message alone. A dialog type that falls back to chat names `ChatPart.TYPE`.
-- `PartRendering.shown(close)` hands Identica what takes the part down, such as removing a boss bar. Identica calls it when the message stops being current, see [How long a message stays](#how-long-a-message-stays), so a part never outlives the message it belongs to. Take down only what that rendering showed.
-- `PartRendering.notYet()` tells Identica the player cannot see the part now but will, such as a boss bar while the player is on the loading screen or between servers; `messageService.screen(connectionUniqueId)` tells what the client shows: `LOADING_SCREEN`, `JOINING` (before the first server or during a switch) or `WORLD`. Identica renders the part again once the player has joined a server, if its message is still current.
-- A type whose parts the client drops when it switches servers, such as a dialog, sets `droppedOnServerSwitch(true)`; Identica shows such a part of the open prompt again once the player has joined the next server.
-
-A renderer that fails is logged; the message's other parts are shown anyway.
+The messenger stays the same across reloads, so an addon adds its kind once.
 
 ## Answering a prompt
 
-A message's prompt says what the player fills and which command answers it. A part type that asks itself, such as a dialog, collects the values and has the player run the command through the platform. `messageService.answer(prompt, values)` builds the command line, without its slash, from the command's configured alias, under Identica's root command for a subcommand such as `identica enroll`, so a renamed command keeps working:
+A part that collects the answer itself, such as a dialog, asks `PromptService` what is open and has the player run the command that answers it:
 
 ```java
-Optional<String> line = messageService.answer(message.getPrompt(), Map.of("password", typed));
-// such as "login hunter2"; empty when the command is not registered
+Prompt prompt = prompts.find(connectionUniqueId).orElseThrow();
+Optional<String> line = prompts.answer(prompt, Map.of("passphrase", typed));
+// such as "passphrase open-sesame", without a slash; empty when the command is not registered
 ```
 
-Fields of type `CHOICE` list their options, such as the providers a player chooses among, each with the value the command takes and a label to show.
+The line uses the command's configured alias, so a renamed command keeps working. Fields of type `CHOICE` list their options, such as the providers a player chooses among, each with the value the command takes and a label to show.

@@ -49,9 +49,9 @@ class CredentialReturningJoinTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.login(PASSWORD)
-				.doesNotSee(m -> m.credential().getScenario().getAuthentication().getStatus().getNoPending())
+				.doesNotSee(m -> m.credential().login().noPending())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -59,13 +59,13 @@ class CredentialReturningJoinTest {
 	void refusesAWrongPasswordAndAcceptsTheRightOne(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login("Wrong-456")
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
+				.sees(m -> m.credential().login().invalid())
 				.remainsOn(AUTH)
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -75,11 +75,11 @@ class CredentialReturningJoinTest {
 
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		for (int attempt = 1; attempt < ALLOWED_ATTEMPTS; attempt++)
-			alice.login("Wrong-456").sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid());
+			alice.login("Wrong-456").sees(m -> m.credential().login().invalid());
 
-		alice.login("Wrong-456").kickedWith(m -> m.credential().getScenario().getAuthentication().getBruteforce().getExceeded());
+		alice.login("Wrong-456").kickedWith(m -> m.credential().login().attemptsExceeded(0).with("seconds", m.any("seconds")));
 	}
 
 	@Test
@@ -87,13 +87,13 @@ class CredentialReturningJoinTest {
 	void asksForThePasswordAgainAfterAReconnect(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	@Test
@@ -101,7 +101,7 @@ class CredentialReturningJoinTest {
 	void closesTheSessionOnLeavingSoAReconnectLogsInWhileNewSessionsAreRejected(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Administrator.at(anvil, PROXY).findsSessionOf("Alice");
@@ -111,10 +111,10 @@ class CredentialReturningJoinTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -134,19 +134,19 @@ class CredentialReturningJoinTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	private void logsIn(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**

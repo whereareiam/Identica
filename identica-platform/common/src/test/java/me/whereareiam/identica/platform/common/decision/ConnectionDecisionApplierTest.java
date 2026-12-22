@@ -1,140 +1,96 @@
 package me.whereareiam.identica.platform.common.decision;
 
-import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.message.MessageService;
+import me.whereareiam.identica.DecisionDelivery;
+import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.audience.Audience;
+import me.whereareiam.identica.platform.common.ReasonTexts;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.ScenarioMessages;
+import me.whereareiam.identica.text.TextService;
+import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static me.whereareiam.identica.platform.common.ReasonTexts.reason;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @DisplayName("Connection Decision Applier")
 class ConnectionDecisionApplierTest {
-	@BeforeAll
-	static void initializeSerializer() {
-		Serializer.initialize(() -> TEST_SERIALIZER);
-	}
+	private static final Message WAITING = Message.of("test.waiting");
+	private static final Message FIRST = Message.of("test.first");
+	private static final Message SECOND = Message.of("test.second");
 
-	private static final SerializerEngine TEST_SERIALIZER = new SerializerEngine() {
-		@Override
-		public @NotNull String serialize(Component component) {
-			return component.toString();
-		}
+	private final ScenarioMessages messages = new GeneratedScenarioMessages();
+	private final ConnectionDecisionDeliveryCoordinator coordinator = mock(ConnectionDecisionDeliveryCoordinator.class);
+	private final DecisionDelivery delivery = mock(DecisionDelivery.class);
+	private final TextService texts = ReasonTexts.service();
+	private final Identity alice = mock(Identity.class);
+	private final TestTarget target = new TestTarget();
+	private final ConnectionDecisionApplier applier = new ConnectionDecisionApplier(messages, coordinator, delivery, texts);
 
-		@Override
-		public @NotNull Component serialize(SerializerContent content) {
-			String message = content.getMessage();
-			return Component.text(message);
-		}
-
-		public @NotNull String renderTemplate(SerializerContent content) {
-			return content.getMessage();
-		}
-
-		@Override
-		public SerializerOptions.PlaceholderFormat getPlaceholderFormat() {
-			return SerializerOptions.PlaceholderFormat.CURLY_BRACES;
-		}
-	};
-
-	@DisplayName("Sends waiting decisions back to the actor as a message")
+	@DisplayName("Delivers a waiting decision to the player and refuses nothing")
 	@Test
-	void waitDecisionSendsActorMessage() {
-		ConnectionDecisionApplier applier = new ConnectionDecisionApplier(
-				this::messages,
-				mock(ConnectionDecisionDeliveryCoordinator.class),
-				messageService()
-		);
-		TestActor actor = new TestActor();
-		TestTarget target = new TestTarget();
+	void waitDecisionIsDelivered() {
+		ConnectionDecision decision = ConnectionDecision.waiting(null, List.of(WAITING));
 
-		applier.apply(ConnectionDecision.waiting(message("wait-message")), actor, target);
+		applier.apply(decision, alice, target);
 
-		assertNotNull(actor.lastMessage.get());
+		verify(delivery).deliver(alice, decision);
 		assertNull(target.denied.get());
 		assertNull(target.reconnect.get());
 	}
 
-	@DisplayName("Delegates denied decisions to the target")
+	@DisplayName("Denies through the target with every message, worded for the player")
 	@Test
 	void denyDecisionUsesTarget() {
-		ConnectionDecisionApplier applier = new ConnectionDecisionApplier(
-				this::messages,
-				mock(ConnectionDecisionDeliveryCoordinator.class),
-				messageService()
-		);
-		TestActor actor = new TestActor();
-		TestTarget target = new TestTarget();
+		applier.apply(ConnectionDecision.deny(List.of(FIRST, SECOND)), alice, target);
 
-		applier.apply(ConnectionDecision.deny(message("denied")), actor, target);
-
-		assertNotNull(target.denied.get());
+		assertEquals(reason(FIRST, SECOND), target.denied.get());
+		assertNull(target.reconnect.get());
+		verify(texts).reason(alice, List.of(FIRST, SECOND));
+		verifyNoInteractions(delivery);
 	}
 
-	@DisplayName("Delegates reconnect decisions to the target")
+	@DisplayName("Requires a reconnect through the target with every message, worded for the player")
 	@Test
 	void reconnectDecisionUsesTarget() {
-		ConnectionDecisionApplier applier = new ConnectionDecisionApplier(
-				this::messages,
-				mock(ConnectionDecisionDeliveryCoordinator.class),
-				messageService()
-		);
-		TestActor actor = new TestActor();
-		TestTarget target = new TestTarget();
+		applier.apply(ConnectionDecision.requireReconnect(List.of(FIRST, SECOND)), alice, target);
 
-		applier.apply(ConnectionDecision.requireReconnect(message("reconnect")), actor, target);
-
-		assertNotNull(target.reconnect.get());
+		assertEquals(reason(FIRST, SECOND), target.reconnect.get());
+		assertNull(target.denied.get());
+		verify(texts).reason(alice, List.of(FIRST, SECOND));
+		verifyNoInteractions(delivery);
 	}
 
-	@DisplayName("Denies and requires a reconnect without text in the decision or in the fallback message")
+	@DisplayName("Denies and requires a reconnect with the failed authentication when the decision has no message")
 	@Test
-	void denialsAreAppliedWithoutAnyText() {
-		ConnectionDecisionApplier applier = new ConnectionDecisionApplier(
-				() -> messages(List.of()),
-				mock(ConnectionDecisionDeliveryCoordinator.class),
-				messageService()
-		);
-		TestTarget target = new TestTarget();
+	void refusalsWithoutMessagesNameTheFailedAuthentication() {
+		applier.apply(ConnectionDecision.deny(List.of()), alice, target);
+		applier.apply(ConnectionDecision.requireReconnect(List.of()), alice, target);
 
-		applier.apply(ConnectionDecision.deny(message("")), new TestActor(), target);
-		applier.apply(ConnectionDecision.requireReconnect(null), new TestActor(), target);
-
-		assertNotNull(target.denied.get());
-		assertNotNull(target.reconnect.get());
+		Component failed = reason(messages.failed(PipelineType.AUTHENTICATION));
+		assertEquals(failed, target.denied.get());
+		assertEquals(failed, target.reconnect.get());
 	}
 
-	private Messages messages() {
-		return messages(List.of("fallback"));
-	}
+	@DisplayName("Shows a waiting decision later when it is queued, and at once when it is not")
+	@Test
+	void waitDecisionIsQueuedOrDelivered() {
+		ConnectionDecision decision = ConnectionDecision.waiting(null, List.of(WAITING));
+		when(coordinator.queueWaitDecision(alice, decision)).thenReturn(true, false);
 
-	private Messages messages(List<String> authenticationFailed) {
-		Messages messages = new Messages();
-		Messages.Scenarios scenarios = new Messages.Scenarios();
-		Messages.Scenarios.Authentication authentication = new Messages.Scenarios.Authentication();
-		authentication.setAuthenticationFailed(authenticationFailed);
-		scenarios.setAuthentication(authentication);
-		messages.setScenarios(scenarios);
-		return messages;
+		assertTrue(applier.applyOrQueueWait(decision, alice, target, alice));
+		verifyNoInteractions(delivery);
+
+		assertFalse(applier.applyOrQueueWait(decision, alice, target, alice));
+		verify(delivery).deliver(alice, decision);
 	}
 
 	private static final class TestTarget implements ConnectionDecisionApplier.Target {
@@ -151,56 +107,4 @@ class ConnectionDecisionApplierTest {
 			reconnect.set(message);
 		}
 	}
-
-	private static final class TestActor implements Actor {
-		private final AtomicReference<Component> lastMessage = new AtomicReference<>();
-
-		@Override
-		public @NotNull UUID getUniqueId() {
-			return UUID.randomUUID();
-		}
-
-		@Override
-		public @NotNull String getUsername() {
-			return "PlayerOne";
-		}
-
-		@Override
-		public void sendMessage(@NotNull Component message) {
-			lastMessage.set(message);
-		}
-
-		@Override
-		public boolean hasPermission(@NotNull String permission) {
-			return true;
-		}
-
-		@Override
-		public @NotNull Locale getLocale() {
-			return Locale.ENGLISH;
-		}
-
-		@Override
-		public @NotNull Audience getAudience() {
-			return Audience.empty();
-		}
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
-	}
-
-	private static MessageService messageService() {
-		MessageService messageService = mock(MessageService.class);
-		when(messageService.disconnectReason(any(), any())).thenAnswer(call -> {
-			PlayerMessage message = call.getArgument(1);
-			return Serializer.serialize(SerializerContent.builder()
-					.message(message.getText())
-					.placeholders(message.getPlaceholders())
-					.build());
-		});
-
-		return messageService;
-	}
-
 }

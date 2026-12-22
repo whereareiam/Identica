@@ -1,10 +1,10 @@
 ---
 title: features/verification/
 description: Все настройки features/verification/ и настройки для отдельных провайдеров.
-sourceHash: a45749ca82ce1b3bb55b09c055d6b0716d6482c3
+sourceHash: e306f87e4aff9856dc6550c3b75b453300c81657
 ---
 
-`features/verification/` содержит файлы верификации: `settings.yml`, `commands.yml` и `messages.yml`. Как ею пользуются игроки, описано в разделе [Верификация](../../../admins/features/verification/index.mdx).
+`features/verification/` содержит файлы верификации: `settings.yml` и `commands.yml`. Как ею пользуются игроки, описано в разделе [Верификация](../../../admins/features/verification/index.mdx).
 
 ## settings.yml
 
@@ -177,6 +177,16 @@ sourceHash: a45749ca82ce1b3bb55b09c055d6b0716d6482c3
 
 </Setting>
 
+<Setting
+  name="layout"
+  depth={4}
+  takes='`"SINGLE_COLUMN"` или `"TWO_COLUMN"`'
+  default='`"TWO_COLUMN"`'
+  affects="то, по одному или по два кода показывается в строке"
+>
+
+</Setting>
+
 ### defaults
 
 Политика для каждого провайдера, который не задаёт собственную. См. [Политика для отдельных провайдеров](../../../admins/features/verification/provider-policy/index.mdx).
@@ -246,6 +256,6 @@ defaults:
 
 </Setting>
 
-## commands.yml и messages.yml [#commandsyml-and-messagesyml]
+## Команды и тексты [#commands-and-texts]
 
-У команд игроков, например `/2fa enroll`, и у `/identica admin 2fa reset` те же поля, что и в [`commands.yml`](../../commands/index.mdx#commands). Коды восстановления показываются, даже если их сообщение очищено, потому что показать их повторно нельзя.
+У команд игроков, например `/2fa enroll`, и у `/identica admin 2fa reset` те же поля, что и в [`commands.yml`](../../commands/index.mdx#commands). Тексты находятся в [`languages/en/verification.yml`](../../languages/index.mdx). Коды восстановления показываются, даже если их текст очищен, потому что показать их повторно нельзя.

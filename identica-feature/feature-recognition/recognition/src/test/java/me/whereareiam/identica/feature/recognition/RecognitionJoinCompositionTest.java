@@ -28,17 +28,14 @@ import me.whereareiam.identica.feature.restriction.config.provider.RestrictionSe
 import me.whereareiam.identica.feature.restriction.join.JoinRestrictionFeature;
 import me.whereareiam.identica.feature.restriction.join.JoinRestrictionType;
 import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionCommands;
-import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
 import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionSettings;
 import me.whereareiam.identica.feature.restriction.join.config.defaults.JoinRestrictionCommandsDefaults;
 import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionCommandsProvider;
-import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionMessagesProvider;
 import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionProvidersProvider;
 import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionSettingsProvider;
 import me.whereareiam.identica.feature.restriction.registry.RestrictionSignalRegistry;
 import me.whereareiam.identica.feature.restriction.registry.type.RestrictionTypeRegistry;
 import me.whereareiam.identica.feature.restriction.registry.type.RestrictionTypeResolverRegistry;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.config.Replication;
 import me.whereareiam.identica.model.config.provider.Providers;
 import me.whereareiam.identica.model.provider.ProviderDescriptor;
@@ -47,6 +44,7 @@ import me.whereareiam.identica.pipeline.extension.PipelineExtensionRegistry;
 import me.whereareiam.identica.provider.ProviderManager;
 import me.whereareiam.identica.provider.ProviderOperations;
 import me.whereareiam.identica.replication.ReplicationSystem;
+import me.whereareiam.identica.text.TextService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -87,8 +85,6 @@ class RecognitionJoinCompositionTest {
 		when(joinCommands.get()).thenReturn(definitions);
 		JoinRestrictionSettingsProvider joinSettings = mock(JoinRestrictionSettingsProvider.class);
 		when(joinSettings.get()).thenReturn(new JoinRestrictionSettings());
-		JoinRestrictionMessagesProvider joinMessages = mock(JoinRestrictionMessagesProvider.class);
-		when(joinMessages.get()).thenReturn(new JoinRestrictionMessages());
 		FeatureContext composition = FeatureContext.builder().featuresPath(featuresPath).features(features).build();
 		List<com.google.inject.Module> modules = new ArrayList<>(restriction.modules(composition));
 		modules.addAll(join.modules(composition));
@@ -109,14 +105,13 @@ class RecognitionJoinCompositionTest {
 				bind(Replication.class).toInstance(new Replication());
 				bind(ReplicationSystem.class).toInstance(mock(ReplicationSystem.class, RETURNS_DEEP_STUBS));
 				bind(CommandService.class).toInstance(commands);
-				bind(MessageService.class).toInstance(mock(MessageService.class, RETURNS_DEEP_STUBS));
+				bind(TextService.class).toInstance(mock(TextService.class));
 				bind(RecognitionSettingsProvider.class).toInstance(recognitionSettings);
 				bind(RecognitionProvidersProvider.class).toInstance(recognitionProviders);
 				bind(RestrictionSettingsProvider.class).toInstance(restrictionSettings);
 				bind(JoinRestrictionProvidersProvider.class).toInstance(joinProviders);
 				bind(JoinRestrictionCommandsProvider.class).toInstance(joinCommands);
 				bind(JoinRestrictionSettingsProvider.class).toInstance(joinSettings);
-				bind(JoinRestrictionMessagesProvider.class).toInstance(joinMessages);
 			}
 		}));
 		FeatureContext context = FeatureContext.builder().featuresPath(featuresPath).features(features).injector(root).build();

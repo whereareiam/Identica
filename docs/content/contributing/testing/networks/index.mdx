@@ -37,7 +37,7 @@ Every network runs on Velocity unless a test names another platform. `@Identica(
 void registersWithCredential(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)
-			.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+			.sees(m -> m.credential().registration().prompt())
 			.register("Secret-123")
 			.on(LOBBY);
 }

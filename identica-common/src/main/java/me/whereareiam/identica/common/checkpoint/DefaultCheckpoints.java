@@ -21,7 +21,7 @@ import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.checkpoint.CheckpointRequest;
 import me.whereareiam.identica.model.checkpoint.CheckpointSelection;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.identica.model.routing.RoutingIntent;
 import me.whereareiam.identica.model.routing.RoutingSignal;
 import me.whereareiam.identica.platform.adapter.PlatformCheckpointAdapter;
@@ -110,9 +110,9 @@ public class DefaultCheckpoints implements Checkpoints, EventListener {
 				.flatMap(Optional::stream)
 				.findFirst()
 				.orElse(null);
-		PlayerMessage message = request.getResult().getMessage();
-		Logger.debug("Checkpoint selected connection=%s step=%s message=%s checkpoint=%s placement=%s",
-				connectionUniqueId, request.getStep().getName(), message != null ? message.getId() : null,
+		Prompt prompt = request.getResult().getPrompt();
+		Logger.debug("Checkpoint selected connection=%s step=%s prompt=%s checkpoint=%s placement=%s",
+				connectionUniqueId, request.getStep().getName(), prompt != null ? prompt.getId() : null,
 				selected != null ? selected.getCheckpoint().id() : "step-server",
 				selected != null ? selected.getPlacement() : null);
 		if (selected == null) {

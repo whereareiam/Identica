@@ -1,6 +1,8 @@
 package me.whereareiam.identica.feature.verification.type.totp.process;
 
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
+import me.whereareiam.identica.feature.verification.GeneratedVerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationPrompts;
 import me.whereareiam.identica.feature.verification.config.defaults.VerificationDefaults;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollmentContext;
@@ -16,11 +18,16 @@ import me.whereareiam.identica.feature.verification.type.totp.state.TotpEnrollme
 import me.whereareiam.identica.feature.verification.type.totp.step.TotpConfirmCodeStep;
 import me.whereareiam.identica.feature.verification.type.totp.step.TotpConfirmSavedStep;
 import me.whereareiam.identica.feature.verification.type.totp.step.TotpSetupStep;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class TotpEnrollmentProcessTest {
 	private static final Instant NOW = Instant.parse("2026-10-12T12:00:00Z");
 	private static final TotpClock CLOCK = new TotpClock(InstantSource.fixed(NOW));
+	private static final String QR_CODE = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=";
+
+	private final VerificationMessages messages = new GeneratedVerificationMessages();
 
 	@Test
 	void startStoresNextCursorAfterSetupStep() {
@@ -38,11 +48,8 @@ class TotpEnrollmentProcessTest {
 
 		assertEquals("totp-confirm-code", result.getState().getStepId());
 		assertNotNull(result.getDisplay());
-		assertEquals("verification:totp-pending", result.getDisplay().getMessage().getId());
-		assertEquals("verification:enrollment-code", result.getDisplay().getMessage().getPrompt().getId());
-		assertTrue(result.getDisplay().getMessage().getText().contains("TOTP secret"));
-		assertNotNull(result.getDisplay().getPlaceholders().get("secret"));
-		assertNotNull(result.getDisplay().getPlaceholders().get("uri"));
+		assertEquals(VerificationPrompts.ENROLLMENT_CODE, result.getDisplay().getPrompt());
+		assertEquals(List.of(setup(result.getState())), result.getDisplay().getMessages());
 	}
 
 	@Test
@@ -121,7 +128,7 @@ class TotpEnrollmentProcessTest {
 	@Test
 	void gotoTransitionJumpsToExplicitStep() {
 		VerificationSettings verification = verification();
-		TotpSetupStep setupStep = new TotpSetupStep(() -> verification, this::messages);
+		TotpSetupStep setupStep = new TotpSetupStep(() -> verification, messages);
 		TotpConfirmSavedStep confirmSavedStep = new TotpConfirmSavedStep();
 		TotpEnrollmentProcess process = new TotpEnrollmentProcess(
 				setupStep,
@@ -169,7 +176,7 @@ class TotpEnrollmentProcessTest {
 
 	private @NotNull TotpEnrollmentProcess process(@NotNull VerificationSettings verification) {
 		return new TotpEnrollmentProcess(
-				new TotpSetupStep(() -> verification, this::messages),
+				new TotpSetupStep(() -> verification, messages),
 				new TotpConfirmCodeStep(() -> verification, CLOCK),
 				new TotpConfirmSavedStep()
 		);
@@ -193,14 +200,10 @@ class TotpEnrollmentProcessTest {
 		return new VerificationDefaults().supply(new VerificationSettings());
 	}
 
-	private @NotNull VerificationMessages messages() {
-		VerificationMessages messages = new VerificationMessages();
-		VerificationMessages.Methods.Totp totp = new VerificationMessages.Methods.Totp();
-		totp.setPending(java.util.List.of("TOTP secret {secret}"));
-		VerificationMessages.Methods methods = new VerificationMessages.Methods();
-		methods.setTotp(totp);
-		messages.setMethods(methods);
-		return messages;
+	private @NotNull Message setup(@NotNull TotpEnrollmentState state) {
+		Value.Link qrCode = Value.Link.openUrl(QR_CODE + URLEncoder.encode(state.getUri(), StandardCharsets.UTF_8));
+
+		return messages.totp().setup(state.getSecret(), Value.linked(Value.nested(messages.totp().openQrCode()), qrCode));
 	}
 
 	private static final class RedirectingConfirmCodeStep extends TotpConfirmCodeStep {

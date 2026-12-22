@@ -24,9 +24,9 @@ class ExampleProviderTest {
 	void registersAPlayerWhoTypesThePassphraseAndLogsThemInWhenTheyReturn(ScenarioContext anvil) {
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.example().getPrompt())
+				.sees(m -> m.example().prompt())
 				.command("passphrase WrongGuess")
-				.sees(m -> m.example().getInvalid())
+				.sees(m -> m.example().invalid())
 				.remainsOn(AUTH)
 				.command("passphrase " + PASSPHRASE)
 				.on(LOBBY);
@@ -34,7 +34,7 @@ class ExampleProviderTest {
 		alice.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.example().getPrompt())
+				.sees(m -> m.example().prompt())
 				.command("passphrase " + PASSPHRASE)
 				.on(LOBBY);
 	}
@@ -44,7 +44,7 @@ class ExampleProviderTest {
 	void theExampleAddonLetsThePassphraseCommandThroughAndHoldsBackChat(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.example().getPrompt())
+				.sees(m -> m.example().prompt())
 				.chat("hello before the passphrase")
 				.doesNotSeeText("hello before the passphrase")
 				.seesText("Log in before you chat.")

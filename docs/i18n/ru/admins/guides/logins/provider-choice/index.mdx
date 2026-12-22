@@ -1,7 +1,7 @@
 ---
 title: Выбор провайдера
 description: Пусть Identica сама выбирает, как игрок входит, или даёт выбрать игроку.
-sourceHash: bda08972b51197ac1db387ade774cc7a042b6a21
+sourceHash: 2a22c73d067059afbd5a7442c116f1dee17f4ead
 ---
 
 Сценарий часто можно пройти несколькими путями. Каждый включённый провайдер — это один вариант, а провайдер может предлагать и несколько собственных способов, например быструю проверку и пошаговую настройку. Кто выбирает среди вариантов — Identica или игрок, — решает `choice` в каждом сценарии `engine.yml`.
@@ -59,6 +59,6 @@ providers:
 
 ## Что видит игрок [#what-the-player-sees]
 
-Варианты выводятся сообщением `engine.journey.step.enrollment` из `messages.yml`. Его `entryFormat` называет каждый вариант через `{optionName}`, а ответ — через `{optionId}`; `descriptions` может описывать отдельный вариант по его ID, например `website:guided`, или все варианты провайдера по ID провайдера.
+Варианты выводятся текстом `choice` из `languages/en/provider-choice.yml`, каждый — текстом `option` или `plain-option`, если у варианта нет описания. Провайдер описывает свои варианты в собственных текстах, например в `description` из `providers/Credential/languages/en/credential.yml`.
 
 Все настройки сценариев описаны в [`engine.yml`](../../../../configuration/engine/index.mdx).

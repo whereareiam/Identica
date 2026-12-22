@@ -4,7 +4,6 @@ import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.username.UsernameAssigner;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.username.UsernameAssignment;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.prepare.PrepareAccountCandidateItem;
 import me.whereareiam.identica.model.pipeline.prepare.PrepareContextItem;
 import me.whereareiam.identica.model.pipeline.prepare.PrepareRequest;
@@ -15,9 +14,11 @@ import me.whereareiam.identica.model.provider.selection.ProviderSelection;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.prepare.PrepareGroupState;
+import me.whereareiam.identica.text.GeneratedUsernameMessages;
 import me.whereareiam.identica.type.PrepareStage;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
 import me.whereareiam.identica.type.provider.ProviderClaimOrigin;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,7 +46,7 @@ import static org.mockito.Mockito.when;
 class ApplyUsernamePhaseTest {
 	private static final String USERNAME = "steve";
 	private static final String PROVIDER = "example";
-	private static final String TAKEN = "The username steve is already taken.";
+	private static final Message TAKEN = new GeneratedUsernameMessages().taken(USERNAME);
 
 	@Mock
 	private UsernameAssigner assigner;
@@ -61,20 +62,20 @@ class ApplyUsernamePhaseTest {
 	@ParameterizedTest(name = "{0}")
 	@EnumSource(value = ProviderClaimOrigin.class, names = {"MIGRATION", "ACCOUNT_LINK", "HOSTNAME", "VERIFIED_SUBJECT", "PLAYER_CHOICE"})
 	void refusesOnASettledProvider(ProviderClaimOrigin origin) {
-		when(assigner.preview(any())).thenReturn(UsernameAssignment.refuse(message(TAKEN)));
+		when(assigner.preview(any())).thenReturn(UsernameAssignment.refuse(TAKEN));
 
 		PipelineState state = run(origin);
 
 		PrepareDecision decision = state.get(PrepareDecision.KEY).orElseThrow();
 		assertTrue(decision.isDenied());
-		assertEquals(TAKEN, decision.getDenialMessage().getText());
+		assertEquals(TAKEN, decision.getDenialMessage());
 	}
 
 	@DisplayName("Leaves the refusal to the scenario when the provider is only guessed")
 	@ParameterizedTest(name = "{0}")
 	@EnumSource(value = ProviderClaimOrigin.class, names = {"NAME_MATCH", "DISCOVERY"})
 	void leavesTheRefusalOfAGuessedProviderToTheScenario(ProviderClaimOrigin origin) {
-		when(assigner.preview(any())).thenReturn(UsernameAssignment.refuse(message(TAKEN)));
+		when(assigner.preview(any())).thenReturn(UsernameAssignment.refuse(TAKEN));
 
 		PipelineState state = run(origin);
 
@@ -129,9 +130,5 @@ class ApplyUsernamePhaseTest {
 		if (origin == ProviderClaimOrigin.VERIFIED_SUBJECT) return ProviderClaim.verified(PROVIDER, "proof");
 
 		return ProviderClaim.of(PROVIDER, origin);
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

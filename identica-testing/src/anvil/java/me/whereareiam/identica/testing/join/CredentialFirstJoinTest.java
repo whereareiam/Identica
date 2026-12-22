@@ -39,11 +39,11 @@ class CredentialFirstJoinTest {
 	void registersWithAPasswordTypedBeforeThePrompt(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.command("pass " + PASSWORD)
-				.doesNotSee(m -> m.credential().getScenario().getRegistration().getStatus().getNoPending())
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.doesNotSee(m -> m.credential().registration().noPending())
+				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	/**
@@ -55,16 +55,16 @@ class CredentialFirstJoinTest {
 	void registersAfterRepeatingThePasswordWrongly(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm Other-456")
-				.sees(m -> m.credential().getScenario().getRegistration().getStatus().getMismatch())
+				.sees(m -> m.credential().registration().mismatch())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -72,7 +72,7 @@ class CredentialFirstJoinTest {
 	void offersTheRegistrationCommandsInTheClientsCommandTree(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.canRun("pass " + PASSWORD)
 				.canRun("passconfirm " + PASSWORD);
 	}
@@ -86,21 +86,21 @@ class CredentialFirstJoinTest {
 	private void registersWithoutChoosingTheProvider(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	private void registersAfterChoosingTheProvider(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("credential"))
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
+				.with(m -> m.credential().description())
 				.enroll(Provider.CREDENTIAL)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 }

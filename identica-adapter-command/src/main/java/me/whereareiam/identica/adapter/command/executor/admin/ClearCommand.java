@@ -2,33 +2,42 @@ package me.whereareiam.identica.adapter.command.executor.admin;
 
 import com.google.inject.Inject;
 import com.google.inject.Provider;
+import com.google.inject.Singleton;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.adapter.command.executor.admin.base.ConfirmableAdminCommand;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
+import me.whereareiam.identica.adapter.command.text.AccountCommandMessages;
+import me.whereareiam.identica.adapter.command.text.CommandLinks;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
 import me.whereareiam.identica.identity.account.AccountService;
-import me.whereareiam.identica.message.AccountMessages;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.AccountOperationRequest;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.identica.text.AccountMessages;
+import me.whereareiam.semantica.Value;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
-
+@Singleton
 public class ClearCommand extends ConfirmableAdminCommand<Account> {
-	private final Provider<Messages> messagesProvider;
+	private final AccountCommandMessages.Clear messages;
+	private final AccountMessages accountMessages;
+	private final CommandLinks links;
 
 	@Inject
 	public ClearCommand(
 			@NotNull Provider<Commands> commandsProvider,
-			@NotNull Provider<Messages> messagesProvider,
+			@NotNull CommandMessages messages,
+			@NotNull AccountMessages accountMessages,
+			@NotNull CommandLinks links,
 			@NotNull AccountService accountService
 	) {
-		super(commandsProvider, accountService);
-		this.messagesProvider = messagesProvider;
+		super(commandsProvider, accountService, messages);
+		this.messages = messages.account().clear();
+		this.accountMessages = accountMessages;
+		this.links = links;
 	}
 
 	@Definition("admin-clear")
@@ -37,31 +46,28 @@ public class ClearCommand extends ConfirmableAdminCommand<Account> {
 			@NotNull Actor sender,
 			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target
 	) {
-		Messages.Commands.Admin.Clear messages = messages();
-		Account resolved = resolveTarget(
-				sender,
-				target,
-				messages.getNotFound(),
-				messages.getMultiple(),
-				"identica admin clear"
-		);
+		Account resolved = resolveTarget(sender, target, (account, uniqueId) -> links.run(account, "admin-clear", uniqueId));
 		if (resolved == null) return;
 
 		request(sender, resolved);
-		sendConfirm(sender, target, resolved, messages);
+		sender.send(messages.request(
+				target,
+				resolved.getUniqueId().toString(),
+				links.run(Value.nested(messages.confirm()), "admin-clear-confirm"),
+				links.run(Value.nested(messages.cancel()), "admin-clear-cancel")
+		));
 	}
 
 	@Definition("admin-clear-confirm")
 	@Command("identica admin clear confirm")
 	public void confirmClear(@NotNull Actor sender) {
-		Messages.Commands.Admin.Clear messages = messages();
 		Confirmation<Account> confirmation = confirm(sender);
 		if (confirmation.status() == ConfirmationStatus.NO_PENDING) {
-			sendMessage(sender, messages.getNoPending(), Map.of());
+			sender.send(messages.noPending());
 			return;
 		}
 		if (confirmation.status() == ConfirmationStatus.EXPIRED) {
-			sendMessage(sender, messages.getExpired(), Map.of());
+			sender.send(messages.expired());
 			return;
 		}
 
@@ -72,45 +78,19 @@ public class ClearCommand extends ConfirmableAdminCommand<Account> {
 			accountService().clear(AccountOperationRequest.builder()
 					.account(account)
 					.disconnect(true)
-					.disconnectMessage(AccountMessages.CLEARED.create(messagesProvider.get()))
+					.disconnectMessage(accountMessages.cleared())
 					.reason("admin-clear")
 					.build());
 
-			sendMessage(sender, messages.getSuccess(), Map.of(
-					"scope", "clear",
-					"uniqueId", account.getUniqueId().toString()
-			));
+			sender.send(messages.done(account.getUniqueId().toString()));
 		} catch (Exception e) {
-			sendMessage(sender, messages.getError(), Map.of("error", String.valueOf(e.getMessage())));
+			sender.send(messages.failed(String.valueOf(e.getMessage())));
 		}
 	}
 
 	@Definition("admin-clear-cancel")
 	@Command("identica admin clear cancel")
 	public void cancelClear(@NotNull Actor sender) {
-		Messages.Commands.Admin.Clear messages = messages();
-		if (!cancel(sender)) {
-			sendMessage(sender, messages.getNoPending(), Map.of());
-			return;
-		}
-
-		sendMessage(sender, messages.getCancelled(), Map.of());
-	}
-
-	private void sendConfirm(
-			@NotNull Actor sender,
-			@NotNull String target,
-			@NotNull Account account,
-			@NotNull Messages.Commands.Admin.Clear messages
-	) {
-		sendMessage(sender, String.join("\n", messages.getConfirm()), Map.of(
-				"target", target,
-				"scope", "clear",
-				"uniqueId", account.getUniqueId().toString()
-		));
-	}
-
-	private Messages.Commands.Admin.Clear messages() {
-		return messagesProvider.get().getCommands().getAdmin().getClear();
+		sender.send(cancel(sender) ? messages.cancelled() : messages.noPending());
 	}
 }

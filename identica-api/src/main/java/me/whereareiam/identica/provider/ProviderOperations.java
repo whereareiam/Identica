@@ -7,6 +7,7 @@ import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.provider.subject.SubjectResolution;
 import me.whereareiam.identica.provider.subject.SubjectResolveContext;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,6 +41,14 @@ public interface ProviderOperations {
 	 * @return display name or the raw provider id when no better label exists
 	 */
 	@Nullable String displayProviderName(@Nullable String providerId);
+
+	/**
+	 * Returns what the provider says it does, see {@link IdenticaProvider#description()}.
+	 *
+	 * @param providerId provider id to look up
+	 * @return description or {@code null} when the provider is not loaded or gives none
+	 */
+	@Nullable Message describeProvider(@Nullable String providerId);
 
 	/**
 	 * Checks whether the provider has entrypoints configured.

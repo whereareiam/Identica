@@ -1,18 +1,19 @@
 package me.whereareiam.identica.testing.environment;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.environment.yggdrasil.YggdrasilMock;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
-import me.whereareiam.identica.common.config.IdenticaModule;
 import me.whereareiam.identica.common.config.defaults.CommandsDefaults;
 import me.whereareiam.identica.common.config.defaults.EngineDefaults;
 import me.whereareiam.identica.common.config.defaults.ReplicationDefaults;
 import me.whereareiam.identica.common.config.defaults.RoutingDefaults;
 import me.whereareiam.identica.common.config.defaults.SettingsDefaults;
 import me.whereareiam.identica.common.config.defaults.UsernameConflictsDefaults;
-import me.whereareiam.identica.common.config.defaults.messages.MessagesDefaults;
 import me.whereareiam.identica.common.config.defaults.provider.ProvidersDefaults;
 import me.whereareiam.identica.feature.recognition.config.RecognitionSettings;
 import me.whereareiam.identica.feature.recognition.config.defaults.RecognitionSettingsDefaults;
@@ -24,7 +25,6 @@ import me.whereareiam.identica.feature.verification.config.defaults.Verification
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.model.config.Commands;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.Replication;
 import me.whereareiam.identica.model.config.Routing;
 import me.whereareiam.identica.model.config.Settings;
@@ -58,13 +58,12 @@ import java.util.stream.Collectors;
  */
 public final class ProxyConfiguration {
 	/** Written as the plugin writes them, including Identica's own value types. */
-	private static final Configura CONFIGURA = Config.builder().format(Format.YAML).module(new IdenticaModule()).build();
+	private static final Configura CONFIGURA = Config.builder().format(Format.YAML).build();
 	private static final int DEBUG_LEVEL = 3;
 
 	private static final String ENGINE = "engine.yml";
 	private static final String ROUTING = "routing.yml";
 	private static final String SETTINGS = "settings.yml";
-	private static final String MESSAGES = "messages.yml";
 	private static final String REPLICATION = "replication.yml";
 	private static final String COMMANDS = "commands.yml";
 	private static final String PROVIDERS = "providers/providers.yml";
@@ -79,6 +78,7 @@ public final class ProxyConfiguration {
 
 	private final String name;
 	private final Map<String, Object> documents = new LinkedHashMap<>();
+	private final Map<String, ObjectNode> texts = new LinkedHashMap<>();
 	private final Map<String, String> unreadable = new LinkedHashMap<>();
 	private final Map<String, Path> seeds = new LinkedHashMap<>();
 
@@ -150,11 +150,24 @@ public final class ProxyConfiguration {
 	}
 
 	/**
-	 * Returns Identica's messages, starting from its defaults. The proxy only gets a messages file from the test
-	 * once a test asks for them.
+	 * Changes one of Identica's English texts. The language file only holds the changed texts; the plugin has the
+	 * others.
+	 *
+	 * @param key key of the text, such as {@code sessions.ended}, whose first part names its file
+	 * @param text the text, or an empty one for none
 	 */
-	public Messages messages() {
-		return (Messages) documents.computeIfAbsent(MESSAGES, ignored -> new MessagesDefaults().supply(new Messages()));
+	public void text(String key, String text) {
+		put(texts.computeIfAbsent(languageFile(key), ignored -> JsonNodeFactory.instance.objectNode()), key, text);
+	}
+
+	/**
+	 * Changes one of a provider's English texts.
+	 *
+	 * @see #text(String, String)
+	 */
+	public void text(Provider provider, String key, String text) {
+		String file = provider.getDirectory() + "/" + languageFile(key);
+		put(texts.computeIfAbsent(file, ignored -> JsonNodeFactory.instance.objectNode()), key, text);
 	}
 
 	/**
@@ -283,11 +296,61 @@ public final class ProxyConfiguration {
 	}
 
 	/**
+	 * Reads a file as the running proxy left it, for one that none of Identica's models describes any more.
+	 *
+	 * @param anvil running network
+	 * @param path path inside Identica's data directory
+	 */
+	public static JsonNode generated(ScenarioContext anvil, String path) {
+		return CONFIGURA.readNode(files(anvil).read(path).getBytes(StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * Changes one of the English texts of the running proxy, as an administrator edits its language file. The proxy
+	 * reads the file again when its configuration is reloaded.
+	 *
+	 * @param anvil running network
+	 * @param key key of the text, such as {@code provider-choice.choice}, whose first part names its file
+	 * @param text the text
+	 */
+	public static void editText(ScenarioContext anvil, String key, String text) {
+		editText(anvil, languageFile(key), key, text);
+	}
+
+	/**
+	 * Changes one of a provider's English texts in the running proxy.
+	 *
+	 * @see #editText(ScenarioContext, String, String)
+	 */
+	public static void editText(ScenarioContext anvil, Provider provider, String key, String text) {
+		editText(anvil, provider.getDirectory() + "/" + languageFile(key), key, text);
+	}
+
+	private static void editText(ScenarioContext anvil, String path, String key, String text) {
+		ObjectNode texts = (ObjectNode) generated(anvil, path);
+		put(texts, key, text);
+		writeGenerated(anvil, path, write(texts));
+	}
+
+	private static String languageFile(String key) {
+		return "languages/en/" + key.substring(0, key.indexOf('.')) + ".yml";
+	}
+
+	private static void put(ObjectNode file, String key, String text) {
+		// The first part of the key names the file, so the file holds the rest.
+		String[] parts = key.split("\\.");
+		ObjectNode group = file;
+		for (int index = 1; index < parts.length - 1; index++)
+			group = group.withObjectProperty(parts[index]);
+		group.put(parts[parts.length - 1], text);
+	}
+
+	/**
 	 * Changes a file of the running proxy through one of Identica's models, as an administrator edits it. The
 	 * proxy reads the file again when its configuration is reloaded.
 	 *
 	 * @param anvil running network
-	 * @param path path inside Identica's data directory, such as {@code providers/Credential/messages.yml}
+	 * @param path path inside Identica's data directory, such as {@code providers/Credential/settings.yml}
 	 * @param type model to read the file as
 	 * @param change change to the model before it is written back
 	 */
@@ -329,6 +392,7 @@ public final class ProxyConfiguration {
 	Map<String, String> files() {
 		Map<String, String> files = new LinkedHashMap<>();
 		documents.forEach((path, document) -> files.put(path, write(document)));
+		texts.forEach((path, file) -> files.put(path, write(file)));
 		files.putAll(unreadable);
 
 		return files;
@@ -408,6 +472,10 @@ public final class ProxyConfiguration {
 		settings.getDetection().getLookup().setCacheTtl(Duration.ZERO);
 
 		return settings;
+	}
+
+	private static String write(ObjectNode texts) {
+		return new String(CONFIGURA.writeNodeBytes(texts), StandardCharsets.UTF_8);
 	}
 
 	private static String write(Object document) {

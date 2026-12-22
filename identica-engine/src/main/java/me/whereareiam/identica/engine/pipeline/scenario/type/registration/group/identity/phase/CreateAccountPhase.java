@@ -1,22 +1,15 @@
 package me.whereareiam.identica.engine.pipeline.scenario.type.registration.group.identity.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.identity.username.UsernameAssigner;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.AccountMessages;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.message.UsernameConflictMessages;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.config.UsernameMessages;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderProfile;
 import me.whereareiam.identica.model.identity.username.UsernameArrival;
 import me.whereareiam.identica.model.identity.username.UsernameAssignment;
 import me.whereareiam.identica.model.identity.username.UsernameWriteResult;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
 import me.whereareiam.identica.model.registration.RegistrationContext;
@@ -25,13 +18,16 @@ import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
 import me.whereareiam.identica.pipeline.PipelinePhase;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.registration.IdentityState;
+import me.whereareiam.identica.text.AccountMessages;
+import me.whereareiam.identica.text.ScenarioMessages;
+import me.whereareiam.identica.text.UsernameMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.util.UniqueIdGenerator;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -41,12 +37,13 @@ import java.util.concurrent.CompletionStage;
 public class CreateAccountPhase implements PipelinePhase<IdentityState> {
 	private final AccountPersistenceService accountPersistenceService;
 	private final AccountReservationPersistenceService accountReservationPersistenceService;
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages scenarioMessages;
+	private final AccountMessages accountMessages;
 	private static final int CREATE_ATTEMPTS = 3;
 
 	private final UniqueIdGenerator uniqueIdGenerator;
 	private final UsernameAssigner usernameAssigner;
-	private final Provider<UsernameMessages> usernameMessagesProvider;
+	private final UsernameMessages usernameMessages;
 
 	@Override
 	public @NotNull String id() {
@@ -147,16 +144,16 @@ public class CreateAccountPhase implements PipelinePhase<IdentityState> {
 		return new Creation(null, takenMessage(profile.getProviderUsername()));
 	}
 
-	private @NotNull PlayerMessage takenMessage(@NotNull String username) {
-		return UsernameConflictMessages.TAKEN.create(usernameMessagesProvider.get(), Map.of("username", username));
+	private @NotNull Message takenMessage(@NotNull String username) {
+		return usernameMessages.taken(username);
 	}
 
-	private @NotNull PlayerMessage accountAlreadyExistsMessage() {
-		return AccountMessages.ALREADY_EXISTS.create(messagesProvider.get());
+	private @NotNull Message accountAlreadyExistsMessage() {
+		return accountMessages.alreadyExists();
 	}
 
-	private @NotNull PlayerMessage accountCreationMissingMessage() {
-		return ScenarioMessages.of(PipelineType.REGISTRATION).getAccountCreationMissing().create(messagesProvider.get());
+	private @NotNull Message accountCreationMissingMessage() {
+		return scenarioMessages.accountCreationMissing(PipelineType.REGISTRATION);
 	}
 
 	private void deleteReservation(@NotNull String username) {
@@ -177,6 +174,6 @@ public class CreateAccountPhase implements PipelinePhase<IdentityState> {
 		);
 	}
 
-	private record Creation(@Nullable Account account, @Nullable PlayerMessage refusal) {
+	private record Creation(@Nullable Account account, @Nullable Message refusal) {
 	}
 }

@@ -10,6 +10,7 @@ import me.whereareiam.identica.testing.environment.ProxyConfiguration;
 import me.whereareiam.identica.testing.fixture.Accounts;
 import me.whereareiam.identica.testing.journey.Administrator;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -41,10 +42,10 @@ class BungeeCordJoinTest {
 	void registersWithCredential(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -52,10 +53,10 @@ class BungeeCordJoinTest {
 	void registersWithTheOnlyProviderWhenPickedAutomatically(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -63,7 +64,7 @@ class BungeeCordJoinTest {
 	void offersTheRegistrationCommandsInTheClientsCommandTree(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.canRun("pass " + PASSWORD)
 				.canRun("passconfirm " + PASSWORD);
 	}
@@ -73,14 +74,14 @@ class BungeeCordJoinTest {
 	void logsInWhenReturningAndAgainAfterAReconnect(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	@Test
@@ -90,13 +91,13 @@ class BungeeCordJoinTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login("Wrong-456")
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
+				.sees(m -> m.credential().login().invalid())
 				.remainsOn(AUTH)
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -106,11 +107,11 @@ class BungeeCordJoinTest {
 
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		for (int attempt = 1; attempt < ALLOWED_ATTEMPTS; attempt++)
-			alice.login("Wrong-456").sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid());
+			alice.login("Wrong-456").sees(m -> m.credential().login().invalid());
 
-		alice.login("Wrong-456").kickedWith(m -> m.credential().getScenario().getAuthentication().getBruteforce().getExceeded());
+		alice.login("Wrong-456").kickedWith(m -> m.credential().login().attemptsExceeded(0).with("seconds", m.any("seconds")));
 	}
 
 	@Test
@@ -118,9 +119,9 @@ class BungeeCordJoinTest {
 	void registersOnTheLobbyWithoutAnyRouting(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(LOBBY)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.remainsOn(LOBBY);
 	}
 
@@ -130,7 +131,7 @@ class BungeeCordJoinTest {
 	void staysOnTheStepServerWhenTheCompletionServerRefusesThem(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.seesText(NOT_WHITELISTED)
 				.remainsOn(AUTH);
@@ -142,13 +143,13 @@ class BungeeCordJoinTest {
 	void refusesANewPlayerAtLoginWhileJoinsAreRestricted(ScenarioContext anvil) {
 		Administrator administrator = Administrator.at(anvil, PROXY).restrictsJoins(Provider.CREDENTIAL);
 		Journey bob = Journey.offline(anvil, "Bob").attempt()
-				.refusedAtLoginWith(m -> m.joinRestriction().getDenied());
+				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.text("linked")));
 
 		administrator.liftsJoinRestriction(Provider.CREDENTIAL);
 
 		bob.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	@Test
@@ -161,7 +162,7 @@ class BungeeCordJoinTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	/**

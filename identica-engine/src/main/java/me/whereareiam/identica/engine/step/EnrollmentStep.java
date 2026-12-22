@@ -3,33 +3,32 @@ package me.whereareiam.identica.engine.step;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.engine.pipeline.scenario.shared.group.journey.option.JourneyOption;
 import me.whereareiam.identica.engine.pipeline.scenario.shared.group.journey.option.JourneyOptions;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.pipeline.scenario.registration.EnrollmentOptionsEvent;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.ProviderChoiceMessages;
 import me.whereareiam.identica.model.auth.EnrollmentEntry;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.identica.model.message.Prompt;
 import me.whereareiam.identica.model.pipeline.journey.JourneyOverrideItem;
 import me.whereareiam.identica.model.pipeline.journey.ProviderMethod;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
+import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.model.provider.selection.ProviderClaim;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.journey.step.AbstractStep;
 import me.whereareiam.identica.pipeline.journey.step.StatefulStep;
 import me.whereareiam.identica.pipeline.state.PipelineState;
+import me.whereareiam.identica.prompt.PromptService;
 import me.whereareiam.identica.provider.ProviderOperations;
 import me.whereareiam.identica.provider.selection.ProviderSelector;
+import me.whereareiam.identica.text.ProviderChoiceMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.pipeline.journey.JourneyChoice;
 import me.whereareiam.identica.type.provider.ProviderClaimOrigin;
-import me.whereareiam.keystone.model.SerializerOptions;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,10 +48,14 @@ import java.util.stream.Collectors;
  */
 @Singleton
 public class EnrollmentStep extends AbstractStep implements StatefulStep {
+	private static final String PROMPT = "identica:provider-choice";
+	private static final String OPTION = "option";
+
 	private final JourneyOptions journeyOptions;
 	private final ProviderOperations providerOperations;
 	private final Provider<Engine> engineProvider;
-	private final Provider<Messages> messagesProvider;
+	private final ProviderChoiceMessages messages;
+	private final PromptService prompts;
 	private final EventManager eventManager;
 	private final ProviderSelector providerSelector;
 
@@ -61,7 +64,8 @@ public class EnrollmentStep extends AbstractStep implements StatefulStep {
 			JourneyOptions journeyOptions,
 			ProviderOperations providerOperations,
 			Provider<Engine> engineProvider,
-			Provider<Messages> messagesProvider,
+			ProviderChoiceMessages messages,
+			PromptService prompts,
 			EventManager eventManager,
 			ProviderSelector providerSelector
 	) {
@@ -69,7 +73,8 @@ public class EnrollmentStep extends AbstractStep implements StatefulStep {
 		this.journeyOptions = journeyOptions;
 		this.providerOperations = providerOperations;
 		this.engineProvider = engineProvider;
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
+		this.prompts = prompts;
 		this.eventManager = eventManager;
 		this.providerSelector = providerSelector;
 	}
@@ -80,27 +85,21 @@ public class EnrollmentStep extends AbstractStep implements StatefulStep {
 		if (pipelineType == null || choice(pipelineType) != JourneyChoice.PROMPTED)
 			return CompletableFuture.completedFuture(StepResult.proceed(context));
 
-		Messages messages = messagesProvider.get();
-		Messages.Engine.Journey.Step.Enrollment enrollment = messages
-				.getEngine()
-				.getJourney()
-				.getStep()
-				.getEnrollment();
 		List<JourneyOption> options = journeyOptions.resolve(
 				context,
 				pipelineType,
 				state.get(JourneyOverrideItem.KEY).orElse(null)
 		);
 		if (options.isEmpty())
-			return CompletableFuture.completedFuture(StepResult.failed(ProviderChoiceMessages.EMPTY.create(messages)));
+			return CompletableFuture.completedFuture(StepResult.failed(messages.empty()));
 
-		List<EnrollmentEntry> entries = settledEntries(context, buildEntries(enrollment, options));
+		List<EnrollmentEntry> entries = settledEntries(context, buildEntries(options));
 		EnrollmentOptionsEvent optionsEvent = new EnrollmentOptionsEvent(context, entries);
 		eventManager.call(optionsEvent);
 		entries = optionsEvent.getEntries();
 
 		if (entries.isEmpty())
-			return CompletableFuture.completedFuture(StepResult.failed(ProviderChoiceMessages.EMPTY.create(messages)));
+			return CompletableFuture.completedFuture(StepResult.failed(messages.empty()));
 
 		if (entries.size() == 1) {
 			EnrollmentEntry only = entries.getFirst();
@@ -109,7 +108,7 @@ public class EnrollmentStep extends AbstractStep implements StatefulStep {
 			return CompletableFuture.completedFuture(StepResult.complete(context));
 		}
 
-		return CompletableFuture.completedFuture(StepResult.waiting(buildMessage(messages, enrollment, entries)));
+		return CompletableFuture.completedFuture(ask(entries));
 	}
 
 	private @NotNull JourneyChoice choice(@NotNull PipelineType pipelineType) {
@@ -161,10 +160,7 @@ public class EnrollmentStep extends AbstractStep implements StatefulStep {
 			provider.setMethod(method);
 	}
 
-	private List<EnrollmentEntry> buildEntries(
-			Messages.Engine.Journey.Step.Enrollment enrollment,
-			List<JourneyOption> options
-	) {
+	private @NotNull List<EnrollmentEntry> buildEntries(@NotNull List<JourneyOption> options) {
 		Map<String, Long> optionsPerProvider = options.stream()
 				.collect(Collectors.groupingBy(option -> option.getProviderId().toLowerCase(Locale.ROOT), Collectors.counting()));
 
@@ -178,113 +174,52 @@ public class EnrollmentStep extends AbstractStep implements StatefulStep {
 				name = providerId;
 
 			ProviderMethod method = option.getMethod();
-			String methodName = method != null && method.getLabel() != null ? method.getLabel().get() : null;
-			List<String> descriptionLines = resolveDescription(enrollment, option.id());
-			if (descriptionLines.isEmpty() && method != null)
-				descriptionLines = resolveDescription(enrollment, providerId);
+			Message description = method != null ? method.getDescription() : null;
+			if (description == null) description = providerOperations.describeProvider(providerId);
 
 			entries.add(EnrollmentEntry.builder()
 					.providerId(providerId)
 					.providerName(name)
-					.description(descriptionLines)
+					.description(description)
 					.method(namesMethod ? option.methodName() : null)
-					.methodName(namesMethod ? methodName : null)
+					.methodName(namesMethod ? method.getLabel() : null)
 					.build());
 		}
 		return entries;
 	}
 
-	private List<String> resolveDescription(
-			Messages.Engine.Journey.Step.Enrollment enrollment,
-			String optionId
-	) {
-		Map<String, String> descriptions = enrollment.getDescriptions();
-		if (descriptions.isEmpty())
-			return List.of();
+	private @NotNull StepResult ask(@NotNull List<EnrollmentEntry> entries) {
+		Prompt prompt = Prompt.builder()
+				.id(PROMPT)
+				.field(Prompt.Field.choice(OPTION, entries.stream()
+						.map(entry -> new Prompt.Option(entry.getOptionId(), name(entry)))
+						.toList()))
+				.command("enroll")
+				.build();
 
-		for (Map.Entry<String, String> entry : descriptions.entrySet()) {
-			if (entry.getKey() == null)
-				continue;
-			if (!entry.getKey().equalsIgnoreCase(optionId))
-				continue;
-
-			String description = entry.getValue();
-			if (description == null || description.isBlank())
-				return List.of();
-			return List.of(description);
-		}
-
-		return List.of();
-	}
-
-	private @NotNull PlayerMessage buildMessage(
-			Messages messages,
-			Messages.Engine.Journey.Step.Enrollment enrollment,
-			List<EnrollmentEntry> entries
-	) {
-		SerializerOptions.PlaceholderFormat format = Serializer.getEngine().getPlaceholderFormat();
-		List<String> renderedEntries = renderEntries(enrollment.getEntryFormat(), entries, format);
-		List<Prompt.Option> options = entries.stream()
-				.map(entry -> new Prompt.Option(entry.getOptionId(), optionName(entry)))
-				.toList();
-
-		PlayerMessage message = ProviderChoiceMessages.CHOICE.create(messages, Map.of("entries", String.join("\n", renderedEntries)));
-		return message.withPrompt(ProviderChoiceMessages.PROMPT.toBuilder()
-				.clearFields()
-				.field(Prompt.Field.choice("option", options))
-				.build());
-	}
-
-	private static @NotNull String optionName(@NotNull EnrollmentEntry entry) {
-		String methodName = entry.getMethodName();
-
-		return methodName == null || methodName.isBlank() ? entry.getProviderName() : methodName;
-	}
-
-	private List<String> renderEntries(
-			Messages.Engine.Journey.Step.Enrollment.EntryFormat entryFormat,
-			List<EnrollmentEntry> entries,
-			SerializerOptions.PlaceholderFormat format
-	) {
-		List<String> rendered = new ArrayList<>();
-		if (entryFormat == null) return rendered;
-
-		String templateFormat = entryFormat.getFormat();
-		if (templateFormat.isBlank()) return rendered;
-
+		List<Value> lines = new ArrayList<>();
 		for (EnrollmentEntry entry : entries) {
-			boolean hasDescription = !entry.getDescription().isEmpty();
-			String template = hasDescription ? entryFormat.getFormat() : entryFormat.getEmptyFormat();
-			if (template.isBlank()) template = entryFormat.getFormat();
-
-			String description = hasDescription ? String.join(" ", entry.getDescription()).trim() : "";
-			String methodName = entry.getMethodName() != null ? entry.getMethodName() : "";
-			Map<String, String> placeholders = Map.of(
-					"optionId", entry.getOptionId(),
-					"optionName", optionName(entry),
-					"providerId", entry.getProviderId(),
-					"providerName", entry.getProviderName(),
-					"methodName", methodName,
-					"description", description
-			);
-
-			String renderedLine = formatLine(template, placeholders, format);
-			if (renderedLine != null && !renderedLine.isBlank())
-				rendered.add(renderedLine);
+			if (!lines.isEmpty()) lines.add(Value.text("\n"));
+			lines.add(line(prompt, entry));
 		}
 
-		return rendered;
+		return StepResult.waiting(prompt, messages.choice(Value.joined(lines)));
 	}
 
-	private String formatLine(String line, Map<String, String> placeholders, SerializerOptions.PlaceholderFormat format) {
-		if (line == null || line.isBlank())
-			return "";
-		String result = line;
-		for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-			String token = format.format(entry.getKey());
-			String value = entry.getValue() == null ? "" : entry.getValue();
-			result = result.replace(token, value);
-		}
-		return result;
+	private @NotNull Value line(@NotNull Prompt prompt, @NotNull EnrollmentEntry entry) {
+		Message description = entry.getDescription();
+		Value shown = Value.nested(description != null
+				? messages.option(name(entry), description)
+				: messages.plainOption(name(entry)));
+
+		return prompts.answer(prompt, Map.of(OPTION, entry.getOptionId()))
+				.<Value>map(command -> Value.linked(shown, Value.Link.runCommand("/" + command)))
+				.orElse(shown);
+	}
+
+	private static @NotNull Value name(@NotNull EnrollmentEntry entry) {
+		Message methodName = entry.getMethodName();
+
+		return methodName != null ? Value.nested(methodName) : Value.text(entry.getProviderName());
 	}
 }

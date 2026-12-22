@@ -3,35 +3,34 @@ package me.whereareiam.identica.provider.credential.pipeline.step.base;
 import com.google.inject.Provider;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
+import me.whereareiam.identica.provider.credential.CredentialPrompts;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
-import me.whereareiam.identica.provider.credential.event.authentication.AuthenticationAttemptDecision;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
 public abstract class AbstractCredentialPasswordStep extends AbstractCredentialAttemptStep {
-	protected final Provider<CredentialMessages> messagesProvider;
+	protected final CredentialMessages messages;
 	private final CredentialAccountService credentialService;
 	private final CryptographyService cryptographyService;
 
 	protected AbstractCredentialPasswordStep(
 			@NotNull String name,
-			@NotNull Provider<CredentialMessages> messagesProvider,
+			@NotNull CredentialMessages messages,
 			@NotNull Provider<Engine> coreSettingsProvider,
 			@NotNull CredentialAccountService credentialService,
 			@NotNull CryptographyService cryptographyService,
 			@NotNull EventManager eventManager
 	) {
 		super(name, coreSettingsProvider, eventManager);
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
 		this.credentialService = credentialService;
 		this.cryptographyService = cryptographyService;
 	}
@@ -40,38 +39,24 @@ public abstract class AbstractCredentialPasswordStep extends AbstractCredentialA
 	public final @NotNull CompletableFuture<StepResult> execute(@NotNull ScenarioContext context, @NotNull PipelineState state) {
 		String providerSubject = requireProviderSubject(context);
 
-		CredentialMessages messages = messagesProvider.get();
 		CredentialAccount credential = credentialService.find(providerSubject).orElse(null);
-		if (credential == null) return CompletableFuture.completedFuture(handleMissingCredential(context, messages));
+		if (credential == null) return CompletableFuture.completedFuture(handleMissingCredential(context));
 
 		var input = consumeAuthenticationAttempt(state);
-		if (input == null) return CompletableFuture.completedFuture(StepResult.waiting(promptMessage(messages)));
+		if (input == null) return CompletableFuture.completedFuture(StepResult.waiting(CredentialPrompts.PASSWORD, promptMessage()));
 
-		if (!cryptographyService.verify(credential, input.getPassword())) {
-			AuthenticationAttemptDecision decision = recordBruteForceDecision(credential, context);
-			if (decision.isDeny()) return CompletableFuture.completedFuture(StepResult.denied(decision.getDenyMessage()));
-			return CompletableFuture.completedFuture(invalidWithWarning(messages, decision.getWarningMessage()));
-		}
+		if (!cryptographyService.verify(credential, input.getPassword()))
+			return CompletableFuture.completedFuture(rejectPassword(credential, context, invalidMessage()));
 
 		clearBruteForce(credential, context);
 		return CompletableFuture.completedFuture(successResult(context));
 	}
 
-	protected abstract @NotNull StepResult handleMissingCredential(
-			@NotNull ScenarioContext context,
-			@NotNull CredentialMessages messages
-	);
+	protected abstract @NotNull StepResult handleMissingCredential(@NotNull ScenarioContext context);
 
-	protected abstract @NotNull PlayerMessage promptMessage(@NotNull CredentialMessages messages);
+	protected abstract @NotNull Message promptMessage();
 
-	protected abstract @NotNull PlayerMessage invalidMessage(@NotNull CredentialMessages messages);
+	protected abstract @NotNull Message invalidMessage();
 
 	protected abstract @NotNull StepResult successResult(@NotNull ScenarioContext context);
-
-	private @NotNull StepResult invalidWithWarning(
-			@NotNull CredentialMessages messages,
-			@Nullable PlayerMessage warning
-	) {
-		return StepResult.waiting(invalidMessage(messages).append(warning));
-	}
 }

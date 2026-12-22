@@ -9,10 +9,8 @@ import me.whereareiam.identica.provider.credential.account.CredentialAccountServ
 import me.whereareiam.identica.provider.credential.account.DefaultCredentialAccountService;
 import me.whereareiam.identica.provider.credential.command.*;
 import me.whereareiam.identica.provider.credential.config.CredentialCommands;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.provider.credential.config.provider.CredentialCommandsProvider;
-import me.whereareiam.identica.provider.credential.config.provider.CredentialMessagesProvider;
 import me.whereareiam.identica.provider.credential.config.provider.CredentialSettingsProvider;
 import me.whereareiam.identica.provider.credential.listener.CredentialAccountClearListener;
 import me.whereareiam.identica.provider.credential.migration.CredentialMigrationPrecheck;
@@ -27,8 +25,7 @@ public class CommonConfiguration extends AbstractModule {
 		bind(CredentialSettingsProvider.class).asEagerSingleton();
 		bind(CredentialSettings.class).toProvider(CredentialSettingsProvider.class);
 
-		bind(CredentialMessagesProvider.class).asEagerSingleton();
-		bind(CredentialMessages.class).toProvider(CredentialMessagesProvider.class);
+		bind(CredentialMessages.class).to(GeneratedCredentialMessages.class);
 
 		bind(CredentialCommandsProvider.class).asEagerSingleton();
 		bind(CredentialCommands.class)

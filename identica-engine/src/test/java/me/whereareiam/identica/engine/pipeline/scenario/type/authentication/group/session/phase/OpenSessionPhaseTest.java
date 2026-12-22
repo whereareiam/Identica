@@ -6,10 +6,12 @@ import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.identity.session.exception.ConcurrentSessionChangeException;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.auth.AuthContext;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.authentication.SessionState;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import org.junit.jupiter.api.DisplayName;
@@ -33,9 +35,10 @@ import static org.mockito.Mockito.when;
 class OpenSessionPhaseTest {
 	private final SessionService sessions = mock(SessionService.class);
 	private final EventManager events = mock(EventManager.class);
-	private final OpenSessionPhase phase = new OpenSessionPhase(sessions, OpenSessionPhaseTest::messages, events);
+	private final SessionMessages messages = new GeneratedSessionMessages();
+	private final OpenSessionPhase phase = new OpenSessionPhase(sessions, new GeneratedScenarioMessages(), messages, events);
 
-	@DisplayName("A login that lost its session to another login of the account disconnects with engine.concurrentChangeKick")
+	@DisplayName("A login that lost its session to another login of the account disconnects with sessions.concurrentChange")
 	@Test
 	void lostLoginRequiresAReconnect() {
 		when(sessions.open(any(Session.class)))
@@ -45,7 +48,7 @@ class OpenSessionPhaseTest {
 		phase.execute(authenticationState(), state).toCompletableFuture().join();
 
 		assertEquals(PipelineStatus.REQUIRE_RECONNECT, state.getResult().getStatus());
-		assertEquals("reconnect", state.getResult().getMessage().getText());
+		assertEquals(List.of(messages.concurrentChange()), state.getResult().getMessages());
 		verify(events, never()).call(any(SessionOpenedEvent.class));
 	}
 
@@ -72,13 +75,5 @@ class OpenSessionPhaseTest {
 		PipelineState state = PipelineState.initial();
 		state.setPipelineType(PipelineType.AUTHENTICATION);
 		return state;
-	}
-
-	private static Messages messages() {
-		Messages.Engine engine = new Messages.Engine();
-		engine.setConcurrentChangeKick(List.of("reconnect"));
-		Messages messages = new Messages();
-		messages.setEngine(engine);
-		return messages;
 	}
 }

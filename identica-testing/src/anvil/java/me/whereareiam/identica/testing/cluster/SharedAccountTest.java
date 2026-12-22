@@ -35,10 +35,10 @@ class SharedAccountTest {
 
 		Journey.offline(anvil, "Alice", PROXY_B).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -59,18 +59,18 @@ class SharedAccountTest {
 	private static void returnsThroughTheOtherProxyWithoutRouting(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice", PROXY_A).join()
 				.on(LOBBY)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.remainsOn(LOBBY)
 				.leave();
 
 		Journey.offline(anvil, "Alice", PROXY_B).join()
 				.on(LOBBY)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
-				.doesNotSee(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
+				.doesNotSee(m -> m.credential().completion().registration(m.player()))
 				.remainsOn(LOBBY);
 	}
 
@@ -79,15 +79,15 @@ class SharedAccountTest {
 	void disconnectsAPlayerWhoseAccountIsDeletedOnTheOtherProxy(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD, PROXY_B).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 
 		Administrator.at(anvil, PROXY_A).deletes("Alice");
 
-		alice.kickedWith(m -> m.identica().getCommands().getAdmin().getDelete().getDisconnect())
+		alice.kickedWith(m -> m.accounts().deleted())
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 }

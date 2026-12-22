@@ -1,0 +1,72 @@
+---
+title: display.yml
+description: Show a text as a title, in the action bar, as a boss bar or with a sound, next to the chat or instead of it.
+---
+
+Identica shows every text in the chat. `display.yml` lists the texts that are shown as more than that, by their key. The texts themselves are in [`languages/`](../languages/index.mdx).
+
+```yaml
+sessions.required:
+  chat: false
+  actionbar: true
+
+username.taken:
+  title:
+    title: "<red>Taken"
+    subtitle: "{@username.taken}"
+    times: { in: 10, stay: 60, out: 10 }
+  sound: { name: block.note_block.pling, volume: 1, pitch: 1.2 }
+```
+
+`display.yml` in the data directory covers Identica and its features. A provider has its own in its folder, such as `providers/Credential/display.yml`, which both official providers use for the titles a player sees after logging in. Identica writes a missing file only for a provider that ships one; for the rest, create the file when you need it.
+
+## Ways to show a text
+
+Each way takes `true` for the text itself, or a text of its own, which may use the values of the original and other texts with `{@key}`.
+
+<Setting
+  name="chat"
+  takes="`true`, `false` or a text"
+  default="`true`"
+  affects="whether the text is shown in the chat, and with which words"
+>
+
+</Setting>
+
+<Setting
+  name="actionbar"
+  takes="`true` or a text"
+  affects="the line above the hotbar"
+>
+
+</Setting>
+
+<Setting
+  name="title"
+  takes="`true`, or `title`, `subtitle` and `times`"
+  affects="a title in the middle of the screen"
+>
+
+`times` holds `in`, `stay` and `out` in ticks; 20 ticks are a second.
+
+</Setting>
+
+<Setting
+  name="bossbar"
+  takes="`true`, or settings such as `color` and `seconds`"
+  affects="a bar at the top of the screen"
+>
+
+</Setting>
+
+<Setting
+  name="sound"
+  takes="`name`, `volume` and `pitch`"
+  affects="a sound played with the text"
+>
+
+</Setting>
+
+A reason a player is disconnected or refused with is only a text, so `display.yml` does not change it. A player who is still joining sees the texts once they are on a server.
+
+A file that cannot be read is named in the console, and its texts are shown in the chat.

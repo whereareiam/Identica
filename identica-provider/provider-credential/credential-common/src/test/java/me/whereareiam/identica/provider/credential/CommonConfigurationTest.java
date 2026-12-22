@@ -7,13 +7,15 @@ import com.google.inject.TypeLiteral;
 import com.google.inject.name.Names;
 import com.google.inject.util.Modules;
 import me.whereareiam.identica.ConnectionCoordinator;
+import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.feature.FeatureRegistry;
+import me.whereareiam.identica.feature.verification.GeneratedVerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.identity.account.AccountService;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderProfilePersistenceService;
@@ -21,12 +23,14 @@ import me.whereareiam.identica.pipeline.state.PipelineStateStore;
 import me.whereareiam.identica.provider.credential.command.CredentialCommand;
 import me.whereareiam.identica.provider.credential.completion.CredentialCompletionStep;
 import me.whereareiam.identica.provider.credential.config.provider.CredentialCommandsProvider;
-import me.whereareiam.identica.provider.credential.config.provider.CredentialMessagesProvider;
 import me.whereareiam.identica.provider.credential.config.provider.CredentialSettingsProvider;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.database.CredentialAccountPersistenceService;
 import me.whereareiam.identica.provider.credential.pipeline.CredentialPipelineExtension;
 import me.whereareiam.identica.service.MigrationService;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
+import me.whereareiam.identica.text.SessionMessages;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -34,14 +38,16 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
+@DisplayName("Common Configuration")
 class CommonConfigurationTest {
+	@DisplayName("Builds the provider without the features it can do without")
 	@Test
 	void constructsProviderWiringWithFeaturesDisabled() {
 		Injector injector = Guice.createInjector(Modules.override(new CommonConfiguration()).with(binder -> {
 			binder.bind(FeatureRegistry.class).toInstance(mock(FeatureRegistry.class));
-			binder.bind(me.whereareiam.identica.feature.verification.VerificationService.class).toInstance(mock(me.whereareiam.identica.feature.verification.VerificationService.class));
+			binder.bind(VerificationService.class).toInstance(mock(VerificationService.class));
+			binder.bind(VerificationMessages.class).to(GeneratedVerificationMessages.class);
 			binder.bind(CredentialSettingsProvider.class).toInstance(mock(CredentialSettingsProvider.class));
-			binder.bind(CredentialMessagesProvider.class).toInstance(mock(CredentialMessagesProvider.class));
 			binder.bind(CredentialCommandsProvider.class).toInstance(mock(CredentialCommandsProvider.class));
 			binder.bind(ProviderLinkPersistenceService.class).toInstance(mock(ProviderLinkPersistenceService.class));
 			binder.bind(ProviderProfilePersistenceService.class).toInstance(mock(ProviderProfilePersistenceService.class));
@@ -51,10 +57,10 @@ class CommonConfigurationTest {
 			binder.bind(ConnectionCoordinator.class).toInstance(mock(ConnectionCoordinator.class));
 			binder.bind(PipelineStateStore.class).toInstance(mock(PipelineStateStore.class));
 			binder.bind(SessionService.class).toInstance(mock(SessionService.class));
-			binder.bind(MessageService.class).toInstance(mock(MessageService.class));
+			binder.bind(DecisionDelivery.class).toInstance(mock(DecisionDelivery.class));
 			binder.bind(MigrationService.class).toInstance(mock(MigrationService.class));
 			binder.bind(Engine.class).toInstance(new Engine());
-			binder.bind(Messages.class).toInstance(new Messages());
+			binder.bind(SessionMessages.class).to(GeneratedSessionMessages.class);
 			binder.bind(CryptographyService.class).toInstance(mock(CryptographyService.class));
 			binder.bind(CredentialAccountPersistenceService.class).toInstance(mock(CredentialAccountPersistenceService.class));
 		}));
@@ -64,8 +70,8 @@ class CommonConfigurationTest {
 		assertNotNull(injector.getInstance(CredentialCompletionStep.class));
 		assertNotNull(injector.getInstance(CredentialPipelineExtension.class));
 		assertTrue(injector.getAllBindings().keySet().stream()
-				.noneMatch(key -> key.getTypeLiteral().getRawType().getName().startsWith("me.whereareiam.identica.feature.")
-						&& key.getTypeLiteral().getRawType() != FeatureRegistry.class
-						&& key.getTypeLiteral().getRawType() != me.whereareiam.identica.feature.verification.VerificationService.class));
+				.map(key -> key.getTypeLiteral().getRawType())
+				.filter(type -> type.getName().startsWith("me.whereareiam.identica.feature."))
+				.allMatch(Set.of(FeatureRegistry.class, VerificationService.class, VerificationMessages.class, GeneratedVerificationMessages.class)::contains));
 	}
 }

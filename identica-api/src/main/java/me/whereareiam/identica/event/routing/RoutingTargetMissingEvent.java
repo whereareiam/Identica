@@ -6,8 +6,8 @@ import lombok.Setter;
 import lombok.ToString;
 import me.whereareiam.identica.event.base.SynchronousEvent;
 import me.whereareiam.identica.event.routing.intent.RoutingIntentEvent;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.routing.RoutingIntent;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,5 +28,5 @@ public class RoutingTargetMissingEvent implements RoutingIntentEvent, Synchronou
 	/**
 	 * Why the player is disconnected, or {@code null} to let Identica name the missing server.
 	 */
-	private @Nullable PlayerMessage message;
+	private @Nullable Message message;
 }

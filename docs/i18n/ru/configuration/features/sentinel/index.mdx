@@ -1,10 +1,10 @@
 ---
 title: features/sentinel/
 description: Все настройки features/sentinel/ и настройка для отдельных провайдеров.
-sourceHash: d5d411573314b68836b56291bfbdc50963eb3504
+sourceHash: 74e41cc6a2a2cfa5de6ae3616d27098ed9a8160e
 ---
 
-`features/sentinel/` содержит файлы Sentinel: `settings.yml` и `messages.yml`. Что считает каждый sentinel, описано в разделе [Sentinel](../../../admins/features/sentinel/index.mdx). Защита от перебора паролей провайдера Credential настраивается в [настройках Credential](../../../admins/providers/official/credential/settings/index.mdx#authenticationbruteforce).
+`features/sentinel/` содержит файл Sentinel `settings.yml`. Что считает каждый sentinel, описано в разделе [Sentinel](../../../admins/features/sentinel/index.mdx). Защита от перебора паролей провайдера Credential настраивается в [настройках Credential](../../../admins/providers/official/credential/settings/index.mdx#authenticationbruteforce).
 
 ## settings.yml
 
@@ -184,40 +184,15 @@ sourceHash: d5d411573314b68836b56291bfbdc50963eb3504
 
 </Setting>
 
-## messages.yml
+## Тексты [#texts]
 
-<Setting
-  name="resumeSpam.denied"
-  takes="список строк"
-  affects="сообщение, которое показывается, пока действует блокировка за спам продолжениями"
->
+`languages/en/sentinel.yml` содержит причины, с которыми отказывают заблокированному игроку. Если очистить одну из них, исчезнет только текст: игроку всё равно откажут.
 
-Плейсхолдер `{seconds}` заменяется оставшимся временем блокировки.
-Пустой список отключает сообщение, но блокировка по-прежнему отклоняет попытки.
-
-</Setting>
-
-<Setting
-  name="contestedConnection.denied"
-  takes="список строк"
-  default="уведомление со строкой `Too many attempts to log in under names in use.` и оставшимся временем"
-  affects="причину, которую видит подключение с адреса, заблокированного sentinel занятых ников"
->
-
-Плейсхолдер `{seconds}` заменяется оставшимся временем блокировки. Пустой список отключает сообщение, но блокировка по-прежнему отклоняет попытки.
-
-</Setting>
-
-<Setting
-  name="accountsPerAddress.denied"
-  takes="список строк"
-  default="уведомление со строкой `Too many accounts were registered from your address.` и лимитом"
-  affects="причину, которую видит игрок, чью регистрацию отклонило ограничение аккаунтов"
->
-
-`{maxAccounts}` заменяется на `sentinels.accountsPerAddress.maxAccounts`. `{seconds}` заменяется временем, через которое самая старая учитываемая регистрация выйдет из `window`, и `0`, если окна нет. Пустой список отключает сообщение, но регистрация всё равно отклоняется.
-
-</Setting>
+| Текст | Кому показывается |
+| --- | --- |
+| `resume-spam` | игроку, которому отказывает блокировка за спам продолжениями; `{seconds}` — оставшееся время |
+| `contested-connection` | подключению с адреса, заблокированного sentinel занятых ников; `{seconds}` — оставшееся время |
+| `accounts-per-address` | игроку, чью регистрацию отклонило ограничение аккаунтов; `{maxAccounts}` — это `sentinels.accountsPerAddress.maxAccounts`, `{seconds}` — время, через которое самая старая учитываемая регистрация выйдет из `window`, или `0`, если окна нет |
 
 ## Пример [#example]
 

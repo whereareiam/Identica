@@ -1,10 +1,10 @@
 ---
 title: settings.yml
 description: Все настройки settings.yml.
-sourceHash: 317ab0b46028813dca132cf475adb21142ef5007
+sourceHash: b6e0af30b8f0f8b2d1d395541050e6091739956a
 ---
 
-`settings.yml` содержит уровень логирования, способ назначения UUID аккаунтам, политику сессий и слушатели прокси.
+`settings.yml` содержит уровень логирования, язык текстов, способ назначения UUID аккаунтам, политику сессий и слушатели прокси.
 
 <Setting
   name="level"
@@ -23,6 +23,28 @@ sourceHash: 317ab0b46028813dca132cf475adb21142ef5007
 | `4`   | добавляется трассировка (trace) |
 
 В обычной работе используйте `2`, а `3` или `4` — пока разбираетесь с проблемой.
+
+</Setting>
+
+## language
+
+Язык текстов; см. [Языки](../languages/index.mdx#languages).
+
+<Setting
+  name="fallback"
+  takes="код языка, например `en` или `pt-BR`"
+  default='`"en"`'
+  affects="язык консоли и текстов, которых нет на языке игрока"
+>
+
+</Setting>
+
+<Setting
+  name="clientLanguage"
+  takes="`true` или `false`"
+  default="`true`"
+  affects="то, читают ли игроки тексты на языке своего клиента или все на запасном"
+>
 
 </Setting>
 

@@ -1,17 +1,17 @@
 package me.whereareiam.identica.adapter.command.executor.admin;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.adapter.command.executor.admin.base.AdminCommand;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
+import me.whereareiam.identica.adapter.command.text.CommandLinks;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
+import me.whereareiam.identica.adapter.command.text.UsernameCommandMessages;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.identity.UsernameChangedEvent;
 import me.whereareiam.identica.identity.account.AccountService;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.config.type.DateTimePattern;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
 import me.whereareiam.identica.model.identity.username.AccountUsernameDuplicate;
@@ -21,18 +21,15 @@ import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceServi
 import me.whereareiam.identica.persistence.username.AccountUsernameDuplicatePersistenceService;
 import me.whereareiam.identica.persistence.username.AccountUsernamePersistenceService;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.template.message.TemplateSection;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -43,11 +40,12 @@ import java.util.stream.Collectors;
  */
 @Singleton
 public class UsernameCommand extends AdminCommand {
-	private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME.withZone(ZoneId.systemDefault());
 	private static final Pattern USERNAME = Pattern.compile("[A-Za-z0-9_]{3,16}");
 	private static final String NONE = "-";
+	private static final String RENAME = "admin-username-rename";
 
-	private final Provider<Messages> messagesProvider;
+	private final UsernameCommandMessages messages;
+	private final CommandLinks links;
 	private final AccountUsernameDuplicatePersistenceService duplicatePersistenceService;
 	private final AccountUsernamePersistenceService usernamePersistenceService;
 	private final ProviderLinkPersistenceService providerLinkPersistenceService;
@@ -56,34 +54,35 @@ public class UsernameCommand extends AdminCommand {
 	@Inject
 	public UsernameCommand(
 			@NotNull AccountService accountService,
-			@NotNull Provider<Messages> messagesProvider,
+			@NotNull CommandMessages messages,
+			@NotNull CommandLinks links,
 			@NotNull AccountUsernameDuplicatePersistenceService duplicatePersistenceService,
 			@NotNull AccountUsernamePersistenceService usernamePersistenceService,
 			@NotNull ProviderLinkPersistenceService providerLinkPersistenceService,
 			@NotNull EventManager eventManager
 	) {
-		super(accountService);
-		this.messagesProvider = messagesProvider;
+		super(accountService, messages);
+		this.messages = messages.username();
+		this.links = links;
 		this.duplicatePersistenceService = duplicatePersistenceService;
 		this.usernamePersistenceService = usernamePersistenceService;
 		this.providerLinkPersistenceService = providerLinkPersistenceService;
 		this.eventManager = eventManager;
 	}
 
-	@Definition("admin-username-rename")
+	@Definition(RENAME)
 	@Command("identica admin username rename <target> <username>")
 	public void rename(
 			@NotNull Actor sender,
 			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("username") String username
 	) {
-		Messages.Commands.Admin.Username.Rename messages = messagesProvider.get().getCommands().getAdmin().getUsername().getRename();
 		if (!USERNAME.matcher(username).matches()) {
-			sendMessage(sender, messages.getInvalid(), Map.of("username", username));
+			sender.send(messages.invalid(username));
 			return;
 		}
 
-		Account account = resolveTarget(sender, target, messages.getNotFound(), messages.getMultiple(), "identica admin username rename");
+		Account account = resolveTarget(sender, target, (match, uniqueId) -> links.suggest(match, RENAME, uniqueId));
 		if (account == null) return;
 
 		AccountUsernameHistoryEntry change = AccountUsernameHistoryEntry.builder()
@@ -95,54 +94,39 @@ public class UsernameCommand extends AdminCommand {
 				.build();
 		UsernameWriteResult result = usernamePersistenceService.rename(change);
 		if (!result.isWritten()) {
-			sendMessage(sender, messages.getTaken(), Map.of(
-					"username", username,
-					"holder", String.valueOf(result.getHolderUniqueId())
-			));
+			sender.send(messages.taken(String.valueOf(result.getHolderUniqueId()), username));
 			return;
 		}
 
 		eventManager.call(new UsernameChangedEvent(account.getUniqueId(), account.getUsername(), username, null));
-		sendMessage(sender, messages.getSuccess(), Map.of(
-				"previous", account.getUsername(),
-				"username", username,
-				"uniqueId", account.getUniqueId().toString()
-		));
+		sender.send(messages.renamed(account.getUsername(), username, account.getUniqueId().toString()));
 	}
 
 	@Definition("admin-username-duplicates")
 	@Command("identica admin username duplicates")
 	public void duplicates(@NotNull Actor sender) {
-		Messages.Commands.Admin.Username.Duplicates messages = messagesProvider.get().getCommands().getAdmin().getUsername().getDuplicates();
 		List<AccountUsernameDuplicate> duplicates = duplicatePersistenceService.findAll();
 		if (duplicates.isEmpty()) {
-			sender.sendMessage(Serializer.serialize(sender, messages.getEmpty(), Map.of()));
+			sender.send(messages.noDuplicates());
 			return;
 		}
 
-		DateTimePattern pattern = messagesProvider.get().getFormat().getTemporal().getDateTime();
-		DateTimeFormatter formatter = pattern != null ? pattern.formatter(TIME_FORMATTER) : TIME_FORMATTER;
-		List<String> entries = new ArrayList<>();
+		List<Value> lines = new ArrayList<>();
 		for (AccountUsernameDuplicate duplicate : duplicates) {
-			entries.add(Serializer.render(messages.getGroup(), Map.of(
-					"username", duplicate.getUsername(),
-					"count", String.valueOf(duplicate.getAccounts().size())
-			)));
+			lines.add(Value.nested(messages.duplicate(duplicate.getUsername(), duplicate.getAccounts().size())));
 			for (Account account : duplicate.getAccounts())
-				entries.add(Serializer.render(messages.getEntry(), Map.of(
-						"username", account.getUsername(),
-						"uniqueId", account.getUniqueId().toString(),
-						"providers", providers(account),
-						"lastSeen", account.getLastSeenAt() > 0 ? formatter.format(Instant.ofEpochMilli(account.getLastSeenAt())) : NONE
-				)));
+				lines.add(Value.nested(holder(account)));
 		}
 
-		String body = Serializer.template(String.join("\n", messages.getBody()))
-				.section("entries", section -> section
-						.lines(entries)
-						.onMissing(TemplateSection.MissingSectionPolicy.APPEND))
-				.render();
-		sender.sendMessage(Serializer.serialize(sender, body, Map.of("count", String.valueOf(duplicates.size()))));
+		sender.send(messages.duplicates(duplicates.size(), CommandLinks.lines(lines)));
+	}
+
+	private @NotNull Message holder(@NotNull Account account) {
+		String uniqueId = account.getUniqueId().toString();
+		Value shown = links.suggest(Value.text(uniqueId), RENAME, uniqueId);
+		if (account.getLastSeenAt() <= 0) return messages.unseenHolder(shown, account.getUsername(), providers(account));
+
+		return messages.holder(shown, account.getUsername(), providers(account), new Date(account.getLastSeenAt()));
 	}
 
 	private @NotNull String providers(@NotNull Account account) {

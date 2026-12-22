@@ -14,12 +14,10 @@ import me.whereareiam.identica.feature.IdenticaFeature;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
 import me.whereareiam.identica.feature.verification.command.VerificationCommandRegistrar;
 import me.whereareiam.identica.feature.verification.config.provider.VerificationCommandsProvider;
-import me.whereareiam.identica.feature.verification.config.provider.VerificationMessagesProvider;
 import me.whereareiam.identica.feature.verification.config.provider.VerificationProvidersProvider;
 import me.whereareiam.identica.feature.verification.config.provider.VerificationSettingsProvider;
 import me.whereareiam.identica.feature.verification.database.VerificationSchema;
 import me.whereareiam.identica.feature.verification.enrollment.VerificationEnrollmentStore;
-import me.whereareiam.identica.message.MessageService;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayDeque;
@@ -55,11 +53,8 @@ public final class VerificationFeatureBootstrap implements IdenticaFeature {
 		Injector injector = context.requireInjector();
 		injector.getInstance(SchemaInstaller.class).install(new VerificationSchema());
 		loadConfig(injector, VerificationSettingsProvider.class);
-		loadConfig(injector, VerificationMessagesProvider.class);
 		loadConfig(injector, VerificationCommandsProvider.class);
 		loadConfig(injector, VerificationProvidersProvider.class);
-		MessageService.Registration messages = injector.getInstance(MessageService.class).register(VerificationMessageDefinitions.all());
-		shutdownActions.push(messages::remove);
 		VerificationRegistry registry = injector.getInstance(VerificationRegistry.class);
 		shutdownActions.push(() -> List.copyOf(registry.values()).forEach(registry::unregister));
 		VerificationEnrollmentStore enrollments = injector.getInstance(VerificationEnrollmentStore.class);

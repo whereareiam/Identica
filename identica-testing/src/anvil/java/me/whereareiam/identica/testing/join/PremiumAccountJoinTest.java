@@ -29,7 +29,7 @@ class PremiumAccountJoinTest {
 
 		Journey player = Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
+				.sees(m -> m.premium().completion().registration(m.player()));
 		UUID registered = player.profile().uniqueId();
 		assertEquals(account.username(), player.profile().username());
 
@@ -44,7 +44,7 @@ class PremiumAccountJoinTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.leave()
 				.rejoin()
 				.on(LOBBY)
@@ -58,14 +58,14 @@ class PremiumAccountJoinTest {
 
 		Journey player = Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("premium"))
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
+				.with(m -> m.premium().description())
 				.enroll(Provider.PREMIUM)
-				.kickedWith(m -> m.premium().getVerification().getRejoin());
+				.kickedWith(m -> m.premium().rejoin());
 
 		player.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.leave()
 				.rejoin()
 				.on(LOBBY)
@@ -79,14 +79,14 @@ class PremiumAccountJoinTest {
 
 		Journey player = Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("premium"))
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("credential"))
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
+				.with(m -> m.premium().description())
+				.with(m -> m.credential().description())
 				.enroll(Provider.PREMIUM)
-				.kickedWith(m -> m.premium().getVerification().getRejoin());
+				.kickedWith(m -> m.premium().rejoin());
 
 		player.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
+				.sees(m -> m.premium().completion().registration(m.player()));
 	}
 }

@@ -3,7 +3,7 @@ title: settings.yml
 description: Every setting of settings.yml.
 ---
 
-`settings.yml` holds the logging level, how accounts get their UUIDs, the session policy, and the proxy listeners.
+`settings.yml` holds the logging level, the language of texts, how accounts get their UUIDs, the session policy, and the proxy listeners.
 
 <Setting
   name="level"
@@ -22,6 +22,28 @@ description: Every setting of settings.yml.
 | `4`   | adds trace logging         |
 
 Use `2` for normal operation and `3` or `4` while you look into a problem.
+
+</Setting>
+
+## language
+
+The language of texts; see [Languages](../languages/index.mdx#languages).
+
+<Setting
+  name="fallback"
+  takes="a language, such as `en` or `pt-BR`"
+  default='`"en"`'
+  affects="the language of the console, and of texts a player's own language lacks"
+>
+
+</Setting>
+
+<Setting
+  name="clientLanguage"
+  takes="`true` or `false`"
+  default="`true`"
+  affects="whether players read the language their client is set to, or everyone the fallback"
+>
 
 </Setting>
 

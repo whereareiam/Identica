@@ -15,7 +15,10 @@ dependencies {
     testImplementation(libs.dialectica.adapter.jdbi)
     testImplementation(projects.identicaAdapterDatabaseApi)
     testImplementation(libs.commandant)
+    testImplementation(libs.semantica.configura)
+    testImplementation(libs.semantica.source.file)
     testImplementation(libs.bungeecord)
+    testImplementation(libs.keystone.platform.bungeecord)
     testImplementation(libs.cloud.bungee)
     testImplementation(libs.adventure.platform.bungeecord)
 
@@ -29,6 +32,8 @@ dependencies {
     implementation(libs.attache.bungeecord)
 
     compileOnly(libs.bungeecord)
+    compileOnly(libs.keystone.platform.bungeecord)
+    compileOnly(libs.semantica.common)
 
     testRuntimeOnly(libs.strata)
     testRuntimeOnly(libs.strata.adapter.configura)
@@ -58,6 +63,10 @@ attache {
             excludeTransitive("net.kyori", "adventure-text-serializer-legacy")
         }
         library(libs.cloud.bungee)
+        // The platform, declared above without its older Adventure, comes with Keystone too.
+        library(libs.keystone.platform.bungeecord) {
+            excludeTransitive("net.kyori", "adventure-platform-bungeecord")
+        }
     }
 }
 

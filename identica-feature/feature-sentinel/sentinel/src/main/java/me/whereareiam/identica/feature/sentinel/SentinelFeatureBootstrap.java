@@ -11,13 +11,11 @@ import me.whereareiam.identica.event.EventListener;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.feature.FeatureContext;
 import me.whereareiam.identica.feature.IdenticaFeature;
-import me.whereareiam.identica.feature.sentinel.config.provider.SentinelMessagesProvider;
 import me.whereareiam.identica.feature.sentinel.config.provider.SentinelSettingsProvider;
 import me.whereareiam.identica.feature.sentinel.pipeline.SentinelPipelineExtension;
 import me.whereareiam.identica.feature.sentinel.type.AccountsPerAddressSentinelQuota;
 import me.whereareiam.identica.feature.sentinel.type.ContestedConnectionSentinelDefinition;
 import me.whereareiam.identica.feature.sentinel.type.ResumeSpamSentinelDefinition;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.pipeline.extension.PipelineExtensionRegistry;
 import org.jetbrains.annotations.NotNull;
 
@@ -53,7 +51,6 @@ public final class SentinelFeatureBootstrap implements IdenticaFeature {
 			throw new IllegalStateException("Sentinel is already initialized");
 		Injector injector = context.requireInjector();
 		loadConfig(injector, SentinelSettingsProvider.class);
-		loadConfig(injector, SentinelMessagesProvider.class);
 		Registry<SentinelDefinition> registry = injector.getInstance(Key.get(new TypeLiteral<Registry<SentinelDefinition>>() {}));
 		shutdownActions.push(() -> List.copyOf(registry.values()).forEach(registry::unregister));
 		registry.register(injector.getInstance(ResumeSpamSentinelDefinition.class));
@@ -63,8 +60,6 @@ public final class SentinelFeatureBootstrap implements IdenticaFeature {
 		AccountsPerAddressSentinelQuota accountsPerAddress = injector.getInstance(AccountsPerAddressSentinelQuota.class);
 		quotas.register(accountsPerAddress);
 		accountsPerAddress.warnIfUncounted();
-		MessageService.Registration messages = injector.getInstance(MessageService.class).register(SentinelMessageDefinitions.all());
-		shutdownActions.push(messages::remove);
 		PipelineExtensionRegistry pipelines = injector.getInstance(PipelineExtensionRegistry.class);
 		SentinelPipelineExtension extension = injector.getInstance(SentinelPipelineExtension.class);
 		shutdownActions.push(() -> pipelines.unregister(extension.id()));

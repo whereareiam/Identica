@@ -2,19 +2,22 @@ package me.whereareiam.identica.testing.journey;
 
 import me.whereareiam.anvil.api.process.ProcessConsole;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.testing.environment.IdenticaNetwork;
+import me.whereareiam.identica.adapter.command.text.AccountCommandMessages;
+import me.whereareiam.identica.adapter.command.text.MigrationCommandMessages;
+import me.whereareiam.identica.adapter.command.text.SessionCommandMessages;
+import me.whereareiam.identica.adapter.command.text.UsernameCommandMessages;
 import me.whereareiam.identica.testing.environment.IdenticaFiles;
+import me.whereareiam.identica.testing.environment.IdenticaNetwork;
 import me.whereareiam.identica.testing.environment.Provider;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -26,13 +29,14 @@ public final class Administrator {
 	private static final Duration TIMEOUT = Duration.ofSeconds(15);
 
 	private final ProcessConsole console;
-	private final IdenticaMessages configured;
+	private final IdenticaMessages identica = new IdenticaMessages(() -> "Console");
+	private final ProxyTexts texts;
 	/** What the proxy printed since the previous command was sent, or since it started before the first one. */
 	private ConsoleLines sinceCommand;
 
 	private Administrator(ScenarioContext anvil, String proxy) {
 		this.console = anvil.processes().proxy(proxy).console();
-		this.configured = new IdenticaMessages(IdenticaFiles.of(anvil, proxy));
+		this.texts = new ProxyTexts(IdenticaFiles.of(anvil, proxy));
 		this.sinceCommand = ConsoleLines.fromStart(console);
 	}
 
@@ -48,7 +52,7 @@ public final class Administrator {
 	 */
 	public Administrator deletes(String username) {
 		requestsDeletionOf(username);
-		run("identica admin delete confirm", delete().getSuccess());
+		run("identica admin delete confirm", delete().done(identica.any("uniqueId")));
 		return this;
 	}
 
@@ -56,12 +60,12 @@ public final class Administrator {
 	 * Asks to delete an account and leaves the request waiting for confirmation.
 	 */
 	public Administrator requestsDeletionOf(String username) {
-		run("identica admin delete " + username, delete().getConfirm());
+		run("identica admin delete " + username, delete().request(username, identica.any("uniqueId"), Value.nested(delete().confirm()), Value.nested(delete().cancel())));
 		return this;
 	}
 
 	public Administrator cancelsDeletion() {
-		run("identica admin delete cancel", delete().getCancelled());
+		run("identica admin delete cancel", delete().cancelled());
 		return this;
 	}
 
@@ -69,12 +73,12 @@ public final class Administrator {
 	 * Confirms a deletion requested longer ago than the confirmation window, which deletes nothing.
 	 */
 	public Administrator confirmsExpiredDeletion() {
-		run("identica admin delete confirm", delete().getExpired());
+		run("identica admin delete confirm", delete().expired());
 		return this;
 	}
 
 	public Administrator findsNoDeletionToConfirm() {
-		run("identica admin delete confirm", delete().getNoPending());
+		run("identica admin delete confirm", delete().noPending());
 		return this;
 	}
 
@@ -82,7 +86,7 @@ public final class Administrator {
 	 * Ends the session of an online player.
 	 */
 	public Administrator endsSessionOf(String username) {
-		run("identica admin session end " + username, configured.identica().getCommands().getAdmin().getSessions().getEnd().getEnded());
+		run("identica admin session end " + username, sessions().ended(Value.text(username), identica.any("uniqueId")));
 		return this;
 	}
 
@@ -90,7 +94,7 @@ public final class Administrator {
 	 * Asks for a player's session and expects the proxy to describe one.
 	 */
 	public Administrator findsSessionOf(String username) {
-		run("identica admin session info " + username, configured.identica().getCommands().getAdmin().getSessions().getStatus().getBody());
+		run("identica admin session info " + username, session(username, identica.anyValue("server")));
 		return this;
 	}
 
@@ -98,7 +102,7 @@ public final class Administrator {
 	 * Asks for a player's session and expects the proxy to find none.
 	 */
 	public Administrator findsNoSessionOf(String username) {
-		run("identica admin session info " + username, configured.identica().getCommands().getAdmin().getSessions().getStatus().getNotFound());
+		run("identica admin session info " + username, sessions().notFound(username));
 		return this;
 	}
 
@@ -110,7 +114,7 @@ public final class Administrator {
 	 */
 	public Administrator findsSessionOf(String username, String proxy) {
 		runHeldBy("identica admin session info " + username,
-				configured.identica().getCommands().getAdmin().getSessions().getStatus().getBody(), proxy);
+				server -> session(username, server), proxy);
 		return this;
 	}
 
@@ -119,7 +123,7 @@ public final class Administrator {
 	 */
 	public Administrator listsSessionsHeldBy(String... proxies) {
 		runHeldBy("identica admin session list",
-				configured.identica().getCommands().getAdmin().getSessions().getListing().getEntry().getFormat(), proxies);
+				server -> sessions().entry(identica.anyValue("uniqueId"), identica.anyValue("provider"), identica.anyValue("username"), server), proxies);
 		return this;
 	}
 
@@ -130,13 +134,13 @@ public final class Administrator {
 	 * Resets the two-step verification of an account, by username or unique id, as {@code /identica admin 2fa reset}.
 	 */
 	public Administrator resetsVerificationOf(String target) {
-		run("identica admin 2fa reset " + target, configured.verification().getCommands().getAdmin().getReset().getCompleted());
+		run("identica admin 2fa reset " + target, identica.verification().reset().completed(target));
 		return this;
 	}
 
 	public Administrator clears(String username) {
 		requestsClearOf(username);
-		run("identica admin clear confirm", clear().getSuccess());
+		run("identica admin clear confirm", clear().done(identica.any("uniqueId")));
 		return this;
 	}
 
@@ -144,17 +148,17 @@ public final class Administrator {
 	 * Asks to clear an account and leaves the request waiting for confirmation.
 	 */
 	public Administrator requestsClearOf(String username) {
-		run("identica admin clear " + username, clear().getConfirm());
+		run("identica admin clear " + username, clear().request(username, identica.any("uniqueId"), Value.nested(clear().confirm()), Value.nested(clear().cancel())));
 		return this;
 	}
 
 	public Administrator cancelsClear() {
-		run("identica admin clear cancel", clear().getCancelled());
+		run("identica admin clear cancel", clear().cancelled());
 		return this;
 	}
 
 	public Administrator findsNoClearToConfirm() {
-		run("identica admin clear confirm", clear().getNoPending());
+		run("identica admin clear confirm", clear().noPending());
 		return this;
 	}
 
@@ -163,7 +167,7 @@ public final class Administrator {
 	 */
 	public Administrator reserves(String username, UUID uniqueId) {
 		run("identica admin reservation set " + username + " " + uniqueId,
-				filled(reservation().getSet(), Map.of("uniqueId", uniqueId.toString())));
+				reservation().set(username, uniqueId.toString()));
 		return this;
 	}
 
@@ -172,7 +176,7 @@ public final class Administrator {
 	 */
 	public Administrator findsReservation(String username, UUID uniqueId) {
 		run("identica admin reservation info " + username,
-				filled(reservation().getInfo(), Map.of("uniqueId", uniqueId.toString())));
+				reservation().info(username, uniqueId.toString()));
 		return this;
 	}
 
@@ -180,7 +184,7 @@ public final class Administrator {
 	 * Asks for a username's reservation and expects the proxy to find none.
 	 */
 	public Administrator findsNoReservation(String username) {
-		run("identica admin reservation info " + username, reservation().getNotFound());
+		run("identica admin reservation info " + username, reservation().notFound(username));
 		return this;
 	}
 
@@ -188,7 +192,7 @@ public final class Administrator {
 	 * Removes a username's reservation.
 	 */
 	public Administrator deletesReservation(String username) {
-		run("identica admin reservation delete " + username, reservation().getDeleted());
+		run("identica admin reservation delete " + username, reservation().deleted(username));
 		return this;
 	}
 
@@ -196,7 +200,7 @@ public final class Administrator {
 	 * Lists the usernames several accounts share and expects the proxy to name the given one, in lower case.
 	 */
 	public Administrator findsDuplicateUsername(String username) {
-		run("identica admin username duplicates", filled(duplicates().getGroup(), Map.of("username", username)));
+		run("identica admin username duplicates", usernames().duplicate(username, 0).with("count", identica.any("count")));
 		return this;
 	}
 
@@ -204,7 +208,7 @@ public final class Administrator {
 	 * Lists the usernames several accounts share and expects the proxy to find none.
 	 */
 	public Administrator findsNoDuplicateUsernames() {
-		run("identica admin username duplicates", duplicates().getEmpty());
+		run("identica admin username duplicates", usernames().noDuplicates());
 		return this;
 	}
 
@@ -212,7 +216,7 @@ public final class Administrator {
 	 * Renames an account by hand and expects the proxy to confirm the new username.
 	 */
 	public Administrator renamesUsername(String target, String username) {
-		run("identica admin username rename " + target + " " + username, filled(rename().getSuccess(), Map.of("username", username)));
+		run("identica admin username rename " + target + " " + username, usernames().renamed(identica.any("previous"), username, identica.any("uniqueId")));
 		return this;
 	}
 
@@ -220,39 +224,47 @@ public final class Administrator {
 	 * Tries to rename an account by hand to a username another account holds, and expects the proxy to refuse.
 	 */
 	public Administrator cannotRenameUsernameTo(String target, String username) {
-		run("identica admin username rename " + target + " " + username, filled(rename().getTaken(), Map.of("username", username)));
+		run("identica admin username rename " + target + " " + username, usernames().taken(identica.any("holder"), username));
 		return this;
 	}
 
-	private Messages.Commands.Admin.Username.Rename rename() {
-		return configured.identica().getCommands().getAdmin().getUsername().getRename();
+	private AccountCommandMessages.Delete delete() {
+		return identica.commands().account().delete();
 	}
 
-	private Messages.Commands.Admin.Username.Duplicates duplicates() {
-		return configured.identica().getCommands().getAdmin().getUsername().getDuplicates();
+	private AccountCommandMessages.Clear clear() {
+		return identica.commands().account().clear();
 	}
 
-	private Messages.Commands.Admin.Delete delete() {
-		return configured.identica().getCommands().getAdmin().getDelete();
+	private AccountCommandMessages.Reservation reservation() {
+		return identica.commands().account().reservation();
 	}
 
-	private Messages.Commands.Admin.Clear clear() {
-		return configured.identica().getCommands().getAdmin().getClear();
+	private UsernameCommandMessages usernames() {
+		return identica.commands().username();
 	}
 
-	private Messages.Commands.Admin.Reservation reservation() {
-		return configured.identica().getCommands().getAdmin().getReservation();
+	private SessionCommandMessages sessions() {
+		return identica.commands().session();
 	}
 
 	/**
-	 * Returns a configured message with some of its placeholders replaced, so the answer has to hold those values.
+	 * Returns the description of a player's session that names the proxy holding it.
 	 */
-	private static String filled(String message, Map<String, String> values) {
-		String filled = message;
-		for (Map.Entry<String, String> value : values.entrySet())
-			filled = filled.replace("{" + value.getKey() + "}", value.getValue());
-
-		return filled;
+	private Message session(String username, Value server) {
+		return sessions().info(
+				Value.text(username),
+				identica.any("uniqueId"),
+				identica.anyValue("subject"),
+				identica.anyValue("session"),
+				identica.anyValue("provider"),
+				identica.anyValue("ip"),
+				server,
+				identica.anyValue("connection"),
+				identica.anyTime(),
+				identica.anyValue("original"),
+				identica.anyValue("effective")
+		);
 	}
 
 	/**
@@ -260,7 +272,7 @@ public final class Administrator {
 	 * plugin does.
 	 */
 	public Administrator registersCredential(String username, String password) {
-		run("identica credential register " + username + " " + password, configured.credential().getCommands().getAdmin().getRegistered());
+		run("identica credential register " + username + " " + password, identica.credential().admin().registered());
 		return this;
 	}
 
@@ -272,10 +284,8 @@ public final class Administrator {
 	 * @param holderUniqueId the UUID of that account
 	 */
 	public Administrator cannotRegisterCredential(String username, String password, String holder, UUID holderUniqueId) {
-		run("identica credential register " + username + " " + password, filled(
-				configured.credential().getCommands().getAdmin().getAccountExists(),
-				Map.of("target", username, "username", holder, "uniqueId", holderUniqueId.toString())
-		));
+		run("identica credential register " + username + " " + password,
+				identica.credential().admin().accountExists(username, holder, holderUniqueId.toString()));
 		return this;
 	}
 
@@ -283,7 +293,7 @@ public final class Administrator {
 	 * Sets a new password for a player's Credential account.
 	 */
 	public Administrator setsPassword(String username, String password) {
-		run("identica credential setpassword " + username + " " + password, configured.credential().getCommands().getAdmin().getPasswordSet());
+		run("identica credential setpassword " + username + " " + password, identica.credential().admin().passwordSet());
 		return this;
 	}
 
@@ -291,7 +301,7 @@ public final class Administrator {
 	 * Restricts new joins through a provider to the players its configured signals allow.
 	 */
 	public Administrator restrictsJoins(Provider provider) {
-		run("identica admin provider restriction join enable " + provider.getId(), joinRestriction().getEnabled());
+		run("identica admin provider restriction join enable " + provider.getId(), identica.joinRestriction().enabled(provider.getDisplayName(), provider.getId(), identica.anyValue("allow")));
 		return this;
 	}
 
@@ -300,7 +310,7 @@ public final class Administrator {
 	 * refuse.
 	 */
 	public Administrator cannotRestrictJoins(Provider provider) {
-		run("identica admin provider restriction join enable " + provider.getId(), joinRestriction().getEnableFailed());
+		run("identica admin provider restriction join enable " + provider.getId(), identica.joinRestriction().enableFailed(provider.getId()));
 		return this;
 	}
 
@@ -310,7 +320,7 @@ public final class Administrator {
 	 */
 	public Administrator startsMigrationOf(String username, Provider provider) {
 		run("identica migration start " + username + " " + provider.getId(),
-				filled(migration().getStart().getStarted(), Map.of("target", username, "provider", provider.getId())));
+				migration().started(username, provider.getId()));
 		return this;
 	}
 
@@ -319,7 +329,7 @@ public final class Administrator {
 	 */
 	public Administrator findsMigrationAlreadyStartedOf(String username, Provider provider) {
 		run("identica migration start " + username + " " + provider.getId(),
-				filled(migration().getStart().getPendingExists(), Map.of("target", username)));
+				migration().pendingExists(username));
 		return this;
 	}
 
@@ -327,7 +337,7 @@ public final class Administrator {
 	 * Cancels a player's started move and expects Identica to confirm it.
 	 */
 	public Administrator cancelsMigrationOf(String username) {
-		run("identica migration cancel " + username, filled(migration().getCancel().getCancelled(), Map.of("target", username)));
+		run("identica migration cancel " + username, migration().cancelled(username));
 		return this;
 	}
 
@@ -335,7 +345,7 @@ public final class Administrator {
 	 * Tries to cancel a player's move and expects Identica to find none.
 	 */
 	public Administrator findsNoMigrationToCancelOf(String username) {
-		run("identica migration cancel " + username, filled(migration().getCancel().getNoPending(), Map.of("target", username)));
+		run("identica migration cancel " + username, migration().noPending(username));
 		return this;
 	}
 
@@ -343,7 +353,7 @@ public final class Administrator {
 	 * Lists the provider links of an account and expects each provider in it, the primary one marked as such.
 	 */
 	public Administrator listsLinksOf(String username, Provider primary, Provider... others) {
-		run("identica migration list " + username, migration().getList().getBody());
+		run("identica migration list " + username, migration().list(username, identica.anyValue("links")));
 		seesOnConsole(primary.getId(), "primary");
 		for (Provider other : others)
 			seesOnConsole(other.getId());
@@ -353,42 +363,42 @@ public final class Administrator {
 
 	public Administrator makesPrimary(String username, Provider provider) {
 		run("identica migration primary " + username + " " + provider.getId(),
-				filled(migration().getPrimary().getSet(), Map.of("target", username, "provider", provider.getId())));
+				migration().primarySet(provider.getId(), username));
 		return this;
 	}
 
 	public Administrator findsAlreadyPrimary(String username, Provider provider) {
 		run("identica migration primary " + username + " " + provider.getId(),
-				filled(migration().getPrimary().getAlreadyPrimary(), Map.of("target", username, "provider", provider.getId())));
+				migration().alreadyPrimary(provider.getId(), username));
 		return this;
 	}
 
 	public Administrator dropsLink(String username, Provider provider) {
 		run("identica migration drop " + username + " " + provider.getId(),
-				filled(migration().getDrop().getDropped(), Map.of("target", username, "provider", provider.getId())));
+				migration().dropped(provider.getId(), username));
 		return this;
 	}
 
 	public Administrator cannotDropPrimaryLink(String username, Provider provider) {
-		run("identica migration drop " + username + " " + provider.getId(), migration().getDrop().getPrimaryDenied());
+		run("identica migration drop " + username + " " + provider.getId(), migration().primaryDropDenied());
 		return this;
 	}
 
 	public Administrator findsNoLink(String username, Provider provider) {
 		run("identica migration drop " + username + " " + provider.getId(),
-				filled(migration().getLinks().getNotLinked(), Map.of("target", username, "provider", provider.getId())));
+				migration().notLinked(provider.getId(), username));
 		return this;
 	}
 
-	private Messages.Commands.Migration migration() {
-		return configured.identica().getCommands().getMigration();
+	private MigrationCommandMessages migration() {
+		return identica.commands().migration();
 	}
 
 	/**
 	 * Reloads Identica's configuration and expects it to succeed.
 	 */
 	public Administrator reloads() {
-		run("identica admin reload", configured.identica().getCommands().getReload().getSuccess());
+		run("identica admin reload", identica.commands().reload().done());
 		return this;
 	}
 
@@ -396,7 +406,7 @@ public final class Administrator {
 	 * Reloads Identica's configuration and expects it to fail with the configured error answer.
 	 */
 	public Administrator failsToReload() {
-		run("identica admin reload", configured.identica().getCommands().getReload().getError());
+		run("identica admin reload", identica.commands().reload().failed(identica.any("error")));
 		return this;
 	}
 
@@ -421,7 +431,7 @@ public final class Administrator {
 	 * Tries to reset the two-step verification of an account that does not exist and is told it was not found.
 	 */
 	public Administrator findsNoVerificationToResetOf(String target) {
-		run("identica admin 2fa reset " + target, configured.verification().getCommands().getAdmin().getReset().getTargetNotFound());
+		run("identica admin 2fa reset " + target, identica.verification().reset().targetNotFound(target));
 		return this;
 	}
 
@@ -429,7 +439,7 @@ public final class Administrator {
 	 * Asks for the command help and expects every given text in the answer, such as the commands it lists.
 	 */
 	public Administrator readsHelpWith(String... texts) {
-		run("identica help", configured.identica().getCommands().getHelp().getTitle());
+		run("identica help", identica.commandant().help().title("Identica"));
 		return seesOnConsole(texts);
 	}
 
@@ -437,7 +447,7 @@ public final class Administrator {
 	 * Lifts the join restriction of a provider.
 	 */
 	public Administrator liftsJoinRestriction(Provider provider) {
-		run("identica admin provider restriction join disable " + provider.getId(), joinRestriction().getDisabled());
+		run("identica admin provider restriction join disable " + provider.getId(), identica.joinRestriction().disabled(provider.getDisplayName(), provider.getId()));
 		return this;
 	}
 
@@ -473,16 +483,11 @@ public final class Administrator {
 		}
 	}
 
-	private JoinRestrictionMessages.Commands joinRestriction() {
-		return configured.joinRestriction().getCommands();
-	}
-
 	/**
 	 * Sends a command until its answer shows a message once for each named proxy and for no other proxy of the
-	 * cluster. The message names the proxy holding a session through its {@code {server}} placeholder. The
-	 * command is repeated because a session ends a moment after its player's disconnect is reported.
+	 * cluster. The message names the proxy holding a session. The command is repeated because a session ends a moment after its player's disconnect is reported.
 	 */
-	private void runHeldBy(String command, Object message, String... proxies) {
+	private void runHeldBy(String command, Function<Value, Message> message, String... proxies) {
 		Set<String> holding = Set.of(proxies);
 		Instant deadline = Instant.now().plus(TIMEOUT);
 		while (true) {
@@ -493,22 +498,11 @@ public final class Administrator {
 			String answer = String.join("\n", output.lines());
 			boolean exact = true;
 			for (String proxy : List.of(IdenticaNetwork.PROXY_A, IdenticaNetwork.PROXY_B))
-				exact &= heldBy(message, proxy).in(answer) == holding.contains(proxy);
+				exact &= texts.text(message.apply(Value.text(proxy))).in(answer) == holding.contains(proxy);
 			if (exact) return;
 			if (Instant.now().isAfter(deadline))
 				fail("The proxy did not answer \"" + command + "\" with sessions held by exactly " + holding + "; console: " + answer);
 		}
-	}
-
-	/**
-	 * Returns a message as it reads for a session held by one proxy, line by line as a console prints it.
-	 */
-	private static MessageText heldBy(Object message, String proxy) {
-		List<String> lines = new ArrayList<>();
-		for (Object line : message instanceof List<?> list ? list : List.of(message))
-			lines.addAll(List.of(String.valueOf(line).replace("{server}", proxy).split("\n")));
-
-		return new MessageText(lines);
 	}
 
 	private static void pause(long millis) {
@@ -521,10 +515,10 @@ public final class Administrator {
 	}
 
 	/**
-	 * Sends a command and waits until the console shows the configured answer, whatever its placeholders hold.
+	 * Sends a command and waits until the console shows the answer.
 	 */
-	private void run(String command, Object answer) {
-		MessageText expected = new MessageText(answer);
+	private void run(String command, Message answer) {
+		MessageText expected = texts.text(answer);
 		ConsoleLines output = ConsoleLines.from(console);
 		sinceCommand = output;
 		console.sendCommand(command);

@@ -1,7 +1,7 @@
 ---
 title: Сервисы
 description: Сервисы API Identica и как найти сервисы функций.
-sourceHash: 527ff1234794b0211e95538a0bfa95c99cc14fe5
+sourceHash: a70bcf95d3fb5d02aafc8a364db98170d7f8f18c
 ---
 
 Все сервисы доступны через `IdenticaAPI`, полученный, как описано на странице [Начало работы](../index.mdx).
@@ -64,11 +64,11 @@ if (features.isEnabled(providerId, "verification")) {
 - `getSessionService()` — поиск, получение списка, открытие и закрытие сессий;
 - `getAccountService()` — поиск аккаунтов и операции их жизненного цикла;
 - `getIdentityService()` — идентичности игроков на этом прокси;
-- `getMessageService()` — сообщения Identica игрокам и их показ не только в чате, см. [Сообщения игрокам](../../extending/messages/index.mdx);
+- `getTextService()` — тексты Identica и их показ не только в чате, `getPromptService()` — то, что запрашивается у игроков, см. [Сообщения игрокам](../../extending/messages/index.mdx);
 - `getReplicationSystem()` — если вы сознательно интегрируетесь с реплицируемыми кэшами или каналами Identica;
 - `getEventManager()` — регистрация и вызов событий Identica;
 - `getPendingScenarioService()` — нужно ли игроку ещё пройти аутентификацию, регистрацию или миграцию;
-- `getConfigCatalog()` — загруженные документы конфигурации, например все документы сообщений;
+- `getConfigCatalog()` — загруженные документы конфигурации, например настройки всех функций;
 - `getReloadables()` — чтобы ваш код перезагружался по `/identica admin reload`.
 
 Аддоны, которые не пропускают чат или команды, пока игрок не прошёл аутентификацию, описаны на странице [Написание аддона](../../extending/addons/index.mdx).

@@ -3,19 +3,17 @@ package me.whereareiam.identica.adapter.command.executor;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.commandant.CommandantKeys;
+import me.whereareiam.commandant.key.CommandantKeys;
 import me.whereareiam.commandant.Help;
 import me.whereareiam.commandant.Pagination;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.builder.HelpBuilder;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
-import me.whereareiam.identica.adapter.command.serializer.HelpTranslator;
 import me.whereareiam.identica.command.CommandService;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.CommandDefinition;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.keystone.Actor;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.annotation.specifier.Range;
 import org.incendo.cloud.annotations.Argument;
@@ -30,54 +28,48 @@ import java.util.stream.Collectors;
 @Singleton
 public class HelpCommand implements Reloadable {
 	private final Provider<Commands> commandsProvider;
-	private final Provider<Messages> messagesProvider;
 	private final Provider<CommandManager<Actor>> commandManagerProvider;
 	private final Provider<CommandService> commandServiceProvider;
-	private final HelpTranslator translator;
 
 	private HelpBuilder<Actor> helpBuilder;
 
 	@Inject
 	public HelpCommand(
 			@NotNull Provider<Commands> commandsProvider,
-			@NotNull Provider<Messages> messagesProvider,
 			@NotNull Provider<CommandManager<Actor>> commandManagerProvider,
 			@NotNull Provider<CommandService> commandServiceProvider,
-			@NotNull HelpTranslator translator,
 			@NotNull Registry<Reloadable> reloadableRegistry
 	) {
 		this.commandsProvider = commandsProvider;
-		this.messagesProvider = messagesProvider;
 		this.commandManagerProvider = commandManagerProvider;
 		this.commandServiceProvider = commandServiceProvider;
-		this.translator = translator;
 		reloadableRegistry.register(this);
 	}
 
 	@Definition("help")
 	@Command("identica help [page]")
 	public void command(@NotNull Actor sender, @Argument("page") @Default("1") @Range(min = "1") int page) {
-		sender.sendMessage(translator.render(getHelpBuilder().build(getFilteredCommands(sender), page)));
+		getHelpBuilder().build(getFilteredCommands(sender), page).forEach(sender::send);
 	}
 
 	@NotNull
 	private HelpBuilder<Actor> getHelpBuilder() {
 		if (helpBuilder == null) {
-			Commands commands = commandsProvider.get();
-			Messages.Commands messages = messagesProvider.get().getCommands();
-			Messages.Commands.Pagination pagination = messages.getPagination();
+			Commands.Behavior behavior = commandsProvider.get().getBehavior();
+			Commands.Behavior.Pagination pagination = behavior.getPagination();
+			String pageCommand = commandServiceProvider.get().commandLine("help").orElse("identica help");
 
-			helpBuilder = Help.<Actor>builder(HelpTranslator.HELP, HelpTranslator.ARGUMENTS)
+			helpBuilder = Help.<Actor>builder()
 					.host("Identica")
 					.argumentNames(collectArgumentDescriptions())
-					.pagination(Pagination.builder(HelpTranslator.PAGINATION, HelpTranslator.ARGUMENTS)
-							.pageCommand(page -> "/identica help " + page)
+					.pagination(Pagination.builder()
+							.pageCommand(page -> "/" + pageCommand + " " + page)
 							.showIfOnePage(pagination.isShowIfOnePage())
 							.showPreviousOnFirst(pagination.isShowPreviousOnFirst())
 							.showNextOnLast(pagination.isShowNextOnLast())
 							.build())
-					.itemsPerPage(messages.getHelp().getCommandsPerPage())
-					.sortAlphabetically(commands.getBehavior().getHelp().isSortAlphabetically())
+					.itemsPerPage(behavior.getHelp().getCommandsPerPage())
+					.sortAlphabetically(behavior.getHelp().isSortAlphabetically())
 					.dedupeByDefinitionId(true)
 					.build();
 		}

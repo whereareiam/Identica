@@ -12,6 +12,7 @@ import me.whereareiam.identica.platform.common.adapter.PlatformLoginDecisionAdap
 import me.whereareiam.identica.platform.common.stage.login.LoginDecisionProcessor;
 import me.whereareiam.identica.platform.velocity.actor.VelocityCommandPlayer;
 import me.whereareiam.identica.platform.velocity.checkpoint.VelocityCheckpointAdapter;
+import me.whereareiam.identica.text.TextService;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -23,6 +24,7 @@ import java.util.UUID;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class VelocityLoginDecisionAdapter implements PlatformLoginDecisionAdapter<LoginEvent> {
 	private final @NotNull LoginDecisionProcessor processor;
+	private final @NotNull TextService texts;
 	private final @NotNull VelocityCheckpointAdapter checkpointAdapter;
 
 	@Override
@@ -69,7 +71,7 @@ public class VelocityLoginDecisionAdapter implements PlatformLoginDecisionAdapte
 					@NotNull String username,
 					ConnectionIdentity.@Nullable Origin origin
 			) {
-				return new VelocityCommandPlayer(player.getUniqueId(), accountUniqueId, player, username, origin);
+				return new VelocityCommandPlayer(accountUniqueId, player, texts, username, origin);
 			}
 		};
 	}

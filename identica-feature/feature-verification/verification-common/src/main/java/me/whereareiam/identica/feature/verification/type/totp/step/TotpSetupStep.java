@@ -3,8 +3,8 @@ package me.whereareiam.identica.feature.verification.type.totp.step;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import me.whereareiam.identica.feature.verification.VerificationMessageDefinitions;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationPrompts;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessContext;
@@ -15,24 +15,24 @@ import me.whereareiam.identica.feature.verification.process.VerificationProcessS
 import me.whereareiam.identica.feature.verification.type.process.VerificationProcessStatus;
 import me.whereareiam.identica.feature.verification.type.totp.TotpCodec;
 import me.whereareiam.identica.feature.verification.type.totp.state.TotpEnrollmentState;
+import me.whereareiam.semantica.Value;
 import org.jetbrains.annotations.NotNull;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
 
 @Singleton
 public class TotpSetupStep implements VerificationProcessStep<CodeVerificationInteraction, TotpEnrollmentState> {
 	private static final int SECRET_BYTES = 20;
+	private static final String QR_CODE = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=";
 
 	private final Provider<VerificationSettings> verificationProvider;
-	private final Provider<VerificationMessages> messagesProvider;
+	private final VerificationMessages messages;
 
 	@Inject
-	public TotpSetupStep(Provider<VerificationSettings> verificationProvider, Provider<VerificationMessages> messagesProvider) {
+	public TotpSetupStep(Provider<VerificationSettings> verificationProvider, VerificationMessages messages) {
 		this.verificationProvider = verificationProvider;
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
 	}
 
 	@Override
@@ -80,19 +80,13 @@ public class TotpSetupStep implements VerificationProcessStep<CodeVerificationIn
 				.verified(false)
 				.build();
 
-		Map<String, String> placeholders = new HashMap<>();
-		placeholders.put("secret", secret);
-		placeholders.put("uri", uri);
-		placeholders.put("otpauthUri", uri);
-		placeholders.put("uriEncoded", URLEncoder.encode(uri, StandardCharsets.UTF_8));
-
 		return VerificationProcessResult.<TotpEnrollmentState>builder()
 				.status(VerificationProcessStatus.WAITING)
 				.state(state)
-				.display(VerificationProcessDisplay.builder()
-						.message(VerificationMessageDefinitions.TOTP_PENDING.create(messagesProvider.get()))
-						.placeholders(placeholders)
-						.build())
+				.display(VerificationProcessDisplay.asking(
+						VerificationPrompts.ENROLLMENT_CODE,
+						messages.totp().setup(secret, Value.linked(Value.nested(messages.totp().openQrCode()), qrCode(uri)))
+				))
 				.transition(VerificationProcessTransition.advance())
 				.build();
 	}
@@ -103,5 +97,9 @@ public class TotpSetupStep implements VerificationProcessStep<CodeVerificationIn
 			@NotNull CodeVerificationInteraction interaction
 	) {
 		return start(context);
+	}
+
+	private static @NotNull Value.Link qrCode(@NotNull String uri) {
+		return Value.Link.openUrl(QR_CODE + URLEncoder.encode(uri, StandardCharsets.UTF_8));
 	}
 }

@@ -6,9 +6,7 @@ import me.whereareiam.configura.exception.ConfigException;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
-import me.whereareiam.identica.common.config.IdenticaModule;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.Settings;
 import me.whereareiam.identica.model.config.persistence.H2Persistence;
 import me.whereareiam.identica.model.config.persistence.Persistence;
@@ -24,6 +22,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -31,9 +31,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 /**
  * Loads core documents through their providers with the Configura instance the plugin builds.
@@ -49,7 +46,6 @@ class ConfigDocumentsTest {
 		previous = Config.configured();
 		Config.setConfigured(Config.builder()
 				.format(Format.YAML)
-				.module(new IdenticaModule())
 				.feature(new StrataFeature())
 				.build());
 	}
@@ -107,16 +103,17 @@ class ConfigDocumentsTest {
 	@DisplayName("An empty list a user writes is kept instead of the default list")
 	@Test
 	void explicitEmptyListIsKept() throws IOException {
-		write("messages", """
-				commands:
-				  help:
-				    title: []
+		Files.createDirectories(dataPath.resolve("providers"));
+		Files.writeString(dataPath.resolve("providers/providers.yml"), """
+				providers:
+				  - id: "credential"
+				    entrypoints: []
 				""");
 
-		Messages messages = new MessagesProvider(dataPath, registry()).get();
+		Providers providers = new ProvidersProvider(dataPath.resolve("providers"), registry()).get();
 
-		assertEquals(List.of(), messages.getCommands().getHelp().getTitle());
-		assertTrue(read("messages").contains("title: []"));
+		assertEquals(List.of(), providers.getProviders().getFirst().getEntrypoints());
+		assertTrue(Files.readString(dataPath.resolve("providers/providers.yml")).contains("entrypoints: []"));
 	}
 
 	@DisplayName("Persistence binds the model its type names and completes that model")

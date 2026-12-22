@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
 import me.whereareiam.identica.common.config.provider.UsernameConflictsProvider;
-import me.whereareiam.identica.common.config.provider.UsernameMessagesProvider;
 import me.whereareiam.identica.common.identity.username.outcome.RefuseOutcome;
 import me.whereareiam.identica.common.identity.username.outcome.RenameArrivingOutcome;
 import me.whereareiam.identica.common.identity.username.outcome.RenameHolderOutcome;
@@ -22,7 +21,6 @@ import java.util.Deque;
 public final class UsernameLifecycle implements RuntimeLifecycle {
 	private final Registry<Reloadable> reloadables;
 	private final UsernameConflictsProvider conflictsProvider;
-	private final UsernameMessagesProvider messagesProvider;
 	private final ConflictService conflicts;
 	private final UsernameDuplicateWarning duplicateWarning;
 	private final Deque<Runnable> cleanup = new ArrayDeque<>();
@@ -35,7 +33,6 @@ public final class UsernameLifecycle implements RuntimeLifecycle {
 	@Override
 	public void initialize() {
 		cleanup.addFirst(() -> reloadables.unregister(conflictsProvider));
-		cleanup.addFirst(() -> reloadables.unregister(messagesProvider));
 		conflictsProvider.get();
 		register(new RefuseOutcome());
 		register(new RenameArrivingOutcome());

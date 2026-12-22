@@ -2,50 +2,49 @@ package me.whereareiam.identica.platform.velocity.actor;
 
 import com.velocitypowered.api.proxy.Player;
 import me.whereareiam.identica.identity.actor.Identity;
+import me.whereareiam.identica.text.TextService;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 public class VelocityCommandPlayer extends Identity {
 	private final Player player;
+	private final TextService texts;
 
-	public VelocityCommandPlayer(@NotNull Player player) {
-		this(player.getUniqueId(), null, player, player.getUsername(), null);
+	public VelocityCommandPlayer(@NotNull Player player, @NotNull TextService texts) {
+		this(null, player, texts, player.getUsername(), null);
 	}
 
 	public VelocityCommandPlayer(
-			@NotNull UUID connectionUniqueId,
 			@Nullable UUID accountUniqueId,
 			@NotNull Player player,
+			@NotNull TextService texts,
 			@NotNull String username,
-			@Nullable Origin origin) {
-		super(connectionUniqueId, accountUniqueId, username, resolveIp(player), origin);
+			@Nullable Origin origin
+	) {
+		super(player.getUniqueId(), accountUniqueId, username, resolveIp(player), origin);
 		this.player = player;
+		this.texts = texts;
 	}
 
 	public Player getSource() {
 		return player;
 	}
 
-
 	@Override
-	public void sendMessage(@NotNull Component message) {
-		player.sendMessage(message);
+	public void send(@NotNull Message message) {
+		texts.messenger().send(this, message);
 	}
 
 	@Override
-	public void sendTitle(@NotNull Title title) {
-		player.showTitle(title);
-	}
-
-	@Override
-	public void disconnect(@NotNull Component reason) {
-		player.disconnect(reason);
+	public void disconnect(@NotNull List<Message> reasons) {
+		player.disconnect(texts.reason(this, reasons));
 	}
 
 	@Override
@@ -55,10 +54,8 @@ public class VelocityCommandPlayer extends Identity {
 	}
 
 	@Override
-	public @NotNull Locale getLocale() {
-		return player.getEffectiveLocale() == null
-				? Locale.ENGLISH
-				: player.getEffectiveLocale();
+	public @NotNull Optional<Locale> getLanguage() {
+		return Optional.ofNullable(player.getEffectiveLocale());
 	}
 
 	@Override

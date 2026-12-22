@@ -10,8 +10,7 @@ import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.provider.ProviderAttemptStore;
 import me.whereareiam.identica.provider.premium.PremiumConstants;
-import me.whereareiam.identica.provider.premium.PremiumMessageDefinitions;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
+import me.whereareiam.identica.provider.premium.PremiumMessages;
 import me.whereareiam.identica.provider.premium.pipeline.step.base.AbstractProfileVerificationStep;
 import me.whereareiam.identica.provider.premium.policy.PremiumHandshakeInstructions;
 import me.whereareiam.identica.provider.premium.profile.PremiumProfileStore;
@@ -23,19 +22,21 @@ import java.util.concurrent.CompletableFuture;
 
 @Singleton
 public class OfflineCheckStep extends AbstractProfileVerificationStep {
+	private final PremiumMessages messages;
 	private final ProviderAttemptStore attemptStore;
 	private final PremiumHandshakeInstructions instructions;
 
 	@Inject
 	public OfflineCheckStep(
-			Provider<PremiumMessages> messagesProvider,
+			PremiumMessages messages,
 			PremiumProfileStore profileStore,
 			ProviderAttemptStore attemptStore,
 			HandshakeStore handshakeStore,
 			Provider<Engine> engineProvider,
 			PremiumHandshakeInstructions instructions
 	) {
-		super("offline-check", messagesProvider, profileStore, handshakeStore, engineProvider);
+		super("offline-check", profileStore, handshakeStore, engineProvider);
+		this.messages = messages;
 		this.attemptStore = attemptStore;
 		this.instructions = instructions;
 	}
@@ -50,11 +51,11 @@ public class OfflineCheckStep extends AbstractProfileVerificationStep {
 		String username = context.getUsername();
 		String ip = context.getIp();
 		if (username == null || username.isBlank() || ip == null || ip.isBlank())
-			return CompletableFuture.completedFuture(failed());
+			return CompletableFuture.completedFuture(StepResult.failed());
 
 		String providerSubject = readProfileId(username);
 		if (providerSubject == null || providerSubject.isBlank()) {
-			return CompletableFuture.completedFuture(failed());
+			return CompletableFuture.completedFuture(StepResult.failed());
 		}
 
 		UUID offlineUuid = UniqueIdGenerator.offlinePlayerUniqueId(username);
@@ -80,7 +81,7 @@ public class OfflineCheckStep extends AbstractProfileVerificationStep {
 					providerSubject,
 					offlineUuid
 			);
-			return CompletableFuture.completedFuture(StepResult.failed(null));
+			return CompletableFuture.completedFuture(StepResult.failed());
 		}
 		Logger.debug(
 				"Premium offline verification accepted online session username=%s ip=%s subject=%s offline=%s",
@@ -99,7 +100,7 @@ public class OfflineCheckStep extends AbstractProfileVerificationStep {
 	) {
 		instructions.forceOnline(username, ip);
 
-		return StepResult.requireReconnect(PremiumMessageDefinitions.REJOIN.create(messagesProvider.get()));
+		return StepResult.requireReconnect(messages.rejoin());
 	}
 
 	private boolean hasHandshakeAttempt(@NotNull String username, @NotNull String ip) {

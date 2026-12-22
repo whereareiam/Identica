@@ -32,14 +32,14 @@ class ProvenTakeoverTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey holder = Journey.of(anvil, Client.offline("Steve").from("127.0.0.2")).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 
 		Journey owner = Journey.premium(anvil, account).named("Steve_premium").join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.playsAs("Steve_premium");
 
-		holder.kickedWith(m -> m.identica().getEngine().getConcurrentLoginKick());
+		holder.kickedWith(m -> m.sessions().concurrentLogin());
 
 		owner.leave()
 				.named("Steve")

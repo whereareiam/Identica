@@ -6,11 +6,11 @@ import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.model.registration.RegistrationContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
-import me.whereareiam.identica.provider.credential.CredentialMessageDefinitions;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
+import me.whereareiam.identica.provider.credential.CredentialPrompts;
+import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
-import me.whereareiam.identica.provider.credential.config.defaults.CredentialMessagesDefaults;
 import me.whereareiam.identica.provider.credential.config.defaults.CredentialSettingsDefaults;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.cryptography.PasswordCandidate;
@@ -28,6 +28,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +41,8 @@ import static org.mockito.Mockito.when;
 class CredentialRegistrationStepsTest {
 	private static final String PASSWORD = "Secret-123";
 	private static final long TTL = Duration.ofMinutes(5).toMillis();
+
+	private final CredentialMessages messages = new GeneratedCredentialMessages();
 
 	@Mock
 	private CredentialAccountService accountService;
@@ -68,7 +71,7 @@ class CredentialRegistrationStepsTest {
 						.build()));
 
 		state.put(CredentialRegistrationAttempt.KEY, new CredentialRegistrationAttempt(PASSWORD, false), TTL);
-		StepResult first = new CredentialRegistrationStep(this::messages, this::credentialSettings, this::settings, accountService,
+		StepResult first = new CredentialRegistrationStep(messages, this::credentialSettings, this::settings, accountService,
 				cryptographyService, passwordRules).execute(context, state).join();
 
 		assertEquals(StepResult.StepStatus.CONTINUE, first.getStatus());
@@ -76,7 +79,7 @@ class CredentialRegistrationStepsTest {
 		assertTrue(state.has(CredentialRegisterStateItem.KEY), "the step keeps the pending password in the run's state");
 
 		state.put(CredentialRegistrationAttempt.KEY, new CredentialRegistrationAttempt(PASSWORD, true), TTL);
-		StepResult confirmation = new CredentialRegistrationConfirmStep(this::messages, this::settings, accountService,
+		StepResult confirmation = new CredentialRegistrationConfirmStep(messages, this::settings, accountService,
 				cryptographyService).execute(context, state).join();
 
 		assertEquals(StepResult.StepStatus.COMPLETE, confirmation.getStatus());
@@ -96,13 +99,13 @@ class CredentialRegistrationStepsTest {
 		state.put(CredentialRegistrationAttempt.KEY, new CredentialRegistrationAttempt("Other-456", true), TTL);
 		when(cryptographyService.verify("Other-456", "hash", "bcrypt")).thenReturn(false);
 
-		StepResult confirmation = new CredentialRegistrationConfirmStep(this::messages, this::settings, accountService,
+		StepResult confirmation = new CredentialRegistrationConfirmStep(messages, this::settings, accountService,
 				cryptographyService).execute(context, state).join();
 
 		assertEquals(StepResult.StepStatus.WAITING, confirmation.getStatus());
 		assertEquals(CredentialRegistrationStep.NAME, confirmation.getResumeStep());
-		assertEquals(CredentialMessageDefinitions.NEW_PASSWORD_PROMPT.getId(), confirmation.getMessage().getPrompt().getId());
-		assertEquals(CredentialMessageDefinitions.PASSWORDS_DIFFER.getId(), confirmation.getMessage().getId());
+		assertEquals(CredentialPrompts.NEW_PASSWORD, confirmation.getPrompt());
+		assertEquals(List.of(messages.registration().mismatch(), messages.registration().prompt()), confirmation.getMessages());
 		assertTrue(state.get(CredentialRegisterStateItem.KEY).isEmpty(), "the step forgets the first password");
 	}
 
@@ -115,20 +118,15 @@ class CredentialRegistrationStepsTest {
 		context.setProvider(ProviderContext.of("credential", "subject", "whereareiam"));
 		PipelineState state = PipelineState.initial();
 		when(accountService.find("subject")).thenReturn(Optional.empty());
-		when(passwordRules.check("short")).thenReturn(CredentialMessageDefinitions.PASSWORD_TOO_SHORT);
+		when(passwordRules.check("short")).thenReturn(messages.password().tooShort());
 
 		state.put(CredentialRegistrationAttempt.KEY, new CredentialRegistrationAttempt("short", false), TTL);
-		StepResult result = new CredentialRegistrationStep(this::messages, this::credentialSettings, this::settings, accountService,
+		StepResult result = new CredentialRegistrationStep(messages, this::credentialSettings, this::settings, accountService,
 				cryptographyService, passwordRules).execute(context, state).join();
 
 		assertEquals(StepResult.StepStatus.WAITING, result.getStatus());
-		assertEquals(messages().getPassword().getTooShort(), result.getMessage().getText());
-		assertEquals(CredentialMessageDefinitions.NEW_PASSWORD_PROMPT.getId(), result.getMessage().getPrompt().getId());
-		assertEquals(CredentialMessageDefinitions.PASSWORD_TOO_SHORT.getId(), result.getMessage().getId());
-	}
-
-	private CredentialMessages messages() {
-		return new CredentialMessagesDefaults().supply(new CredentialMessages());
+		assertEquals(List.of(messages.password().tooShort()), result.getMessages());
+		assertEquals(CredentialPrompts.NEW_PASSWORD, result.getPrompt());
 	}
 
 	private CredentialSettings credentialSettings() {

@@ -6,6 +6,7 @@ import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.identica.testing.environment.ProxyConfiguration;
 import me.whereareiam.identica.testing.journey.Administrator;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -26,7 +27,7 @@ class SharedJoinRestrictionTest {
 		Administrator.at(anvil, PROXY_A).restrictsJoins(Provider.CREDENTIAL);
 
 		Journey.offline(anvil, "Bob", PROXY_B).attempt()
-				.refusedAtLoginWith(m -> m.joinRestriction().getDenied());
+				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.text("linked")));
 	}
 
 	@Test
@@ -37,7 +38,7 @@ class SharedJoinRestrictionTest {
 
 		Journey.offline(anvil, "Bob", PROXY_A).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	static final class JoinRestriction implements Consumer<ProxyConfiguration> {

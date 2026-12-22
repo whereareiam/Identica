@@ -15,6 +15,7 @@ dependencies {
     testImplementation(projects.identicaAdapterCommand)
     testImplementation(libs.cloud.core)
 
-    // The data directories its configuration migrations are tested on.
+    // The data directories its configuration migrations are tested on, and Identica's texts without a proxy.
+    testImplementation(projects.identicaCommon)
     testImplementation(testFixtures(projects.identicaCommon))
 }

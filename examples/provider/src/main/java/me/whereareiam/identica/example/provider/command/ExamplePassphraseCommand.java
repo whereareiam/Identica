@@ -1,26 +1,21 @@
 package me.whereareiam.identica.example.provider.command;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.ConnectionCoordinator;
+import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
-import me.whereareiam.identica.example.provider.ExampleMessageDefinitions;
+import me.whereareiam.identica.example.provider.ExampleMessages;
 import me.whereareiam.identica.example.provider.ExampleProvider;
-import me.whereareiam.identica.example.provider.config.ExampleMessages;
 import me.whereareiam.identica.example.provider.pipeline.ExamplePassphraseAttempt;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.AdvanceRequest;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.keystone.Actor;
-import net.kyori.adventure.text.Component;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * {@code /passphrase <passphrase>}: hands the typed passphrase to the player's pending journey. It is marked
@@ -29,8 +24,8 @@ import org.jetbrains.annotations.Nullable;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class ExamplePassphraseCommand {
 	private final ConnectionCoordinator connectionCoordinator;
-	private final Provider<ExampleMessages> messages;
-	private final MessageService messageService;
+	private final ExampleMessages messages;
+	private final DecisionDelivery delivery;
 
 	@AvailableWhilePending
 	@Definition(ExampleProvider.PASSPHRASE_COMMAND)
@@ -47,20 +42,7 @@ public class ExamplePassphraseCommand {
 				.build();
 		ConnectionDecision decision = connectionCoordinator.advance(request).toCompletableFuture().join();
 
-		switch (decision.getStatus()) {
-			case WAIT -> send(identity, decision.getMessage());
-			case DENY, REQUIRE_RECONNECT -> identity.disconnect(decision.getMessage() != null
-					? messageService.disconnectReason(identity, decision.getMessage())
-					: Component.empty());
-			case NO_PENDING -> send(identity, ExampleMessageDefinitions.NO_PENDING.create(messages.get()));
-			default -> {
-			}
-		}
-	}
-
-	private void send(@NotNull Identity identity, @Nullable PlayerMessage message) {
-		if (message == null || message.isEmpty()) return;
-
-		messageService.send(identity, message);
+		delivery.deliver(identity, decision);
+		if (decision.getStatus() == ConnectionDecision.Status.NO_PENDING) identity.send(messages.noPending());
 	}
 }

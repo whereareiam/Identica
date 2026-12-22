@@ -1,12 +1,12 @@
 ---
 title: Обзор
 description: Регистрация и вход игроков по паролю.
-sourceHash: 90954c144d55220a262a125f4207f784f0192ba7
+sourceHash: 82c95d34706bbd5eb951a1e30faee7e9d758d3b4
 ---
 
 Провайдер Credential позволяет игрокам зарегистрироваться с паролем и входить с ним. Это провайдер для игроков без лицензионного аккаунта Minecraft. Установите его, как описано в разделе [Установка](../../../installation/index.mdx), и включите в `providers/providers.yml`.
 
-Его файлы лежат в `providers/Credential/`: `settings.yml`, `messages.yml` и `commands.yml`.
+Его файлы лежат в `providers/Credential/`: `settings.yml` и `commands.yml`, тексты в `languages/` и `display.yml` с заголовками, которые показываются после входа.
 
 ## Что делают игроки [#what-players-do]
 
@@ -33,7 +33,7 @@ Credential не владеет своими никами так, как Premium,
 | `/identica credential register <username> <password>` | `identica.admin` | регистрирует аккаунт для игрока, который ещё не заходил на сервер |
 | `/identica credential setpassword <username> <password>` | `identica.admin` | задаёт новый пароль существующему аккаунту в любом регистре ника |
 
-`register` выдаёт аккаунту UUID, зарезервированный за его ником, — так аккаунты из другого плагина сохраняют свои UUID; см. [Переход с другого плагина](../../../guides/upgrading/from-another-plugin/index.mdx). Команда только создаёт аккаунты. Если ник уже принадлежит аккаунту — в любом регистре и через любой провайдер, — она отвечает сообщением `commands.admin.accountExists` (плейсхолдеры `{target}`, `{username}`, `{uniqueId}`) и ничего не регистрирует. Если зарезервированный UUID принадлежит другому аккаунту, она отвечает сообщением `commands.admin.reservationTaken` (плейсхолдеры `{target}`, `{uniqueId}`, `{username}`).
+`register` выдаёт аккаунту UUID, зарезервированный за его ником, — так аккаунты из другого плагина сохраняют свои UUID; см. [Переход с другого плагина](../../../guides/upgrading/from-another-plugin/index.mdx). Команда только создаёт аккаунты. Если ник уже принадлежит аккаунту — в любом регистре и через любой провайдер, — она отвечает текстом `admin.account-exists` (плейсхолдеры `{target}`, `{username}`, `{uniqueId}`) и ничего не регистрирует. Если зарезервированный UUID принадлежит другому аккаунту, она отвечает текстом `admin.reservation-taken` (плейсхолдеры `{target}`, `{uniqueId}`, `{username}`).
 
 ## Функции [#features]
 

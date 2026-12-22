@@ -31,10 +31,10 @@ class PremiumUsernameHeldByCredentialTest {
 
 		holder.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -45,7 +45,7 @@ class PremiumUsernameHeldByCredentialTest {
 
 		Journey.premium(anvil, owner).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.remainsOn(AUTH);
 	}
 }

@@ -1,23 +1,21 @@
 package me.whereareiam.identica.engine.pipeline.scenario.type.authentication.group.session.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.message.SessionMessages;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionConnection;
 import me.whereareiam.identica.model.auth.AuthContext;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.pipeline.PipelinePhase;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.authentication.SessionState;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,7 +26,7 @@ import java.util.concurrent.CompletionStage;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class BuildSessionPhase implements PipelinePhase<SessionState> {
-	private final Provider<Messages> messagesProvider;
+	private final SessionMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -95,8 +93,8 @@ public class BuildSessionPhase implements PipelinePhase<SessionState> {
 		return authContext != null ? authContext.getProvider() : null;
 	}
 
-	private @NotNull PlayerMessage sessionBuildFailedMessage() {
-		return SessionMessages.BUILD_FAILED.create(messagesProvider.get());
+	private @NotNull Message sessionBuildFailedMessage() {
+		return messages.buildFailed();
 	}
 
 	private @Nullable AuthContext resolveAuthContext(@NotNull PipelineState source) {

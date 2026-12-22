@@ -25,7 +25,7 @@ class PremiumOwnedUsernameTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.leave();
 
 		Journey intruder = Journey.of(anvil, Client.offline("Steve").from(OTHER_ADDRESS)).attempt();
@@ -49,14 +49,14 @@ class PremiumOwnedUsernameTest {
 
 		Journey owner = Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.leave();
 
 		intruder.attemptAgain().authenticationRequired();
-		intruder.doesNotSee(m -> m.credential().getScenario().getRegistration().getPrompt());
+		intruder.doesNotSee(m -> m.credential().registration().prompt());
 
 		owner.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.premium().completion().authentication(m.player()));
 	}
 }

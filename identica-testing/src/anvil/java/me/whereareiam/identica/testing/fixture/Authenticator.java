@@ -23,6 +23,8 @@ import java.util.function.Consumer;
  * changes codes every {@link #PERIOD}, which a network gets from {@link ShortPeriod}.</p>
  */
 public final class Authenticator {
+	/** The name Identica's default settings give the method, which its messages call it by. */
+	public static final String NAME = "Authenticator App";
 	/** How long a code is shown: short, so a journey that needs the next code waits for it briefly. */
 	public static final Duration PERIOD = Duration.ofSeconds(5);
 	/**

@@ -18,6 +18,7 @@ public class SettingsDefaults implements DefaultsProvider<Settings> {
 	@Override
 	public Settings supply(Settings settings) {
 		settings.setLevel(2);
+		settings.setLanguage(defaultLanguage());
 		settings.setIdentity(defaultIdentity());
 		settings.setSessions(defaultSessions());
 
@@ -25,6 +26,13 @@ public class SettingsDefaults implements DefaultsProvider<Settings> {
 		listeners.setEvents(defaultListenerEvents());
 		settings.setListeners(listeners);
 		return settings;
+	}
+
+	private Settings.Language defaultLanguage() {
+		Settings.Language language = new Settings.Language();
+		language.setFallback("en");
+		language.setClientLanguage(true);
+		return language;
 	}
 
 	private Settings.Identity defaultIdentity() {

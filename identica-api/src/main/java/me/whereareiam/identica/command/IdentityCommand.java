@@ -1,44 +1,26 @@
 package me.whereareiam.identica.command;
 
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Base of a command players run, which answers them with Identica's messages.
+ * Base of a command only players can use, such as one about their own account.
  */
 public abstract class IdentityCommand {
-	protected final @Nullable Identity requireIdentity(@NotNull Actor sender, @Nullable PlayerMessage playerOnlyMessage) {
-		if (sender instanceof Identity identity) return identity;
-		sendMessage(sender, playerOnlyMessage);
-		return null;
-	}
-
 	/**
-	 * Answers the sender: a player through {@link MessageService}, in every way the message is presented, anyone else,
-	 * such as the console, with its chat text.
+	 * Returns the player who ran the command, and tells anyone else, such as the console, that only players can.
 	 *
 	 * @param sender who ran the command
-	 * @param message the answer, or {@code null} for none
+	 * @param playerOnly what a sender who is no player is told
+	 * @return the player, or {@code null} when the sender is none
 	 */
-	protected final void sendMessage(@NotNull Actor sender, @Nullable PlayerMessage message) {
-		if (message == null || message.isEmpty()) return;
-		if (sender instanceof Identity identity) {
-			messageService().send(identity, message);
-			return;
-		}
+	protected final @Nullable Identity requireIdentity(@NotNull Actor sender, @NotNull Message playerOnly) {
+		if (sender instanceof Identity identity) return identity;
 
-		if (message.hasText()) sender.sendMessage(Serializer.serialize(sender, message));
+		sender.send(playerOnly);
+		return null;
 	}
-
-	/**
-	 * Returns the service that shows players the command's answers.
-	 *
-	 * @return message service
-	 */
-	protected abstract @NotNull MessageService messageService();
 }

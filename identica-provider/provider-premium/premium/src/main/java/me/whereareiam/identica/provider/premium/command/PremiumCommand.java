@@ -2,32 +2,26 @@ package me.whereareiam.identica.provider.premium.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.google.inject.Provider;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.identica.feature.verification.VerificationMessageDefinitions;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.feature.verification.command.ProtectedActionCommand;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.message.SessionMessages;
-import me.whereareiam.identica.model.Session;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.migration.PendingMigration;
 import me.whereareiam.identica.model.migration.operation.MigrationCancel;
 import me.whereareiam.identica.model.migration.operation.MigrationConfirm;
 import me.whereareiam.identica.model.migration.operation.MigrationRequest;
 import me.whereareiam.identica.model.migration.operation.MigrationResult;
 import me.whereareiam.identica.provider.premium.PremiumConstants;
-import me.whereareiam.identica.provider.premium.PremiumMessageDefinitions;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
+import me.whereareiam.identica.provider.premium.PremiumMessages;
 import me.whereareiam.identica.service.MigrationService;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.migration.MigrationCancelScope;
 import me.whereareiam.identica.type.migration.MigrationInitiator;
 import me.whereareiam.identica.type.migration.MigrationResultStatus;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.semantica.Message;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
@@ -35,30 +29,32 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+/**
+ * Moves a player's account to Premium once they confirmed it, with a verified code where their account needs one.
+ */
 public class PremiumCommand extends ProtectedActionCommand<MigrationRequest> {
+	private static final String CONFIRMATION = "migration-confirm";
+
+	private final PremiumMessages messages;
+	private final SessionMessages sessionMessages;
+	private final VerificationMessages verificationMessages;
 	private final MigrationService migrationService;
-	private final Provider<PremiumMessages> messagesProvider;
-	private final Provider<Messages> coreMessagesProvider;
-	private final Provider<VerificationMessages> verificationMessagesProvider;
 	private final SessionService sessionService;
-	private final MessageService messageService;
 
 	@Inject
 	public PremiumCommand(
+			PremiumMessages messages,
+			SessionMessages sessionMessages,
 			MigrationService migrationService,
-			Provider<PremiumMessages> messagesProvider,
-			Provider<Messages> coreMessagesProvider,
-			@NotNull Injector injector,
 			SessionService sessionService,
-			MessageService messageService
+			Injector injector
 	) {
 		super(injector.getInstance(VerificationService.class));
+		this.messages = messages;
+		this.sessionMessages = sessionMessages;
+		this.verificationMessages = injector.getInstance(VerificationMessages.class);
 		this.migrationService = migrationService;
-		this.messagesProvider = messagesProvider;
-		this.coreMessagesProvider = coreMessagesProvider;
-		this.verificationMessagesProvider = () -> injector.getInstance(VerificationMessages.class);
 		this.sessionService = sessionService;
-		this.messageService = messageService;
 	}
 
 	@Override
@@ -67,26 +63,19 @@ public class PremiumCommand extends ProtectedActionCommand<MigrationRequest> {
 	}
 
 	@Override
-	protected @NotNull MessageService messageService() {
-		return messageService;
+	protected @NotNull Message sessionRequired() {
+		return sessionMessages.required();
 	}
 
-	@Override
-	protected @Nullable PlayerMessage currentSessionRequiredMessage() {
-		return SessionMessages.CURRENT_SESSION_REQUIRED.create(coreMessagesProvider.get());
-	}
-
-	@Command("premium")
 	@Definition("premium")
-	public void onCommand(@NotNull Actor sender) {
-		Identity identity = requireIdentity(sender, null);
-		if (identity == null) return;
-		Session session = requireCurrentSession(identity);
-		if (session == null) return;
+	@Command("premium")
+	public void premium(@NotNull Actor sender) {
+		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
+		if (identity == null || requireCurrentSession(identity) == null) return;
 		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) return;
 
-		MigrationRequest request = MigrationRequest.builder()
+		MigrationResult result = migrationService.request(MigrationRequest.builder()
 				.connectionUniqueId(identity.getConnectionUniqueId())
 				.accountUniqueId(accountUniqueId)
 				.targetProviderId(PremiumConstants.PROVIDER_ID)
@@ -94,122 +83,92 @@ public class PremiumCommand extends ProtectedActionCommand<MigrationRequest> {
 				.ip(identity.getIp())
 				.initiator(MigrationInitiator.USER)
 				.initiatorUniqueId(identity.getConnectionUniqueId())
-				.build();
+				.build());
 
-		MigrationResult result = migrationService.request(request);
-		PremiumMessages messages = messagesProvider.get();
 		if (result.getStatus() == MigrationResultStatus.PENDING_CONFIRMATION) {
-			if (!requiresStepUp(accountUniqueId)) {
-				sendMessage(identity, PremiumMessageDefinitions.MOVE_CONFIRM.create(messages));
-				return;
-			}
+			identity.send(confirmation(accountUniqueId));
+			return;
+		}
 
-			StepUpPreparation preparation = prepareStepUp(accountUniqueId, "migration-confirm");
-			if (preparation.getStatus() == StepUpPreparation.Status.SELECTION_REQUIRED) {
-				sendMessage(identity, VerificationMessageDefinitions.CONFIRM_SELECTION_REQUIRED.create(verificationMessagesProvider.get()));
-				return;
-			}
-			sendMessage(identity, PremiumMessageDefinitions.MOVE_VERIFICATION_REQUIRED.create(messages));
-			return;
-		}
-		if (result.getStatus() == MigrationResultStatus.PENDING_EXISTS) {
-			sendMessage(identity, PremiumMessageDefinitions.MOVE_PENDING_EXISTS.create(messages));
-			return;
-		}
-		if (result.getStatus() == MigrationResultStatus.ALREADY_PRIMARY) {
-			sendMessage(identity, PremiumMessageDefinitions.MOVE_ALREADY_PRIMARY.create(messages));
-			return;
-		}
-		if (result.getStatus() == MigrationResultStatus.PRECHECK_DENIED && result.getMessage() != null) {
-			sendMessage(identity, result.getMessage());
-		}
+		tell(identity, result);
 	}
 
 	@Definition("premium-confirm")
 	@Command("premium confirm [input]")
 	public void confirm(@NotNull Actor sender, @Argument("input") @Nullable String input) {
-		Identity identity = requireIdentity(sender, null);
-		if (identity == null) return;
-		if (requireCurrentSession(identity) == null) return;
+		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
+		if (identity == null || requireCurrentSession(identity) == null) return;
 		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) return;
 
-		PendingMigration pendingMigration = migrationService.findPendingMigration(identity.getConnectionUniqueId()).orElse(null);
-		boolean verificationRequired = pendingMigration != null
-				&& pendingMigration.getPhase() == PendingMigration.Phase.CONFIRMATION
-				&& requiresStepUp(accountUniqueId);
-		if (verificationRequired) {
-			StepUpPreparation preparation = prepareStepUp(accountUniqueId, "migration-confirm");
-			if (preparation.getStatus() != StepUpPreparation.Status.READY) {
-				switch (preparation.getStatus()) {
-					case CURRENT_SESSION_REQUIRED -> sendMessage(identity, VerificationMessageDefinitions.CONFIRM_SESSION_REQUIRED.create(verificationMessagesProvider.get()));
-					case SELECTION_REQUIRED -> sendMessage(identity, VerificationMessageDefinitions.CONFIRM_SELECTION_REQUIRED.create(verificationMessagesProvider.get()));
-					default -> sendMessage(identity, PremiumMessageDefinitions.MOVE_NO_PENDING.create(messagesProvider.get()));
-				}
-				return;
-			}
-
-			if (isBlank(input)) {
-				sendMessage(identity, PremiumMessageDefinitions.MOVE_VERIFICATION_REQUIRED.create(messagesProvider.get()));
-				return;
-			}
-
-			StepUpResult result = confirmStepUp(accountUniqueId, input, "migration-confirm");
-			if (result.getStatus() != StepUpResult.Status.VERIFIED) {
-				switch (result.getStatus()) {
-					case INVALID_CODE -> sendMessage(identity, VerificationMessageDefinitions.CONFIRM_INVALID_CODE.create(verificationMessagesProvider.get()));
-					case CURRENT_SESSION_REQUIRED -> sendMessage(identity, VerificationMessageDefinitions.CONFIRM_SESSION_REQUIRED.create(verificationMessagesProvider.get()));
-					case SELECTION_REQUIRED -> sendMessage(identity, VerificationMessageDefinitions.CONFIRM_SELECTION_REQUIRED.create(verificationMessagesProvider.get()));
-					default -> sendMessage(identity, PremiumMessageDefinitions.MOVE_NO_PENDING.create(messagesProvider.get()));
-				}
+		if (needsCode(identity, accountUniqueId)) {
+			Message refusal = verify(accountUniqueId, input);
+			if (refusal != null) {
+				identity.send(refusal);
 				return;
 			}
 		}
 
-		var result = migrationService.confirm(MigrationConfirm.builder()
+		tell(identity, migrationService.confirm(MigrationConfirm.builder()
 				.connectionUniqueId(identity.getConnectionUniqueId())
-				.kickMessage(PremiumMessageDefinitions.MOVE_CONFIRMED.create(messagesProvider.get()))
-				.build());
-
-		PremiumMessages messages = messagesProvider.get();
-		if (result.getStatus() == MigrationResultStatus.NO_PENDING) {
-			sendMessage(identity, PremiumMessageDefinitions.MOVE_NO_PENDING.create(messages));
-			return;
-		}
-		if (result.getStatus() == MigrationResultStatus.EXPIRED) {
-			sendMessage(identity, PremiumMessageDefinitions.MOVE_EXPIRED.create(messages));
-			return;
-		}
-		if (result.getStatus() == MigrationResultStatus.ALREADY_PRIMARY) {
-			sendMessage(identity, PremiumMessageDefinitions.MOVE_ALREADY_PRIMARY.create(messages));
-			return;
-		}
-		if (result.getStatus() == MigrationResultStatus.PRECHECK_DENIED && result.getMessage() != null)
-			sendMessage(identity, result.getMessage());
+				.kickMessage(messages.move().confirmed())
+				.build()));
 	}
 
-	@Command("premium cancel")
 	@Definition("premium-cancel")
+	@Command("premium cancel")
 	public void cancel(@NotNull Actor sender) {
-		Identity identity = requireIdentity(sender, null);
-		if (identity == null) return;
-		if (requireCurrentSession(identity) == null) return;
+		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
+		if (identity == null || requireCurrentSession(identity) == null) return;
 
-		var result = migrationService.cancel(MigrationCancel.builder()
+		MigrationResult result = migrationService.cancel(MigrationCancel.builder()
 				.connectionUniqueId(identity.getConnectionUniqueId())
 				.scope(MigrationCancelScope.CONFIRMATION)
 				.build());
 
-		PremiumMessages messages = messagesProvider.get();
-		if (result.getStatus() == MigrationResultStatus.CANCELLED) {
-			sendMessage(identity, PremiumMessageDefinitions.MOVE_CANCELLED.create(messages));
-			return;
-		}
-
-		sendMessage(identity, PremiumMessageDefinitions.MOVE_NO_PENDING.create(messages));
+		identity.send(result.getStatus() == MigrationResultStatus.CANCELLED
+				? messages.move().cancelled()
+				: messages.move().noPending());
 	}
 
-	private boolean isBlank(@Nullable String input) {
-		return input == null || input.isBlank();
+	private @NotNull Message confirmation(@NotNull UUID accountUniqueId) {
+		if (!requiresStepUp(accountUniqueId)) return messages.move().confirm();
+
+		return prepareStepUp(accountUniqueId, CONFIRMATION).getStatus() == StepUpPreparation.Status.SELECTION_REQUIRED
+				? verificationMessages.selectionRequired()
+				: messages.move().verificationRequired();
+	}
+
+	private boolean needsCode(@NotNull Identity identity, @NotNull UUID accountUniqueId) {
+		return migrationService.findPendingMigration(identity.getConnectionUniqueId())
+				.filter(pending -> pending.getPhase() == PendingMigration.Phase.CONFIRMATION)
+				.isPresent() && requiresStepUp(accountUniqueId);
+	}
+
+	/** Returns why the code does not allow the move, or {@code null} when it does. */
+	private @Nullable Message verify(@NotNull UUID accountUniqueId, @Nullable String code) {
+		StepUpPreparation preparation = prepareStepUp(accountUniqueId, CONFIRMATION);
+		if (preparation.getStatus() == StepUpPreparation.Status.CURRENT_SESSION_REQUIRED) return verificationMessages.sessionRequired();
+		if (preparation.getStatus() == StepUpPreparation.Status.SELECTION_REQUIRED) return verificationMessages.selectionRequired();
+		if (code == null || code.isBlank()) return messages.move().verificationRequired();
+
+		return switch (confirmStepUp(accountUniqueId, code, CONFIRMATION).getStatus()) {
+			case INVALID_CODE -> verificationMessages.invalidCode();
+			case CURRENT_SESSION_REQUIRED -> verificationMessages.sessionRequired();
+			case SELECTION_REQUIRED -> verificationMessages.selectionRequired();
+			case VERIFIED -> null;
+		};
+	}
+
+	private void tell(@NotNull Identity identity, @NotNull MigrationResult result) {
+		Message answer = switch (result.getStatus()) {
+			case NO_PENDING -> messages.move().noPending();
+			case EXPIRED -> messages.move().expired();
+			case PENDING_EXISTS -> messages.move().pendingExists();
+			case ALREADY_PRIMARY -> messages.move().alreadyPrimary();
+			case PRECHECK_DENIED -> result.getMessage();
+			default -> null;
+		};
+		if (answer != null) identity.send(answer);
 	}
 }

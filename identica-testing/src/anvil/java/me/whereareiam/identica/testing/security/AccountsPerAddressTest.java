@@ -35,7 +35,7 @@ class AccountsPerAddressTest {
 		registers(anvil, Client.offline("Bob"));
 
 		Journey.offline(anvil, "Carol").attempt()
-				.kickedWith(m -> m.sentinel().getAccountsPerAddress().getDenied());
+				.kickedWith(m -> m.sentinel().accountsPerAddress(2, 0));
 
 		registers(anvil, Client.offline("Dave").from(OTHER_ADDRESS));
 	}
@@ -67,7 +67,7 @@ class AccountsPerAddressTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
@@ -75,7 +75,7 @@ class AccountsPerAddressTest {
 	private static Journey registers(ScenarioContext anvil, Client client) {
 		return Journey.of(anvil, client).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
 				.leave();

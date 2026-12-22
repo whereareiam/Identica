@@ -12,6 +12,7 @@ import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.PipelineStateReference;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
+import me.whereareiam.identica.prompt.PromptService;
 import me.whereareiam.identica.service.DeliveryService;
 import me.whereareiam.identica.service.DeliveryStore;
 import me.whereareiam.identica.type.messaging.DeliverySemantics;
@@ -25,7 +26,7 @@ import java.util.*;
 public class DefaultDeliveryService implements DeliveryService {
 	private final DeliveryStore deliveryStore;
 	private final PipelineStateStore pipelineStateStore;
-	private final DefaultMessageService messageService;
+	private final PromptService prompts;
 
 	@Override
 	public void queue(@NotNull DeliveryRequest request) {
@@ -109,10 +110,10 @@ public class DefaultDeliveryService implements DeliveryService {
 
 	private void deliver(@NotNull Identity identity, @NotNull DeliveryRequest request) {
 		DeliveryPayload payload = request.getPayload();
-		if (payload.getCompletion() != null || payload.getMessage() == null)
-			return;
+		if (payload.getCompletion() != null) return;
 
-		messageService.send(identity, payload.getMessage());
+		if (payload.getPrompt() != null) prompts.open(identity, payload.getPrompt(), payload.getMessages());
+		else payload.getMessages().forEach(identity::send);
 	}
 
 	private boolean matchesRequiredServer(

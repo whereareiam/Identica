@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.adapter.database.entity.account.AccountEntity;
+import me.whereareiam.identica.adapter.database.entity.account.AccountEntityColumns;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameEntity;
 import me.whereareiam.identica.adapter.database.mapper.account.AccountMapper;
 import me.whereareiam.identica.adapter.database.mapper.username.UsernameMapper;
@@ -110,7 +111,7 @@ public class DefaultAccountPersistenceService implements AccountPersistenceServi
 	@Override
 	public void updateLastSeen(@NotNull UUID uniqueId, long lastSeenAt) {
 		try {
-			accounts.get().update(uniqueId).set("last_seen_at", lastSeenAt).execute();
+			accounts.get().update(uniqueId).set(AccountEntityColumns.LAST_SEEN_AT, lastSeenAt).execute();
 		} catch (Exception e) {
 			Logger.warn(e, "Failed to update last seen for %s", uniqueId);
 		}

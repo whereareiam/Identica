@@ -7,9 +7,9 @@ import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
 import me.whereareiam.identica.model.provider.selection.ProviderClaim;
 import me.whereareiam.identica.model.provider.selection.ProviderSelection;
 import me.whereareiam.identica.provider.ProviderAttemptStore;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
+import me.whereareiam.identica.provider.premium.GeneratedPremiumMessages;
+import me.whereareiam.identica.provider.premium.PremiumMessages;
 import me.whereareiam.identica.provider.premium.config.PremiumSettings;
-import me.whereareiam.identica.provider.premium.config.defaults.PremiumMessagesDefaults;
 import me.whereareiam.identica.provider.premium.handshake.PremiumHandshakeAttributes;
 import me.whereareiam.identica.provider.premium.resolver.PremiumDetector;
 import me.whereareiam.identica.provider.premium.resolver.PremiumProfileLookup;
@@ -33,7 +33,6 @@ import java.util.concurrent.CompletableFuture;
 import static me.whereareiam.identica.provider.premium.type.PremiumDetectionMethod.CLIENT_PROFILE;
 import static me.whereareiam.identica.provider.premium.type.PremiumDetectionMethod.LOOKUP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -61,7 +60,7 @@ class PremiumHandshakePolicyTest {
 	private ProviderSelector providerSelector;
 
 	private final PremiumSettings settings = new PremiumSettings();
-	private final PremiumMessages messages = new PremiumMessagesDefaults().supply(new PremiumMessages());
+	private final PremiumMessages messages = new GeneratedPremiumMessages();
 	private PremiumHandshakePolicy policy;
 
 	@BeforeEach
@@ -71,7 +70,7 @@ class PremiumHandshakePolicyTest {
 		policy = new PremiumHandshakePolicy(
 				new PremiumDetector(profileLookup, () -> settings),
 				attemptStore,
-				() -> messages,
+				messages,
 				providerSelector
 		);
 	}
@@ -255,8 +254,7 @@ class PremiumHandshakePolicyTest {
 		HandshakeDecision decision = evaluate(request(UUID.randomUUID(), null, link("premium", linked), JourneyChoice.AUTOMATIC));
 
 		assertEquals(HandshakeDecision.Status.DENY, decision.getStatus());
-		assertEquals("premium:owned-username", decision.getMessage().getId());
-		assertTrue(decision.getMessage().getText().contains("This username belongs to a premium account."));
+		assertEquals(messages.ownedUsername(), decision.getMessage());
 	}
 
 	@DisplayName("Asks the owner of a linked username for a premium login")

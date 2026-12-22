@@ -4,5 +4,5 @@ plugins {
 
 dependencies {
     testImplementation(projects.identicaCommon)
-    testImplementation(libs.keystone)
+    testImplementation(testFixtures(projects.identicaCommon))
 }

@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * Result payload for verification enrollment operations.
@@ -31,7 +30,6 @@ public class VerificationEnrollmentResult<S extends VerificationEnrollmentState>
 	private String label;
 	private @Nullable S state;
 	private @Nullable VerificationProcessDisplay display;
-	private Map<String, String> methodData;
 	private List<String> recoveryCodes;
 
 	/**
@@ -83,7 +81,6 @@ public class VerificationEnrollmentResult<S extends VerificationEnrollmentState>
 				.providerId(providerId)
 				.state(state)
 				.display(display)
-				.methodData(display != null ? display.getPlaceholders() : null)
 				.build();
 	}
 }

@@ -1,12 +1,8 @@
 package me.whereareiam.identica.engine.pipeline.scenario.shared.group.journey.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
@@ -14,7 +10,9 @@ import me.whereareiam.identica.pipeline.PipelinePhase;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.shared.JourneyState;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,7 +22,7 @@ import java.util.concurrent.CompletionStage;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class LoadContextPhase implements PipelinePhase<JourneyState> {
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -61,7 +59,7 @@ public class LoadContextPhase implements PipelinePhase<JourneyState> {
 		return CompletableFuture.completedFuture(PhaseResult.pass(state));
 	}
 
-	private @NotNull PlayerMessage failureMessage(@Nullable PipelineType pipelineType) {
-		return ScenarioMessages.of(pipelineType != null ? pipelineType : PipelineType.AUTHENTICATION).getFailed().create(messagesProvider.get());
+	private @NotNull Message failureMessage(@Nullable PipelineType pipelineType) {
+		return messages.failed(pipelineType != null ? pipelineType : PipelineType.AUTHENTICATION);
 	}
 }

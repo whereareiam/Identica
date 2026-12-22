@@ -1,25 +1,23 @@
 package me.whereareiam.identica.engine.pipeline.scenario.type.registration.group.session.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.identica.engine.pipeline.scenario.shared.group.session.phase.base.AbstractBuildSessionPhase;
-import me.whereareiam.identica.message.ScenarioMessages;
 import me.whereareiam.identica.model.Session;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.registration.RegistrationContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.registration.SessionState;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @Singleton
 public class BuildSessionPhase extends AbstractBuildSessionPhase<RegistrationContext, SessionState> {
 	@Inject
-	public BuildSessionPhase(Provider<Messages> messagesProvider) {
-		super(messagesProvider);
+	public BuildSessionPhase(ScenarioMessages scenarioMessages) {
+		super(scenarioMessages);
 	}
 
 	@Override
@@ -51,8 +49,8 @@ public class BuildSessionPhase extends AbstractBuildSessionPhase<RegistrationCon
 	}
 
 	@Override
-	protected @NotNull PlayerMessage sessionBuildMissingMessage(@NotNull Messages messages) {
-		return ScenarioMessages.of(PipelineType.REGISTRATION).getSessionBuildMissing().create(messages);
+	protected @NotNull Message sessionBuildMissingMessage(@NotNull ScenarioMessages messages) {
+		return messages.sessionBuildMissing(PipelineType.REGISTRATION);
 	}
 
 }

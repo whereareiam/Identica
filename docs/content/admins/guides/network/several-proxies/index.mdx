@@ -74,13 +74,13 @@ A proxy that stops normally closes its sessions and frees the usernames of its p
 
 - list the sessions of its players in `/identica admin session list`,
 - refuse a new login of those accounts under `REJECT_NEW`,
-- refuse a player from another address under a username that was being logged in, with `engine.usernameHeld`.
+- refuse a player from another address under a username that was being logged in, with `username.held`.
 
 A shorter timeout frees them sooner and costs more Redis commands; the setting describes the cost.
 
 ## A player on two proxies at once
 
-The same player can reach two proxies at the same moment, for example by reconnecting while their login on the other proxy is still being saved. Identica saves a login and a session only over what it read, so one proxy never overwrites what another proxy saved meanwhile. The proxy that comes second disconnects its player with `engine.concurrentChangeKick`, which asks them to reconnect; the next join continues from what the other proxy saved.
+The same player can reach two proxies at the same moment, for example by reconnecting while their login on the other proxy is still being saved. Identica saves a login and a session only over what it read, so one proxy never overwrites what another proxy saved meanwhile. The proxy that comes second disconnects its player with `sessions.concurrent-change`, which asks them to reconnect; the next join continues from what the other proxy saved.
 
 For this, Identica runs small scripts on Redis. They need no preparation, but a Redis ACL user for Identica must be allowed the `evalsha` and `script` commands.
 
@@ -88,7 +88,7 @@ For this, Identica runs small scripts on Redis. They need no preparation, but a 
 
 Join through one proxy, then join with the same account through another:
 
-- with `concurrencyPolicy: REPLACE_EXISTING`, the first connection is disconnected with `engine.concurrentLoginKick`;
+- with `concurrencyPolicy: REPLACE_EXISTING`, the first connection is disconnected with `sessions.concurrent-login`;
 - `/identica admin session list` on either proxy shows the account's session.
 
 See [`replication.yml`](../../../../configuration/replication/index.mdx) for every replication setting.

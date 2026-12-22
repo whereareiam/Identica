@@ -44,23 +44,23 @@ class AdminPermissionTest {
 		Journey bob = Accounts.credential(anvil, "Bob", PASSWORD);
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 
 		for (String command : ADMIN_COMMANDS)
 			alice.command(command)
-					.doesNotSee(m -> m.identica().getCommands().getAdmin().getDelete().getConfirm());
+					.doesNotSee(m -> m.commands().account().delete().request(m.any("target"), m.any("uniqueId"), m.anyValue("confirm"), m.anyValue("cancel")));
 		alice.remainsOn(LOBBY);
 
 		bob.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
 				.playsAs("Bob");
 		Journey.offline(anvil, "Carol").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 }

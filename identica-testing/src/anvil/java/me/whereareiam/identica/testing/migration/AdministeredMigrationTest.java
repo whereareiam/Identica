@@ -31,7 +31,7 @@ class AdministeredMigrationTest {
 	void tellsAPlayerWhoseMoveWasCancelledOnTheNextJoin(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 
@@ -43,10 +43,10 @@ class AdministeredMigrationTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
-				.sees(m -> m.identica().getScenarios().getMigration().getCancelled())
+				.sees(m -> m.credential().login().prompt())
+				.sees(m -> m.migration().cancelled())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 }

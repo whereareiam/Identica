@@ -15,18 +15,15 @@ import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.message.SessionMessages;
-import me.whereareiam.identica.message.UsernameConflictMessages;
 import me.whereareiam.identica.model.SessionConnection;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.ConnectionRequest;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.Replication;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.provider.selection.ProviderClaim;
 import me.whereareiam.identica.model.provider.selection.ProviderSelection;
 import me.whereareiam.identica.pipeline.PendingScenarioService;
+import me.whereareiam.identica.text.SessionMessages;
+import me.whereareiam.identica.text.UsernameMessages;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,8 +43,8 @@ public class UsernameHold implements EventListener {
 	private final IdentityService identityService;
 	private final PendingScenarioService pendingScenarioService;
 	private final EventManager eventManager;
-	private final Provider<Messages> messagesProvider;
-	private final MessageService messageService;
+	private final UsernameMessages usernameMessages;
+	private final SessionMessages sessionMessages;
 	private final Provider<Replication> replicationProvider;
 	private final Set<UUID> provenOverHolder = ConcurrentHashMap.newKeySet();
 
@@ -57,16 +54,16 @@ public class UsernameHold implements EventListener {
 			@NotNull IdentityService identityService,
 			@NotNull PendingScenarioService pendingScenarioService,
 			@NotNull EventManager eventManager,
-			@NotNull Provider<Messages> messagesProvider,
-			@NotNull MessageService messageService,
+			@NotNull UsernameMessages usernameMessages,
+			@NotNull SessionMessages sessionMessages,
 			@NotNull Provider<Replication> replicationProvider
 	) {
 		this.holds = holds;
 		this.identityService = identityService;
 		this.pendingScenarioService = pendingScenarioService;
 		this.eventManager = eventManager;
-		this.messagesProvider = messagesProvider;
-		this.messageService = messageService;
+		this.usernameMessages = usernameMessages;
+		this.sessionMessages = sessionMessages;
 		this.replicationProvider = replicationProvider;
 		eventManager.register(this);
 	}
@@ -90,13 +87,13 @@ public class UsernameHold implements EventListener {
 
 		Logger.debug("Username held refused username=%s connection=%s ip=%s", identity.getUsername(), request.getConnectionUniqueId(), identity.getIp());
 		eventManager.call(new UsernameHeldEvent(request.getConnectionUniqueId(), identity.getConnectionUsername(), identity.getIp()));
-		return ConnectionDecision.deny(UsernameConflictMessages.HELD.create(messagesProvider.get()));
+		return ConnectionDecision.deny(usernameMessages.held());
 	}
 
 	/**
 	 * Takes the username for a connection whose login now waits for the player. A connection that finds the
 	 * username taken by a connection from another address meanwhile, typically because both arrived at the same
-	 * moment on two proxies, is disconnected with {@code engine.usernameHeld}, as if it had arrived second.
+	 * moment on two proxies, is disconnected with {@code username.held}, as if it had arrived second.
 	 */
 	@IdenticEvent
 	public void onScenarioRequired(@NotNull ScenarioRequiredEvent event) {
@@ -105,9 +102,7 @@ public class UsernameHold implements EventListener {
 
 		ConnectionIdentity identity = event.getContext().getIdentity();
 		eventManager.call(new UsernameHeldEvent(connectionUniqueId, identity.getConnectionUsername(), identity.getIp()));
-		identityService.findByConnectionUniqueId(connectionUniqueId).ifPresent(connection -> connection.disconnect(
-				messageService.disconnectReason(connection, UsernameConflictMessages.HELD.create(messagesProvider.get()))
-		));
+		identityService.findByConnectionUniqueId(connectionUniqueId).ifPresent(connection -> connection.disconnect(usernameMessages.held()));
 	}
 
 	@IdenticEvent
@@ -130,12 +125,11 @@ public class UsernameHold implements EventListener {
 	 */
 	@IdenticEvent
 	public void onLoginSuperseded(@NotNull LoginSupersededEvent event) {
-		PlayerMessage message = SessionMessages.CONCURRENT_LOGIN_KICK.create(messagesProvider.get());
 		for (Identity identity : identityService.list()) {
 			if (!isSupersededBy(identity, event)) continue;
 
 			Logger.debug("Login superseded username=%s connection=%s", identity.getUsername(), identity.getConnectionUniqueId());
-			identity.disconnect(messageService.disconnectReason(identity, message));
+			identity.disconnect(sessionMessages.concurrentLogin());
 		}
 	}
 

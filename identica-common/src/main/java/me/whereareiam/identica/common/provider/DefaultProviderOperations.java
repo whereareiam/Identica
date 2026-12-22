@@ -26,6 +26,7 @@ import me.whereareiam.identica.provider.subject.SubjectResolver;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.provider.ProviderState;
 import me.whereareiam.identica.util.NetworkUtil;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -127,6 +128,20 @@ public class DefaultProviderOperations implements ProviderOperations {
 				.flatMap(entry -> entry.getEntrypoints().stream().filter(Objects::nonNull))
 				.map(String::trim)
 				.filter(value -> !value.isBlank())
+				.findFirst()
+				.orElse(null);
+	}
+
+	@Override
+	public @Nullable Message describeProvider(@Nullable String providerId) {
+		String normalizedProviderId = normalizeProviderId(providerId);
+		if (normalizedProviderId == null) return null;
+
+		return sortedEnabledProviders().stream()
+				.filter(provider -> provider.getDescriptor() != null && provider.getProvider() != null)
+				.filter(provider -> normalizedProviderId.equalsIgnoreCase(normalizeProviderId(provider.getDescriptor().getId())))
+				.map(provider -> provider.getProvider().description())
+				.filter(Objects::nonNull)
 				.findFirst()
 				.orElse(null);
 	}

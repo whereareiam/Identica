@@ -1,18 +1,18 @@
 package me.whereareiam.identica.adapter.command.executor;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
+import me.whereareiam.identica.adapter.command.text.CommandLinks;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
+import me.whereareiam.identica.adapter.command.text.MigrationCommandMessages;
 import me.whereareiam.identica.identity.IdentityService;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.migration.operation.MigrationCancel;
 import me.whereareiam.identica.model.migration.operation.MigrationResult;
 import me.whereareiam.identica.model.migration.operation.MigrationStart;
@@ -26,20 +26,19 @@ import me.whereareiam.identica.type.migration.MigrationCancelScope;
 import me.whereareiam.identica.type.migration.MigrationInitiator;
 import me.whereareiam.identica.type.migration.MigrationResultStatus;
 import me.whereareiam.identica.util.UniqueIdUtil;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.template.message.TemplateSection;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.Function;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class MigrationCommand {
-	private final Provider<Messages> messagesProvider;
+	private final CommandMessages commandMessages;
 	private final AccountPersistenceService accountPersistenceService;
 	private final ProviderLinkPersistenceService providerLinkPersistenceService;
 	private final ProviderProfilePersistenceService providerProfilePersistenceService;
@@ -53,38 +52,32 @@ public class MigrationCommand {
 			@NotNull Actor sender,
 			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target
 	) {
-		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
-		Messages.Commands.Migration.Listing listMessages = messages.getList();
-		ResolvedTarget resolved = resolveTarget(sender, target, messages);
+		MigrationCommandMessages messages = commandMessages.migration();
+		ResolvedTarget resolved = resolveTarget(sender, target);
 		if (resolved == null)
 			return;
 
 		List<AccountProviderLink> links = providerLinkPersistenceService.findByUniqueId(resolved.uniqueId());
 		if (links.isEmpty()) {
-			sendMessage(sender, messages.getLinks().getNoLinks(), Map.of("target", resolved.display()));
+			sender.send(messages.noLinks(resolved.display()));
 			return;
 		}
 
 		Map<String, String> providerNames = resolveProviderNames();
-		List<String> entries = buildEntries(listMessages.getEntry(), links, link -> {
-			String providerId = link.getProviderId();
-			String providerName = providerNames.get(providerId);
+		List<Value> lines = links.stream()
+				.<Value>map(link -> Value.nested(describe(link, providerNames.get(link.getProviderId()))))
+				.toList();
+		sender.send(messages.list(resolved.display(), CommandLinks.lines(lines)));
+	}
 
-			Map<String, String> placeholders = new HashMap<>();
-			placeholders.put("providerId", providerId);
-			placeholders.put("providerName", providerName);
-			placeholders.put("primary", link.isPrimaryLink() ? "<green>primary</green>" : "");
-			return new EntryData(placeholders, providerName != null && !providerName.isBlank());
-		});
-		sender.sendMessage(Serializer.serialize(
-				sender,
-				Serializer.template(bodyTemplate(listMessages.getBody()))
-						.placeholders(Map.of("target", resolved.display()))
-						.section("entries", section -> section
-								.lines(entries)
-								.onMissing(TemplateSection.MissingSectionPolicy.APPEND))
-						.render()
-		));
+	private @NotNull Message describe(@NotNull AccountProviderLink link, @Nullable String providerName) {
+		MigrationCommandMessages messages = commandMessages.migration();
+		String providerId = link.getProviderId();
+		if (providerName == null || providerName.isBlank()) return messages.unloadedLink(providerId);
+
+		return link.isPrimaryLink()
+				? messages.primaryLink(providerName, providerId)
+				: messages.link(providerName, providerId);
 	}
 
 	@Definition("migration-start")
@@ -94,8 +87,8 @@ public class MigrationCommand {
 			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("provider") String providerId
 	) {
-		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
-		ResolvedTarget resolved = resolveTarget(sender, target, messages);
+		MigrationCommandMessages messages = commandMessages.migration();
+		ResolvedTarget resolved = resolveTarget(sender, target);
 		if (resolved == null) return;
 
 		MigrationResult result = migrationService.start(MigrationStart.builder()
@@ -108,47 +101,35 @@ public class MigrationCommand {
 				.build());
 
 		if (result.getStatus() == MigrationResultStatus.PENDING_EXISTS) {
-			sendMessage(sender, messages.getStart().getPendingExists(), Map.of("target", resolved.display()));
+			sender.send(messages.pendingExists(resolved.display()));
 			return;
 		}
 
 		if (result.getStatus() == MigrationResultStatus.ALREADY_PRIMARY) {
-			sendMessage(sender, messages.getPrimary().getAlreadyPrimary(), Map.of(
-					"target", resolved.display(),
-					"provider", providerId
-			));
+			sender.send(messages.alreadyPrimary(providerId, resolved.display()));
 			return;
 		}
 
 		if (result.getStatus() == MigrationResultStatus.PRIMARY_SET) {
-			sendMessage(sender, messages.getPrimary().getSet(), Map.of(
-					"target", resolved.display(),
-					"provider", providerId
-			));
+			sender.send(messages.primarySet(providerId, resolved.display()));
 			return;
 		}
 
 		if (result.getStatus() == MigrationResultStatus.PRECHECK_DENIED) {
-			PlayerMessage message = result.getMessage();
-			if (message != null && message.hasText()) {
-				sender.sendMessage(Serializer.serialize(sender, message));
-				return;
-			}
+			if (result.getMessage() != null) sender.send(result.getMessage());
+			return;
 		}
 		if (result.getStatus() == MigrationResultStatus.TARGET_UNSUPPORTED) {
-			sendMessage(sender, messages.getStart().getProviderUnsupported(), Map.of("provider", providerId));
+			sender.send(messages.providerUnsupported(providerId));
 			return;
 		}
 		if (result.getStatus() == MigrationResultStatus.PROVIDER_UNAVAILABLE) {
-			sendMessage(sender, messages.getStart().getProviderUnavailable(), Map.of("provider", providerId));
+			sender.send(messages.providerUnavailable(providerId));
 			return;
 		}
 
 		if (result.getStatus() == MigrationResultStatus.STARTED) {
-			sendMessage(sender, messages.getStart().getStarted(), Map.of(
-					"target", resolved.display(),
-					"provider", providerId
-			));
+			sender.send(messages.started(resolved.display(), providerId));
 		}
 	}
 
@@ -158,8 +139,8 @@ public class MigrationCommand {
 			@NotNull Actor sender,
 			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target
 	) {
-		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
-		ResolvedTarget resolved = resolveTarget(sender, target, messages);
+		MigrationCommandMessages messages = commandMessages.migration();
+		ResolvedTarget resolved = resolveTarget(sender, target);
 		if (resolved == null)
 			return;
 
@@ -169,11 +150,11 @@ public class MigrationCommand {
 				.build());
 
 		if (result.getStatus() == MigrationResultStatus.CANCELLED) {
-			sendMessage(sender, messages.getCancel().getCancelled(), Map.of("target", resolved.display()));
+			sender.send(messages.cancelled(resolved.display()));
 			return;
 		}
 
-		sendMessage(sender, messages.getCancel().getNoPending(), Map.of("target", resolved.display()));
+		sender.send(messages.noPending(resolved.display()));
 	}
 
 	@Definition("migration-primary")
@@ -183,39 +164,30 @@ public class MigrationCommand {
 			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("provider") String providerId
 	) {
-		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
-		ResolvedTarget resolved = resolveTarget(sender, target, messages);
+		MigrationCommandMessages messages = commandMessages.migration();
+		ResolvedTarget resolved = resolveTarget(sender, target);
 		if (resolved == null)
 			return;
 
 		List<AccountProviderLink> links = providerLinkPersistenceService.findByUniqueId(resolved.uniqueId());
 		if (links.isEmpty()) {
-			sendMessage(sender, messages.getLinks().getNoLinks(), Map.of("target", resolved.display()));
+			sender.send(messages.noLinks(resolved.display()));
 			return;
 		}
 
 		AccountProviderLink link = findLink(links, providerId);
 		if (link == null) {
-			sendMessage(sender, messages.getLinks().getNotLinked(), Map.of(
-					"target", resolved.display(),
-					"provider", providerId
-			));
+			sender.send(messages.notLinked(providerId, resolved.display()));
 			return;
 		}
 
 		if (link.isPrimaryLink()) {
-			sendMessage(sender, messages.getPrimary().getAlreadyPrimary(), Map.of(
-					"target", resolved.display(),
-					"provider", providerId
-			));
+			sender.send(messages.alreadyPrimary(providerId, resolved.display()));
 			return;
 		}
 
 		providerLinkPersistenceService.setPrimaryExclusive(resolved.uniqueId(), providerId);
-		sendMessage(sender, messages.getPrimary().getSet(), Map.of(
-				"target", resolved.display(),
-				"provider", providerId
-		));
+		sender.send(messages.primarySet(providerId, resolved.display()));
 	}
 
 	@Definition("migration-drop")
@@ -225,54 +197,47 @@ public class MigrationCommand {
 			@Argument(value = "target", suggestions = CrossPlayerSuggestions.KEY) String target,
 			@Argument("provider") String providerId
 	) {
-		Messages.Commands.Migration messages = messagesProvider.get().getCommands().getMigration();
-		ResolvedTarget resolved = resolveTarget(sender, target, messages);
+		MigrationCommandMessages messages = commandMessages.migration();
+		ResolvedTarget resolved = resolveTarget(sender, target);
 		if (resolved == null)
 			return;
 
 		List<AccountProviderLink> links = providerLinkPersistenceService.findByUniqueId(resolved.uniqueId());
 		if (links.isEmpty()) {
-			sendMessage(sender, messages.getLinks().getNoLinks(), Map.of("target", resolved.display()));
+			sender.send(messages.noLinks(resolved.display()));
 			return;
 		}
 
 		AccountProviderLink link = findLink(links, providerId);
 		if (link == null) {
-			sendMessage(sender, messages.getLinks().getNotLinked(), Map.of(
-					"target", resolved.display(),
-					"provider", providerId
-			));
+			sender.send(messages.notLinked(providerId, resolved.display()));
 			return;
 		}
 
 		if (link.isPrimaryLink()) {
-			sendMessage(sender, messages.getDrop().getPrimaryDenied(), Map.of());
+			sender.send(messages.primaryDropDenied());
 			return;
 		}
 
 		if (links.size() <= 1) {
-			sendMessage(sender, messages.getDrop().getLastLinkDenied(), Map.of());
+			sender.send(messages.lastDropDenied());
 			return;
 		}
 
 		providerLinkPersistenceService.delete(resolved.uniqueId(), providerId);
 		providerProfilePersistenceService.delete(providerId, link.getProviderSubject());
-		sendMessage(sender, messages.getDrop().getDropped(), Map.of(
-				"target", resolved.display(),
-				"provider", providerId
-		));
+		sender.send(messages.dropped(providerId, resolved.display()));
 	}
 
 	private ResolvedTarget resolveTarget(
 			@NotNull Actor sender,
-			@NotNull String target,
-			@NotNull Messages.Commands.Migration messages
+			@NotNull String target
 	) {
 		UUID parsed = UniqueIdUtil.parseUniqueId(target);
 		if (parsed != null) {
 			Optional<Account> account = accountPersistenceService.findByUniqueId(parsed);
 			if (account.isEmpty()) {
-				sendMessage(sender, messages.getTargetNotFound(), Map.of("target", target));
+				sender.send(commandMessages.accountNotFound(target));
 				return null;
 			}
 			return new ResolvedTarget(parsed, account.get().getUsername());
@@ -286,7 +251,7 @@ public class MigrationCommand {
 
 		List<Account> matches = accountPersistenceService.findByUsername(target);
 		if (matches.isEmpty()) {
-			sendMessage(sender, messages.getTargetNotFound(), Map.of("target", target));
+			sender.send(commandMessages.accountNotFound(target));
 			return null;
 		}
 
@@ -315,58 +280,9 @@ public class MigrationCommand {
 		return null;
 	}
 
-	private <T> List<String> buildEntries(
-			Messages.Commands.EntryFormat entryFormat,
-			List<T> entriesSource,
-			Function<T, EntryData> entryResolver
-	) {
-		List<String> entries = new ArrayList<>();
-		if (entryFormat == null || entryFormat.getFormat().isBlank())
-			return entries;
-
-		for (T entrySource : entriesSource) {
-			EntryData data = entryResolver.apply(entrySource);
-
-			if (data == null || data.placeholders() == null) continue;
-			String template = data.complete()
-					? entryFormat.getFormat()
-					: entryFormat.getEmptyFormat();
-
-			if (template.isBlank()) template = entryFormat.getFormat();
-			if (template.isBlank()) continue;
-
-			String entry = Serializer.render(template, data.placeholders());
-			if (!entry.isBlank())
-				entries.add(entry);
-		}
-		return entries;
-	}
-
-	private void sendMessage(@NotNull Actor sender, String message, Map<String, String> placeholders) {
-		if (message == null || message.isBlank()) return;
-		SerializerContent content = SerializerContent.builder()
-				.receiver(sender)
-				.message(message)
-				.placeholders(placeholders)
-				.build();
-
-		sender.sendMessage(Serializer.serialize(content));
-	}
-
 	private record ResolvedTarget(UUID uniqueId, String username) {
 		String display() {
 			return username != null && !username.isBlank() ? username : uniqueId.toString();
 		}
-	}
-
-	private @NotNull String bodyTemplate(List<String> lines) {
-		if (lines == null || lines.isEmpty()) return "";
-
-		return String.join("\n", lines.stream()
-				.filter(Objects::nonNull)
-				.toList());
-	}
-
-	private record EntryData(Map<String, String> placeholders, boolean complete) {
 	}
 }

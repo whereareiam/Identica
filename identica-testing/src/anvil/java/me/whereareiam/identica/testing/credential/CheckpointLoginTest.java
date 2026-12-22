@@ -32,11 +32,11 @@ class CheckpointLoginTest {
 
 		console.answersFor("Alice", "login Wrong-456");
 		alice.isHeld()
-				.doesNotSee(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid());
+				.doesNotSee(m -> m.credential().login().invalid());
 		console.answersFor("Alice", "login " + PASSWORD);
 
 		alice.on(LOBBY)
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().login().invalid())
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 }

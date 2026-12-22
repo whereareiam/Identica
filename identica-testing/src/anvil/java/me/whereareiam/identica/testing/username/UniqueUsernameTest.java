@@ -38,7 +38,7 @@ class UniqueUsernameTest {
 		Journey.offline(anvil, "Steve").join()
 				.on(AUTH)
 				.enroll(Provider.EXAMPLE)
-				.sees(m -> m.example().getPrompt())
+				.sees(m -> m.example().prompt())
 				.command("passphrase " + PASSPHRASE)
 				.on(LOBBY)
 				.leave();
@@ -46,7 +46,7 @@ class UniqueUsernameTest {
 		Journey.offline(anvil, "steve").join()
 				.on(AUTH)
 				.enroll(Provider.CREDENTIAL)
-				.kickedWith(m -> m.username().getPipeline().getPolicy().getTaken());
+				.kickedWith(m -> m.username().taken("steve"));
 
 		Administrator.at(anvil, PROXY).findsNoDuplicateUsernames();
 	}
@@ -57,7 +57,7 @@ class UniqueUsernameTest {
 		Journey steve = Journey.offline(anvil, "Steve").join()
 				.on(AUTH)
 				.enroll(Provider.EXAMPLE)
-				.sees(m -> m.example().getPrompt())
+				.sees(m -> m.example().prompt())
 				.command("passphrase " + PASSPHRASE)
 				.on(LOBBY);
 		UUID account = steve.profile().uniqueId();
@@ -70,7 +70,7 @@ class UniqueUsernameTest {
 		// The account was given no password: it still logs in with its passphrase alone.
 		steve.rejoin()
 				.on(AUTH)
-				.sees(m -> m.example().getPrompt())
+				.sees(m -> m.example().prompt())
 				.command("passphrase " + PASSPHRASE)
 				.on(LOBBY);
 		assertEquals(account, steve.profile().uniqueId());
@@ -97,7 +97,7 @@ class UniqueUsernameTest {
 
 		Journey owner = Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.playsAs("Steve")
 				.leave();
 
@@ -106,21 +106,21 @@ class UniqueUsernameTest {
 		// Each account logs in through its own provider, the Credential one under its new name.
 		holder.named("steve_credential").rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.playsAs("steve_credential")
 				.leave();
 		owner.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.premium().completion().authentication(m.player()))
 				.playsAs("Steve");
 	}
 
 	private static Journey loggedIn(Journey joined) {
 		return joined.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}

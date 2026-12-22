@@ -3,6 +3,7 @@ package me.whereareiam.identica.adapter.database.provider;
 import com.google.inject.util.Providers;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.adapter.database.entity.account.AccountProviderLinkEntity;
+import me.whereareiam.identica.adapter.database.entity.account.AccountProviderLinkEntityColumns;
 import me.whereareiam.identica.adapter.database.mapper.account.AccountProviderLinkMapper;
 import me.whereareiam.identica.adapter.database.repository.provider.ProviderLinkRepository;
 import me.whereareiam.identica.adapter.database.testing.TestDataFactory;
@@ -106,7 +107,7 @@ class DefaultProviderLinkPersistenceServiceTest {
 				&& "subject".equals(entity.getProviderSubject())
 				&& entity.isPrimaryLink()
 				&& entity.getLinkedAt() == 1L
-				&& entity.getLastSeenAt() == 999L), eq("is_primary"), eq("last_seen_at"));
+				&& entity.getLastSeenAt() == 999L), eq(AccountProviderLinkEntityColumns.IS_PRIMARY), eq(AccountProviderLinkEntityColumns.LAST_SEEN_AT));
 		verify(repository).updatePrimary(uniqueId, "provider", true);
 		assertTrue(result.isPrimaryLink());
 		assertEquals(TestDataFactory.LINKED_AT, result.getLinkedAt());

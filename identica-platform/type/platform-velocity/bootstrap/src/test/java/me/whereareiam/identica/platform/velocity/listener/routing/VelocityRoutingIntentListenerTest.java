@@ -6,24 +6,22 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.ServerConnection;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import com.velocitypowered.api.proxy.server.ServerInfo;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.event.routing.intent.RoutingIntentRetryEvent;
 import me.whereareiam.identica.event.routing.intent.RoutingIntentStartedEvent;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.routing.RoutingEndpoint;
 import me.whereareiam.identica.model.routing.RoutingIntent;
 import me.whereareiam.identica.model.routing.attempt.RoutingAttemptDecision;
 import me.whereareiam.identica.model.routing.attempt.RoutingAttemptPolicy;
 import me.whereareiam.identica.model.routing.attempt.RoutingAttemptReport;
 import me.whereareiam.identica.model.routing.attempt.RoutingAttemptState;
+import me.whereareiam.identica.platform.common.decision.MissingTargetRefusal;
 import me.whereareiam.identica.routing.RoutingAttemptService;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.routing.RoutingAttemptTrigger;
 import me.whereareiam.identica.type.routing.RoutingRetryMode;
 import me.whereareiam.identica.type.routing.reason.RoutingAttemptFailureReason;
 import me.whereareiam.identica.type.routing.reason.RoutingReason;
-import me.whereareiam.keystone.model.SerializerContent;
+import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -43,13 +41,15 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Velocity Routing Intent Listener")
 class VelocityRoutingIntentListenerTest {
+	private final MissingTargetRefusal missingTarget = mock(MissingTargetRefusal.class);
+
 	@DisplayName("Records failed async connect results instead of treating them as accepted")
 	@Test
 	void failedAsyncConnectIsRecordedAsRejected() {
 		ProxyServer proxyServer = mock(ProxyServer.class);
 		RoutingAttemptService routingAttemptService = mock(RoutingAttemptService.class);
 		me.whereareiam.identica.common.event.EventController eventController = new me.whereareiam.identica.common.event.EventController();
-		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, messageService());
+		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, missingTarget);
 
 		RoutingIntent intent = intent();
 		Player player = player(intent.getConnectionUniqueId(), "auth");
@@ -82,7 +82,7 @@ class VelocityRoutingIntentListenerTest {
 		ProxyServer proxyServer = mock(ProxyServer.class);
 		RoutingAttemptService routingAttemptService = mock(RoutingAttemptService.class);
 		me.whereareiam.identica.common.event.EventController eventController = new me.whereareiam.identica.common.event.EventController();
-		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, messageService());
+		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, missingTarget);
 
 		RoutingIntent intent = intent();
 		Player player = player(intent.getConnectionUniqueId(), "auth");
@@ -114,7 +114,7 @@ class VelocityRoutingIntentListenerTest {
 		ProxyServer proxyServer = mock(ProxyServer.class);
 		RoutingAttemptService routingAttemptService = mock(RoutingAttemptService.class);
 		me.whereareiam.identica.common.event.EventController eventController = new me.whereareiam.identica.common.event.EventController();
-		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, messageService());
+		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, missingTarget);
 
 		RoutingIntent intent = intent(RoutingAttemptPolicy.defaultCompletion());
 		Player player = player(intent.getConnectionUniqueId(), "auth");
@@ -145,7 +145,7 @@ class VelocityRoutingIntentListenerTest {
 		ProxyServer proxyServer = mock(ProxyServer.class);
 		RoutingAttemptService routingAttemptService = mock(RoutingAttemptService.class);
 		me.whereareiam.identica.common.event.EventController eventController = new me.whereareiam.identica.common.event.EventController();
-		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, messageService());
+		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, missingTarget);
 
 		RoutingAttemptPolicy untilReached = new RoutingAttemptPolicy();
 		untilReached.setMode(RoutingRetryMode.UNTIL_REACHED);
@@ -165,6 +165,30 @@ class VelocityRoutingIntentListenerTest {
 		eventController.call(new RoutingIntentRetryEvent(intent));
 
 		verify(connectionRequest, never()).connectWithIndication();
+	}
+
+	@DisplayName("Disconnects the player for the reason of a missing target server and records it")
+	@Test
+	void missingTargetDisconnectsThePlayer() {
+		ProxyServer proxyServer = mock(ProxyServer.class);
+		RoutingAttemptService routingAttemptService = mock(RoutingAttemptService.class);
+		me.whereareiam.identica.common.event.EventController eventController = new me.whereareiam.identica.common.event.EventController();
+		new VelocityRoutingIntentListener(proxyServer, routingAttemptService, eventController, missingTarget);
+
+		RoutingIntent intent = intent();
+		Player player = player(intent.getConnectionUniqueId(), "auth");
+		when(player.getUsername()).thenReturn("Alice");
+		when(proxyServer.getPlayer(intent.getConnectionUniqueId())).thenReturn(Optional.of(player));
+		when(proxyServer.getServer("lobby")).thenReturn(Optional.empty());
+		when(routingAttemptService.decide(any())).thenReturn(RoutingAttemptDecision.allowed(intent));
+		when(missingTarget.find(intent.getConnectionUniqueId(), "Alice", intent)).thenReturn(Optional.of(Component.text("No lobby")));
+
+		eventController.call(new RoutingIntentStartedEvent(intent));
+
+		verify(player).disconnect(Component.text("No lobby"));
+		ArgumentCaptor<RoutingAttemptReport> reportCaptor = ArgumentCaptor.forClass(RoutingAttemptReport.class);
+		verify(routingAttemptService).record(reportCaptor.capture());
+		assertEquals(RoutingAttemptFailureReason.MISSING_SERVER, reportCaptor.getValue().getFailureReason());
 	}
 
 	private RoutingIntent intent() {
@@ -206,18 +230,4 @@ class VelocityRoutingIntentListenerTest {
 		when(info.getName()).thenReturn(name);
 		return server;
 	}
-
-	private static MessageService messageService() {
-		MessageService messageService = mock(MessageService.class);
-		when(messageService.disconnectReason(any(), any())).thenAnswer(call -> {
-			PlayerMessage message = call.getArgument(1);
-			return Serializer.serialize(SerializerContent.builder()
-					.message(message.getText())
-					.placeholders(message.getPlaceholders())
-					.build());
-		});
-
-		return messageService;
-	}
-
 }

@@ -13,7 +13,6 @@ public class ConfigBindings extends AbstractModule {
 		bind(Settings.class).toProvider(SettingsProvider.class);
 		bind(Engine.class).toProvider(EngineProvider.class);
 		bind(Routing.class).toProvider(RoutingProvider.class);
-		bind(Messages.class).toProvider(MessagesProvider.class);
 		bind(Commands.class).toProvider(CommandsProvider.class);
 		bind(Providers.class).toProvider(ProvidersProvider.class);
 		bind(Persistence.class).toProvider(PersistenceProvider.class);

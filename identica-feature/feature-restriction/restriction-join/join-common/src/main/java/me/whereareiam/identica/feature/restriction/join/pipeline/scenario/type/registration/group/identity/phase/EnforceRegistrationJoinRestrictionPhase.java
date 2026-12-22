@@ -3,15 +3,14 @@ package me.whereareiam.identica.feature.restriction.join.pipeline.scenario.type.
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import me.whereareiam.identica.feature.restriction.RestrictionService;
+import me.whereareiam.identica.feature.restriction.join.JoinRestrictionWording;
 import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionSettings;
+import me.whereareiam.identica.feature.restriction.join.pipeline.phase.base.AbstractEnforceJoinRestrictionPhase;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.model.registration.RegistrationContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.registration.IdentityState;
-import me.whereareiam.identica.provider.ProviderOperations;
-import me.whereareiam.identica.feature.restriction.RestrictionService;
-import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
-import me.whereareiam.identica.feature.restriction.join.pipeline.phase.base.AbstractEnforceJoinRestrictionPhase;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -20,11 +19,10 @@ public class EnforceRegistrationJoinRestrictionPhase extends AbstractEnforceJoin
 	@Inject
 	public EnforceRegistrationJoinRestrictionPhase(
 			RestrictionService restrictionService,
-			ProviderOperations providerOperations,
-			Provider<JoinRestrictionMessages> messagesProvider,
+			JoinRestrictionWording wording,
 			Provider<JoinRestrictionSettings> settingsProvider
 	) {
-		super(restrictionService, providerOperations, messagesProvider, settingsProvider);
+		super(restrictionService, wording, settingsProvider);
 	}
 
 	@Override

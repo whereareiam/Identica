@@ -38,14 +38,14 @@ class PremiumDetectionTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	@Test
@@ -55,7 +55,7 @@ class PremiumDetectionTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.leave()
 				.rejoin()
 				.on(LOBBY);
@@ -75,7 +75,7 @@ class PremiumDetectionTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	@Test
@@ -88,7 +88,7 @@ class PremiumDetectionTest {
 
 		// A second client with the same username, so Anvil names it after the proxy it joins through.
 		Journey.offline(anvil, "Steve", PROXY).attempt()
-				.refusedWith(m -> m.premium().getVerification().getOwnedUsername());
+				.refusedWith(m -> m.premium().ownedUsername());
 	}
 
 	/**
@@ -102,12 +102,12 @@ class PremiumDetectionTest {
 		// A second client with the same username, so Anvil names it after the proxy it joins through.
 		Journey.offline(anvil, "Steve", PROXY).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.leave();
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
+				.sees(m -> m.premium().completion().registration(m.player()));
 	}
 
 	@Test
@@ -117,8 +117,8 @@ class PremiumDetectionTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.doesNotSee(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.doesNotSee(m -> m.providerChoice().choice(m.anyValue("options")))
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	@Test
@@ -128,8 +128,8 @@ class PremiumDetectionTest {
 
 		Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("premium"));
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
+				.with(m -> m.premium().description());
 	}
 
 	/**
@@ -143,8 +143,8 @@ class PremiumDetectionTest {
 
 		Journey.premium(anvil, newOwner).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
-				.with(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getDescriptions().get("premium"));
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
+				.with(m -> m.premium().description());
 	}
 
 	/**
@@ -156,7 +156,7 @@ class PremiumDetectionTest {
 		// From another address, so that the login it leaves pending is not the new owner's to continue.
 		Journey.of(anvil, Client.offline("Steve").from("127.0.0.2")).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.leave();
 
 		yggdrasil.rename(previousOwner.uniqueId(), "Steve_old");

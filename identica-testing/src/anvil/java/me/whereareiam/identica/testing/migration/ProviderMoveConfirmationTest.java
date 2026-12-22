@@ -26,16 +26,16 @@ class ProviderMoveConfirmationTest {
 	void cancellingAMoveToPremiumKeepsThePassword(ScenarioContext anvil, YggdrasilMock yggdrasil) {
 		registeredWithCredential(anvil, yggdrasil)
 				.command("premium")
-				.sees(m -> m.premium().getCommands().getPremium().getConfirm())
+				.sees(m -> m.premium().move().confirm())
 				.command("premium cancel")
-				.sees(m -> m.premium().getCommands().getPremium().getCancelled())
+				.sees(m -> m.premium().move().cancelled())
 				.command("premium confirm")
-				.sees(m -> m.premium().getCommands().getPremium().getNoPending())
+				.sees(m -> m.premium().move().noPending())
 				.remainsOn(LOBBY)
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
@@ -45,9 +45,9 @@ class ProviderMoveConfirmationTest {
 	void cancellingWithoutAMoveFindsNothingPending(ScenarioContext anvil, YggdrasilMock yggdrasil) {
 		registeredWithCredential(anvil, yggdrasil)
 				.command("premium cancel")
-				.sees(m -> m.premium().getCommands().getPremium().getNoPending())
+				.sees(m -> m.premium().move().noPending())
 				.command("credential cancel")
-				.sees(m -> m.credential().getCommands().getCredential().getNoPending())
+				.sees(m -> m.credential().move().noPending())
 				.remainsOn(LOBBY);
 	}
 
@@ -56,23 +56,23 @@ class ProviderMoveConfirmationTest {
 	void cancellingAMoveBackToCredentialKeepsPremium(ScenarioContext anvil, YggdrasilMock yggdrasil) {
 		registeredWithCredential(anvil, yggdrasil)
 				.command("premium")
-				.sees(m -> m.premium().getCommands().getPremium().getConfirm())
+				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
-				.kickedWith(m -> m.premium().getCommands().getPremium().getConfirmed())
+				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getMigration().getBody())
+				.sees(m -> m.premium().completion().migration())
 				.command("credential")
-				.sees(m -> m.credential().getCommands().getCredential().getConfirm())
+				.sees(m -> m.credential().move().confirm())
 				.command("credential cancel")
-				.sees(m -> m.credential().getCommands().getCredential().getCancelled())
+				.sees(m -> m.credential().move().cancelled())
 				.command("credential confirm")
-				.sees(m -> m.credential().getCommands().getCredential().getNoPending())
+				.sees(m -> m.credential().move().noPending())
 				.remainsOn(LOBBY)
 				.leave()
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.premium().completion().authentication(m.player()));
 	}
 
 	private static Journey registeredWithCredential(ScenarioContext anvil, YggdrasilMock yggdrasil) {
@@ -80,11 +80,11 @@ class ProviderMoveConfirmationTest {
 
 		return Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
 				.enroll(Provider.CREDENTIAL)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 }

@@ -72,7 +72,7 @@ class PasswordHashingTest {
 
 		Accounts.credential(anvil, "Alice", password).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(password)
 				.on(LOBBY);
 	}
@@ -88,10 +88,10 @@ class PasswordHashingTest {
 	private static void logsIn(Journey player) {
 		player.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.leave();
 	}
 

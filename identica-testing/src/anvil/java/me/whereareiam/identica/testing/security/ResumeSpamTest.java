@@ -37,7 +37,7 @@ class ResumeSpamTest {
 	@Identica(providers = Provider.CREDENTIAL, configure = FewResumes.class)
 	void refusesAPlayerWhoReturnsDuringTheLockout(ScenarioContext anvil) {
 		flooded(anvil).attemptAgain()
-				.kickedWith(m -> m.sentinel().getResumeSpam().getDenied());
+				.kickedWith(m -> m.sentinel().resumeSpam(0).with("seconds", m.any("seconds")));
 	}
 
 	@Test
@@ -46,10 +46,10 @@ class ResumeSpamTest {
 		flooded(anvil).waits(LOCKOUT)
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -62,7 +62,7 @@ class ResumeSpamTest {
 
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		for (int attempt = 0; attempt < ATTEMPTS * 2; attempt++)
 			alice.login(WRONG);
 
@@ -80,11 +80,11 @@ class ResumeSpamTest {
 
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		for (int attempt = 0; attempt < ATTEMPTS; attempt++)
 			alice.login(WRONG);
 
-		return alice.kickedWith(m -> m.sentinel().getResumeSpam().getDenied());
+		return alice.kickedWith(m -> m.sentinel().resumeSpam(0).with("seconds", m.any("seconds")));
 	}
 
 	private static final class FewResumes implements Consumer<ProxyConfiguration> {

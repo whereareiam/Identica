@@ -14,7 +14,6 @@ import me.whereareiam.identica.pipeline.journey.step.StatefulStep;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.provider.premium.PremiumConstants;
 import me.whereareiam.identica.provider.premium.PremiumVerifyAttemptItem;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
 import me.whereareiam.identica.provider.premium.pipeline.step.base.AbstractProfileVerificationStep;
 import me.whereareiam.identica.provider.premium.profile.PremiumProfileStore;
 import org.jetbrains.annotations.NotNull;
@@ -25,12 +24,11 @@ import java.util.concurrent.CompletableFuture;
 public class FinalizeProfileStep extends AbstractProfileVerificationStep implements StatefulStep {
 	@Inject
 	public FinalizeProfileStep(
-			Provider<PremiumMessages> messagesProvider,
 			PremiumProfileStore profileStore,
 			HandshakeStore handshakeStore,
 			Provider<Engine> engineProvider
 	) {
-		super("finalize-profile", messagesProvider, profileStore, handshakeStore, engineProvider);
+		super("finalize-profile", profileStore, handshakeStore, engineProvider);
 	}
 
 	@Override
@@ -43,11 +41,11 @@ public class FinalizeProfileStep extends AbstractProfileVerificationStep impleme
         String username = context.getUsername();
 		String ip = context.getIp();
 		if (username == null || username.isBlank() || ip == null || ip.isBlank())
-			return CompletableFuture.completedFuture(failed());
+			return CompletableFuture.completedFuture(StepResult.failed());
 
 		String providerSubject = readProfileId(username);
 		if (providerSubject == null || providerSubject.isBlank()) {
-			return CompletableFuture.completedFuture(failed());
+			return CompletableFuture.completedFuture(StepResult.failed());
 		}
 
 		state.remove(PremiumVerifyAttemptItem.KEY);

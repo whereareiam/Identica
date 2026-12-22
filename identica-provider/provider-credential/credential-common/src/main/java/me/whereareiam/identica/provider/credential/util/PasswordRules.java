@@ -4,16 +4,16 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.model.message.MessageDefinition;
-import me.whereareiam.identica.provider.credential.CredentialMessageDefinitions;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.Nullable;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class PasswordRules {
 	private final Provider<CredentialSettings> settingsProvider;
+	private final CredentialMessages messages;
 
 	/**
 	 * Checks a new password against the settings.
@@ -21,7 +21,7 @@ public class PasswordRules {
 	 * @param password the new password
 	 * @return the message of the first rule it breaks, or {@code null} when it keeps them all
 	 */
-	public @Nullable MessageDefinition<CredentialMessages> check(@Nullable String password) {
+	public @Nullable Message check(@Nullable String password) {
 		CredentialSettings settings = settingsProvider.get();
 		if (settings == null || settings.getScenario() == null || settings.getScenario().getRegistration() == null)
 			return null;
@@ -32,30 +32,30 @@ public class PasswordRules {
 
 		int minLength = passwordSettings.getMinLength();
 		if (minLength > 0 && length < minLength)
-			return CredentialMessageDefinitions.PASSWORD_TOO_SHORT;
+			return messages.password().tooShort();
 
 		int maxLength = passwordSettings.getMaxLength();
 		if (maxLength > 0 && length > maxLength)
-			return CredentialMessageDefinitions.PASSWORD_TOO_LONG;
+			return messages.password().tooLong();
 
 		if (containsWhitespace(value))
-			return CredentialMessageDefinitions.PASSWORD_HAS_SPACES;
+			return messages.password().hasSpaces();
 
 		int minUpper = passwordSettings.getMinUpper();
 		if (minUpper > 0 && countUpper(value) < minUpper)
-			return CredentialMessageDefinitions.PASSWORD_MISSING_UPPER;
+			return messages.password().missingUpper();
 
 		int minLower = passwordSettings.getMinLower();
 		if (minLower > 0 && countLower(value) < minLower)
-			return CredentialMessageDefinitions.PASSWORD_MISSING_LOWER;
+			return messages.password().missingLower();
 
 		int minNumber = passwordSettings.getMinNumber();
 		if (minNumber > 0 && countDigits(value) < minNumber)
-			return CredentialMessageDefinitions.PASSWORD_MISSING_NUMBER;
+			return messages.password().missingNumber();
 
 		int minSpecial = passwordSettings.getMinSpecial();
 		if (minSpecial > 0 && countSpecial(value) < minSpecial)
-			return CredentialMessageDefinitions.PASSWORD_MISSING_SPECIAL;
+			return messages.password().missingSpecial();
 
 		return null;
 	}

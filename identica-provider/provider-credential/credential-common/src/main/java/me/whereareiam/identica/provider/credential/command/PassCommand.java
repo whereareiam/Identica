@@ -1,31 +1,26 @@
 package me.whereareiam.identica.provider.credential.command;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.ConnectionCoordinator;
+import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.AdvanceRequest;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.identica.provider.credential.CredentialMessageDefinitions;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.pipeline.CredentialRegistrationAttempt;
-import me.whereareiam.keystone.Actor;
-import net.kyori.adventure.text.Component;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class PassCommand {
 	private final ConnectionCoordinator connectionCoordinator;
-	private final Provider<CredentialMessages> messagesProvider;
-	private final MessageService messageService;
+	private final CredentialMessages messages;
+	private final DecisionDelivery delivery;
 
 	@AvailableWhilePending
 	@Definition("pass")
@@ -47,16 +42,10 @@ public class PassCommand {
 	}
 
 	private void handleDecision(@NotNull Identity identity, ConnectionDecision decision) {
-		if (decision == null || decision.getStatus() == null)
-			return;
+		if (decision == null || decision.getStatus() == null) return;
 
-		switch (decision.getStatus()) {
-			case WAIT -> sendMessage(identity, decision.getMessage());
-			case DENY, REQUIRE_RECONNECT -> disconnect(identity, decision.getMessage());
-			case NO_PENDING -> sendMessage(identity, noPendingMessage());
-			default -> {
-			}
-		}
+		delivery.deliver(identity, decision);
+		if (decision.getStatus() == ConnectionDecision.Status.NO_PENDING) identity.send(messages.registration().noPending());
 	}
 
 	/**
@@ -72,20 +61,5 @@ public class PassCommand {
 				.input(state -> state.put(CredentialRegistrationAttempt.KEY, attempt))
 				.build();
 		return connectionCoordinator.advance(request).toCompletableFuture().join();
-	}
-
-	private @NotNull PlayerMessage noPendingMessage() {
-		return CredentialMessageDefinitions.NO_NEW_PASSWORD.create(messagesProvider.get());
-	}
-
-	private void sendMessage(@NotNull Identity identity, @Nullable PlayerMessage message) {
-		if (message == null || message.isEmpty()) return;
-
-		messageService.send(identity, message);
-	}
-
-	/** A denial disconnects whether or not it comes with a reason to show. */
-	private void disconnect(@NotNull Identity identity, @Nullable PlayerMessage message) {
-		identity.disconnect(message != null ? messageService.disconnectReason(identity, message) : Component.empty());
 	}
 }

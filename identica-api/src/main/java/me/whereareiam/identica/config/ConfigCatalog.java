@@ -21,8 +21,8 @@ public interface ConfigCatalog {
 	@NotNull Collection<Object> documents();
 
 	/**
-	 * Returns the loaded documents that are instances of the given type, such as every
-	 * {@link me.whereareiam.identica.model.config.MessageDocument}.
+	 * Returns the loaded documents that are instances of the given type, such as
+	 * {@link me.whereareiam.identica.model.config.Settings}.
 	 *
 	 * @param type document type or marker interface
 	 * @param <T> document type

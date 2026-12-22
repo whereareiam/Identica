@@ -16,6 +16,7 @@ tasks.withType<ShadowJar>().configureEach {
     relocate("dev.faststats", "me.whereareiam.identica.library.faststats")
     relocate("me.whereareiam.statistica", "me.whereareiam.identica.library.statistica")
     relocate("org.jdbi", "me.whereareiam.identica.library.jdbi")
+    relocate("io.leangen.geantyref", "me.whereareiam.identica.library.geantyref")
     relocate("com.fasterxml.jackson", "me.whereareiam.identica.library.jackson")
     relocate("org.yaml.snakeyaml", "me.whereareiam.identica.library.snakeyaml")
 }

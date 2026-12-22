@@ -534,7 +534,7 @@ class TotpVerificationTest {
 		@Override
 		public void accept(ProxyConfiguration proxy) {
 			new Authenticator.ShortPeriod().accept(proxy);
-			proxy.verification().getTotp().getRecoveryCodes().setAmount(2);
+			proxy.verification().getRecoveryCodes().setAmount(2);
 		}
 	}
 }

@@ -131,7 +131,7 @@ Whatever the windows, each code is accepted once: once a code is accepted, codes
 
 ### recoveryCodes
 
-Codes a player uses instead of the app when they lose it, shown once when the app is set up.
+Codes a player uses instead of a method they cannot use, such as an authenticator app on a lost phone. Every method offers the same kind of codes, shown once when it is set up.
 
 <Setting
   name="enabled"
@@ -245,7 +245,11 @@ A player without a method is then refused at login.
   affects="which methods this provider offers, and in which order"
 >
 
-An explicit `methods: []` offers none. Each method has:
+An explicit `methods: []` offers no built-in method.
+
+A method an addon brings, such as `discord`, needs no entry: it is offered with the provider's settings, and an entry changes them or turns it off. Built-in methods are offered only when listed.
+
+Each method has:
 
 - `id`: the verification method id, such as `totp`
 - `enabled`: whether that method can be used

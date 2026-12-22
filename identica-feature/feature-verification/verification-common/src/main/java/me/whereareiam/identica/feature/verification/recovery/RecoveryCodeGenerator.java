@@ -1,4 +1,4 @@
-package me.whereareiam.identica.feature.verification.type.totp;
+package me.whereareiam.identica.feature.verification.recovery;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

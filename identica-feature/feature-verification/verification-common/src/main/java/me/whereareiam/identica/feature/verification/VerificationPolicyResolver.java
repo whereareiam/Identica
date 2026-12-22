@@ -9,6 +9,7 @@ import me.whereareiam.identica.feature.verification.model.config.VerificationPro
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.type.UnavailableSelectionPolicy;
 import me.whereareiam.identica.model.config.provider.Providers;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
 public class VerificationPolicyResolver {
 	private final VerificationProvidersProvider providersProvider;
 	private final Provider<VerificationSettings> settingsProvider;
+	private final VerificationRegistry methodRegistry;
 
 	public @Nullable ResolvedProviderPolicy resolveProviderPolicy(@Nullable String providerId) {
 		if (providerId == null || providerId.isBlank()) return null;
@@ -42,7 +44,8 @@ public class VerificationPolicyResolver {
 		List<VerificationProviders.Verification.MethodEntry> methods = override != null && override.getMethods() != null
 				? override.getMethods() : defaults.getMethods();
 		var method = findMethod(methods, methodId);
-		if (method == null) return null;
+		if (method == null)
+			return isAddedByAddon(methodId) ? new ResolvedMethodPolicy(true, provider.required(), provider.unavailableSelectionPolicy()) : null;
 		var defaultMethod = findMethod(defaults.getMethods(), methodId);
 		Boolean enabled = method.getEnabled() != null ? method.getEnabled()
 				: defaultMethod != null ? defaultMethod.getEnabled() : true;
@@ -52,6 +55,14 @@ public class VerificationPolicyResolver {
 				policy(method.getUnavailableSelectionPolicy(),
 						defaultMethod != null && defaultMethod.getUnavailableSelectionPolicy() != null
 								? defaultMethod.getUnavailableSelectionPolicy() : provider.unavailableSelectionPolicy()));
+	}
+
+	/**
+	 * Tells whether an addon registered the method. Installing the addon offers the method, so the settings only have
+	 * to list it to change how it applies.
+	 */
+	private boolean isAddedByAddon(@NotNull String methodId) {
+		return methodRegistry.find(methodId).map(method -> !method.descriptor().isBuiltIn()).orElse(false);
 	}
 
 	private @Nullable VerificationProviders.Verification.MethodEntry findMethod(

@@ -17,6 +17,7 @@ import me.whereareiam.identica.feature.verification.model.challenge.Verification
 import me.whereareiam.identica.feature.verification.model.challenge.VerificationChallengeResult;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollment;
+import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionRequest;
 import me.whereareiam.identica.feature.verification.process.VerificationChallengeProcess;
 import me.whereareiam.identica.feature.verification.state.VerificationChallengeState;
 import me.whereareiam.identica.feature.verification.type.status.VerificationChallengeStatus;
@@ -76,60 +77,100 @@ public class VerificationChallengeLifecycle {
 		return submit(record, interaction);
 	}
 
+	/**
+	 * Starts a method's challenge for a request that has to be verified.
+	 *
+	 * @param request what has to be verified
+	 * @param enrollments the account's enrollments of the method
+	 * @param method the selected method
+	 * @param required whether the policy requires the method
+	 * @return the started challenge
+	 */
 	public @NotNull VerificationChallengeResult<?> startChallenge(
-			@NotNull UUID uniqueId,
-			@Nullable String providerId,
-			@Nullable String purpose,
+			@NotNull VerificationResolutionRequest request,
 			@NotNull List<VerificationEnrollment> enrollments,
 			@NotNull VerificationMethod method,
 			boolean required
 	) {
-		VerificationChallengeProcess<?> process = method.challenge();
-		return startChallengeTyped(uniqueId, providerId, purpose, enrollments, method, required, process);
+		return start(request, enrollments, method, method.challenge(), required);
 	}
 
-	private <S extends VerificationChallengeState> @NotNull VerificationChallengeResult<S> startChallengeTyped(
-			@NotNull UUID uniqueId,
-			@Nullable String providerId,
-			@Nullable String purpose,
+	/**
+	 * Keeps the challenge only once the method has given it a state; a method without one asks nothing.
+	 */
+	private <S extends VerificationChallengeState> @NotNull VerificationChallengeResult<S> start(
+			@NotNull VerificationResolutionRequest request,
 			@NotNull List<VerificationEnrollment> enrollments,
 			@NotNull VerificationMethod method,
-			boolean required,
-			@NotNull VerificationChallengeProcess<S> process
+			@NotNull VerificationChallengeProcess<S> process,
+			boolean required
 	) {
-		String challengeId = UUID.randomUUID().toString();
+		long now = System.currentTimeMillis();
 		VerificationChallengeContext<S> context = VerificationChallengeContext.<S>builder()
-				.challengeId(challengeId)
-				.subjectUniqueId(uniqueId)
+				.challengeId(UUID.randomUUID().toString())
+				.subjectUniqueId(request.getUniqueId())
 				.methodId(method.descriptor().getId())
 				.enrollments(enrollments)
-				.providerId(providerId)
-				.purpose(purpose)
+				.providerId(request.getProviderId())
+				.purpose(request.getPurpose())
 				.required(required)
+				.connectionUniqueId(request.getConnectionUniqueId())
+				.address(request.getAddress())
+				.expiresAt(now + verificationProvider.get().challengeTtlMillis())
 				.build();
 
 		VerificationChallengeResult<S> result = process.start(context);
-		S state = result.getState();
-		if (state != null) {
-			challengeStore.put(PendingVerificationChallenge.builder()
-					.challengeId(challengeId)
-					.uniqueId(uniqueId)
-					.methodId(method.descriptor().getId())
-					.providerId(providerId)
-					.purpose(purpose)
-					.required(required)
-					.stateType(state.getClass().getName())
-					.statePayload(stateCodec.encode(state))
-					.createdAt(System.currentTimeMillis())
-					.expiresAt(System.currentTimeMillis() + verificationProvider.get().challengeTtlMillis())
-					.build());
-		}
-		result.setChallengeId(challengeId);
-		result.setMethodId(method.descriptor().getId());
-		result.setProviderId(providerId);
+		if (result.getState() != null) challengeStore.put(pending(context, result, now));
+
+		result.setChallengeId(context.getChallengeId());
+		result.setMethodId(context.getMethodId());
+		result.setProviderId(context.getProviderId());
 		result.setRequired(required);
-		eventManager.call(new VerificationChallengeStartedEvent(uniqueId, providerId, method.descriptor().getId(), challengeId));
+		eventManager.call(new VerificationChallengeStartedEvent(context.getSubjectUniqueId(), context.getProviderId(), context.getMethodId(), context.getChallengeId()));
+
 		return result;
+	}
+
+	private <S extends VerificationChallengeState> @NotNull PendingVerificationChallenge pending(
+			@NotNull VerificationChallengeContext<S> context,
+			@NotNull VerificationChallengeResult<S> result,
+			long createdAt
+	) {
+		return PendingVerificationChallenge.builder()
+				.challengeId(context.getChallengeId())
+				.uniqueId(context.getSubjectUniqueId())
+				.methodId(context.getMethodId())
+				.providerId(context.getProviderId())
+				.purpose(context.getPurpose())
+				.required(context.isRequired())
+				.connectionUniqueId(context.getConnectionUniqueId())
+				.address(context.getAddress())
+				.display(result.getDisplay())
+				.stateType(result.getState().getClass().getName())
+				.statePayload(stateCodec.encode(result.getState()))
+				.createdAt(createdAt)
+				.expiresAt(context.getExpiresAt())
+				.build();
+	}
+
+	private static <S extends VerificationChallengeState> @NotNull VerificationChallengeContext<S> context(
+			@NotNull PendingVerificationChallenge record,
+			@NotNull List<VerificationEnrollment> enrollments,
+			@Nullable S state
+	) {
+		return VerificationChallengeContext.<S>builder()
+				.challengeId(record.getChallengeId())
+				.subjectUniqueId(record.getUniqueId())
+				.methodId(record.getMethodId())
+				.enrollments(enrollments)
+				.providerId(record.getProviderId())
+				.purpose(record.getPurpose())
+				.required(record.isRequired())
+				.connectionUniqueId(record.getConnectionUniqueId())
+				.address(record.getAddress())
+				.expiresAt(record.getExpiresAt())
+				.state(state)
+				.build();
 	}
 
 	private @NotNull VerificationChallengeResult<?> submit(
@@ -158,13 +199,18 @@ public class VerificationChallengeLifecycle {
 			return result;
 		}
 
-		if (result.getStatus() == VerificationChallengeStatus.INVALID)
+		if (result.getStatus() == VerificationChallengeStatus.INVALID || result.getStatus() == VerificationChallengeStatus.DENIED)
 			eventManager.call(new VerificationChallengeFailedEvent(
 					record.getUniqueId(),
 					record.getProviderId(),
 					record.getMethodId(),
 					result.getStatus()
 			));
+
+		if (result.getStatus() == VerificationChallengeStatus.DENIED) {
+			challengeStore.clear(record);
+			return result;
+		}
 
 		if (result.getState() != null) {
 			VerificationChallengeState state = result.getState();
@@ -194,16 +240,6 @@ public class VerificationChallengeLifecycle {
 					record.isRequired()
 			);
 
-		VerificationChallengeContext<S> context = VerificationChallengeContext.<S>builder()
-				.challengeId(record.getChallengeId())
-				.subjectUniqueId(record.getUniqueId())
-				.methodId(record.getMethodId())
-				.enrollments(enrollments)
-				.providerId(record.getProviderId())
-				.purpose(record.getPurpose())
-				.required(record.isRequired())
-				.state(state)
-				.build();
-		return process.submit(context, state, interaction);
+		return process.submit(context(record, enrollments, state), state, interaction);
 	}
 }

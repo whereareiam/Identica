@@ -47,6 +47,7 @@ public final class VerificationConfigMigrations {
 				// Changes nothing: the development builds before migrations wrote version 1 into this document.
 				.migration(1, "initial-layout", files -> {})
 				.migration(VerificationLayoutMigration.VERSION, VerificationLayoutMigration.NAME, new VerificationLayoutMigration(extension))
+				.migration(VerificationRecoveryCodesMigration.VERSION, VerificationRecoveryCodesMigration.NAME, new VerificationRecoveryCodesMigration(versionFile))
 				.build();
 	}
 }

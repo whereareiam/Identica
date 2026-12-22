@@ -3,6 +3,7 @@ package me.whereareiam.identica.feature.verification.model.process;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
@@ -44,5 +45,16 @@ public class VerificationProcessDisplay {
 	 */
 	public static @NotNull VerificationProcessDisplay asking(@NotNull Prompt prompt, @NotNull Message... messages) {
 		return new VerificationProcessDisplay(prompt, List.of(messages));
+	}
+
+	/**
+	 * Waits in a login step with this display, for a provider whose step shows what the method says.
+	 *
+	 * @return the waiting result
+	 */
+	public @NotNull StepResult waiting() {
+		Message[] texts = messages.toArray(Message[]::new);
+
+		return prompt != null ? StepResult.waiting(prompt, texts) : StepResult.waiting(texts);
 	}
 }

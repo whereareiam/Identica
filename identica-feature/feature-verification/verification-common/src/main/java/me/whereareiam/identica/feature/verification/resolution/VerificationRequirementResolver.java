@@ -1,10 +1,14 @@
 package me.whereareiam.identica.feature.verification.resolution;
 
 import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.identica.feature.verification.VerificationInteraction;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationMethod;
 import me.whereareiam.identica.feature.verification.VerificationPolicyResolver;
+import me.whereareiam.identica.feature.verification.VerificationPrompts;
 import me.whereareiam.identica.feature.verification.VerificationRegistry;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeLifecycle;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
@@ -12,7 +16,7 @@ import me.whereareiam.identica.feature.verification.database.VerificationPersist
 import me.whereareiam.identica.feature.verification.model.challenge.PendingVerificationChallenge;
 import me.whereareiam.identica.feature.verification.model.challenge.VerificationChallengeResult;
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollment;
-import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
+import me.whereareiam.identica.feature.verification.model.process.VerificationProcessDisplay;
 import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionRequest;
 import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionResult;
 import me.whereareiam.identica.feature.verification.model.selection.VerificationSelection;
@@ -25,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Singleton
@@ -36,9 +41,10 @@ public class VerificationRequirementResolver {
 	private final VerificationRegistry methodRegistry;
 	private final ProviderManager providerManager;
 	private final VerificationChallengeLifecycle challengeLifecycle;
+	private final VerificationMessages messages;
 
 	public @NotNull VerificationResolutionResult resolveVerification(@NotNull VerificationResolutionRequest request) {
-		VerificationResolutionResult rejected = submitCode(request);
+		VerificationResolutionResult rejected = submitInteraction(request);
 		if (rejected != null) return rejected;
 
 		String providerId = request.getProviderId();
@@ -103,70 +109,79 @@ public class VerificationRequirementResolver {
 				providerId,
 				request.getPurpose()
 		).orElse(null);
-		if (existing != null)
-			return VerificationResolutionResult.of(
-						VerificationResolutionStatus.WAITING,
-						existing.getChallengeId(),
-						existing.getMethodId(),
-					methodPolicy.required(),
-					false
-			);
+		if (existing != null && isAskedOn(existing, request))
+			return VerificationResolutionResult.builder()
+					.status(VerificationResolutionStatus.WAITING)
+					.challengeId(existing.getChallengeId())
+					.methodId(existing.getMethodId())
+					.required(methodPolicy.required())
+					.display(existing.getDisplay())
+					.build();
 
-		VerificationChallengeResult<?> challenge = challengeLifecycle.startChallenge(
-				request.getUniqueId(),
-				providerId,
-				request.getPurpose(),
-				enrollments,
-				method,
-				methodPolicy.required()
-		);
+		VerificationChallengeResult<?> challenge = challengeLifecycle.startChallenge(request, enrollments, method, methodPolicy.required());
 
-		return VerificationResolutionResult.of(
-				toResolutionStatus(challenge.getStatus()),
-				challenge.getChallengeId(),
-				challenge.getMethodId(),
-				challenge.isRequired(),
-				challenge.isRecoveryCodeUsed()
-		);
+		return VerificationResolutionResult.builder()
+				.status(toResolutionStatus(challenge.getStatus()))
+				.challengeId(challenge.getChallengeId())
+				.methodId(challenge.getMethodId())
+				.required(challenge.isRequired())
+				.recoveryCodeUsed(challenge.isRecoveryCodeUsed())
+				.display(challenge.getDisplay())
+				.build();
 	}
 
 	/**
-	 * Submits the code of the request to the active challenge. A verified code is left for the resolution, which
-	 * finds the challenge satisfied.
+	 * Submits the request's interaction to the active challenge.
 	 *
-	 * @return the rejection, or {@code null} when the request has no code or the challenge accepted it
+	 * @return the result when the requirement stays unresolved, or {@code null} when it may be resolved further
 	 */
-	private @Nullable VerificationResolutionResult submitCode(@NotNull VerificationResolutionRequest request) {
-		String code = request.getCode();
-		if (code == null) return null;
+	private @Nullable VerificationResolutionResult submitInteraction(@NotNull VerificationResolutionRequest request) {
+		VerificationInteraction interaction = request.getInteraction();
+		if (interaction == null) return null;
 
-		VerificationChallengeResult<?> result = challengeLifecycle.submitChallengeInteraction(
-				request.getUniqueId(),
-				request.getProviderId(),
-				request.getPurpose(),
-				CodeVerificationInteraction.builder()
-						.subjectUniqueId(request.getUniqueId())
-						.code(code)
-						.build()
-		);
+		PendingVerificationChallenge active = challengeStore.findActive(request.getUniqueId(), request.getProviderId(), request.getPurpose()).orElse(null);
+		VerificationChallengeResult<?> result = active != null && !isAskedOn(active, request)
+				? VerificationChallengeResult.of(VerificationChallengeStatus.EXPIRED, null, null, request.getProviderId(), false)
+				: challengeLifecycle.submitChallengeInteraction(request.getUniqueId(), request.getProviderId(), request.getPurpose(), interaction);
 		Logger.debug(
-				"Verification code submitted uniqueId=%s provider=%s status=%s challenge=%s method=%s codeLength=%s",
+				"Verification interaction submitted uniqueId=%s provider=%s status=%s challenge=%s method=%s interaction=%s",
 				request.getUniqueId(),
 				request.getProviderId(),
 				result.getStatus(),
 				result.getChallengeId(),
 				result.getMethodId(),
-				code.length()
+				interaction.getClass().getSimpleName()
 		);
 		if (result.getStatus() == VerificationChallengeStatus.VERIFIED) return null;
 
+		boolean refused = result.getStatus() == VerificationChallengeStatus.DENIED;
+		VerificationProcessDisplay display = result.getDisplay();
+
 		return VerificationResolutionResult.builder()
-				.status(VerificationResolutionStatus.REJECTED)
+				.status(refused ? VerificationResolutionStatus.DENIED : VerificationResolutionStatus.REJECTED)
 				.challengeId(result.getChallengeId())
 				.methodId(result.getMethodId())
 				.required(result.isRequired())
-				.rejection(result.getStatus())
+				.rejection(refused ? null : result.getStatus())
+				.display(display != null || refused ? display : rejection(result.getStatus()))
 				.build();
+	}
+
+	/**
+	 * Tells whether a challenge was started on the request's connection. A login on another connection replaces the
+	 * challenge, and an answer given to the older login must not let the newer one in.
+	 */
+	private static boolean isAskedOn(@NotNull PendingVerificationChallenge challenge, @NotNull VerificationResolutionRequest request) {
+		return Objects.equals(challenge.getConnectionUniqueId(), request.getConnectionUniqueId());
+	}
+
+	/**
+	 * Asks again for a code the challenge did not take: a wrong code is invalid, and a code without a challenge to
+	 * take it finds nothing pending.
+	 */
+	private @NotNull VerificationProcessDisplay rejection(@NotNull VerificationChallengeStatus status) {
+		return VerificationProcessDisplay.asking(VerificationPrompts.CODE,
+				status == VerificationChallengeStatus.INVALID ? messages.invalidCode() : messages.noPending());
 	}
 
 	private @NotNull VerificationResolutionResult handleResolutionUnavailable(

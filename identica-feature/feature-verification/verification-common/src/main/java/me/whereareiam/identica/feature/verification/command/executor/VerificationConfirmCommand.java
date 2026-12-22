@@ -2,26 +2,17 @@ package me.whereareiam.identica.feature.verification.command.executor;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
 import me.whereareiam.identica.feature.verification.VerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
 import me.whereareiam.identica.feature.verification.command.ProtectedActionCommand;
 import me.whereareiam.identica.feature.verification.model.VerificationDisablePendingState;
-import me.whereareiam.identica.feature.verification.model.resolution.VerificationCodeAttempt;
+import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
 import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.model.auth.ConnectionDecision;
-import me.whereareiam.identica.model.auth.request.AdvanceRequest;
-import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
-import me.whereareiam.identica.pipeline.ScenarioContext;
-import me.whereareiam.identica.pipeline.state.PipelineInput;
-import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.semantica.Message;
 import org.incendo.cloud.annotations.Argument;
@@ -33,14 +24,10 @@ import java.util.UUID;
 
 @Singleton
 public class VerificationConfirmCommand extends ProtectedActionCommand<Void> {
-	private static final String AUTHENTICATION = "authentication";
-
 	private final VerificationMessages messages;
 	private final SessionMessages sessionMessages;
 	private final VerificationService verificationService;
 	private final VerificationChallengeStore challengeStore;
-	private final ConnectionCoordinator connectionCoordinator;
-	private final DecisionDelivery delivery;
 	private final VerificationResultRenderer resultRenderer;
 	private final SessionService sessionService;
 
@@ -50,8 +37,6 @@ public class VerificationConfirmCommand extends ProtectedActionCommand<Void> {
 			SessionMessages sessionMessages,
 			VerificationService verificationService,
 			VerificationChallengeStore challengeStore,
-			ConnectionCoordinator connectionCoordinator,
-			DecisionDelivery delivery,
 			VerificationResultRenderer resultRenderer,
 			SessionService sessionService
 	) {
@@ -60,8 +45,6 @@ public class VerificationConfirmCommand extends ProtectedActionCommand<Void> {
 		this.sessionMessages = sessionMessages;
 		this.verificationService = verificationService;
 		this.challengeStore = challengeStore;
-		this.connectionCoordinator = connectionCoordinator;
-		this.delivery = delivery;
 		this.resultRenderer = resultRenderer;
 		this.sessionService = sessionService;
 	}
@@ -118,50 +101,14 @@ public class VerificationConfirmCommand extends ProtectedActionCommand<Void> {
 	}
 
 	/**
-	 * Hands the code to the pending journey. The pipeline asks {@link ChallengeCode} in the connection's turn, after
-	 * every earlier run has finished, so a code typed before its prompt waits for the run that shows the prompt; the
-	 * provider's verification step submits the code and answers with the prompt, the invalid-code message or the
-	 * no-pending message.
+	 * Answers the waiting login with the code. The pipeline takes it in the connection's turn, after every earlier run
+	 * has finished, so a code typed before its prompt waits for the run that shows the prompt.
 	 */
 	private void submitChallenge(@NotNull Identity identity, @NotNull String code) {
-		ConnectionDecision decision = connectionCoordinator.advance(AdvanceRequest.builder()
-				.connectionUniqueId(identity.getConnectionUniqueId())
-				.identity(identity)
-				.input(new ChallengeCode(code))
+		boolean waited = verificationService.answerLogin(identity, CodeVerificationInteraction.builder()
+				.subjectUniqueId(identity.getAccountUniqueId() != null ? identity.getAccountUniqueId() : identity.getUniqueId())
+				.code(code)
 				.build()).toCompletableFuture().join();
-		if (decision == null || decision.getStatus() == null) return;
-
-		delivery.deliver(identity, decision);
-		if (decision.getStatus() == ConnectionDecision.Status.NO_PENDING) identity.send(messages.noPending());
-	}
-
-	/**
-	 * The typed code as input for the pending journey. Only a journey whose authentication challenge waits for a code
-	 * takes it; any other journey, such as one still waiting for the password, declines it and leaves the player with
-	 * the no-pending message.
-	 */
-	@RequiredArgsConstructor
-	private final class ChallengeCode implements PipelineInput {
-		private final @NotNull String code;
-
-		@Override
-		public boolean accepts(@NotNull PipelineState state) {
-			ScenarioContext scenario = state.getScenario();
-			if (scenario == null || !state.has(JourneyStateItem.KEY)) return false;
-
-			UUID accountUniqueId = scenario.getAccountUniqueId();
-			if (accountUniqueId == null) return false;
-
-			return verificationService.hasActiveChallenge(accountUniqueId, providerId(scenario), AUTHENTICATION);
-		}
-
-		@Override
-		public void applyTo(@NotNull PipelineState state) {
-			state.put(VerificationCodeAttempt.KEY, new VerificationCodeAttempt(code));
-		}
-
-		private static @Nullable String providerId(@NotNull ScenarioContext scenario) {
-			return scenario.getProvider() != null ? scenario.getProvider().getProviderId() : null;
-		}
+		if (!waited) identity.send(messages.noPending());
 	}
 }

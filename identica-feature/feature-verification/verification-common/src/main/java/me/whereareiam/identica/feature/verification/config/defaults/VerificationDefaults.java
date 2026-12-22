@@ -30,7 +30,7 @@ public class VerificationDefaults implements DefaultsProvider<VerificationSettin
 		recoveryCodes.setLength(10);
 		recoveryCodes.setGroupSize(4);
 		recoveryCodes.setLayout(VerificationSettings.RecoveryCodes.Layout.TWO_COLUMN);
-		totp.setRecoveryCodes(recoveryCodes);
+		verification.setRecoveryCodes(recoveryCodes);
 
 		verification.setTotp(totp);
 		return verification;

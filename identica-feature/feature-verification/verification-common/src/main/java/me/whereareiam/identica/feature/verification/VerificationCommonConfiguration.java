@@ -20,6 +20,7 @@ import me.whereareiam.identica.feature.verification.config.migration.Verificatio
 import me.whereareiam.identica.feature.verification.config.provider.VerificationCommandsProvider;
 import me.whereareiam.identica.feature.verification.config.provider.VerificationSettingsProvider;
 import me.whereareiam.identica.feature.verification.enrollment.VerificationEnrollmentStore;
+import me.whereareiam.identica.feature.verification.recovery.DefaultVerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.type.totp.TotpClock;
 import me.whereareiam.identica.feature.verification.type.totp.TotpVerificationMethod;
@@ -39,6 +40,7 @@ public class VerificationCommonConfiguration extends AbstractModule {
 		bind(VerificationEnrollmentStore.class).in(com.google.inject.Singleton.class);
 		bind(VerificationChallengeStore.class).in(com.google.inject.Singleton.class);
 		bind(VerificationService.class).to(DefaultVerificationService.class).in(com.google.inject.Singleton.class);
+		bind(VerificationRecoveryCodes.class).to(DefaultVerificationRecoveryCodes.class).in(com.google.inject.Singleton.class);
 		bind(VerificationRegistry.class).to(DefaultVerificationRegistry.class).in(com.google.inject.Singleton.class);
 		bind(TotpClock.class).toInstance(new TotpClock(InstantSource.system()));
 		Multibinder.newSetBinder(binder(), VerificationMethod.class)

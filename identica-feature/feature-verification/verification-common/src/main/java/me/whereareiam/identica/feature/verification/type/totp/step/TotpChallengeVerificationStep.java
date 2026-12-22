@@ -5,6 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.feature.verification.VerificationInteraction;
+import me.whereareiam.identica.feature.verification.VerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.database.VerificationPersistenceService;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollment;
@@ -14,7 +15,6 @@ import me.whereareiam.identica.feature.verification.model.process.VerificationPr
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessResult;
 import me.whereareiam.identica.feature.verification.process.VerificationProcessStep;
 import me.whereareiam.identica.feature.verification.type.process.VerificationProcessStatus;
-import me.whereareiam.identica.feature.verification.type.totp.RecoveryCodeGenerator;
 import me.whereareiam.identica.feature.verification.type.totp.TotpClock;
 import me.whereareiam.identica.feature.verification.type.totp.TotpCodec;
 import me.whereareiam.identica.feature.verification.type.totp.state.TotpChallengeState;
@@ -28,6 +28,7 @@ import java.util.OptionalLong;
 public class TotpChallengeVerificationStep implements VerificationProcessStep<VerificationInteraction, TotpChallengeState> {
 	private final Provider<VerificationSettings> verificationProvider;
 	private final VerificationPersistenceService persistenceService;
+	private final VerificationRecoveryCodes recoveryCodes;
 	private final TotpClock clock;
 
 	@Override
@@ -97,13 +98,7 @@ public class TotpChallengeVerificationStep implements VerificationProcessStep<Ve
 			return VerificationProcessResult.verified(state);
 		}
 
-		String codeHash = RecoveryCodeGenerator.hash(code);
-		boolean recoveryCodeUsed = persistenceService.markRecoveryCodeUsed(
-				context.getSubjectUniqueId(),
-				context.getMethodId(),
-				codeHash,
-				System.currentTimeMillis()
-		);
+		boolean recoveryCodeUsed = recoveryCodes.redeem(context.getSubjectUniqueId(), context.getMethodId(), code);
 		if (recoveryCodeUsed)
 			state.setRecoveryCodeUsed(true);
 		if (recoveryCodeUsed) {

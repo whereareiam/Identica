@@ -211,3 +211,6 @@ project(":provider-premium-platform-velocity").projectDir =
 include(":provider-premium-platform-bungeecord")
 project(":provider-premium-platform-bungeecord").projectDir =
     file("identica-provider/provider-premium/premium-platform/platform-bungeecord")
+
+include(":addons")
+project(":addons").projectDir = file("addons")

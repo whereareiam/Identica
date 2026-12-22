@@ -1,7 +1,7 @@
 import org.gradle.jvm.tasks.Jar
 
 plugins {
-    id("packaging-shaded-jar")
+    id("packaging-provider-jar")
 }
 
 dependencies {

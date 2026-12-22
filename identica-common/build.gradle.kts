@@ -37,33 +37,12 @@ dependencies {
 }
 
 extensions.configure<AttacheExtension>("attache") {
-    library(libs.strata.adapter.configura) {
-        relocate("com{}fasterxml{}jackson", "me.whereareiam.identica.library.jackson")
-        relocate("org{}yaml{}snakeyaml", "me.whereareiam.identica.library.snakeyaml")
-    }
+    // The bundle shades Jackson and SnakeYAML under these names, so every library refers to them by them.
+    relocate("com{}fasterxml{}jackson", "me.whereareiam.identica.library.jackson")
+    relocate("org{}yaml{}snakeyaml", "me.whereareiam.identica.library.snakeyaml")
 
     library(libs.guice) {
         relocate("com{}google{}inject", "me.whereareiam.identica.library.guice")
         relocate("com{}google{}common", "me.whereareiam.identica.library.guava")
-    }
-
-    library(libs.configura) {
-        relocate("com{}fasterxml{}jackson", "me.whereareiam.identica.library.jackson")
-        relocate("org{}yaml{}snakeyaml", "me.whereareiam.identica.library.snakeyaml")
-    }
-
-    library(libs.configura.feature.extension) {
-        relocate("com{}fasterxml{}jackson", "me.whereareiam.identica.library.jackson")
-        relocate("org{}yaml{}snakeyaml", "me.whereareiam.identica.library.snakeyaml")
-    }
-
-    library(libs.configura.feature.postprocess) {
-        relocate("com{}fasterxml{}jackson", "me.whereareiam.identica.library.jackson")
-        relocate("org{}yaml{}snakeyaml", "me.whereareiam.identica.library.snakeyaml")
-    }
-
-    library(libs.configura.feature.polymorphic) {
-        relocate("com{}fasterxml{}jackson", "me.whereareiam.identica.library.jackson")
-        relocate("org{}yaml{}snakeyaml", "me.whereareiam.identica.library.snakeyaml")
     }
 }

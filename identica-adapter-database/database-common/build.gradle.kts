@@ -48,17 +48,14 @@ dependencies {
 }
 
 extensions.configure<AttacheExtension>("attache") {
+    // The bundle shades Jdbi and geantyref under these names, so every library refers to them by them.
+    relocate("org{}jdbi", "me.whereareiam.identica.library.jdbi")
+    relocate("io{}leangen{}geantyref", "me.whereareiam.identica.library.geantyref")
+
     library(libs.dialectica.adapter.jdbi) {
-        relocate("org{}jdbi", "me.whereareiam.identica.library.jdbi")
-        relocate("io{}leangen{}geantyref", "me.whereareiam.identica.library.geantyref")
         // Dialectica comes from the bundle, in the version Identica declares.
         excludeTransitive("me.whereareiam", "dialectica-api")
         excludeTransitive("me.whereareiam", "dialectica-common")
-    }
-
-    library(libs.strata.adapter.database.jdbi) {
-        relocate("org{}jdbi", "me.whereareiam.identica.library.jdbi")
-        relocate("io{}leangen{}geantyref", "me.whereareiam.identica.library.geantyref")
     }
 
     library(libs.strata.adapter.database.dialectica) {
@@ -66,16 +63,6 @@ extensions.configure<AttacheExtension>("attache") {
         excludeTransitive("me.whereareiam", "dialectica")
         excludeTransitive("me.whereareiam", "dialectica-api")
         excludeTransitive("me.whereareiam", "dialectica-common")
-    }
-
-    library(libs.jdbi.core) {
-        relocate("org{}jdbi", "me.whereareiam.identica.library.jdbi")
-        relocate("io{}leangen{}geantyref", "me.whereareiam.identica.library.geantyref")
-    }
-
-    library(libs.jdbi.sqlobject) {
-        relocate("org{}jdbi", "me.whereareiam.identica.library.jdbi")
-        relocate("io{}leangen{}geantyref", "me.whereareiam.identica.library.geantyref")
     }
 
     // One group per DatabaseType, named in lower case: only the configured database's driver is downloaded.

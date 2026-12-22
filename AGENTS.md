@@ -267,9 +267,9 @@ One or two sentences about the release.
 
 An installation is upgraded by migration streams: `identica/config`, each feature's config stream and `identica/texts`, a stream for the texts of each provider that had some, and one database stream per owner (see `docs/content/developers/extending/database-schemas`).
 
-- 3.0.x upgrades configuration directories and databases of 2.2.1 and of published 3.0.0 development builds. These paths exist for 3.0.x only.
+- 3.0.x and 4.0.x upgrade configuration directories and databases of 2.2.1 and of published 3.0.0 development builds; 4.0.x also upgrades those of 3.0.x.
 - 4.0.0 also carries the texts of 2.2.1 and 3.0.x into language files: the `earlier-texts.json` table of each owner, the stream `identica/texts` and a provider's `identica/provider/<id>/texts`. They belong to these paths and go with them, together with `EarlierTexts` and `IdenticaProvider#earlierTexts()`.
-- 3.1.0 removes them: the steps and baselines for 2.2.1 and development-build layouts, the 2.2.1 defaults table of the provider-entry migration, and their fixtures and upgrade journeys. Strata then refuses an older installation with "upgrade through an older build first", and the 3.1.0 release notes say that 3.0.x must be started once first.
+- The first minor or major release after 4.0.x removes them: the steps and baselines for 2.2.1 and development-build layouts, the 2.2.1 defaults table of the provider-entry migration, and their fixtures and upgrade journeys. Strata then refuses an older installation with "upgrade through an older build first", and the notes of that release say that 4.0.x must be started once first.
 - Each later release keeps upgrade paths only from the previous minor release unless a decision says otherwise; write new steps so they can be dropped the same way.
 
 ---

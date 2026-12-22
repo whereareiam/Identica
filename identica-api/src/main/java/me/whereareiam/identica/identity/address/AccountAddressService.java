@@ -1,5 +1,6 @@
 package me.whereareiam.identica.identity.address;
 
+import me.whereareiam.identica.type.identity.address.AddressFamiliarity;
 import me.whereareiam.identica.type.identity.address.AddressRecording;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +45,18 @@ public interface AccountAddressService {
 	 * @param ip       the address
 	 */
 	void recordConnection(@NotNull UUID uniqueId, @Nullable String ip);
+
+	/**
+	 * Tells whether an account used an address before, counting the addresses of one group as one. Identica records
+	 * the address of a login once its session opens, so ask before that: while the player still logs in, or in a
+	 * listener of {@link me.whereareiam.identica.event.session.SessionOpenedEvent} with
+	 * {@link me.whereareiam.identica.type.event.EventOrder#LOWEST}.
+	 *
+	 * @param uniqueId the account
+	 * @param ip       the address
+	 * @return whether the address is known, new, or cannot be told
+	 */
+	@NotNull AddressFamiliarity familiarity(@NotNull UUID uniqueId, @Nullable String ip);
 
 	/**
 	 * Finds when each account registered from the group of an address, oldest first; the grouping in

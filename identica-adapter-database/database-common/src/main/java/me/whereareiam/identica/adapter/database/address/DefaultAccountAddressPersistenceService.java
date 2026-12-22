@@ -54,6 +54,11 @@ public class DefaultAccountAddressPersistenceService implements AccountAddressPe
 	}
 
 	@Override
+	public boolean exists(@NotNull UUID uniqueId, @NotNull String network) {
+		return repository.get().countInNetwork(uniqueId, network) > 0;
+	}
+
+	@Override
 	public @NotNull List<AccountAddress> findAll() {
 		return repository.get().findAll().stream().map(AccountAddressMapper::toModel).toList();
 	}

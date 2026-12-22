@@ -4,6 +4,7 @@ import com.google.inject.util.Providers;
 import me.whereareiam.identica.model.config.AccountAddresses;
 import me.whereareiam.identica.model.identity.address.AccountAddress;
 import me.whereareiam.identica.persistence.address.AccountAddressPersistenceService;
+import me.whereareiam.identica.type.identity.address.AddressFamiliarity;
 import me.whereareiam.identica.type.identity.address.AddressRecording;
 import me.whereareiam.identica.type.identity.address.AddressStorage;
 import org.junit.jupiter.api.DisplayName;
@@ -130,6 +131,27 @@ class DefaultAccountAddressServiceTest {
 
 		service.findRegistrationTimes("2001:db8:1:2::9", Duration.ZERO);
 		verify(addresses).findRegistrationTimes("2001:db8:1:2::/64", 0);
+	}
+
+	@Test
+	@DisplayName("Knows an address by its group, and does not guess when logins are not recorded or the address is ignored")
+	void tellsWhetherAnAddressIsKnown() {
+		when(addresses.exists(ALICE, "2001:db8:1:2::/64")).thenReturn(true);
+
+		assertEquals(AddressFamiliarity.KNOWN, service.familiarity(ALICE, "2001:db8:1:2::9"));
+		assertEquals(AddressFamiliarity.NEW, service.familiarity(ALICE, "203.0.113.7"));
+		assertEquals(AddressFamiliarity.UNKNOWN, service.familiarity(ALICE, null));
+
+		document.setRecord(AddressRecording.REGISTRATION);
+		assertEquals(AddressFamiliarity.UNKNOWN, service.familiarity(ALICE, "203.0.113.7"));
+	}
+
+	@Test
+	@DisplayName("Cannot tell whether an address is known while the database fails")
+	void cannotTellWithoutTheDatabase() {
+		when(addresses.exists(any(), anyString())).thenThrow(new IllegalStateException("down"));
+
+		assertEquals(AddressFamiliarity.UNKNOWN, service.familiarity(ALICE, "203.0.113.7"));
 	}
 
 	@Test

@@ -8,6 +8,7 @@ import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.config.AccountAddresses;
 import me.whereareiam.identica.model.identity.address.AccountAddress;
 import me.whereareiam.identica.persistence.address.AccountAddressPersistenceService;
+import me.whereareiam.identica.type.identity.address.AddressFamiliarity;
 import me.whereareiam.identica.type.identity.address.AddressRecording;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -72,6 +73,22 @@ public class DefaultAccountAddressService implements AccountAddressService {
 			addresses.trim(uniqueId, keep);
 		} catch (RuntimeException e) {
 			Logger.warn(e, "Failed to remove the oldest addresses of %s", uniqueId);
+		}
+	}
+
+	@Override
+	public @NotNull AddressFamiliarity familiarity(@NotNull UUID uniqueId, @Nullable String ip) {
+		AddressEncoder encoder = encoder();
+		if (!encoder.document().getRecord().recordsConnections()) return AddressFamiliarity.UNKNOWN;
+
+		AddressEncoder.Encoded encoded = encoder.encode(ip);
+		if (encoded == null) return AddressFamiliarity.UNKNOWN;
+
+		try {
+			return addresses.exists(uniqueId, encoded.network()) ? AddressFamiliarity.KNOWN : AddressFamiliarity.NEW;
+		} catch (RuntimeException e) {
+			Logger.warn(e, "Failed to look up the addresses of %s", uniqueId);
+			return AddressFamiliarity.UNKNOWN;
 		}
 	}
 

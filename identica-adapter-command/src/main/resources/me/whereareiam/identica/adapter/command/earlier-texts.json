@@ -1,0 +1,372 @@
+{
+	"documents": ["messages"],
+	"texts": [
+		{"file": "command/error", "key": "no-permission", "from": ["messages:/commands/exceptions/noPermission"], "rename": {"content": "permission"}},
+		{"file": "command/error", "key": "execution-error", "from": ["messages:/commands/exceptions/executionError"], "rename": {"content": "error"}},
+		{"file": "command/error", "key": "invalid-syntax", "from": ["messages:/commands/exceptions/invalidSyntax"], "rename": {"content": "syntax"}},
+		{"file": "command/error", "key": "invalid-boolean", "from": ["messages:/commands/exceptions/invalidSyntaxBoolean"], "rename": {"content": "input"}},
+		{"file": "command/error", "key": "invalid-number", "from": ["messages:/commands/exceptions/invalidSyntaxNumber"], "rename": {"content": "input"}},
+		{"file": "command/error", "key": "invalid-string", "from": ["messages:/commands/exceptions/invalidSyntaxString"], "rename": {"content": "input"}},
+		{"file": "command/error", "key": "invalid-sender", "from": ["messages:/commands/exceptions/invalidSender"]},
+		{"file": "command/help", "key": "title", "from": ["messages:/commands/help/format"], "until": "{commands}"},
+		{"file": "command/help", "key": "command", "from": ["messages:/commands/help/commandFormat"]},
+		{"file": "command/help", "key": "argument", "from": ["messages:/commands/help/argumentFormat/argument"], "rename": {"argument": "name"}},
+		{"file": "command/help", "key": "optional-argument", "from": ["messages:/commands/help/argumentFormat/optionalArgument"], "rename": {"argument": "name"}},
+		{"file": "command/help", "key": "empty", "from": ["messages:/commands/help/noCommands"]},
+		{"file": "command/help", "key": "pagination.line", "from": ["messages:/commands/pagination/format"]},
+		{"file": "command/help", "key": "pagination.previous", "from": ["messages:/commands/pagination/previousTagFormat"], "rename": {"previousPage": "page"}, "arguments": ["page"]},
+		{"file": "command/help", "key": "pagination.next", "from": ["messages:/commands/pagination/nextTagFormat"], "rename": {"nextPage": "page"}, "arguments": ["page"]},
+		{"file": "command/admin", "key": "availability.free", "from": ["messages:/commands/availability/username/free"]},
+		{"file": "command/admin", "key": "availability.taken", "from": ["messages:/commands/availability/username/taken"]},
+		{"file": "command/admin", "key": "migration.list", "from": ["messages:/commands/migration/list/body"], "rename": {"entries": "links"}},
+		{"file": "command/admin", "key": "migration.unloaded-link", "from": ["messages:/commands/migration/list/entry/emptyFormat"]},
+		{"file": "command/admin", "key": "migration.no-links", "from": ["messages:/commands/migration/links/noLinks"]},
+		{"file": "command/admin", "key": "migration.not-linked", "from": ["messages:/commands/migration/links/notLinked"]},
+		{"file": "command/admin", "key": "migration.pending-exists", "from": ["messages:/commands/migration/start/pendingExists"]},
+		{"file": "command/admin", "key": "migration.started", "from": ["messages:/commands/migration/start/started"]},
+		{"file": "command/admin", "key": "migration.provider-unsupported", "from": ["messages:/commands/migration/start/providerUnsupported"]},
+		{"file": "command/admin", "key": "migration.provider-unavailable", "from": ["messages:/commands/migration/start/providerUnavailable"]},
+		{"file": "command/admin", "key": "migration.cancelled", "from": ["messages:/commands/migration/cancel/cancelled"]},
+		{"file": "command/admin", "key": "migration.no-pending", "from": ["messages:/commands/migration/cancel/noPending"]},
+		{"file": "command/admin", "key": "migration.primary-set", "from": ["messages:/commands/migration/primary/set"]},
+		{"file": "command/admin", "key": "migration.already-primary", "from": ["messages:/commands/migration/primary/alreadyPrimary"]},
+		{"file": "command/admin", "key": "migration.dropped", "from": ["messages:/commands/migration/drop/dropped"]},
+		{"file": "command/admin", "key": "migration.primary-drop-denied", "from": ["messages:/commands/migration/drop/primaryDenied"]},
+		{"file": "command/admin", "key": "migration.last-drop-denied", "from": ["messages:/commands/migration/drop/lastLinkDenied"]},
+		{"file": "command/admin", "key": "reload.done", "from": ["messages:/commands/reload/success"]},
+		{"file": "command/admin", "key": "reload.failed", "from": ["messages:/commands/reload/error"]},
+		{"file": "command/admin", "key": "account.clear.no-pending", "from": ["messages:/commands/admin/clear/noPending"]},
+		{"file": "command/admin", "key": "account.clear.expired", "from": ["messages:/commands/admin/clear/expired"]},
+		{"file": "command/admin", "key": "account.clear.cancelled", "from": ["messages:/commands/admin/clear/cancelled"]},
+		{"file": "command/admin", "key": "account.clear.failed", "from": ["messages:/commands/admin/clear/error"]},
+		{"file": "command/admin", "key": "account.delete.no-pending", "from": ["messages:/commands/admin/delete/noPending"]},
+		{"file": "command/admin", "key": "account.delete.expired", "from": ["messages:/commands/admin/delete/expired"]},
+		{"file": "command/admin", "key": "account.delete.cancelled", "from": ["messages:/commands/admin/delete/cancelled"]},
+		{"file": "command/admin", "key": "account.delete.done", "from": ["messages:/commands/admin/delete/success"]},
+		{"file": "command/admin", "key": "account.delete.failed", "from": ["messages:/commands/admin/delete/error"]},
+		{"file": "command/admin", "key": "account.reservation.set", "from": ["messages:/commands/admin/reservation/set"], "rename": {"key": "username"}},
+		{"file": "command/admin", "key": "account.reservation.info", "from": ["messages:/commands/admin/reservation/info"], "rename": {"key": "username"}},
+		{"file": "command/admin", "key": "account.reservation.deleted", "from": ["messages:/commands/admin/reservation/deleted"], "rename": {"key": "username"}},
+		{"file": "command/admin", "key": "account.reservation.not-found", "from": ["messages:/commands/admin/reservation/notFound"], "rename": {"key": "username"}},
+		{"file": "command/admin", "key": "account.reservation.invalid", "from": ["messages:/commands/admin/reservation/invalidKey"], "rename": {"key": "username"}},
+		{"file": "command/admin", "key": "unknown", "from": ["messages:/commands/admin/sessions/unknown"]},
+		{"file": "command/admin", "key": "session.info", "from": ["messages:/commands/admin/sessions/status/body"], "rename": {"eligibility": "provider"}, "dates": ["created"]},
+		{"file": "command/admin", "key": "session.ended", "from": ["messages:/commands/admin/sessions/end/ended"]},
+		{"file": "command/admin", "key": "session.list", "from": ["messages:/commands/admin/sessions/list/body"], "rename": {"entries": "sessions"}, "insert": {"pagination": ""}},
+		{"file": "command/admin", "key": "session.entry", "from": ["messages:/commands/admin/sessions/list/entry/format"], "rename": {"eligibility": "provider"}},
+		{"file": "command/admin", "key": "session.empty", "from": ["messages:/commands/admin/sessions/list/empty"]},
+		{"file": "command/admin", "key": "username.duplicates", "from": ["messages:/commands/admin/username/duplicates/body"], "rename": {"entries": "usernames"}},
+		{"file": "command/admin", "key": "username.duplicate", "from": ["messages:/commands/admin/username/duplicates/group"]},
+		{"file": "command/admin", "key": "username.holder", "from": ["messages:/commands/admin/username/duplicates/entry"], "dates": ["lastSeen"]},
+		{"file": "command/admin", "key": "username.unseen-holder", "from": ["messages:/commands/admin/username/duplicates/entry"], "insert": {"lastSeen": "-"}},
+		{"file": "command/admin", "key": "username.no-duplicates", "from": ["messages:/commands/admin/username/duplicates/empty"]},
+		{"file": "command/admin", "key": "username.invalid", "from": ["messages:/commands/admin/username/rename/invalid"]},
+		{"file": "command/admin", "key": "username.taken", "from": ["messages:/commands/admin/username/rename/taken"]},
+		{"file": "command/admin", "key": "username.renamed", "from": ["messages:/commands/admin/username/rename/success"]},
+		{
+			"file": "command/admin",
+			"key": "session.not-found",
+			"from": ["messages:/commands/admin/sessions/status/notFound", "messages:/commands/admin/sessions/end/notFound"]
+		},
+		{
+			"file": "command/admin",
+			"key": "account-not-found",
+			"from": [
+				"messages:/commands/admin/clear/notFound",
+				"messages:/commands/admin/delete/notFound",
+				"messages:/commands/admin/username/rename/notFound",
+				"messages:/commands/migration/targetNotFound"
+			],
+			"arguments": ["target"]
+		},
+		{
+			"file": "command/admin",
+			"key": "matches.list",
+			"from": [
+				"messages:/commands/admin/clear/multiple/body",
+				"messages:/commands/admin/delete/multiple/body",
+				"messages:/commands/admin/username/rename/multiple/body",
+				"messages:/commands/admin/sessions/multiple/body"
+			],
+			"rename": {"entries": "accounts"}
+		},
+		{
+			"file": "command/admin",
+			"key": "matches.account",
+			"from": [
+				"messages:/commands/admin/clear/multiple/entry/format",
+				"messages:/commands/admin/delete/multiple/entry/format",
+				"messages:/commands/admin/username/rename/multiple/entry/format",
+				"messages:/commands/admin/sessions/multiple/entry/format"
+			]
+		},
+		{"file": "command/admin", "key": "migration.link", "from": ["messages:/commands/migration/list/entry/format"], "rename": {"providerName": "provider"}, "insert": {"primary": ""}},
+		{"file": "command/admin", "key": "migration.primary-link", "from": ["messages:/commands/migration/list/entry/format"], "rename": {"providerName": "provider"}, "insert": {"primary": "primary"}},
+		{
+			"file": "command/admin",
+			"key": "account.clear.request",
+			"from": ["messages:/commands/admin/clear/confirm"],
+			"buttons": {
+				"confirm": {"click": "confirm", "file": "command/admin", "key": "account.clear.confirm", "text": "<green>[CONFIRM]</green>"},
+				"cancel": {"click": "cancel", "file": "command/admin", "key": "account.clear.cancel", "text": "<red>[CANCEL]</red>"}
+			}
+		},
+		{
+			"file": "command/admin",
+			"key": "account.delete.request",
+			"from": ["messages:/commands/admin/delete/confirm"],
+			"buttons": {
+				"confirm": {"click": "confirm", "file": "command/admin", "key": "account.delete.confirm", "text": "<green>[CONFIRM]</green>"},
+				"cancel": {"click": "cancel", "file": "command/admin", "key": "account.delete.cancel", "text": "<red>[CANCEL]</red>"}
+			}
+		},
+		{"file": "command/admin", "key": "account.clear.done", "from": ["messages:/commands/admin/clear/success"]}
+	],
+	"moved": {
+		"messages:/commands/help/commandsPerPage": "commands:/behavior/help/commandsPerPage",
+		"messages:/commands/pagination/showPaginationIfOnePage": "commands:/behavior/pagination/showIfOnePage",
+		"messages:/commands/pagination/showPreviousEvenIfFirst": "commands:/behavior/pagination/showPreviousOnFirst",
+		"messages:/commands/pagination/showNextEvenIfLast": "commands:/behavior/pagination/showNextOnLast"
+	},
+	"gone": [
+		"messages:/commands/admin/clear/multiple/entry/emptyFormat",
+		"messages:/commands/admin/delete/multiple/entry/emptyFormat",
+		"messages:/commands/admin/username/rename/multiple/entry/emptyFormat",
+		"messages:/commands/admin/sessions/multiple/entry/emptyFormat",
+		"messages:/commands/admin/sessions/list/entry/emptyFormat"
+	],
+	"defaults": {
+		"messages:/commands/exceptions/noPermission": ["{prefix}<white>You don't have \"<gray>{content}</gray>\" permission to use this command.</white>"],
+		"messages:/commands/exceptions/executionError": ["{prefix}<white>An error occurred while executing the command:</white> <gray>{content}</gray>"],
+		"messages:/commands/exceptions/invalidSyntax": ["{prefix}<white>Invalid syntax, please use:</white> <gray>/{content}</gray>"],
+		"messages:/commands/exceptions/invalidSyntaxBoolean": [
+			"{prefix}<white>You tried to use <gray>{content}</gray> as a boolean, but it's not a valid value, please use <green>true</green> or <red>false</red>.</white>"
+		],
+		"messages:/commands/exceptions/invalidSyntaxNumber": ["{prefix}<white>You tried to use <gray>{content}</gray> as a number, but it's not a valid value, please use a valid number.</white>"],
+		"messages:/commands/exceptions/invalidSyntaxString": ["{prefix}<white>You tried to use <gray>{content}</gray> as a string, but it's not a valid value, please use a valid string.</white>"],
+		"messages:/commands/exceptions/invalidSender": ["{prefix}<white>You cannot execute this command from this context.</white>"],
+		"messages:/commands/pagination/showPaginationIfOnePage": [false],
+		"messages:/commands/pagination/format": ["\n {previous}<white>Pagination</white> <gray>[{current}/{max}]</gray>{next} \n"],
+		"messages:/commands/pagination/showPreviousEvenIfFirst": [false],
+		"messages:/commands/pagination/previousTagFormat": ["<red><click:run_command:/identica help {previousPage}>«</red> "],
+		"messages:/commands/pagination/showNextEvenIfLast": [false],
+		"messages:/commands/pagination/nextTagFormat": [" <green><click:run_command:/identica help {nextPage}>»</green>"],
+		"messages:/commands/help/format": [
+			[" ", " <green><bold>Identica</bold> <white>Command help", " ", "{commands}", "{pagination}"]
+		],
+		"messages:/commands/help/commandFormat": ["  <yellow>/{command}{arguments}</yellow> <dark_gray>- <white>{description}"],
+		"messages:/commands/help/noCommands": ["  <red>No commands found</red>"],
+		"messages:/commands/help/argumentFormat/argument": ["<gray>[{argument}]</gray>"],
+		"messages:/commands/help/argumentFormat/optionalArgument": ["<gray>({argument})</gray>"],
+		"messages:/commands/help/commandsPerPage": [7],
+		"messages:/commands/availability/username/free": ["{prefix}<white>Username <gray>{username}</gray> is available.</white>"],
+		"messages:/commands/availability/username/taken": ["{prefix}<white>Username <gray>{username}</gray> is already taken.</white>"],
+		"messages:/commands/migration/list/body": [
+			[" ", " <green><bold>Identica</bold>", " ", "  <white>Provider links for <aqua>{target}</aqua>:</white>", "{entries}", " "]
+		],
+		"messages:/commands/migration/list/entry/format": ["  <dark_gray>▪</dark_gray> <white>{providerName}</white> <gray>({providerId})</gray> <green>{primary}</green>"],
+		"messages:/commands/migration/list/entry/emptyFormat": ["  <dark_gray>▪</dark_gray> <white>{providerId}</white>"],
+		"messages:/commands/migration/links/noLinks": ["{prefix}<white>No provider links found for <gray>{target}</gray>.</white>"],
+		"messages:/commands/migration/links/notLinked": ["{prefix}<white><gold>{provider}</gold> is not linked for <gray>{target}</gray>.</white>"],
+		"messages:/commands/migration/start/pendingExists": ["{prefix}<white>Migration already pending for <gray>{target}</gray>.</white>"],
+		"messages:/commands/migration/start/started": ["{prefix}<white>Migration started for <gray>{target}</gray> to <gold>{provider}</gold>.</white>"],
+		"messages:/commands/migration/start/providerUnsupported": ["{prefix}<white><gold>{provider}</gold> does not support migration.</white>"],
+		"messages:/commands/migration/start/providerUnavailable": ["{prefix}<white><gold>{provider}</gold> is currently unavailable for migration.</white>"],
+		"messages:/commands/migration/cancel/cancelled": ["{prefix}<white>Migration cancelled for <gray>{target}</gray>.</white>"],
+		"messages:/commands/migration/cancel/noPending": ["{prefix}<white>No pending migration for <gray>{target}</gray>.</white>"],
+		"messages:/commands/migration/primary/set": ["{prefix}<white>Primary provider set to <gold>{provider}</gold> for <gray>{target}</gray>.</white>"],
+		"messages:/commands/migration/primary/alreadyPrimary": ["{prefix}<white><gold>{provider}</gold> is already primary for <gray>{target}</gray>.</white>"],
+		"messages:/commands/migration/drop/dropped": ["{prefix}<white>Dropped <gold>{provider}</gold> for <gray>{target}</gray>.</white>"],
+		"messages:/commands/migration/drop/primaryDenied": ["{prefix}<white>Cannot drop primary provider. Change primary first.</white>"],
+		"messages:/commands/migration/drop/lastLinkDenied": ["{prefix}<white>Cannot drop the only provider link.</white>"],
+		"messages:/commands/migration/targetNotFound": ["{prefix}<white>No account found for <gray>{target}</gray>.</white>"],
+		"messages:/commands/reload/success": ["{prefix}<white>Configuration reloaded <green>successfully</green>!"],
+		"messages:/commands/reload/error": ["{prefix}<white>An <red>error occurred</red> while reloading: <gray>{error}</gray>"],
+		"messages:/commands/admin/clear/confirm": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Clear request for <aqua>{target}</aqua></white>",
+				"  <white>Scope: <aqua>{scope}</aqua></white>",
+				"  <white>UUID: <gray>{uniqueId}</gray></white>",
+				" ",
+				"  <click:run_command:/identica admin clear confirm><green>[CONFIRM]</green></click>       <click:run_command:/identica admin clear cancel><red>[CANCEL]</red></click>",
+				" "
+			]
+		],
+		"messages:/commands/admin/clear/noPending": ["{prefix}<white>No pending clear request.</white>"],
+		"messages:/commands/admin/clear/expired": ["{prefix}<white>Clear request expired, please run the command again.</white>"],
+		"messages:/commands/admin/clear/cancelled": ["{prefix}<white>Clear request cancelled.</white>"],
+		"messages:/commands/admin/clear/notFound": ["{prefix}<white>No account found for <gray>{target}</gray>.</white>"],
+		"messages:/commands/admin/clear/multiple/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Found <gray>{count}</gray> accounts for</white>",
+				"  <white>username <gray>{target}</gray></white>",
+				" ",
+				"  <white>Matches:</white>",
+				"{entries}",
+				" "
+			]
+		],
+		"messages:/commands/admin/clear/multiple/entry/format": ["  <click:run_command:/{command} {uniqueId}>▪ <gray>{uniqueId}</gray>: <green>{username}</green></click>"],
+		"messages:/commands/admin/clear/multiple/entry/emptyFormat": ["  <click:run_command:/{command} {uniqueId}>▪ <gray>{uniqueId}</gray></click>"],
+		"messages:/commands/admin/clear/success": ["{prefix}<white>Cleared <gold>{scope}</gold> for <gray>{uniqueId}</gray>.</white>"],
+		"messages:/commands/admin/clear/error": ["{prefix}<white>An <red>error occurred</red> while clearing: <gray>{error}</gray></white>"],
+		"messages:/commands/admin/delete/confirm": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Delete request for <aqua>{target}</aqua></white>",
+				"  <white>UUID: <gray>{uniqueId}</gray></white>",
+				" ",
+				"  <click:run_command:/identica admin delete confirm><green>[CONFIRM]</green></click>       <click:run_command:/identica admin delete cancel><red>[CANCEL]</red></click>",
+				" "
+			]
+		],
+		"messages:/commands/admin/delete/noPending": ["{prefix}<white>No pending delete request.</white>"],
+		"messages:/commands/admin/delete/expired": ["{prefix}<white>Delete request expired, please run the command again.</white>"],
+		"messages:/commands/admin/delete/cancelled": ["{prefix}<white>Delete request cancelled.</white>"],
+		"messages:/commands/admin/delete/notFound": ["{prefix}<white>No account found for <gray>{target}</gray>.</white>"],
+		"messages:/commands/admin/delete/multiple/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Found <gray>{count}</gray> accounts for</white>",
+				"  <white>username <gray>{target}</gray></white>",
+				" ",
+				"  <white>Matches:</white>",
+				"{entries}",
+				" "
+			]
+		],
+		"messages:/commands/admin/delete/multiple/entry/format": ["  <click:run_command:/{command} {uniqueId}>▪ <gray>{uniqueId}</gray>: <green>{username}</green></click>"],
+		"messages:/commands/admin/delete/multiple/entry/emptyFormat": ["  <click:run_command:/{command} {uniqueId}>▪ <gray>{uniqueId}</gray></click>"],
+		"messages:/commands/admin/delete/success": ["{prefix}<white>Deleted account <gray>{uniqueId}</gray>.</white>"],
+		"messages:/commands/admin/delete/error": ["{prefix}<white>An <red>error occurred</red> while deleting: <gray>{error}</gray></white>"],
+		"messages:/commands/admin/reservation/set": ["{prefix}<white>Reserved <gray>{key}</gray> for <gray>{uniqueId}</gray>.</white>"],
+		"messages:/commands/admin/reservation/info": ["{prefix}<white>Reservation <gray>{key}</gray> points to <gray>{uniqueId}</gray>.</white>"],
+		"messages:/commands/admin/reservation/deleted": ["{prefix}<white>Deleted reservation <gray>{key}</gray>.</white>"],
+		"messages:/commands/admin/reservation/notFound": ["{prefix}<white>No reservation found for <gray>{key}</gray>.</white>"],
+		"messages:/commands/admin/reservation/invalidKey": ["{prefix}<white>Invalid reservation key <gray>{key}</gray>.</white>"],
+		"messages:/commands/admin/sessions/unknown": ["unknown"],
+		"messages:/commands/admin/sessions/status/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Session information for <aqua>{username}</aqua></white>",
+				" ",
+				"  <gray>Information:</gray>",
+				"   <white>UUID: <gray>{uniqueId}</gray></white>",
+				"   <white>Subject: <gray>{subject}</gray></white>",
+				"   <white>Session: <gray>{session}</gray></white>",
+				" ",
+				"   <white>Provider: <gray>{eligibility}</gray></white>",
+				"   <white>IP: <gray>{ip}</gray></white>",
+				"   <white>Proxy: <gray>{server}</gray></white>",
+				"   <white>Connection: <gray>{connection}</gray></white>",
+				" ",
+				"   <white>Created: <gray>{created}</gray></white>",
+				" ",
+				"  <gray>Username:</gray>",
+				"   <white>Original: <gray>{original}</gray></white>",
+				"   <white>Effective: <gray>{effective}</gray></white>",
+				" "
+			],
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Session information for <aqua>{username}</aqua></white>",
+				" ",
+				"  <gray>Information:</gray>",
+				"   <white>UUID: <gray>{uniqueId}</gray></white>",
+				"   <white>Subject: <gray>{subject}</gray></white>",
+				"   <white>Session: <gray>{session}</gray></white>",
+				" ",
+				"   <white>Provider: <gray>{eligibility}</gray></white>",
+				"   <white>IP: <gray>{ip}</gray></white>",
+				" ",
+				"   <white>Created: <gray>{created}</gray></white>",
+				" ",
+				"  <gray>Username:</gray>",
+				"   <white>Original: <gray>{original}</gray></white>",
+				"   <white>Effective: <gray>{effective}</gray></white>",
+				" "
+			]
+		],
+		"messages:/commands/admin/sessions/status/notFound": ["{prefix}<white>No active session found for <gray>{target}</gray>.</white>"],
+		"messages:/commands/admin/sessions/end/ended": ["{prefix}<white>Ended session for <gray>{username}</gray> [<gray>{uniqueId}</gray>].</white>"],
+		"messages:/commands/admin/sessions/end/notFound": ["{prefix}<white>No active session found for <gray>{target}</gray>.</white>"],
+		"messages:/commands/admin/sessions/multiple/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Found <gray>{count}</gray> sessions for</white>",
+				"  <white>username <gray>{target}</gray></white>",
+				" ",
+				"  <white>Matches:</white>",
+				"{entries}",
+				" "
+			]
+		],
+		"messages:/commands/admin/sessions/multiple/entry/format": ["  <click:run_command:/{command} {uniqueId}>▪ <gray>{uniqueId}</gray>: <green>{username}</green></click>"],
+		"messages:/commands/admin/sessions/multiple/entry/emptyFormat": ["  <click:run_command:/{command} {uniqueId}>▪ <gray>{uniqueId}</gray></click>"],
+		"messages:/commands/admin/sessions/list/body": [
+			[" ", " <green><bold>Identica</bold>", " ", "  <white>Active sessions:</white>", "{entries}", " "]
+		],
+		"messages:/commands/admin/sessions/list/entry/format": [
+			"   <dark_gray>▪</dark_gray> <gray><click:run_command:/identica admin session info {uniqueId}>[{uniqueId}]</click></gray>\n     <white>Provider: <green>{eligibility} <gray>| <white>Username: <green>{username} <gray>| <white>Proxy: <green>{server}",
+			"   <dark_gray>▪</dark_gray> <gray><click:run_command:/identica admin session info {uniqueId}>[{uniqueId}]</click></gray>\n     <white>Provider: <green>{eligibility} <gray>| <white>Username: <green>{username}"
+		],
+		"messages:/commands/admin/sessions/list/entry/emptyFormat": ["  <dark_gray>▪</dark_gray> <gray><click:run_command:/identica admin session info {uniqueId}>[{uniqueId}]</click></gray>"],
+		"messages:/commands/admin/sessions/list/empty": ["{prefix}<white>No active sessions.</white>"],
+		"messages:/commands/admin/username/duplicates/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Usernames shared by several accounts: <gray>{count}</gray></white>",
+				"{entries}",
+				" ",
+				"  <gray>Each account still logs in through its own provider.</gray>",
+				"  <gray>To leave a username to one account, rename the others</gray>",
+				"  <gray>with <white>/identica admin username rename</white> and their UUID.</gray>",
+				" "
+			]
+		],
+		"messages:/commands/admin/username/duplicates/group": ["   <dark_gray>▪</dark_gray> <green>{username}</green> <gray>({count} accounts)</gray>"],
+		"messages:/commands/admin/username/duplicates/entry": [
+			"     <gray><click:suggest_command:'/identica admin username rename {uniqueId} '>[{uniqueId}]</click></gray> <white>{username}</white>\n       <white>Providers: <green>{providers}</green> <gray>| <white>Last seen: <green>{lastSeen}"
+		],
+		"messages:/commands/admin/username/duplicates/empty": ["{prefix}<white>No two accounts share a username.</white>"],
+		"messages:/commands/admin/username/rename/notFound": ["{prefix}<white>No account found for <gray>{target}</gray>.</white>"],
+		"messages:/commands/admin/username/rename/multiple/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Found <gray>{count}</gray> accounts for</white>",
+				"  <white>username <gray>{target}</gray></white>",
+				" ",
+				"  <white>Matches:</white>",
+				"{entries}",
+				" "
+			]
+		],
+		"messages:/commands/admin/username/rename/multiple/entry/format": ["  <click:suggest_command:'/{command} {uniqueId} '>▪ <gray>{uniqueId}</gray>: <green>{username}</green></click>"],
+		"messages:/commands/admin/username/rename/multiple/entry/emptyFormat": ["  <click:suggest_command:'/{command} {uniqueId} '>▪ <gray>{uniqueId}</gray></click>"],
+		"messages:/commands/admin/username/rename/invalid": ["{prefix}<white><gray>{username}</gray> is not a username: use 3 to 16 letters, digits or underscores.</white>"],
+		"messages:/commands/admin/username/rename/taken": ["{prefix}<white>Account <gray>{holder}</gray> holds the username <gray>{username}</gray> already.</white>"],
+		"messages:/commands/admin/username/rename/success": [
+			"{prefix}<white>Renamed <gray>{previous}</gray> to <green>{username}</green> [<gray>{uniqueId}</gray>]. Identica keeps this name until it is renamed by hand again.</white>"
+		]
+	}
+}

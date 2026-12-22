@@ -1,0 +1,1370 @@
+{
+	"documents": ["messages", "identity/username/messages"],
+	"screens": true,
+	"dateTime": ["messages:/format/temporal/dateTime", "messages:/format/temporal/dateTime/pattern"],
+	"texts": [
+		{"file": "general", "key": "prefix", "from": ["messages:/prefix"]},
+		{"file": "login/session", "key": "required", "from": ["messages:/commands/currentSessionRequired"]},
+		{"file": "login/provider-choice", "key": "no-pending", "from": ["messages:/commands/enroll/noPending"]},
+		{"file": "login/provider-choice", "key": "completed", "from": ["messages:/commands/enroll/completed"]},
+		{"file": "account/migration", "key": "locked", "from": ["messages:/commands/migration/locked"]},
+		{"file": "account/account", "key": "cleared", "from": ["messages:/commands/admin/clear/disconnect"]},
+		{"file": "account/account", "key": "deleted", "from": ["messages:/commands/admin/delete/disconnect"]},
+		{"file": "login/session", "key": "ended", "from": ["messages:/commands/admin/sessions/end/disconnect"]},
+		{"file": "login/connection", "key": "no-providers-available", "from": ["messages:/providers/noProvidersAvailable"]},
+		{"file": "login/connection", "key": "no-providers-matched", "from": ["messages:/providers/noProvidersMatched"]},
+		{"file": "login/session", "key": "concurrent-login", "from": ["messages:/engine/concurrentLoginKick"]},
+		{"file": "login/session", "key": "concurrent-login-refused", "from": ["messages:/engine/concurrentLoginRefused"]},
+		{"file": "account/username", "key": "held", "from": ["messages:/engine/usernameHeld"]},
+		{"file": "login/session", "key": "concurrent-change", "from": ["messages:/engine/concurrentChangeKick"]},
+		{"file": "login/progress", "key": "journey.stage-incomplete", "from": ["messages:/engine/journey/stage/noCompletion"]},
+		{"file": "login/progress", "key": "journey.step-without-status", "from": ["messages:/engine/journey/step/noStatus"]},
+		{"file": "login/connection", "key": "handshake-denied", "from": ["messages:/engine/prepare/handshakeDenied"]},
+		{"file": "login/connection", "key": "policy-missing", "from": ["messages:/engine/prepare/errors/preparePolicyMissing"]},
+		{"file": "login/connection", "key": "missing-server", "from": ["messages:/routing/missingServer"]},
+		{"file": "login/provider-choice", "key": "choice", "from": ["messages:/engine/journey/step/enrollment/body"], "rename": {"entries": "options"}},
+		{"file": "login/provider-choice", "key": "option", "from": ["messages:/engine/journey/step/enrollment/entryFormat/format"], "rename": {"optionName": "name", "providerName": "name"}},
+		{"file": "login/provider-choice", "key": "plain-option", "from": ["messages:/engine/journey/step/enrollment/entryFormat/emptyFormat"], "rename": {"optionName": "name", "providerName": "name"}},
+		{"file": "login/provider-choice", "key": "empty", "from": ["messages:/engine/journey/step/enrollment/empty"]},
+		{
+			"file": "login/progress",
+			"key": "expired",
+			"scenarios": {"REGISTRATION": "messages:/scenarios/registration/pipelineExpired", "MIGRATION": "messages:/scenarios/migration/pipelineExpired", "other": "messages:/scenarios/authentication/pipelineExpired"}
+		},
+		{
+			"file": "login/progress",
+			"key": "failed",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/registrationFailed",
+				"MIGRATION": "messages:/scenarios/migration/migrationFailed",
+				"other": "messages:/scenarios/authentication/authenticationFailed"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "pipeline.incomplete",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/noCompletionPipeline",
+				"MIGRATION": "messages:/scenarios/migration/noCompletionPipeline",
+				"other": "messages:/scenarios/authentication/noCompletionPipeline"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "missing-server",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/routing/missingServer",
+				"MIGRATION": "messages:/scenarios/migration/routing/missingServer",
+				"other": "messages:/scenarios/authentication/routing/missingServer"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "pipeline.identity-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/identity/groupMissingResult",
+				"MIGRATION": "messages:/scenarios/migration/errors/identity/groupMissingResult",
+				"other": "messages:/scenarios/authentication/errors/identity/groupMissingResult"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "pipeline.policy-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/policy/groupMissingResult",
+				"MIGRATION": "messages:/scenarios/migration/errors/policy/groupMissingResult",
+				"other": "messages:/scenarios/authentication/errors/policy/groupMissingResult"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "session.missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/session/groupMissingResult",
+				"MIGRATION": "messages:/scenarios/migration/errors/session/groupMissingResult",
+				"other": "messages:/scenarios/authentication/errors/session/groupMissingResult"
+			},
+			"arguments": ["Authentication", "Migration", "Registration", "scenario"]
+		},
+		{
+			"file": "login/progress",
+			"key": "journey.plan-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/journey/missingPlan",
+				"MIGRATION": "messages:/scenarios/migration/errors/journey/missingPlan",
+				"other": "messages:/scenarios/authentication/errors/journey/missingPlan"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "pipeline.context-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/preparationMissingContext",
+				"MIGRATION": "messages:/scenarios/migration/errors/preparationMissingContext",
+				"other": "messages:/scenarios/authentication/errors/preparationMissingContext"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "pipeline.finalize-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/finalizeMissingResult",
+				"MIGRATION": "messages:/scenarios/migration/errors/finalizeMissingResult",
+				"other": "messages:/scenarios/authentication/errors/finalizeMissingResult"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "provider.profile-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/identity/profileMissing",
+				"MIGRATION": "messages:/scenarios/migration/errors/identity/profileMissing",
+				"other": "messages:/scenarios/authentication/errors/identity/profileMissing"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "account.missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/identity/accountMissing",
+				"MIGRATION": "messages:/scenarios/migration/errors/identity/accountMissing",
+				"other": "messages:/scenarios/authentication/errors/identity/accountMissing"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "provider.validation-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/identity/provider/validationMissing",
+				"MIGRATION": "messages:/scenarios/migration/errors/identity/provider/validationMissing",
+				"other": "messages:/scenarios/authentication/errors/identity/provider/validationMissing"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "provider.link-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/identity/provider/linkMissing",
+				"MIGRATION": "messages:/scenarios/migration/errors/identity/provider/linkMissing",
+				"other": "messages:/scenarios/authentication/errors/identity/provider/linkMissing"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "account.review-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/policy/accountReviewMissing",
+				"MIGRATION": "messages:/scenarios/migration/errors/policy/accountReviewMissing",
+				"other": "messages:/scenarios/authentication/errors/policy/accountReviewMissing"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "account.status-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/policy/ensureNewAccountMissing",
+				"MIGRATION": "messages:/scenarios/migration/errors/policy/ensureNewAccountMissing",
+				"other": "messages:/scenarios/authentication/errors/policy/ensureNewAccountMissing"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "account.creation-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/policy/accountCreationMissing",
+				"MIGRATION": "messages:/scenarios/migration/errors/policy/accountCreationMissing",
+				"other": "messages:/scenarios/authentication/errors/policy/accountCreationMissing"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "session.build-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/session/buildMissing",
+				"MIGRATION": "messages:/scenarios/migration/errors/session/buildMissing",
+				"other": "messages:/scenarios/authentication/errors/session/buildMissing"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "journey.result-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/journey/missingResult",
+				"MIGRATION": "messages:/scenarios/migration/errors/journey/missingResult",
+				"other": "messages:/scenarios/authentication/errors/journey/missingResult"
+			}
+		},
+		{
+			"file": "login/progress",
+			"key": "journey.context-missing",
+			"scenarios": {
+				"REGISTRATION": "messages:/scenarios/registration/errors/journey/missingContext",
+				"MIGRATION": "messages:/scenarios/migration/errors/journey/missingContext",
+				"other": "messages:/scenarios/authentication/errors/journey/missingContext"
+			}
+		},
+		{"file": "login/session", "key": "build-failed", "from": ["messages:/scenarios/authentication/sessionBuildFailed"]},
+		{"file": "account/account", "key": "already-exists", "from": ["messages:/scenarios/registration/accountAlreadyExists"]},
+		{"file": "account/migration", "key": "cancelled", "from": ["messages:/scenarios/migration/cancelled"]},
+		{"file": "account/username", "key": "prepare-failed", "from": ["identity/username/messages:/pipeline/prepare/failed"]},
+		{"file": "account/username", "key": "synchronization-failed", "from": ["identity/username/messages:/pipeline/identity/synchronizationFailed"]},
+		{"file": "account/username", "key": "persistence-failed", "from": ["identity/username/messages:/pipeline/policy/persistenceFailed"]},
+		{"file": "account/username", "key": "taken", "from": ["identity/username/messages:/pipeline/policy/taken"]},
+		{"file": "account/username", "key": "holder-replaced", "from": ["identity/username/messages:/pipeline/policy/holderReplaced"]}
+	],
+	"moved": {
+		"messages:/engine/journey/step/enrollment/descriptions/credential": "providers/Credential/messages:/description",
+		"messages:/engine/journey/step/enrollment/descriptions/premium": "providers/Premium/messages:/description"
+	},
+	"gone": [
+		"messages:/format/temporal/date",
+		"messages:/format/temporal/date/pattern",
+		"messages:/scenarios/authentication/pipelineKick",
+		"messages:/scenarios/registration/pipelineKick",
+		"messages:/scenarios/migration/pipelineKick",
+		"messages:/connection/authentication/advanceBusy/chat",
+		"messages:/connection/authentication/advanceBusy/kick",
+		"messages:/connection/authentication/conflictEntrypointRequired",
+		"messages:/connection/registration/advanceBusy/chat",
+		"messages:/connection/registration/advanceBusy/kick",
+		"messages:/connection/registration/errors/identity/replicationMissing",
+		"messages:/connection/migration/advanceBusy/chat",
+		"messages:/connection/migration/advanceBusy/kick",
+		"messages:/connection/migration/errors/identity/replicationMissing",
+		"messages:/scenarios/authentication/advanceBusy/chat",
+		"messages:/scenarios/authentication/advanceBusy/kick",
+		"messages:/scenarios/authentication/conflictEntrypointRequired",
+		"messages:/scenarios/registration/advanceBusy/chat",
+		"messages:/scenarios/registration/advanceBusy/kick",
+		"messages:/scenarios/registration/errors/identity/replicationMissing",
+		"messages:/scenarios/migration/advanceBusy/chat",
+		"messages:/scenarios/migration/advanceBusy/kick",
+		"messages:/scenarios/migration/errors/identity/replicationMissing",
+		"providers/capabilities/authoritative-username/messages:/pipeline/policy/conflictDenied",
+		"providers/capabilities/authoritative-username/messages:/pipeline/policy/entrypointRequired",
+		"messages:/engine/prepare/providerRestricted",
+		"messages:/connection/prepare/providerRestricted",
+		"messages:/engine/journey/step/interactionRequired",
+		"identity/username/messages:/pipeline/policy/conflictDenied",
+		"identity/username/messages:/pipeline/policy/entrypointRequired",
+		"messages:/scenarios/authentication/errors/identity/replicationMissing"
+	],
+	"defaults": {
+		"messages:/prefix": ["<green>Identica</green> <dark_gray>| "],
+		"messages:/format/temporal/date/pattern": ["dd.MM.yyyy"],
+		"messages:/format/temporal/dateTime/pattern": ["dd.MM.yyyy HH:mm:ss"],
+		"messages:/commands/currentSessionRequired": ["{prefix}<white>You must have an <red>active session</red> to use this command.</white>"],
+		"messages:/commands/enroll/noPending": ["{prefix}<white>No pending enrollment available.</white>"],
+		"messages:/commands/enroll/completed": ["{prefix}<white>Enrollment completed.</white>"],
+		"messages:/commands/migration/locked": ["{prefix}<white>Username is not available. Migration is locked.</white>"],
+		"messages:/commands/admin/clear/disconnect": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your session has been cleared.</white>",
+				"<white>Please rejoin to continue.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/commands/admin/delete/disconnect": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your account has been deleted.</white>",
+				"<white>Please rejoin to continue.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/commands/admin/sessions/end/disconnect": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your session was ended.</white>",
+				"<white>Please rejoin to continue.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/providers/noProvidersAvailable": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>No providers available, if this issue persists",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/providers/noProvidersMatched": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>No providers matched, if this issue persists",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/concurrentLoginKick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your session was interrupted.</white>",
+				"<white>Logged in from another location.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/concurrentLoginRefused": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>This account is already logged in.</white>",
+				"<white>Log out from the other location first.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/usernameHeld": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>This name is being logged in from another location.</white>",
+				"<white>Try again shortly.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/concurrentChangeKick": [
+			["<green>ɪᴅᴇɴᴛɪᴄᴀ", "", "<white>Reconnect to try again.</white>", "", "<dark_gray>discord.arcadeya.com"]
+		],
+		"messages:/engine/journey/stage/noCompletion": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey stage pipeline incomplete.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/journey/step/noStatus": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey step returned no status.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/journey/step/interactionRequired": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>This server only signs players in automatically,</white>",
+				"<white>and your sign-in needs your input.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/journey/step/enrollment/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				"  <white>Select an authentication method for account</white>",
+				"  <white>It can be changed later on.</white>",
+				" ",
+				"  <gray>Available providers:</gray>",
+				"{entries}",
+				" "
+			]
+		],
+		"messages:/engine/journey/step/enrollment/entryFormat/format": [
+			"   <dark_gray><click:run_command:/identica enroll {providerId}>▪ <gray>[{providerName}]:</gray> <white>{description}</click>",
+			"   <dark_gray><click:run_command:/identica enroll {optionId}>▪ <gray>[{optionName}]:</gray> <white>{description}</click>"
+		],
+		"messages:/engine/journey/step/enrollment/entryFormat/emptyFormat": [
+			"   <dark_gray><click:run_command:/identica enroll {providerId}>▪ <gray>[{providerName}]:</gray></click>",
+			"   <dark_gray><click:run_command:/identica enroll {optionId}>▪ <gray>[{optionName}]:</gray></click>"
+		],
+		"messages:/engine/journey/step/enrollment/empty": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>No providers available for this account.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/journey/step/enrollment/descriptions/credential": ["Register using password."],
+		"messages:/engine/journey/step/enrollment/descriptions/premium": ["Use Minecraft account for registration."],
+		"messages:/engine/prepare/handshakeDenied": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Connection handshake was denied.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/prepare/errors/preparePolicyMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to evaluate prepare policy.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/routing/missingServer": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>No target server available for routing</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/pipelineExpired": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your time for authentication ran out.</white>",
+				"<white>Reconnect to try again.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/noCompletionPipeline": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Authentication pipeline incomplete.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/routing/missingServer": [
+			[],
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>No target server available for routing</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/preparationMissingContext": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Connection setup did not produce a context.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/finalizeMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Finalization did not return a result.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/identity/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Authentication journey could not continue.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/identity/profileMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to load provider profile.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/identity/accountMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Account data is missing.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/identity/provider/validationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to validate provider.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/identity/provider/linkMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to link provider.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/policy/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Authentication journey could not continue.</white>",
+				"<white>Policy stage did not return a result.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/policy/accountReviewMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to review account.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/policy/ensureNewAccountMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to verify account status.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/policy/accountCreationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to create account.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/session/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Authentication journey could not continue.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/session/buildMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to build a session.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/journey/missingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey did not return a result.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/journey/missingContext": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey could not start.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/journey/missingPlan": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey could not start.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/authenticationFailed": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Authentication could not be completed.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/sessionBuildFailed": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to establish your session.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/pipelineExpired": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your time for registration ran out.</white>",
+				"<white>Reconnect to try again.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/noCompletionPipeline": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Registration pipeline incomplete.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/routing/missingServer": [
+			[],
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>No target server available for routing</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/preparationMissingContext": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Connection setup did not produce a context.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/finalizeMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Finalization did not return a result.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/identity/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Registration journey could not continue.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/identity/profileMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to load provider profile.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/identity/accountMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Account data is missing.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/identity/provider/validationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to validate provider.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/identity/provider/linkMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to link provider.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/policy/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Registration journey could not continue.</white>",
+				"<white>Policy stage did not return a result.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/policy/accountReviewMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to review account.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/policy/ensureNewAccountMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to verify account status.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/policy/accountCreationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to create account.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/session/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Registration journey could not continue.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/session/buildMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to build a session.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/journey/missingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey did not return a result.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/journey/missingContext": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey could not start.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/journey/missingPlan": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey could not start.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/registrationFailed": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Registration could not be completed.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/accountAlreadyExists": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>An account for this identity already exists.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/pipelineExpired": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your time for migration ran out.</white>",
+				"<white>Reconnect to try again.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/noCompletionPipeline": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Migration pipeline incomplete.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/routing/missingServer": [
+			[],
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>No target server available for routing</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/preparationMissingContext": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Connection setup did not produce a context.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/finalizeMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Finalization did not return a result.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/identity/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Migration journey could not continue.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/identity/profileMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to load provider profile.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/identity/accountMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Account data is missing.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/identity/provider/validationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to validate provider.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/identity/provider/linkMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to link provider.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/policy/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Migration journey could not continue.</white>",
+				"<white>Policy stage did not return a result.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/policy/accountReviewMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to review account.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/policy/ensureNewAccountMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to verify account status.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/policy/accountCreationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to create account.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/session/groupMissingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Migration journey could not continue.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/session/buildMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to build a session.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/journey/missingResult": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey did not return a result.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/journey/missingContext": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey could not start.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/journey/missingPlan": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Journey could not start.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/migrationFailed": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Migration could not be completed.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/cancelled": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your pending migration was cancelled.</white>",
+				"<white>You are still using your previous login provider.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"identity/username/messages:/pipeline/prepare/failed": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to prepare your username.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			],
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to prepare authoritative username.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"identity/username/messages:/pipeline/identity/synchronizationFailed": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to synchronize username.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"identity/username/messages:/pipeline/policy/persistenceFailed": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to persist username changes.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"identity/username/messages:/pipeline/policy/taken": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>The username <green>{username}</green> is already taken.</white>",
+				"<white>Please join with another username.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"identity/username/messages:/pipeline/policy/holderReplaced": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>The owner of the username <green>{username}</green> has joined.</white>",
+				"<white>Join again to play as <green>{renamed}</green>.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/format/temporal/date": ["dd.MM.yyyy"],
+		"messages:/format/temporal/dateTime": ["dd.MM.yyyy HH:mm:ss"],
+		"messages:/scenarios/authentication/pipelineKick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Authentication is already in progress.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/connection/authentication/advanceBusy/chat": ["{prefix}<white>Please wait, processing your request.</white>"],
+		"messages:/connection/authentication/advanceBusy/kick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your previous request is still processing.</white>",
+				"<white>Please try again in a moment.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/connection/authentication/conflictEntrypointRequired": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Username conflict detected.</white>",
+				"<white>Please join using the correct entrypoint:</white>",
+				"<white><gold>{incomingProvider}</gold>: <green>{incomingHost}</green></white>",
+				"<white><gold>{existingProvider}</gold>: <green>{existingHost}</green></white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/pipelineKick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Registration is already in progress.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/connection/registration/advanceBusy/chat": ["{prefix}<white>Please wait, processing your request.</white>"],
+		"messages:/connection/registration/advanceBusy/kick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your previous request is still processing.</white>",
+				"<white>Please try again in a moment.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/connection/registration/errors/identity/replicationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to synchronize username.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/pipelineKick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Migration is already in progress.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/connection/migration/advanceBusy/chat": ["{prefix}<white>Please wait, processing your request.</white>"],
+		"messages:/connection/migration/advanceBusy/kick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your previous request is still processing.</white>",
+				"<white>Please try again in a moment.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/connection/migration/errors/identity/replicationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to synchronize username.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/advanceBusy/chat": ["{prefix}<white>Please wait, processing your request.</white>"],
+		"messages:/scenarios/authentication/advanceBusy/kick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your previous request is still processing.</white>",
+				"<white>Please try again in a moment.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/conflictEntrypointRequired": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Username conflict detected.</white>",
+				"<white>Please join using the correct entrypoint:</white>",
+				"<white><gold>{incomingProvider}</gold>: <green>{incomingHost}</green></white>",
+				"<white><gold>{existingProvider}</gold>: <green>{existingHost}</green></white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/advanceBusy/chat": ["{prefix}<white>Please wait, processing your request.</white>"],
+		"messages:/scenarios/registration/advanceBusy/kick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your previous request is still processing.</white>",
+				"<white>Please try again in a moment.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/registration/errors/identity/replicationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to synchronize username.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/advanceBusy/chat": ["{prefix}<white>Please wait, processing your request.</white>"],
+		"messages:/scenarios/migration/advanceBusy/kick": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Your previous request is still processing.</white>",
+				"<white>Please try again in a moment.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/migration/errors/identity/replicationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to synchronize username.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"providers/capabilities/authoritative-username/messages:/pipeline/policy/conflictDenied": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>That username is currently unavailable.</white>",
+				"<white>Please contact a server administrator if this looks wrong.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"providers/capabilities/authoritative-username/messages:/pipeline/policy/entrypointRequired": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>This username is already active through another provider.</white>",
+				"<white>Use the correct entrypoint for <green>{existingProvider}</green> or <green>{incomingProvider}</green>.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/prepare/providerRestricted": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>{providerName} is not accepting joins right now.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/connection/prepare/providerRestricted": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>{providerName} is not accepting joins right now.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"identity/username/messages:/pipeline/policy/conflictDenied": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>That username is currently unavailable.</white>",
+				"<white>Please contact a server administrator if this looks wrong.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"identity/username/messages:/pipeline/policy/entrypointRequired": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>This username is already active through another provider.</white>",
+				"<white>Use the correct entrypoint for <green>{existingProvider}</green> or <green>{incomingProvider}</green>.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			],
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Username conflict detected.</white>",
+				"<white>Please join using the correct entrypoint:</white>",
+				"<white><gold>{incomingProvider}</gold>: <green>{incomingHost}</green></white>",
+				"<white><gold>{existingProvider}</gold>: <green>{existingHost}</green></white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/scenarios/authentication/errors/identity/replicationMissing": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Unable to synchronize username.</white>",
+				"<white>Please contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		]
+	}
+}

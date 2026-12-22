@@ -19,17 +19,36 @@ A new release upgrades your configuration files and database on its first start.
 
 ## What the first start changes
 
-**Configuration files.** `settings.yml` starts with `_version`, and so does the `settings` file of each feature. Identica uses them to upgrade the files when a release changes their layout: every setting, message and command you changed moves to the place the new release reads it from, and what has no place any more is removed. Do not edit or remove `_version`, and keep it when you copy your configuration to another server.
+**Configuration files.** `settings.yml` starts with `_version`, and so does the `settings` file of each feature. Identica uses them to upgrade the files when a release changes their layout: every setting and command you changed moves to the place the new release reads it from, and what has no place any more is removed. Do not edit or remove `_version`, and keep it when you copy your configuration to another server.
 
 Before an upgrade changes a file, the file is copied to `.strata/backup/` in the data directory. Identica never reads these copies, so the `.strata` folder can be deleted at any time.
 
-The files of a provider, below `providers/` next to its jar, are not upgraded: a setting there whose name or place changed falls back to its default. The release notes name such changes.
+The settings and commands of a provider, below `providers/` next to its jar, are not upgraded: a setting there whose name or place changed falls back to its default. The release notes name such changes.
+
+**Your texts.** Up to Identica 3 the texts were in `messages.yml` files. The first start carries the ones you changed into the [language files](../../../configuration/languages/index.mdx), those of the providers included; see [Texts from Identica 3 and older](#texts-from-identica-3-and-older).
 
 **Database.** Identica upgrades its tables and records how far they have come in the `strata_history` table. Proxies that share a database upgrade it once: the first proxy to start does it while the others wait.
 
+## Texts from Identica 3 and older
+
+Identica compares every text with the defaults of earlier releases. A text you never changed takes the new default. A text you changed is written to its new place below `languages/en/`, in a file that is otherwise complete with the defaults:
+
+- `{prefix}` becomes `{@general.prefix}`, and values get their new names;
+- the first and last line of the disconnect screens become `header` and `footer` in `general.yml`, also when you changed them in every screen;
+- dates keep the pattern you set;
+- registration, login and migration share one text now: where yours differ, the text chooses by `{scenario}`;
+- the buttons `[CONFIRM]`, `[CANCEL]` and the QR code are texts of their own, and Identica adds the clicks that run its commands. Clicks of your own stay;
+- the page size of the help and the switches of the page line move to [`commands.yml`](../../../configuration/commands/index.mdx#behavior), and the layout of the recovery codes to the [verification settings](../../../configuration/features/verification/index.mdx).
+
+A text already in a language file is never overwritten.
+
+The `messages.yml` files are then gone from their places. They are kept as they were, and the console names each copy: `.strata/backup/identica.texts/v2/messages.yml` in the data directory, and `.strata/backup/identica.provider.credential.texts/v2/messages.yml` in the folder of the Credential provider.
+
+Some texts have no place any more, because Identica does not show them now. The console lists the ones you changed in one warning for each file, with their old place, such as `/scenarios/authentication/pipelineKick`. A note in parentheses says when only a part was left out, or that a value is shown as it is written because the text no longer has it. Look at those texts once and reword them.
+
 ## Which versions can be upgraded
 
-- Identica 3.0 upgrades the data directories and databases of Identica 2.2.1 and of the 3.0.0 development builds.
+- Identica upgrades the data directories and databases of Identica 2.2.1, of 3.0.0 and 3.0.1, and of the 3.0.0 development builds.
 - A database of a release older than 2.2.1 is not upgraded: the Credential provider refuses to load on it and says so in the console. Start Identica 2.2.1 on it once, then the new release.
 - Identica refuses to start on a data directory written by a newer release.
 

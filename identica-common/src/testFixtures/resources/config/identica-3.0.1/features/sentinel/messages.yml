@@ -1,0 +1,16 @@
+resumeSpam:
+  denied:
+    - "<green>ɪᴅᴇɴᴛɪᴄᴀ"
+    - ""
+    - "<white>Too many resume attempts.</white>"
+    - "<white>Please try again in <green>{seconds}s</green>.</white>"
+    - ""
+    - "<dark_gray>discord.arcadeya.com"
+contestedConnection:
+  denied:
+    - "<green>ɪᴅᴇɴᴛɪᴄᴀ"
+    - ""
+    - "<white>Too many attempts to log in under names in use.</white>"
+    - "<white>Please try again in <green>{seconds}s</green>.</white>"
+    - ""
+    - "<dark_gray>discord.arcadeya.com"

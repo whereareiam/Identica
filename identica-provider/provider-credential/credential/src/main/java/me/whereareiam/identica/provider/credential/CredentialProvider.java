@@ -26,6 +26,7 @@ import me.whereareiam.identica.provider.credential.database.DatabaseModule;
 import me.whereareiam.identica.provider.credential.pipeline.CredentialPipelineExtension;
 import me.whereareiam.identica.provider.credential.sentinel.BruteForceSentinelDefinition;
 import me.whereareiam.identica.provider.credential.sentinel.CredentialSentinelModule;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.identica.text.TextService;
 import me.whereareiam.identica.type.provider.ProviderGuarantee;
 import me.whereareiam.semantica.Message;
@@ -33,6 +34,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @NoArgsConstructor
@@ -94,6 +96,11 @@ public class CredentialProvider extends IdenticaProvider {
 						.build()
 		));
 		return libraries;
+	}
+
+	@Override
+	public @NotNull Optional<EarlierTexts> earlierTexts() {
+		return Optional.of(EarlierTexts.beside(CredentialProvider.class));
 	}
 
 	@Override

@@ -25,5 +25,6 @@ dependencies {
     testImplementation(projects.featureSentinelCommon)
     testImplementation(projects.featureVerificationCommon)
     testImplementation(testFixtures(projects.identicaCommon))
+    testImplementation(projects.identicaAdapterCommand)
     testImplementation(libs.commandant)
 }

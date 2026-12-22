@@ -21,6 +21,8 @@ Username handling is core behavior, not a feature, and is never listed in `suppo
 
 A feature upgrades its own documents with a Strata migration stream of its own, `identica/feature/<id>/config`: a `ConfiguraTarget` on the data directory that keeps its version in the feature's `settings`, and its numbered migrations. Its module adds the stream to the set of `MigrationStream<ConfigContext>`, for example with a `@ProvidesIntoSet` method, and Identica runs the core's stream and then every feature's in one Strata run before any document is read. A value a feature takes over from a core document, such as `connection.sentinels` of 2.2.1's settings, is moved and removed by the feature's migration; the core leaves those sections alone. Write the moves so that they only fill empty places and do nothing when the value is gone: a migration finds what to do by the sections that are there.
 
+Texts are carried over apart from that. An owner whose texts were in a document before the language files, a feature like the core and the commands, adds `EarlierTexts.beside(...)` to the set of `EarlierTexts`, with the table `earlier-texts.json` beside the named class. One stream, `identica/texts`, runs after all others and carries the edited texts of every table into `languages/en/`; the code is in `common/config/migration/text` of `identica-common`.
+
 ## Validation
 
 Test guarantee behavior without feature flags, support separately from enablement, explicit false values, inherited global values, and different settings on different providers. Test lifecycle cleanup and verify that shared provider configuration retains unrelated feature settings.

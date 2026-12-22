@@ -10,6 +10,8 @@ import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.identica.common.config.migration.ConfigMigrations;
+import me.whereareiam.identica.common.config.migration.text.TextMigrations;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.strata.MigrationAction;
 import me.whereareiam.strata.MigrationStream;
 import me.whereareiam.strata.Strata;
@@ -69,15 +71,46 @@ public final class DataDirectory {
 	}
 
 	/**
-	 * Runs the core's configuration migrations and those of other owners in one run, as Identica does before it
-	 * loads a document.
+	 * Runs the migrations that bring the documents of the core and of other owners into their last layout, without
+	 * the one that carries their texts into language files.
 	 *
 	 * @param owners how each other owner, such as a feature, declares its migrations for a data directory
 	 * @return what ran
 	 */
 	public MigrationReport migrate(Collection<? extends Owner> owners) {
-		List<MigrationStream<ConfigContext>> streams = owners.stream().map(owner -> owner.on(configura, path)).toList();
-		return new Strata(ConfigMigrations.inOrder(ConfigMigrations.on(configura, path), streams)).migrate();
+		return new Strata(streams(owners, List.of()).stream()
+				.filter(stream -> !stream.getId().equals(TextMigrations.ID))
+				.toList()).migrate();
+	}
+
+	/**
+	 * Runs every configuration migration of the directory in one run, as Identica does before it loads a document.
+	 *
+	 * @param owners how each other owner, such as a feature, declares its migrations for a data directory
+	 * @param texts  the earlier texts of everyone whose texts are in the directory
+	 * @return what ran
+	 */
+	public MigrationReport migrate(Collection<? extends Owner> owners, Collection<EarlierTexts> texts) {
+		return new Strata(streams(owners, texts)).migrate();
+	}
+
+	/**
+	 * Runs the migrations of a provider's folder, as Identica does before the provider reads it.
+	 *
+	 * @param providerId the provider's ID
+	 * @param texts      the provider's earlier texts
+	 * @return what ran
+	 */
+	public MigrationReport migrateProvider(String providerId, EarlierTexts texts) {
+		return new Strata(List.of(TextMigrations.onProvider(configura, path, providerId, texts))).migrate();
+	}
+
+	private List<MigrationStream<ConfigContext>> streams(Collection<? extends Owner> owners, Collection<EarlierTexts> texts) {
+		return ConfigMigrations.inOrder(
+				ConfigMigrations.on(configura, path),
+				owners.stream().map(owner -> owner.on(configura, path)).toList(),
+				TextMigrations.on(configura, path, texts)
+		);
 	}
 
 	/**

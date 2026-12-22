@@ -37,7 +37,9 @@ import java.util.List;
  *     {@code features/} and the username documents under {@code identity/username/};</li>
  *     <li>{@code development-build-616e6194}: October 11, the first build that recorded version 2;</li>
  *     <li>{@code development-build-898aac4b}: October 11 and 12 (898aac4b, 63f54991, b3ab26dd), in the current
- *     layout.</li>
+ *     layout;</li>
+ *     <li>{@code identica-3.0.1}: only the documents of texts 3.0.1 wrote with its defaults, those of the providers
+ *     included, and the versions its settings recorded.</li>
  * </ul>
  * The documents the builds of June 8 to 13 only write once their feature is in use, those of the sentinel and the
  * join restriction's and username messages, were written by those builds' own document providers.
@@ -55,6 +57,9 @@ public final class EarlierConfiguration {
 
 	/** A 2.2.1 directory an operator changed, in JSON. */
 	public static final String RELEASE_221_CUSTOMISED_JSON = "identica-2.2.1-customised-json";
+
+	/** The texts of the release 3.0.1 with their defaults, in YAML. */
+	public static final String RELEASE_301 = "identica-3.0.1";
 
 	/** Every layout of a development build, oldest first. */
 	public static final List<String> DEVELOPMENT_BUILDS = List.of(

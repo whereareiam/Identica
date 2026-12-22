@@ -1,0 +1,180 @@
+{
+	"documents": ["messages"],
+	"texts": [
+		{"file": "premium", "key": "description", "from": ["messages:/description"]},
+		{"file": "premium", "key": "rejoin", "from": ["messages:/verification/rejoin"]},
+		{"file": "premium", "key": "owned-username", "from": ["messages:/verification/ownedUsername"]},
+		{"file": "premium", "key": "verification.code", "from": ["messages:/verification/authentication/prompt"]},
+		{"file": "premium", "key": "verification.required", "from": ["messages:/verification/authentication/required"]},
+		{"file": "premium", "key": "verification.unavailable", "from": ["messages:/verification/authentication/unavailable"]},
+		{
+			"file": "premium",
+			"key": "completion.recognition-title",
+			"from": ["messages:/completion/recognition/title/title", "messages:/completion/session/title/title"]
+		},
+		{
+			"file": "premium",
+			"key": "completion.recognition-subtitle",
+			"from": ["messages:/completion/recognition/title/subtitle", "messages:/completion/session/title/subtitle"]
+		},
+		{"file": "premium", "key": "completion.recognition", "from": ["messages:/completion/recognition/body", "messages:/completion/session/body"]},
+		{"file": "premium", "key": "completion.authentication-title", "from": ["messages:/completion/authentication/title/title"]},
+		{"file": "premium", "key": "completion.authentication-subtitle", "from": ["messages:/completion/authentication/title/subtitle"]},
+		{"file": "premium", "key": "completion.authentication", "from": ["messages:/completion/authentication/body"]},
+		{"file": "premium", "key": "completion.registration-title", "from": ["messages:/completion/registration/title/title"]},
+		{"file": "premium", "key": "completion.registration-subtitle", "from": ["messages:/completion/registration/title/subtitle"]},
+		{"file": "premium", "key": "completion.registration", "from": ["messages:/completion/registration/body"]},
+		{"file": "premium", "key": "completion.migration-title", "from": ["messages:/completion/migration/title/title"]},
+		{"file": "premium", "key": "completion.migration-subtitle", "from": ["messages:/completion/migration/title/subtitle"]},
+		{"file": "premium", "key": "completion.migration", "from": ["messages:/completion/migration/body"]},
+		{"file": "premium", "key": "move.confirm", "from": ["messages:/commands/premium/confirm"]},
+		{"file": "premium", "key": "move.confirmed", "from": ["messages:/commands/premium/confirmed"]},
+		{"file": "premium", "key": "move.verification-required", "from": ["messages:/commands/premium/verificationRequired"]},
+		{"file": "premium", "key": "move.cancelled", "from": ["messages:/commands/premium/cancelled"]},
+		{"file": "premium", "key": "move.expired", "from": ["messages:/commands/premium/expired"]},
+		{"file": "premium", "key": "move.no-pending", "from": ["messages:/commands/premium/noPending"]},
+		{"file": "premium", "key": "move.pending-exists", "from": ["messages:/commands/premium/pendingExists"]},
+		{"file": "premium", "key": "move.already-primary", "from": ["messages:/commands/premium/alreadyPrimary"]}
+	],
+	"gone": ["messages:/verification/authentication/invalid"],
+	"defaults": {
+		"messages:/verification/rejoin": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Please rejoin to verify your premium account.",
+				"",
+				"<gray>If you don't have a premium account, you'll be",
+				"<gray>asked to choose a different provider next time.",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/verification/ownedUsername": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>This username belongs to a premium account.",
+				"",
+				"<gray>Log in with that Minecraft account,",
+				"<gray>or join with a different username.",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/verification/authentication/prompt": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Verification required for your account.</white>",
+				"  <white>Use <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to continue.</white>",
+				" "
+			]
+		],
+		"messages:/verification/authentication/invalid": ["{prefix}<white>Invalid verification <red>code</red>.</white>"],
+		"messages:/verification/authentication/required": ["{prefix}<white>A verification method is <red>required</red> before login.</white>"],
+		"messages:/verification/authentication/unavailable": ["{prefix}<white>Your selected verification method is <red>unavailable</red>.</white>"],
+		"messages:/completion/recognition/title/title": ["<gold><bold>Session Restored</bold></gold>"],
+		"messages:/completion/recognition/title/subtitle": ["<dark_gray>Your premium session was reused.</dark_gray>"],
+		"messages:/completion/recognition/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Welcome back, <green>{player}</green>.</white>",
+				"  <white>Your existing <gold>premium session</gold> was reused.</white>",
+				" ",
+				"  <gray>No new verification was required.</gray>",
+				" "
+			]
+		],
+		"messages:/completion/authentication/title/title": ["<gold><bold>Verified</bold></gold>"],
+		"messages:/completion/authentication/title/subtitle": ["<dark_gray>You were authenticated.</dark_gray>"],
+		"messages:/completion/authentication/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Welcome back, <green>{player}</green>.</white>",
+				"  <white>You were authenticated <gold>via premium provider</gold>.</white>",
+				" ",
+				"  <gray>Enjoy your session.</gray>",
+				" "
+			]
+		],
+		"messages:/completion/registration/title/title": ["<gold><bold>Registered</bold></gold>"],
+		"messages:/completion/registration/title/subtitle": ["<dark_gray>Your premium account is ready.</dark_gray>"],
+		"messages:/completion/registration/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Welcome, <green>{player}</green>.</white>",
+				"  <white>Your account was registered <gold>via premium provider</gold>.</white>",
+				" ",
+				"  <gray>Your premium account will be used for future logins.</gray>",
+				" "
+			]
+		],
+		"messages:/completion/migration/title/title": ["<gold><bold>Migrated</bold></gold>"],
+		"messages:/completion/migration/title/subtitle": ["<dark_gray>Premium migration completed.</dark_gray>"],
+		"messages:/completion/migration/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Premium provider migration <green>completed</green>.</white>",
+				"  <white>Your account now authenticates <gold>via premium provider</gold>.</white>",
+				" ",
+				"  <gray>Rejoin with your licensed Minecraft account from now on.</gray>",
+				" "
+			]
+		],
+		"messages:/commands/premium/confirm": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				"  <white>You are about to switch to a <gold>licensed Minecraft account</gold>.</white>",
+				"  <white>After this, you will log in with that licensed account.</white>",
+				" ",
+				"  <yellow>/premium confirm</yellow> <dark_gray>- <white>Continue migration</white>",
+				"  <yellow>/premium cancel</yellow> <dark_gray>- <white>Cancel migration</white>",
+				" "
+			]
+		],
+		"messages:/commands/premium/confirmed": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Please rejoin the server to proceed with</white>",
+				"<white>migration to the premium provider.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/commands/premium/verificationRequired": [
+			"{prefix}<white>Confirm your verification code with <yellow>/premium confirm</yellow> <gray>[Code]</gray> before starting premium migration.</white>"
+		],
+		"messages:/commands/premium/cancelled": ["{prefix}<white>Premium migration cancelled.</white>"],
+		"messages:/commands/premium/expired": ["{prefix}<white>Premium migration request expired.</white>"],
+		"messages:/commands/premium/noPending": ["{prefix}<white>No pending premium migration.</white>"],
+		"messages:/commands/premium/pendingExists": ["{prefix}<white>Premium migration already pending.</white>"],
+		"messages:/commands/premium/alreadyPrimary": ["{prefix}<white>Premium is already your primary provider.</white>"],
+		"messages:/completion/session/title/title": ["<gold><bold>Session Restored</bold></gold>"],
+		"messages:/completion/session/title/subtitle": ["<dark_gray>Your premium session was reused.</dark_gray>"],
+		"messages:/completion/session/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Welcome back, <green>{player}</green>.</white>",
+				"  <white>Your existing <gold>premium session</gold> was reused.</white>",
+				" ",
+				"  <gray>No new verification was required.</gray>",
+				" "
+			]
+		],
+		"messages:/description": ["Use Minecraft account for registration."]
+	}
+}

@@ -21,6 +21,7 @@ import me.whereareiam.identica.provider.premium.pipeline.step.type.migration.Pre
 import me.whereareiam.identica.provider.premium.platform.bungeecord.PremiumBungeeCordExtension;
 import me.whereareiam.identica.provider.premium.platform.velocity.PremiumVelocityExtension;
 import me.whereareiam.identica.provider.premium.resolver.PremiumDetector;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.identica.text.TextService;
 import me.whereareiam.identica.type.provider.ProviderGuarantee;
 import me.whereareiam.semantica.Message;
@@ -28,6 +29,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @NoArgsConstructor
@@ -73,6 +75,11 @@ public class PremiumProvider extends IdenticaProvider {
 				PremiumBungeeCordExtension.class,
 				PremiumVelocityExtension.class
 		);
+	}
+
+	@Override
+	public @NotNull Optional<EarlierTexts> earlierTexts() {
+		return Optional.of(EarlierTexts.beside(PremiumProvider.class));
 	}
 
 	@Override

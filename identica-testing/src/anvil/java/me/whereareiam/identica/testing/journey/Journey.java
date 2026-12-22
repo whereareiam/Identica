@@ -280,6 +280,16 @@ public final class Journey {
 	}
 
 	/**
+	 * Expects the player to be let in nowhere else: for a while they stay on a backend, or the proxy disconnects them
+	 * for a reason. For the loser of a race whom the winner may still push out.
+	 */
+	public Journey remainsOnOrIsKickedWith(String backend, Function<IdenticaMessages, Message> reason) {
+		routes.neverJoined(player, SETTLE);
+
+		return session.state().connected() ? remainsOn(backend) : kickedWith(reason);
+	}
+
+	/**
 	 * Expects the proxy not to have connected the player to a backend since the latest connection began, not even for
 	 * a moment on the way to another one. Call it once the player has arrived where it was sent.
 	 */
@@ -369,20 +379,20 @@ public final class Journey {
 
 	/**
 	 * Waits for whichever comes first: one of several alternative messages, arrived after the previous expectation,
-	 * or the proxy disconnecting the player, which must then give the expected reason. For a race whose loser is
-	 * either answered or disconnected, depending on how the race went.
+	 * or the proxy disconnecting the player, which must then give one of the expected reasons. For a race whose loser
+	 * is either answered or disconnected, depending on how the race went.
 	 *
 	 * <pre>{@code
-	 * int outcome = player.seesAnyOfOrIsKickedWith(m -> m.sessions().concurrentChange(),
+	 * int outcome = player.seesAnyOfOrIsKickedWith(List.of(m -> m.sessions().concurrentChange()),
 	 *         m -> m.verification().invalidCode());
 	 * }</pre>
 	 *
-	 * @param reason reason the proxy gives when it disconnects the player first
+	 * @param reasons reasons the proxy may give when it disconnects the player first
 	 * @return position of the alternative that arrived, starting at zero, or the number of alternatives when the
 	 * player was disconnected
 	 */
 	@SafeVarargs
-	public final int seesAnyOfOrIsKickedWith(Function<IdenticaMessages, Message> reason, Function<IdenticaMessages, Message>... alternatives) {
+	public final int seesAnyOfOrIsKickedWith(List<Function<IdenticaMessages, Message>> reasons, Function<IdenticaMessages, Message>... alternatives) {
 		List<MessageText> expected = Arrays.stream(alternatives).map(this::text).toList();
 		Predicate<String> matcher = received -> expected.stream().anyMatch(alternative -> alternative.in(received));
 		int first;
@@ -393,7 +403,8 @@ public final class Journey {
 		}
 		if (first == 0) return seesAnyOf(alternatives);
 
-		kickedWith(reason);
+		kickedWithAny(reasons.stream().map(this::text).toList());
+
 		return alternatives.length;
 	}
 
@@ -569,15 +580,7 @@ public final class Journey {
 	 * connection end, so the reason is compared whenever the client attributes the disconnect to the server.
 	 */
 	public Journey kickedWith(Function<IdenticaMessages, Message> message) {
-		MessageText reason = text(message);
-		if (reports.namesLogins() || named)
-			reportedKick(reason);
-
-		String received = session.kicked(TIMEOUT);
-		assertFalse(session.state().connected(), name + " must be disconnected");
-		if (session.state().disconnectCause() == DisconnectCause.SERVER)
-			assertTrue(reason.in(received), name + " was disconnected with: " + received);
-		return this;
+		return kickedWithAny(List.of(text(message)));
 	}
 
 	/**
@@ -621,18 +624,32 @@ public final class Journey {
 		return this;
 	}
 
-	private void reportedKick(MessageText reason) {
+	private Journey kickedWithAny(List<MessageText> reasons) {
+		if (reports.namesLogins() || named)
+			reportedKick(reasons);
+
+		String received = session.kicked(TIMEOUT);
+		assertFalse(session.state().connected(), name + " must be disconnected");
+		if (session.state().disconnectCause() == DisconnectCause.SERVER)
+			assertTrue(reasons.stream().anyMatch(reason -> reason.in(received)), name + " was disconnected with: " + received);
+		return this;
+	}
+
+	private void reportedKick(List<MessageText> reasons) {
+		List<String> signatures = reasons.stream().map(MessageText::signature).toList();
+		Predicate<String> reason = line -> signatures.stream().anyMatch(line::contains);
+		String reasonDescription = String.join("\" or \"", signatures);
 		Predicate<String> disconnected = reports.disconnected(playedAs, source);
 		String description = playedAs + " has disconnected";
 		if (!reports.reasonFollows()) {
-			reported(line -> line.contains(reason.signature()), reason.signature());
+			reported(reason, reasonDescription);
 			reported(disconnected, description);
 			return;
 		}
 
 		String disconnect = reported(disconnected, description);
-		if (!disconnect.contains(reason.signature()))
-			reported(line -> line.contains(reason.signature()), reason.signature());
+		if (!reason.test(disconnect))
+			reported(reason, reasonDescription);
 	}
 
 	private MessageText text(Function<IdenticaMessages, Message> message) {

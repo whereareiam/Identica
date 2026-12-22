@@ -8,6 +8,8 @@ import me.whereareiam.identica.testing.journey.Journey;
 import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.AUTH;
@@ -46,14 +48,18 @@ class SharedAuthenticatorCodeTest {
 	@Test
 	@IdenticaCluster(ownStepServers = true, configure = Authenticator.ShortPeriod.class)
 	void acceptsACodeTypedThroughBothProxiesAtOnceOnlyOnce(ScenarioContext anvil) {
-		acceptsACodeTypedThroughBothProxiesOnce(anvil, joined -> joined.on(AUTH_B)
-				.sees(m -> m.credential().verification().code()));
+		// The proxy that lets her in tells the other one, which disconnects a login that still waits for a code.
+		acceptsACodeTypedThroughBothProxiesOnce(
+				anvil,
+				joined -> joined.on(AUTH_B).sees(m -> m.credential().verification().code()),
+				(loser, stepServer) -> loser.remainsOnOrIsKickedWith(stepServer, m -> m.sessions().concurrentLogin())
+		);
 	}
 
 	@Test
 	@IdenticaCluster(replication = false, ownStepServers = true, configure = Authenticator.ShortPeriod.class)
 	void acceptsACodeTypedThroughBothProxiesAtOnceOnlyOnceWhenTheProxiesOnlyShareTheDatabase(ScenarioContext anvil) {
-		acceptsACodeTypedThroughBothProxiesOnce(anvil, joined -> verificationPrompt(joined, AUTH_B));
+		acceptsACodeTypedThroughBothProxiesOnce(anvil, joined -> verificationPrompt(joined, AUTH_B), Journey::remainsOn);
 	}
 
 	private static void refusesACodeUsedThroughTheOtherProxy(ScenarioContext anvil) {
@@ -80,8 +86,13 @@ class SharedAuthenticatorCodeTest {
 	 * one her second connection would push the first one off it.
 	 *
 	 * @param toTheCodePromptOfB brings the connection that proxy B just accepted to its authenticator prompt
+	 * @param refused            what becomes of a connection on its step server once its code was refused as invalid
 	 */
-	private static void acceptsACodeTypedThroughBothProxiesOnce(ScenarioContext anvil, UnaryOperator<Journey> toTheCodePromptOfB) {
+	private static void acceptsACodeTypedThroughBothProxiesOnce(
+			ScenarioContext anvil,
+			UnaryOperator<Journey> toTheCodePromptOfB,
+			BiConsumer<Journey, String> refused
+	) {
 		Enrolled alice = enrolled(anvil);
 		Journey throughA = verificationPrompt(alice.journey().rejoin(), AUTH);
 		Journey throughB = toTheCodePromptOfB.apply(Journey.offline(anvil, "Alice", PROXY_B).join());
@@ -96,12 +107,20 @@ class SharedAuthenticatorCodeTest {
 				"exactly one proxy must accept the code (A " + throughAOutcome + ", B " + throughBOutcome + ")");
 		if (throughAOutcome == ACCEPTED) {
 			throughA.on(LOBBY);
-			if (throughBOutcome == INVALID || throughBOutcome == ENDED) throughB.remainsOn(AUTH_B);
+			lost(throughB, throughBOutcome, AUTH_B, refused);
 			return;
 		}
 
 		throughB.on(LOBBY);
-		if (throughAOutcome == INVALID || throughAOutcome == ENDED) throughA.remainsOn(AUTH);
+		lost(throughA, throughAOutcome, AUTH, refused);
+	}
+
+	/**
+	 * Expects that the connection whose code was not accepted got in nowhere.
+	 */
+	private static void lost(Journey loser, int outcome, String stepServer, BiConsumer<Journey, String> refused) {
+		if (outcome == INVALID) refused.accept(loser, stepServer);
+		if (outcome == ENDED) loser.remainsOn(stepServer);
 	}
 
 	/**
@@ -109,11 +128,13 @@ class SharedAuthenticatorCodeTest {
 	 * answered that nothing waits for a code, or, when the other proxy changed her login while this one was writing
 	 * it, disconnected her to reconnect. Which of the last three the losing proxy does depends on when it handles the
 	 * code: before the winning proxy ended the login, while it ended it, or after. With Redis both connections
-	 * share one login, so once the winning proxy ended it the losing one finds nothing waiting for a code.
+	 * share one login, so once the winning proxy ended it the losing one finds nothing waiting for a code; and the
+	 * winning proxy tells the losing one, which disconnects her there when her login still waits, even before she
+	 * reads the answer to the code.
 	 */
 	private static int outcome(Journey journey) {
 		return journey.seesAnyOfOrIsKickedWith(
-				m -> m.sessions().concurrentChange(),
+				List.of(m -> m.sessions().concurrentChange(), m -> m.sessions().concurrentLogin()),
 				m -> m.verification().invalidCode(),
 				m -> m.credential().completion().authentication(m.player()),
 				m -> m.verification().noPending()

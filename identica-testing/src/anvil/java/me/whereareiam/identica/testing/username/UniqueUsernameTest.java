@@ -60,7 +60,7 @@ class UniqueUsernameTest {
 				.sees(m -> m.example().getPrompt())
 				.command("passphrase " + PASSPHRASE)
 				.on(LOBBY);
-		UUID account = steve.profile().getUniqueId();
+		UUID account = steve.profile().uniqueId();
 		steve.leave();
 
 		Administrator.at(anvil, PROXY)
@@ -73,19 +73,19 @@ class UniqueUsernameTest {
 				.sees(m -> m.example().getPrompt())
 				.command("passphrase " + PASSPHRASE)
 				.on(LOBBY);
-		assertEquals(account, steve.profile().getUniqueId());
+		assertEquals(account, steve.profile().uniqueId());
 	}
 
 	@Test
 	@Identica(providers = Provider.CREDENTIAL)
 	void logsAPlayerJoiningInAnotherCaseInToTheirCredentialAccount(ScenarioContext anvil) {
 		Journey registered = loggedIn(Accounts.credential(anvil, "Steve", PASSWORD).rejoin());
-		UUID account = registered.profile().getUniqueId();
+		UUID account = registered.profile().uniqueId();
 		registered.leave();
 
 		Journey player = loggedIn(Journey.offline(anvil, "steve").join());
 
-		assertEquals(account, player.profile().getUniqueId());
+		assertEquals(account, player.profile().uniqueId());
 		Administrator.at(anvil, PROXY).findsNoDuplicateUsernames();
 	}
 

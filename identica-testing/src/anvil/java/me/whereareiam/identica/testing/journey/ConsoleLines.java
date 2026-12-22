@@ -46,11 +46,11 @@ final class ConsoleLines {
 	List<String> lines() {
 		while (true) {
 			ConsoleOutput output = watch.read(BATCH);
-			if (output.isTruncated())
+			if (output.truncated())
 				throw new IllegalStateException("The console dropped lines before they were read");
 
-			output.getLines().forEach(line -> lines.add(plain(line.getText())));
-			if (output.getLines().size() < BATCH) return List.copyOf(lines);
+			output.lines().forEach(line -> lines.add(plain(line.text())));
+			if (output.lines().size() < BATCH) return List.copyOf(lines);
 		}
 	}
 

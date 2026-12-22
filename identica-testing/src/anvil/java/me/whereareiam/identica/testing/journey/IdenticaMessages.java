@@ -13,9 +13,9 @@ import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.UsernameMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.premium.config.PremiumMessages;
+import me.whereareiam.identica.testing.environment.IdenticaFiles;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -29,7 +29,7 @@ public final class IdenticaMessages {
 	/** Read as the plugin reads them, including Identica's own value types. */
 	private static final Configura CONFIGURA = Config.builder().format(Format.YAML).module(new IdenticaModule()).build();
 
-	private final Path dataDirectory;
+	private final IdenticaFiles files;
 	private final Map<String, Object> documents = new ConcurrentHashMap<>();
 
 	/**
@@ -90,11 +90,10 @@ public final class IdenticaMessages {
 
 	private <T> T read(String file, Class<T> type) {
 		return type.cast(documents.computeIfAbsent(file, ignored -> {
-			Path path = dataDirectory.resolve(file);
-			if (!Files.isRegularFile(path))
+			if (!files.exists(file))
 				throw new IllegalStateException("The proxy generated no " + file + "; is its provider enabled?");
 
-			return CONFIGURA.read(path, type);
+			return CONFIGURA.read(files.read(file).getBytes(StandardCharsets.UTF_8), type);
 		}));
 	}
 }

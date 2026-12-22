@@ -7,8 +7,6 @@ import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.identica.type.platform.PlatformType;
 
-import java.nio.file.Path;
-
 /**
  * Proxy platform a test network runs Identica on. Velocity is the default; BungeeCord verifies premium logins
  * against Mojang's own session server, so its networks only let offline players in.
@@ -36,24 +34,14 @@ public enum Platform {
 	 * @param proxy name of the proxy
 	 */
 	public static Platform of(ScenarioContext anvil, String proxy) {
-		String id = anvil.definition().getProxies().stream()
-				.filter(declaration -> declaration.getName().equals(proxy))
-				.map(MinecraftProxy::getPlatform)
+		String id = anvil.definition().proxies().stream()
+				.filter(declaration -> declaration.name().equals(proxy))
+				.map(MinecraftProxy::platform)
 				.findFirst()
 				.orElseThrow(() -> new IllegalArgumentException("The network has no proxy " + proxy));
 		for (Platform platform : values())
 			if (platform.id.equals(id)) return platform;
 
 		throw new IllegalStateException("Proxy " + proxy + " runs on " + id + ", which the test network does not build");
-	}
-
-	/**
-	 * Returns Identica's data directory of a proxy of a running network.
-	 *
-	 * @param anvil running network
-	 * @param proxy name of the proxy
-	 */
-	public static Path dataDirectory(ScenarioContext anvil, String proxy) {
-		return anvil.processes().proxy(proxy).workDirectory().resolve(of(anvil, proxy).data);
 	}
 }

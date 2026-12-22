@@ -39,8 +39,6 @@ import me.whereareiam.identica.provider.premium.config.PremiumSettings;
 import me.whereareiam.identica.type.pipeline.journey.JourneyChoice;
 import me.whereareiam.identica.type.routing.RoutingRetryMode;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -281,7 +279,7 @@ public final class ProxyConfiguration {
 	 * @param type model to read the file as
 	 */
 	public static <T> T generated(ScenarioContext anvil, String path, Class<T> type) {
-		return CONFIGURA.read(dataDirectory(anvil).resolve(path), type);
+		return CONFIGURA.read(files(anvil).read(path).getBytes(StandardCharsets.UTF_8), type);
 	}
 
 	/**
@@ -311,16 +309,11 @@ public final class ProxyConfiguration {
 	}
 
 	private static void writeGenerated(ScenarioContext anvil, String path, String content) {
-		Path file = dataDirectory(anvil).resolve(path);
-		try {
-			Files.writeString(file, content, StandardCharsets.UTF_8);
-		} catch (IOException failure) {
-			throw new UncheckedIOException("Could not write " + file, failure);
-		}
+		files(anvil).write(path, content);
 	}
 
-	private static Path dataDirectory(ScenarioContext anvil) {
-		return Platform.dataDirectory(anvil, anvil.definition().getEntrypoint());
+	private static IdenticaFiles files(ScenarioContext anvil) {
+		return IdenticaFiles.of(anvil, anvil.definition().entrypoint());
 	}
 
 	/**

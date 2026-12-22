@@ -51,7 +51,7 @@ class RenamedUsernameTest {
 				.leave();
 
 		Administrator.at(anvil, PROXY).renamesUsername("Steve", "Captain");
-		SessionIdentity renamed = yggdrasil.rename(account.getUniqueId(), "Stephen");
+		SessionIdentity renamed = yggdrasil.rename(account.uniqueId(), "Stephen");
 
 		Journey.premium(anvil, renamed).named("Captain").join()
 				.on(LOBBY)

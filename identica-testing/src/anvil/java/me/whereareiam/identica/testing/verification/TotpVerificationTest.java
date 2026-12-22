@@ -326,7 +326,7 @@ class TotpVerificationTest {
 	@Identica(providers = Provider.CREDENTIAL, configure = Authenticator.ShortPeriod.class)
 	void anAdministratorResetByUniqueIdLetsThePlayerInWithThePasswordAlone(ScenarioContext anvil) {
 		Enrolled alice = enrolled(anvil);
-		String uniqueId = alice.journey().profile().getUniqueId().toString();
+		String uniqueId = alice.journey().profile().uniqueId().toString();
 		alice.journey().leave();
 
 		Administrator.at(anvil, PROXY).resetsVerificationOf(uniqueId);

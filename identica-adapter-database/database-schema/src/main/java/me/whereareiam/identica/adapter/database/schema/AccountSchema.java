@@ -185,7 +185,7 @@ public final class AccountSchema implements DatabaseSchema {
 	/**
 	 * Deletes the provider profiles whose link is gone. SQLite kept them when an account or link was deleted, before
 	 * Identica turned its foreign keys on; the other databases deleted them with the link. Belongs to the upgrade
-	 * paths of 3.0.x and goes with them.
+	 * paths from 2.2.1 and goes with them.
 	 */
 	static void deleteOrphanedProfiles(DatabaseContext database) throws SQLException {
 		database.update("""

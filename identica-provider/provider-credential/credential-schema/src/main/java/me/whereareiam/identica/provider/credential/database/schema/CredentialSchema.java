@@ -79,7 +79,7 @@ public final class CredentialSchema implements DatabaseSchema {
 	/**
 	 * Deletes the password history of credential accounts that are gone, with the hashes it holds. SQLite kept it
 	 * when a credential account was deleted, before Identica turned its foreign keys on; the other databases deleted
-	 * it with the account. Belongs to the upgrade paths of 3.0.x and goes with them.
+	 * it with the account. Belongs to the upgrade paths from 2.2.1 and goes with them.
 	 */
 	static void deleteOrphanedHistory(DatabaseContext database) throws SQLException {
 		database.update("""

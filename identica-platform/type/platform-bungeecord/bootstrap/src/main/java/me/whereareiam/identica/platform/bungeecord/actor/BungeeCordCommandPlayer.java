@@ -23,7 +23,7 @@ public class BungeeCordCommandPlayer extends Identity {
 	private final TextService texts;
 
 	public BungeeCordCommandPlayer(@NotNull ProxiedPlayer player, @NotNull Audience audience, @NotNull TextService texts) {
-		this(null, player, audience, texts, player.getName(), null);
+		this(null, player, audience, texts, null);
 	}
 
 	public BungeeCordCommandPlayer(
@@ -31,10 +31,9 @@ public class BungeeCordCommandPlayer extends Identity {
 			@NotNull ProxiedPlayer player,
 			@NotNull Audience audience,
 			@NotNull TextService texts,
-			@NotNull String username,
 			@Nullable Origin origin
 	) {
-		super(player.getUniqueId(), accountUniqueId, username, resolveIp(player), origin);
+		super(player.getUniqueId(), accountUniqueId, player.getName(), resolveIp(player), origin);
 		this.player = player;
 		this.audience = audience;
 		this.texts = texts;

@@ -126,7 +126,7 @@ class LoginDecisionProcessorTest {
 		verify(identityService).attach(connectionUniqueId, accountUniqueId, target.identity);
 	}
 
-	@DisplayName("Keeps the connection's username on the live identity when the connection flow renames the player")
+	@DisplayName("Keeps the username of the login on the live identity when the connection flow renames the player")
 	@Test
 	void renamedLoginKeepsTheConnectionUsername() {
 		when(connectionCoordinator.process(any())).thenAnswer(invocation -> {
@@ -137,7 +137,6 @@ class LoginDecisionProcessorTest {
 
 		process();
 
-		assertEquals("Bob_1", target.username.get());
 		verify(target.identity).setConnectionUsername("Bob");
 	}
 
@@ -160,7 +159,6 @@ class LoginDecisionProcessorTest {
 	private static final class RecordingTarget implements LoginDecisionProcessor.Target {
 		private final AtomicReference<Component> refused = new AtomicReference<>();
 		private final AtomicReference<Component> denied = new AtomicReference<>();
-		private final AtomicReference<String> username = new AtomicReference<>();
 		private final Identity identity = mock(Identity.class);
 
 		@Override
@@ -181,10 +179,8 @@ class LoginDecisionProcessorTest {
 		@Override
 		public @NotNull Identity identity(
 				@Nullable UUID accountUniqueId,
-				@NotNull String username,
 				ConnectionIdentity.@Nullable Origin origin
 		) {
-			this.username.set(username);
 			return identity;
 		}
 	}

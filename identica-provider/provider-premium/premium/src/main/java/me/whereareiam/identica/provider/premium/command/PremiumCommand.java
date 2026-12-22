@@ -79,7 +79,7 @@ public class PremiumCommand extends ProtectedActionCommand<MigrationRequest> {
 				.connectionUniqueId(identity.getConnectionUniqueId())
 				.accountUniqueId(accountUniqueId)
 				.targetProviderId(PremiumConstants.PROVIDER_ID)
-				.username(identity.getUsername())
+				.username(identity.getConnectionUsername())
 				.ip(identity.getIp())
 				.initiator(MigrationInitiator.USER)
 				.initiatorUniqueId(identity.getConnectionUniqueId())

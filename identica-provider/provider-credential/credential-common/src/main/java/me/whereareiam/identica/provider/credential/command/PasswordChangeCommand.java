@@ -70,7 +70,7 @@ public class PasswordChangeCommand {
 			providerSubject = session.getProviderSubject();
 		}
 		if (providerSubject == null || providerSubject.isBlank())
-			providerSubject = resolveProviderSubject(identity.getUsername());
+			providerSubject = resolveProviderSubject(identity.getConnectionUsername());
 		CredentialAccount credential = providerSubject != null
 				? credentialService.find(providerSubject).orElse(null)
 				: null;

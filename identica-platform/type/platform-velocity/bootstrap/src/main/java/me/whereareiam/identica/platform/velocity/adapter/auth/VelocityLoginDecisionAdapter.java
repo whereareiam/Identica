@@ -68,10 +68,9 @@ public class VelocityLoginDecisionAdapter implements PlatformLoginDecisionAdapte
 			@Override
 			public @NotNull Identity identity(
 					@Nullable UUID accountUniqueId,
-					@NotNull String username,
 					ConnectionIdentity.@Nullable Origin origin
 			) {
-				return new VelocityCommandPlayer(accountUniqueId, player, texts, username, origin);
+				return new VelocityCommandPlayer(accountUniqueId, player, texts, origin);
 			}
 		};
 	}

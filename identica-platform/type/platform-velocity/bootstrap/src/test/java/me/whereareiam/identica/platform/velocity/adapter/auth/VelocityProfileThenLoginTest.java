@@ -10,6 +10,7 @@ import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.common.prepare.DefaultPrepareStateStore;
 import me.whereareiam.identica.common.replication.DefaultReplicationSystem;
 import me.whereareiam.identica.identity.IdentityService;
+import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.ConnectionRequest;
 import me.whereareiam.identica.model.config.Engine;
@@ -65,6 +66,7 @@ class VelocityProfileThenLoginTest {
 	private final ConnectionMessages messages = new GeneratedConnectionMessages();
 	private final TextService texts = mock(TextService.class);
 	private final ConnectionCoordinator connectionCoordinator = mock(ConnectionCoordinator.class);
+	private final IdentityService identityService = mock(IdentityService.class);
 	private DefaultPrepareStateStore store;
 	private VelocityProfileRewriteAdapter profileAdapter;
 	private VelocityLoginDecisionAdapter loginAdapter;
@@ -79,7 +81,7 @@ class VelocityProfileThenLoginTest {
 		profileAdapter = new VelocityProfileRewriteAdapter(new ProfileRewriteProcessor(connectionCoordinator, store, refusal));
 		loginAdapter = new VelocityLoginDecisionAdapter(new LoginDecisionProcessor(
 				connectionCoordinator,
-				mock(IdentityService.class),
+				identityService,
 				store,
 				refusal,
 				new ConnectionDecisionApplier(
@@ -194,6 +196,25 @@ class VelocityProfileThenLoginTest {
 		ArgumentCaptor<ConnectionRequest> request = ArgumentCaptor.forClass(ConnectionRequest.class);
 		verify(connectionCoordinator).process(request.capture());
 		assertEquals(provider, request.getValue().getProvider());
+	}
+
+	@DisplayName("Names a renamed player as the proxy does and keeps the username of the login")
+	@Test
+	void renamedPlayerGoesByTheNameTheyPlayUnder() {
+		when(connectionCoordinator.prepare(any())).thenReturn(CompletableFuture.completedFuture(PrepareDecision.builder()
+				.status(PrepareDecision.Status.ALLOW)
+				.provider(ProviderContext.of("premium", "bob", "Bob"))
+				.effectiveUsername("Bob_premium")
+				.build()));
+		GameProfileRequestEvent profile = profileRequest(GameProfile.forOfflinePlayer("Bob"));
+
+		profileAdapter.apply(profile);
+		loginAdapter.process(login(profile.getGameProfile()));
+
+		ArgumentCaptor<Identity> live = ArgumentCaptor.forClass(Identity.class);
+		verify(identityService).attach(any(), any(), live.capture());
+		assertEquals("Bob_premium", live.getValue().getUsername());
+		assertEquals("Bob", live.getValue().getConnectionUsername());
 	}
 
 	private static GameProfileRequestEvent profileRequest(GameProfile profile) {

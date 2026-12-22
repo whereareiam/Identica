@@ -66,7 +66,6 @@ public class BungeeCordLoginDecisionAdapter implements PlatformLoginDecisionAdap
 			@Override
 			public @NotNull Identity identity(
 					@Nullable UUID accountUniqueId,
-					@NotNull String username,
 					ConnectionIdentity.@Nullable Origin origin
 			) {
 				return new BungeeCordCommandPlayer(
@@ -74,7 +73,6 @@ public class BungeeCordLoginDecisionAdapter implements PlatformLoginDecisionAdap
 						player,
 						audiences.player(player),
 						texts,
-						username,
 						origin);
 			}
 		};

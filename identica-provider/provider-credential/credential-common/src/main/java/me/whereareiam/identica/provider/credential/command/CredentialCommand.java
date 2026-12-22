@@ -79,7 +79,7 @@ public class CredentialCommand extends ProtectedActionCommand<MigrationRequest> 
 				.connectionUniqueId(identity.getConnectionUniqueId())
 				.accountUniqueId(accountUniqueId)
 				.targetProviderId(CredentialConstants.PROVIDER_ID)
-				.username(identity.getUsername())
+				.username(identity.getConnectionUsername())
 				.ip(identity.getIp())
 				.initiator(MigrationInitiator.USER)
 				.initiatorUniqueId(identity.getConnectionUniqueId())

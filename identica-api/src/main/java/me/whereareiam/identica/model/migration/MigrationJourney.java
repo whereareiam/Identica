@@ -17,7 +17,7 @@ import java.util.UUID;
  * connectionCoordinator.startMigrationJourney(MigrationJourney.builder()
  *         .connectionUniqueId(player.getConnectionUniqueId())
  *         .accountUniqueId(player.getAccountUniqueId())
- *         .username(player.getUsername())
+ *         .username(player.getConnectionUsername())
  *         .targetProviderId("premium")
  *         .requestedAt(System.currentTimeMillis())
  *         .initiator(MigrationInitiator.USER)
@@ -37,7 +37,8 @@ public class MigrationJourney {
 	 */
 	private final @NotNull UUID accountUniqueId;
 	/**
-	 * Username of the player, or {@code null} when it is not known.
+	 * Username the player logs in with, which finds the journey when they connect again, or {@code null} when it is
+	 * not known.
 	 */
 	private final @Nullable String username;
 	/**

@@ -16,6 +16,7 @@ import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionConnection;
 import me.whereareiam.identica.model.migration.PendingMigration;
 import me.whereareiam.identica.model.migration.operation.MigrationConfirm;
+import me.whereareiam.identica.model.migration.operation.MigrationRequest;
 import me.whereareiam.identica.model.migration.operation.MigrationResult;
 import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
@@ -132,6 +133,20 @@ class CredentialCommandTest {
 
 		assertEquals(List.of(VERIFICATION.selectionRequired(), VERIFICATION.selectionRequired()), identity.getSent());
 		verify(migrationService, never()).confirm(any(MigrationConfirm.class));
+	}
+
+	@Test
+	@DisplayName("Requests the migration under the username a renamed player logs in with")
+	void requestsUnderTheUsernameOfTheLogin() {
+		identity.setConnectionUsername("Player");
+		hasSession();
+		when(migrationService.request(any())).thenReturn(result(MigrationResultStatus.FAILED));
+
+		command.credential(identity);
+
+		ArgumentCaptor<MigrationRequest> request = ArgumentCaptor.forClass(MigrationRequest.class);
+		verify(migrationService).request(request.capture());
+		assertEquals("Player", request.getValue().getUsername());
 	}
 
 	@Test

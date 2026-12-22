@@ -17,11 +17,18 @@ on:
         required: false
         type: boolean
         default: false
-      upgrade:
-        description: Also run the upgrade journeys, which start a proxy on what an earlier version of Identica left.
+      tests:
+        description: Build the project and run its unit, database and Redis tests; false runs only the journeys.
         required: false
         type: boolean
-        default: false
+        default: true
+      suites:
+        description: >-
+          Journey suites to run, as a JSON list of those in identica-testing/build.gradle.kts. The default leaves out
+          upgrade, which starts a proxy on what an earlier version of Identica left.
+        required: false
+        type: string
+        default: '["join", "account", "identity", "operations", "cluster", "platform"]'
     outputs:
       version:
         description: Artifact version that was verified.
@@ -37,6 +44,7 @@ permissions:
 jobs:
   build:
     name: Build and test
+    if: inputs.tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -87,6 +95,7 @@ jobs:
 
   integration:
     name: Integration tests
+    if: inputs.tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -113,11 +122,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The suites of identica-testing/build.gradle.kts; upgrade only when asked for.
-        suite: >-
-          ${{ fromJSON(inputs.upgrade
-          && '["join", "account", "identity", "operations", "cluster", "platform", "upgrade"]'
-          || '["join", "account", "identity", "operations", "cluster", "platform"]') }}
+        suite: ${{ fromJSON(inputs.suites) }}
     steps:
       - uses: actions/checkout@v7
         with:

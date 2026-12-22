@@ -1,7 +1,7 @@
 ---
 title: Живые тесты
 description: Запуск и написание прохождений игрока для собранного плагина на настоящем прокси.
-sourceHash: 2923e1a52a788ba852856e1ab27a9a203ef0be9d
+sourceHash: 481c4b585f60e24b53b91a40ac29d0b51f0e2b24
 ---
 
 Модуль `identica-testing` запускает собранный плагин и провайдеры на настоящем прокси Velocity или BungeeCord с бэкенд-серверами Paper и проводит через них симулированных игроков с помощью [Anvil](https://github.com/whereareiam/anvil). Модульные тесты остаются в своих модулях, а эти тесты проверяют то, что видит игрок при входе на сервер.
@@ -34,7 +34,7 @@ sourceHash: 2923e1a52a788ba852856e1ab27a9a203ef0be9d
 | `upgrade` | `anvilUpgradeTest` | `upgrade` | запуск на том, что оставила более ранняя версия Identica |
 | `platform` | `anvilPlatformTest` | `platform` | прокси, отличные от Velocity: вход через BungeeCord |
 
-`./gradlew :identica-testing:anvil` запускает все наборы. Pull request'ы запускают все наборы, кроме `upgrade`, каждый в отдельном job; релизы запускают и `upgrade`.
+`./gradlew :identica-testing:anvil` запускает все наборы. Pull request'ы запускают все наборы, кроме `upgrade`, каждый в отдельном job; релизы запускают и `upgrade`, а workflow `Upgrade journeys`, который запускают вручную, выполняет его на любой ветке.
 
 Чтобы запустить один пакет, класс или тест набора, используйте `--tests`:
 

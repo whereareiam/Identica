@@ -1,0 +1,24 @@
+name: Upgrade journeys
+run-name: "Upgrade journeys of ${{ github.ref_name }}"
+
+# The checks of a pull request leave the upgrade suite out, so a branch that changes what an upgraded installation
+# goes through is tried here before it merges. Publishes nothing.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: upgrade-journeys-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  verify:
+    name: Verify
+    uses: ./.github/workflows/reusable-verify.yml
+    with:
+      ref: ${{ github.sha }}
+      tests: false
+      suites: '["upgrade"]'

@@ -127,7 +127,7 @@ class RecoveryCodesPresenterTest {
 	}
 
 	private void present(Layout layout, List<String> codes) {
-		settings.getTotp().getRecoveryCodes().setLayout(layout);
+		settings.getRecoveryCodes().setLayout(layout);
 		presenter.present(alice, codes);
 	}
 

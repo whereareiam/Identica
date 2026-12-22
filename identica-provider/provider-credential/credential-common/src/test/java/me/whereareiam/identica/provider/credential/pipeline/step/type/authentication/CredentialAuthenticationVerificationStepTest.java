@@ -3,13 +3,12 @@ package me.whereareiam.identica.provider.credential.pipeline.step.type.authentic
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 import me.whereareiam.identica.feature.FeatureRegistry;
-import me.whereareiam.identica.feature.verification.GeneratedVerificationMessages;
-import me.whereareiam.identica.feature.verification.VerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationPrompts;
 import me.whereareiam.identica.feature.verification.VerificationService;
-import me.whereareiam.identica.feature.verification.model.resolution.VerificationCodeAttempt;
+import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
+import me.whereareiam.identica.feature.verification.model.process.VerificationProcessDisplay;
+import me.whereareiam.identica.feature.verification.model.resolution.VerificationAttempt;
 import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionResult;
-import me.whereareiam.identica.feature.verification.type.status.VerificationChallengeStatus;
 import me.whereareiam.identica.feature.verification.type.status.VerificationResolutionStatus;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.model.auth.AuthContext;
@@ -20,6 +19,7 @@ import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceServi
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,11 +29,12 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.*;
 
 @DisplayName("Credential Authentication Verification Step")
 class CredentialAuthenticationVerificationStepTest {
-	private static final VerificationMessages VERIFICATION = new GeneratedVerificationMessages();
+	private static final Message OWN = Message.of("test.own");
 	private static final CredentialMessages MESSAGES = new GeneratedCredentialMessages();
 
 	private final FeatureRegistry features = mock(FeatureRegistry.class);
@@ -61,14 +62,18 @@ class CredentialAuthenticationVerificationStepTest {
 	void preservesRequiredVerificationWhenInstalled() {
 		resolvesTo(VerificationResolutionResult.of(VerificationResolutionStatus.WAITING, "challenge", "totp", true, false));
 
-		StepResult result = step().execute(context(), PipelineState.initial()).join();
+		AuthContext context = context();
+
+		StepResult result = step().execute(context, PipelineState.initial()).join();
 
 		assertEquals(StepResult.StepStatus.WAITING, result.getStatus());
 		assertEquals(VerificationPrompts.CODE, result.getPrompt());
 		assertEquals(List.of(MESSAGES.verification().code()), result.getMessages());
 		verify(verification).resolveVerification(argThat(request -> accountId.equals(request.getUniqueId())
 				&& "credential".equals(request.getProviderId()) && "authentication".equals(request.getPurpose())
-				&& request.getCode() == null));
+				&& request.getInteraction() == null
+				&& context.getConnectionUniqueId().equals(request.getConnectionUniqueId())
+				&& "127.0.0.1".equals(request.getAddress())));
 	}
 
 	@DisplayName("Checks the code the command handed to the run")
@@ -76,37 +81,48 @@ class CredentialAuthenticationVerificationStepTest {
 	void hasTheResolutionCheckTheCodeTheCommandHandedToTheRun() {
 		resolvesTo(VerificationResolutionResult.of(VerificationResolutionStatus.SATISFIED, null, null, true, false));
 		PipelineState state = PipelineState.initial();
-		state.put(VerificationCodeAttempt.KEY, new VerificationCodeAttempt("123456"));
+		state.put(VerificationAttempt.KEY, new VerificationAttempt(code("123456")));
 
 		StepResult result = step().execute(context(), state).join();
 
 		assertEquals(StepResult.StepStatus.COMPLETE, result.getStatus());
-		assertFalse(state.has(VerificationCodeAttempt.KEY), "the code must not outlive the step that checked it");
-		verify(verification).resolveVerification(argThat(request -> "123456".equals(request.getCode())));
+		assertFalse(state.has(VerificationAttempt.KEY), "the code must not outlive the step that checked it");
+		verify(verification).resolveVerification(argThat(request -> request.getInteraction() instanceof CodeVerificationInteraction code && "123456".equals(code.getCode())));
 	}
 
 	@DisplayName("Asks again after a wrong code")
 	@Test
-	void keepsWaitingWithTheInvalidCodeMessageForAWrongCode() {
-		resolvesTo(rejected(VerificationChallengeStatus.INVALID));
+	void keepsWaitingWithTheMessageOfARejectedAnswer() {
+		resolvesTo(answered(VerificationResolutionStatus.REJECTED, VerificationProcessDisplay.asking(VerificationPrompts.CODE, OWN)));
 
 		StepResult result = step().execute(context(), stateWithCode()).join();
 
 		assertEquals(StepResult.StepStatus.WAITING, result.getStatus());
-		assertEquals(List.of(VERIFICATION.invalidCode()), result.getMessages());
+		assertEquals(List.of(OWN), result.getMessages());
 		assertEquals(VerificationPrompts.CODE, result.getPrompt());
 	}
 
-	@DisplayName("Asks again for a code no challenge takes")
+	@DisplayName("Waits with the method's own words instead of the code prompt")
 	@Test
-	void keepsWaitingWithTheNoPendingMessageForACodeNoChallengeTakes() {
-		resolvesTo(rejected(VerificationChallengeStatus.EXPIRED));
+	void waitsWithTheMethodsOwnMessageInsteadOfTheCodePrompt() {
+		resolvesTo(answered(VerificationResolutionStatus.WAITING, VerificationProcessDisplay.of(OWN)));
+
+		StepResult result = step().execute(context(), PipelineState.initial()).join();
+
+		assertEquals(StepResult.StepStatus.WAITING, result.getStatus());
+		assertEquals(List.of(OWN), result.getMessages());
+		assertNull(result.getPrompt());
+	}
+
+	@DisplayName("Ends the login with the method's own words when the answer refuses it")
+	@Test
+	void endsTheLoginWithTheMethodsOwnMessageWhenTheAnswerRefusesIt() {
+		resolvesTo(answered(VerificationResolutionStatus.DENIED, VerificationProcessDisplay.of(OWN)));
 
 		StepResult result = step().execute(context(), stateWithCode()).join();
 
-		assertEquals(StepResult.StepStatus.WAITING, result.getStatus());
-		assertEquals(List.of(VERIFICATION.noPending()), result.getMessages());
-		assertEquals(VerificationPrompts.CODE, result.getPrompt());
+		assertEquals(StepResult.StepStatus.DENIED, result.getStatus());
+		assertEquals(List.of(OWN), result.getMessages());
 	}
 
 	private CredentialAuthenticationVerificationStep step() {
@@ -118,7 +134,6 @@ class CredentialAuthenticationVerificationStepTest {
 			binder.bind(FeatureRegistry.class).toInstance(features);
 			binder.bind(ProviderLinkPersistenceService.class).toInstance(links);
 			binder.bind(VerificationService.class).toInstance(verification);
-			binder.bind(VerificationMessages.class).toInstance(VERIFICATION);
 			binder.bind(CredentialMessages.class).toInstance(MESSAGES);
 		});
 
@@ -129,24 +144,29 @@ class CredentialAuthenticationVerificationStepTest {
 		when(verification.resolveVerification(any())).thenReturn(result);
 	}
 
-	private static VerificationResolutionResult rejected(VerificationChallengeStatus rejection) {
+	private static VerificationResolutionResult answered(VerificationResolutionStatus status, VerificationProcessDisplay display) {
 		return VerificationResolutionResult.builder()
-				.status(VerificationResolutionStatus.REJECTED)
+				.status(status)
 				.challengeId("challenge")
 				.methodId("totp")
 				.required(true)
-				.rejection(rejection)
+				.display(display)
 				.build();
+	}
+
+	private static CodeVerificationInteraction code(String code) {
+		return CodeVerificationInteraction.builder().subjectUniqueId(UUID.randomUUID()).code(code).build();
 	}
 
 	private static PipelineState stateWithCode() {
 		PipelineState state = PipelineState.initial();
-		state.put(VerificationCodeAttempt.KEY, new VerificationCodeAttempt("000000"));
+		state.put(VerificationAttempt.KEY, new VerificationAttempt(code("000000")));
 		return state;
 	}
 
 	private AuthContext context() {
 		return AuthContext.builder()
+				.connectionUniqueId(UUID.randomUUID())
 				.identity(new ConnectionIdentity("PlayerOne", "127.0.0.1"))
 				.provider(ProviderContext.of("credential", "subject", "PlayerOne"))
 				.build();

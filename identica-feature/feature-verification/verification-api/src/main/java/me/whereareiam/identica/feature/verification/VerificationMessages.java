@@ -193,8 +193,8 @@ public interface VerificationMessages {
 		@Default({
 				" ",
 				" <green><bold>Identica</bold></green>",
-				"  <white>Use these recovery codes if you lose access</white>",
-				"  <white>to your authenticator application.</white>",
+				"  <white>Use these recovery codes if you cannot use</white>",
+				"  <white>this verification method.</white>",
 				" ",
 				"  <white>Store them in a safe place before continuing:</white>",
 				"{codes}",
@@ -322,7 +322,7 @@ public interface VerificationMessages {
 		/**
 		 * Asks for a code before a method is turned off.
 		 */
-		@Default("{@general.prefix}<white>Confirm the code from your authenticator with <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to disable <gray>{method}</gray>.</white>")
+		@Default("{@general.prefix}<white>Confirm with <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to disable <gray>{method}</gray>.</white>")
 		Message confirmDisable(String method);
 
 		/**

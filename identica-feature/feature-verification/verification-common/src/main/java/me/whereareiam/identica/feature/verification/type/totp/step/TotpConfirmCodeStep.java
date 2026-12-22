@@ -3,6 +3,8 @@ package me.whereareiam.identica.feature.verification.type.totp.step;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.identica.feature.verification.VerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessContext;
@@ -10,7 +12,6 @@ import me.whereareiam.identica.feature.verification.model.process.VerificationPr
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessTransition;
 import me.whereareiam.identica.feature.verification.process.VerificationProcessStep;
 import me.whereareiam.identica.feature.verification.type.process.VerificationProcessStatus;
-import me.whereareiam.identica.feature.verification.type.totp.RecoveryCodeGenerator;
 import me.whereareiam.identica.feature.verification.type.totp.TotpClock;
 import me.whereareiam.identica.feature.verification.type.totp.TotpCodec;
 import me.whereareiam.identica.feature.verification.type.totp.state.TotpEnrollmentState;
@@ -20,15 +21,11 @@ import java.util.List;
 import java.util.OptionalLong;
 
 @Singleton
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public class TotpConfirmCodeStep implements VerificationProcessStep<CodeVerificationInteraction, TotpEnrollmentState> {
 	private final Provider<VerificationSettings> verificationProvider;
+	private final VerificationRecoveryCodes recoveryCodes;
 	private final TotpClock clock;
-
-	@Inject
-	public TotpConfirmCodeStep(Provider<VerificationSettings> verificationProvider, TotpClock clock) {
-		this.verificationProvider = verificationProvider;
-		this.clock = clock;
-	}
 
 	@Override
 	public @NotNull String id() {
@@ -69,10 +66,10 @@ public class TotpConfirmCodeStep implements VerificationProcessStep<CodeVerifica
 					.transition(VerificationProcessTransition.stay())
 					.build();
 
-		List<String> recoveryCodes = recoveryCodes();
+		List<String> generatedCodes = recoveryCodes.generate();
 		state.setVerified(true);
 		state.setConfirmedStep(step.getAsLong());
-		state.setRecoveryCodes(recoveryCodes);
+		state.setRecoveryCodes(generatedCodes);
 		return VerificationProcessResult.waiting(state, VerificationProcessTransition.advance());
 	}
 
@@ -85,16 +82,6 @@ public class TotpConfirmCodeStep implements VerificationProcessStep<CodeVerifica
 				clock.currentStep(totp.periodSeconds()),
 				totp.getAllowedPastWindows(),
 				totp.getAllowedFutureWindows()
-		);
-	}
-
-	private @NotNull List<String> recoveryCodes() {
-		VerificationSettings.RecoveryCodes recoveryCodes = verificationProvider.get().getTotp().getRecoveryCodes();
-		if (!recoveryCodes.isEnabled()) return List.of();
-		return RecoveryCodeGenerator.generateCodes(
-				recoveryCodes.getAmount(),
-				recoveryCodes.getLength(),
-				recoveryCodes.getGroupSize()
 		);
 	}
 }

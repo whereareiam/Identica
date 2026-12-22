@@ -81,7 +81,7 @@
 		}
 	],
 	"moved": {
-		"features/verification/messages:/commands/confirm/recoveryCodes/layout": "features/verification/settings:/totp/recoveryCodes/layout"
+		"features/verification/messages:/commands/confirm/recoveryCodes/layout": "features/verification/settings:/recoveryCodes/layout"
 	},
 	"gone": [
 		"features/verification/messages:/commands/status/selectionEntry/emptyFormat",

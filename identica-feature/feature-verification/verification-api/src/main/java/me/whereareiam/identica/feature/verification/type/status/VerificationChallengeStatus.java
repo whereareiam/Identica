@@ -6,7 +6,14 @@ package me.whereareiam.identica.feature.verification.type.status;
 public enum VerificationChallengeStatus {
 	WAITING,
 	VERIFIED,
+	/**
+	 * The answer was wrong; the challenge keeps waiting for another one.
+	 */
 	INVALID,
+	/**
+	 * The answer refuses the challenge, such as a player who says the login is not theirs. The challenge is over, and
+	 * the login it guards ends.
+	 */
 	DENIED,
 	EXPIRED,
 	METHOD_NOT_SELECTED,

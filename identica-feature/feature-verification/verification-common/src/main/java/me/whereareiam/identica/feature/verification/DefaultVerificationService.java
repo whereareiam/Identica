@@ -5,6 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.event.EventManager;
+import me.whereareiam.identica.feature.verification.challenge.LoginVerification;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeLifecycle;
 import me.whereareiam.identica.feature.verification.database.VerificationPersistenceService;
 import me.whereareiam.identica.feature.verification.enrollment.VerificationEnrollmentLifecycle;
@@ -29,6 +30,7 @@ import me.whereareiam.identica.feature.verification.type.status.VerificationDisa
 import me.whereareiam.identica.feature.verification.type.status.VerificationEnrollmentStatus;
 import me.whereareiam.identica.feature.verification.type.status.VerificationResetStatus;
 import me.whereareiam.identica.feature.verification.type.status.VerificationSelectionStatus;
+import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.provider.ProviderManager;
@@ -37,6 +39,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletionStage;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -53,11 +56,24 @@ public class DefaultVerificationService implements VerificationService {
 	private final VerificationRequirementResolver verificationRequirementResolver;
 	private final VerificationChallengeLifecycle challengeLifecycle;
 	private final VerificationEnrollmentLifecycle enrollmentLifecycle;
+	private final Provider<LoginVerification> loginVerification;
 
 	@Override
 	public boolean isEnabledForProvider(@NotNull String providerId) {
 		var policy = policyResolver.resolveProviderPolicy(providerId);
 		return supportsVerification(providerId) && policy != null && policy.enabled();
+	}
+
+	@Override
+	public boolean isMethodAvailable(@NotNull String providerId, @NotNull String methodId) {
+		VerificationPolicyResolver.ResolvedMethodPolicy policy = policyResolver.resolveMethodPolicy(providerId, methodId);
+
+		return isEnabledForProvider(providerId) && policy != null && policy.enabled() && methodRegistry.find(methodId).isPresent();
+	}
+
+	@Override
+	public @NotNull CompletionStage<Boolean> answerLogin(@NotNull Identity identity, @NotNull VerificationInteraction interaction) {
+		return loginVerification.get().answer(identity, interaction);
 	}
 
 	@Override

@@ -3,6 +3,7 @@ package me.whereareiam.identica.feature.verification;
 import me.whereareiam.identica.feature.verification.config.defaults.VerificationDefaults;
 import me.whereareiam.identica.feature.verification.database.VerificationPersistenceService;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
+import me.whereareiam.identica.feature.verification.recovery.DefaultVerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.type.VerificationMethodCapability;
 import me.whereareiam.identica.feature.verification.type.totp.TotpClock;
 import me.whereareiam.identica.feature.verification.type.totp.TotpVerificationMethod;
@@ -30,9 +31,14 @@ class DefaultVerificationServiceTest {
 		VerificationMessages messages = new GeneratedVerificationMessages();
 		VerificationPersistenceService persistenceService = mock(VerificationPersistenceService.class);
 		TotpSetupStep setupStep = new TotpSetupStep(() -> verification, messages);
-		TotpConfirmCodeStep confirmCodeStep = new TotpConfirmCodeStep(() -> verification, CLOCK);
+		TotpConfirmCodeStep confirmCodeStep = new TotpConfirmCodeStep(() -> verification, new DefaultVerificationRecoveryCodes(() -> verification, persistenceService), CLOCK);
 		TotpConfirmSavedStep confirmSavedStep = new TotpConfirmSavedStep();
-		TotpChallengeVerificationStep challengeStep = new TotpChallengeVerificationStep(() -> verification, persistenceService, CLOCK);
+		TotpChallengeVerificationStep challengeStep = new TotpChallengeVerificationStep(
+				() -> verification,
+				persistenceService,
+				new DefaultVerificationRecoveryCodes(() -> verification, persistenceService),
+				CLOCK
+		);
 		TotpVerificationMethod method = new TotpVerificationMethod(
 				() -> verification,
 				new TotpEnrollmentProcess(setupStep, confirmCodeStep, confirmSavedStep),
@@ -51,9 +57,14 @@ class DefaultVerificationServiceTest {
 		VerificationMessages messages = new GeneratedVerificationMessages();
 		VerificationPersistenceService persistenceService = mock(VerificationPersistenceService.class);
 		TotpSetupStep setupStep = new TotpSetupStep(() -> verification, messages);
-		TotpConfirmCodeStep confirmCodeStep = new TotpConfirmCodeStep(() -> verification, CLOCK);
+		TotpConfirmCodeStep confirmCodeStep = new TotpConfirmCodeStep(() -> verification, new DefaultVerificationRecoveryCodes(() -> verification, persistenceService), CLOCK);
 		TotpConfirmSavedStep confirmSavedStep = new TotpConfirmSavedStep();
-		TotpChallengeVerificationStep challengeStep = new TotpChallengeVerificationStep(() -> verification, persistenceService, CLOCK);
+		TotpChallengeVerificationStep challengeStep = new TotpChallengeVerificationStep(
+				() -> verification,
+				persistenceService,
+				new DefaultVerificationRecoveryCodes(() -> verification, persistenceService),
+				CLOCK
+		);
 		TotpVerificationMethod method = new TotpVerificationMethod(
 				() -> verification,
 				new TotpEnrollmentProcess(setupStep, confirmCodeStep, confirmSavedStep),

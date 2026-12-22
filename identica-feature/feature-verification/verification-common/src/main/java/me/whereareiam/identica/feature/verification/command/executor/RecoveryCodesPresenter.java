@@ -46,7 +46,7 @@ class RecoveryCodesPresenter {
 	}
 
 	private @NotNull List<Value> lines(@NotNull VerificationMessages.RecoveryCodes wording, @NotNull List<String> codes) {
-		int columns = switch (settings.get().getTotp().getRecoveryCodes().getLayout()) {
+		int columns = switch (settings.get().getRecoveryCodes().getLayout()) {
 			case SINGLE_COLUMN -> 1;
 			case TWO_COLUMN -> 2;
 		};

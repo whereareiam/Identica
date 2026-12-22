@@ -6,6 +6,7 @@ import me.whereareiam.identica.feature.verification.model.config.VerificationSet
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollment;
 import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessContext;
+import me.whereareiam.identica.feature.verification.recovery.DefaultVerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.type.process.VerificationProcessStatus;
 import me.whereareiam.identica.feature.verification.type.totp.TotpClock;
 import me.whereareiam.identica.feature.verification.type.totp.TotpCodec;
@@ -36,6 +37,7 @@ class TotpChallengeVerificationStepTest {
 	private final TotpChallengeVerificationStep step = new TotpChallengeVerificationStep(
 			() -> verification,
 			persistence,
+			new DefaultVerificationRecoveryCodes(() -> verification, persistence),
 			new TotpClock(InstantSource.fixed(NOW))
 	);
 	private final long now = TotpCodec.timeStep(NOW, verification.getTotp().periodSeconds());

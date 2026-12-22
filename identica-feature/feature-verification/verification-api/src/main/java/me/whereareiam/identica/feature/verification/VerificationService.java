@@ -9,11 +9,13 @@ import me.whereareiam.identica.feature.verification.model.resolution.Verificatio
 import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionResult;
 import me.whereareiam.identica.feature.verification.model.selection.VerificationSelection;
 import me.whereareiam.identica.feature.verification.model.selection.VerificationSelectionResult;
+import me.whereareiam.identica.identity.actor.Identity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletionStage;
 
 /**
  * Service for enrollment, selection, and verification challenge operations.
@@ -32,9 +34,21 @@ public interface VerificationService {
 	boolean isEnabledForProvider(@NotNull String providerId);
 
 	/**
-	 * Resolves the provider verification requirement. A request that carries a code submits it to the active
-	 * challenge first; a code the challenge does not accept ends the resolution as
-	 * {@link me.whereareiam.identica.feature.verification.type.status.VerificationResolutionStatus#REJECTED REJECTED}.
+	 * Checks whether players may use a method for a provider: verification applies to the provider, the method is
+	 * registered and the effective policy does not turn it off.
+	 *
+	 * @param providerId provider id
+	 * @param methodId method id
+	 * @return whether the method can be selected for the provider
+	 */
+	boolean isMethodAvailable(@NotNull String providerId, @NotNull String methodId);
+
+	/**
+	 * Resolves the provider verification requirement. A request that carries an interaction submits it to the active
+	 * challenge first; one the challenge does not accept ends the resolution as
+	 * {@link me.whereareiam.identica.feature.verification.type.status.VerificationResolutionStatus#REJECTED REJECTED},
+	 * one that refuses the challenge as
+	 * {@link me.whereareiam.identica.feature.verification.type.status.VerificationResolutionStatus#DENIED DENIED}.
 	 *
 	 * @param request verification resolution request
 	 * @return verification resolution result
@@ -42,7 +56,22 @@ public interface VerificationService {
 	@NotNull VerificationResolutionResult resolveVerification(@NotNull VerificationResolutionRequest request);
 
 	/**
-	 * Checks whether a challenge for a subject, provider and purpose is waiting for a code.
+	 * Answers the verification a player's login waits for and continues the login: the player is let in, told why the
+	 * answer was not accepted, or disconnected when it refuses the login. {@code /2fa confirm} calls it with a typed
+	 * code; a method that confirms outside the game calls it when the answer arrives.
+	 *
+	 * <pre>{@code
+	 * verificationService.answerLogin(identity, new PhoneConfirmation(accountUniqueId, true));
+	 * }</pre>
+	 *
+	 * @param identity the waiting player, connected to this proxy
+	 * @param interaction what the player answered
+	 * @return completes with whether a login of this connection waited for an answer
+	 */
+	@NotNull CompletionStage<Boolean> answerLogin(@NotNull Identity identity, @NotNull VerificationInteraction interaction);
+
+	/**
+	 * Checks whether a challenge for a subject, provider and purpose is waiting for an answer.
 	 *
 	 * @param uniqueId subject id
 	 * @param providerId provider id

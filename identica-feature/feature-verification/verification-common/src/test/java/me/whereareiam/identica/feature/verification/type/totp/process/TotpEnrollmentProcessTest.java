@@ -3,7 +3,9 @@ package me.whereareiam.identica.feature.verification.type.totp.process;
 import me.whereareiam.identica.feature.verification.GeneratedVerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationPrompts;
+import me.whereareiam.identica.feature.verification.VerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.config.defaults.VerificationDefaults;
+import me.whereareiam.identica.feature.verification.database.VerificationPersistenceService;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollmentContext;
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollmentResult;
@@ -12,6 +14,7 @@ import me.whereareiam.identica.feature.verification.model.interaction.SavedVerif
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessContext;
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessResult;
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessTransition;
+import me.whereareiam.identica.feature.verification.recovery.DefaultVerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.type.totp.TotpClock;
 import me.whereareiam.identica.feature.verification.type.totp.TotpCodec;
 import me.whereareiam.identica.feature.verification.type.totp.state.TotpEnrollmentState;
@@ -31,6 +34,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 class TotpEnrollmentProcessTest {
 	private static final Instant NOW = Instant.parse("2026-10-12T12:00:00Z");
@@ -174,10 +178,14 @@ class TotpEnrollmentProcessTest {
 		).getState();
 	}
 
+	private static @NotNull VerificationRecoveryCodes recoveryCodes(@NotNull VerificationSettings verification) {
+		return new DefaultVerificationRecoveryCodes(() -> verification, mock(VerificationPersistenceService.class));
+	}
+
 	private @NotNull TotpEnrollmentProcess process(@NotNull VerificationSettings verification) {
 		return new TotpEnrollmentProcess(
 				new TotpSetupStep(() -> verification, messages),
-				new TotpConfirmCodeStep(() -> verification, CLOCK),
+				new TotpConfirmCodeStep(() -> verification, recoveryCodes(verification), CLOCK),
 				new TotpConfirmSavedStep()
 		);
 	}
@@ -210,7 +218,7 @@ class TotpEnrollmentProcessTest {
 		private final @NotNull String targetStepId;
 
 		private RedirectingConfirmCodeStep(@NotNull VerificationSettings verification, @NotNull String targetStepId) {
-			super(() -> verification, CLOCK);
+			super(() -> verification, recoveryCodes(verification), CLOCK);
 			this.targetStepId = targetStepId;
 		}
 

@@ -16,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 class VerificationProvidersDefaultsTest {
@@ -45,7 +46,7 @@ class VerificationProvidersDefaultsTest {
 		var provider = new VerificationProvidersProvider(directory, reloadables);
 		Files.writeString(directory.resolve("settings.yml"), "defaults:\n  enabled: true\n  required: true\n");
 		var settings = new me.whereareiam.identica.feature.verification.config.provider.VerificationSettingsProvider(directory, reloadables).get();
-		var resolver = new VerificationPolicyResolver(provider, () -> settings);
+		var resolver = new VerificationPolicyResolver(provider, () -> settings, mock(VerificationRegistry.class));
 		assertFalse(resolver.resolveProviderPolicy("credential").enabled());
 		assertTrue(resolver.resolveProviderPolicy("premium").enabled());
 		assertFalse(resolver.resolveProviderPolicy("premium").required());

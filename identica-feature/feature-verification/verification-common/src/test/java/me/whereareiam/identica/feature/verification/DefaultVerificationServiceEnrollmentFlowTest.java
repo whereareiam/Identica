@@ -1,6 +1,7 @@
 package me.whereareiam.identica.feature.verification;
 
 import me.whereareiam.identica.event.EventManager;
+import me.whereareiam.identica.feature.verification.challenge.LoginVerification;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeLifecycle;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
 import me.whereareiam.identica.feature.verification.challenge.VerificationStateCodec;
@@ -16,6 +17,7 @@ import me.whereareiam.identica.feature.verification.model.enrollment.Verificatio
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollmentResult;
 import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
 import me.whereareiam.identica.feature.verification.model.interaction.SavedVerificationInteraction;
+import me.whereareiam.identica.feature.verification.recovery.DefaultVerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.resolution.VerificationRequirementResolver;
 import me.whereareiam.identica.feature.verification.type.totp.TotpClock;
 import me.whereareiam.identica.feature.verification.type.totp.TotpCodec;
@@ -97,7 +99,8 @@ class DefaultVerificationServiceEnrollmentFlowTest {
 					policyResolver,
 					registry,
 					providerManager,
-					challengeLifecycle
+					challengeLifecycle,
+					mock(VerificationMessages.class)
 			);
 			DefaultVerificationService service = new DefaultVerificationService(
 					persistenceService,
@@ -110,7 +113,8 @@ class DefaultVerificationServiceEnrollmentFlowTest {
 					eventManager,
 					verificationRequirementResolver,
 					challengeLifecycle,
-					enrollmentLifecycle
+					enrollmentLifecycle,
+					() -> mock(LoginVerification.class)
 			);
 
 		when(persistenceService.findEnrollment(uniqueId, "totp")).thenReturn(Optional.empty());
@@ -178,9 +182,14 @@ class DefaultVerificationServiceEnrollmentFlowTest {
 			@NotNull VerificationPersistenceService persistenceService
 	) {
 		TotpSetupStep setupStep = new TotpSetupStep(() -> verification, messages);
-		TotpConfirmCodeStep confirmCodeStep = new TotpConfirmCodeStep(() -> verification, CLOCK);
+		TotpConfirmCodeStep confirmCodeStep = new TotpConfirmCodeStep(() -> verification, new DefaultVerificationRecoveryCodes(() -> verification, persistenceService), CLOCK);
 		TotpConfirmSavedStep confirmSavedStep = new TotpConfirmSavedStep();
-		TotpChallengeVerificationStep challengeStep = new TotpChallengeVerificationStep(() -> verification, persistenceService, CLOCK);
+		TotpChallengeVerificationStep challengeStep = new TotpChallengeVerificationStep(
+				() -> verification,
+				persistenceService,
+				new DefaultVerificationRecoveryCodes(() -> verification, persistenceService),
+				CLOCK
+		);
 		return new TotpVerificationMethod(
 				() -> verification,
 				new TotpEnrollmentProcess(setupStep, confirmCodeStep, confirmSavedStep),

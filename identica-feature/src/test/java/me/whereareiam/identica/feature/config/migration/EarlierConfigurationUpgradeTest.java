@@ -99,6 +99,9 @@ class EarlierConfigurationUpgradeTest {
 			VerificationConfigMigrations::on
 	);
 
+	/** The latest version of those streams that have one other than 2. */
+	private static final Map<String, Integer> LATEST_VERSIONS = Map.of(VerificationConfigMigrations.ID, 3);
+
 	/** The streams of those migrations with the document each keeps its version in. */
 	private static final Map<String, String> FEATURE_VERSIONS = Map.of(
 			RecognitionConfigMigrations.ID, "features/recognition/settings",
@@ -181,7 +184,7 @@ class EarlierConfigurationUpgradeTest {
 		assertEquals(IntStream.rangeClosed(core + 1, 10).boxed().toList(), versions(report, ConfigMigrations.ID));
 		assertEquals(10, directory.tree("settings").path(StrataFeature.VERSION_KEY).asInt());
 		FEATURE_VERSIONS.forEach((stream, document) ->
-				assertEquals(2, directory.tree(document).path(StrataFeature.VERSION_KEY).asInt(), stream));
+				assertEquals(latest(stream), directory.tree(document).path(StrataFeature.VERSION_KEY).asInt(), stream));
 	}
 
 	@DisplayName("Nothing is left where the current layout has no place for it")
@@ -267,7 +270,7 @@ class EarlierConfigurationUpgradeTest {
 
 		assertEquals(IntStream.rangeClosed(2, 10).boxed().toList(), versions(again, ConfigMigrations.ID));
 		for (String stream : FEATURE_VERSIONS.keySet())
-			assertEquals(List.of(2), versions(again, stream), stream);
+			assertEquals(IntStream.rangeClosed(2, latest(stream)).boxed().toList(), versions(again, stream), stream);
 		assertEquals(migrated, directory.files());
 	}
 
@@ -531,5 +534,9 @@ class EarlierConfigurationUpgradeTest {
 		object.fieldNames().forEachRemaining(names::add);
 
 		return names;
+	}
+
+	private static int latest(String stream) {
+		return LATEST_VERSIONS.getOrDefault(stream, 2);
 	}
 }

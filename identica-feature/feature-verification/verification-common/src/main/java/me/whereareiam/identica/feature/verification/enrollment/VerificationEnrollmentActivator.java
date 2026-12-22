@@ -11,7 +11,7 @@ import me.whereareiam.identica.feature.verification.model.enrollment.PendingVeri
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollment;
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollmentResult;
 import me.whereareiam.identica.feature.verification.state.VerificationEnrollmentState;
-import me.whereareiam.identica.feature.verification.type.totp.RecoveryCodeGenerator;
+import me.whereareiam.identica.feature.verification.recovery.RecoveryCodeGenerator;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;

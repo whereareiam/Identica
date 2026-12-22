@@ -17,6 +17,10 @@ public class VerificationSettings {
 	private @NotNull Duration challengeTtl;
 	private @NotNull Duration enrollmentTtl;
 	private boolean autoSelectCurrentProvider;
+	/**
+	 * Recovery codes of every method that offers them.
+	 */
+	private @NotNull RecoveryCodes recoveryCodes;
 	private @NotNull Totp totp;
 
 	/** @return positive challenge lifetime in milliseconds; rejects non-positive durations */
@@ -35,7 +39,7 @@ public class VerificationSettings {
 		return enrollmentTtl.toMillis();
 	}
 
-	/** Shared authenticator labels, code parameters, and recovery-code generation settings. */
+	/** Shared authenticator labels and code parameters. */
 	@Getter
 	@Setter
 	@ToString
@@ -47,7 +51,6 @@ public class VerificationSettings {
 		private @NotNull Duration period;
 		private int allowedPastWindows;
 		private int allowedFutureWindows;
-		private @NotNull RecoveryCodes recoveryCodes;
 
 		/** @return positive TOTP time-step duration in whole seconds */
 		public long periodSeconds() {

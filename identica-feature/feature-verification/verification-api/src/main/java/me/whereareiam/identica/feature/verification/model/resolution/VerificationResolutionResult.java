@@ -3,6 +3,7 @@ package me.whereareiam.identica.feature.verification.model.resolution;
 import lombok.*;
 import me.whereareiam.identica.feature.verification.type.status.VerificationChallengeStatus;
 import me.whereareiam.identica.feature.verification.type.status.VerificationResolutionStatus;
+import me.whereareiam.identica.feature.verification.model.process.VerificationProcessDisplay;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -20,11 +21,16 @@ public class VerificationResolutionResult {
 	private String methodId;
 	private boolean required;
 	private boolean recoveryCodeUsed;
-	private @Nullable String message;
 	/**
-	 * Why the active challenge did not accept the code of the request, set when the status is
+	 * What to show the player: the words of the method whose challenge waits, refused or did not accept the answer.
+	 * Always set for {@link VerificationResolutionStatus#REJECTED REJECTED}. Otherwise {@code null} when the method has
+	 * none, and the provider speaks in its own words.
+	 */
+	private @Nullable VerificationProcessDisplay display;
+	/**
+	 * Why the active challenge did not accept the interaction of the request, set when the status is
 	 * {@link VerificationResolutionStatus#REJECTED REJECTED}: {@link VerificationChallengeStatus#INVALID INVALID} for a
-	 * wrong code, another status when there was no challenge to take it.
+	 * wrong code, another status when there was no challenge to take the interaction.
 	 */
 	private @Nullable VerificationChallengeStatus rejection;
 

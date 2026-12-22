@@ -66,6 +66,20 @@ class AccountAddressIntegrationTest {
 		});
 	}
 
+	@DisplayName("Finds an account's own addresses by their group")
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("me.whereareiam.identica.adapter.database.testing.schema.TestDatabases#all")
+	void findsAnAccountsAddressByItsGroup(TestDatabase database) {
+		withServices(database, (accounts, addresses) -> {
+			createAccounts(accounts);
+			addresses.record(address(ALICE, PHONE, PHONE_NETWORK, false, 100));
+
+			assertEquals(true, addresses.exists(ALICE, PHONE_NETWORK));
+			assertEquals(false, addresses.exists(ALICE, HOME_NETWORK));
+			assertEquals(false, addresses.exists(BOB, PHONE_NETWORK));
+		});
+	}
+
 	@DisplayName("Deletes the idle addresses an account did not register from")
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("me.whereareiam.identica.adapter.database.testing.schema.TestDatabases#all")

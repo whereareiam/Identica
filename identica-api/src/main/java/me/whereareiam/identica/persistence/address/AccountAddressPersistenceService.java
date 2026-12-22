@@ -31,6 +31,15 @@ public interface AccountAddressPersistenceService {
 	@NotNull List<Long> findRegistrationTimes(@NotNull String network, long since);
 
 	/**
+	 * Tells whether an account has an address in a group.
+	 *
+	 * @param uniqueId the account
+	 * @param network  the stored form of the group
+	 * @return whether one of the account's addresses is in the group
+	 */
+	boolean exists(@NotNull UUID uniqueId, @NotNull String network);
+
+	/**
 	 * Finds every stored address.
 	 *
 	 * @return the addresses of every account

@@ -23,6 +23,13 @@ public interface AccountAddressRepository {
 			""")
 	List<Long> findFirstSeenTimes(@Bind("network") String network, @Bind("registration") boolean registration, @Bind("since") long since);
 
+	@SqlQuery("""
+			SELECT COUNT(*) FROM identica_account_addresses
+			 WHERE unique_id = :uniqueId
+			   AND network = :network
+			""")
+	int countInNetwork(@Bind("uniqueId") UUID uniqueId, @Bind("network") String network);
+
 	@SqlQuery("SELECT * FROM identica_account_addresses")
 	List<AccountAddressEntity> findAll();
 

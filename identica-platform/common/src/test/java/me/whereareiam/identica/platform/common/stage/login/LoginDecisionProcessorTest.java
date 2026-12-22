@@ -1,27 +1,26 @@
 package me.whereareiam.identica.platform.common.stage.login;
 
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.ConnectionRequest;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.prepare.decision.PrepareDecision;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.model.provider.selection.ProviderSelection;
+import me.whereareiam.identica.platform.common.ReasonTexts;
 import me.whereareiam.identica.platform.common.decision.ConnectionDecisionApplier;
 import me.whereareiam.identica.platform.common.decision.ConnectionDecisionDeliveryCoordinator;
 import me.whereareiam.identica.platform.common.stage.InMemoryPrepareStateStore;
-import me.whereareiam.identica.platform.common.stage.PrepareDenialMessages;
-import me.whereareiam.identica.platform.common.stage.TextSerializerEngine;
-import me.whereareiam.keystone.model.SerializerContent;
+import me.whereareiam.identica.text.GeneratedConnectionMessages;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.TextService;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -31,6 +30,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static me.whereareiam.identica.platform.common.ReasonTexts.reason;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -42,6 +42,10 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Login Decision Processor")
 class LoginDecisionProcessorTest {
+	private static final Message RESTRICTED = Message.of("test.restricted");
+	private static final Message DENIED = Message.of("test.denied");
+
+	private final TextService texts = ReasonTexts.service();
 	private final UUID connectionUniqueId = UUID.randomUUID();
 	private final LoginDecisionProcessor.Request request = new LoginDecisionProcessor.Request(
 			connectionUniqueId,
@@ -60,27 +64,23 @@ class LoginDecisionProcessorTest {
 			connectionCoordinator,
 			identityService,
 			store,
-			new PreparedRefusal(store, PrepareDenialMessages::messages, messageService()),
+			new PreparedRefusal(store, new GeneratedConnectionMessages(), texts),
 			new ConnectionDecisionApplier(
-					PrepareDenialMessages::messages,
+					new GeneratedScenarioMessages(),
 					mock(ConnectionDecisionDeliveryCoordinator.class),
-					messageService()
+					mock(DecisionDelivery.class),
+					texts
 			)
 	);
-
-	@BeforeAll
-	static void initializeSerializer() {
-		Serializer.initialize(TextSerializerEngine::new);
-	}
 
 	@DisplayName("Refuses a login a prepare stage refused, before Identica's flow starts")
 	@Test
 	void preparedRefusalRefusesTheLogin() {
-		store.put(connectionUniqueId, connectionKey, PrepareDecision.deny(message("restricted")));
+		store.put(connectionUniqueId, connectionKey, PrepareDecision.deny(RESTRICTED));
 
 		process();
 
-		assertEquals(Component.text("restricted"), target.refused.get());
+		assertEquals(reason(RESTRICTED), target.refused.get());
 		assertNull(target.denied.get());
 		verifyNoInteractions(connectionCoordinator, identityService);
 	}
@@ -88,11 +88,11 @@ class LoginDecisionProcessorTest {
 	@DisplayName("Finds a refusal by connection key when the login's unique ID has none")
 	@Test
 	void preparedRefusalIsFoundByConnectionKey() {
-		store.put(UUID.randomUUID(), connectionKey, PrepareDecision.deny(message("restricted")));
+		store.put(UUID.randomUUID(), connectionKey, PrepareDecision.deny(RESTRICTED));
 
 		process();
 
-		assertEquals(Component.text("restricted"), target.refused.get());
+		assertEquals(reason(RESTRICTED), target.refused.get());
 		verifyNoInteractions(connectionCoordinator);
 	}
 
@@ -144,11 +144,11 @@ class LoginDecisionProcessorTest {
 	@DisplayName("Denies a login the connection flow denies, without attaching the player")
 	@Test
 	void deniedDecisionIsAppliedThroughTheTarget() {
-		when(connectionCoordinator.process(any())).thenReturn(CompletableFuture.completedFuture(ConnectionDecision.deny(message("no"))));
+		when(connectionCoordinator.process(any())).thenReturn(CompletableFuture.completedFuture(ConnectionDecision.deny(DENIED)));
 
 		process();
 
-		assertEquals(Component.text("no"), target.denied.get());
+		assertEquals(reason(DENIED), target.denied.get());
 		assertNull(target.refused.get());
 		verify(identityService, never()).attach(any(), any(), any());
 	}
@@ -188,22 +188,4 @@ class LoginDecisionProcessorTest {
 			return identity;
 		}
 	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
-	}
-
-	private static MessageService messageService() {
-		MessageService messageService = mock(MessageService.class);
-		when(messageService.disconnectReason(any(), any())).thenAnswer(call -> {
-			PlayerMessage message = call.getArgument(1);
-			return Serializer.serialize(SerializerContent.builder()
-					.message(message.getText())
-					.placeholders(message.getPlaceholders())
-					.build());
-		});
-
-		return messageService;
-	}
-
 }

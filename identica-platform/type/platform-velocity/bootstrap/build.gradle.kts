@@ -15,6 +15,9 @@ dependencies {
     testImplementation(libs.dialectica.adapter.jdbi)
     testImplementation(projects.identicaAdapterDatabaseApi)
     testImplementation(libs.commandant)
+    testImplementation(libs.semantica.configura)
+    testImplementation(libs.semantica.source.file)
+    testImplementation(libs.keystone.platform.velocity)
     testImplementation(libs.velocity)
     testImplementation(libs.cloud.velocity)
     // Identica keeps the version of each configuration migration stream through Strata's Configura feature.
@@ -29,6 +32,8 @@ dependencies {
     }
     implementation(libs.attache.velocity)
 
+    compileOnly(libs.keystone.platform.velocity)
+    compileOnly(libs.semantica.common)
     compileOnly(libs.velocity)
     annotationProcessor(libs.velocity)
 
@@ -44,5 +49,6 @@ dependencies {
 attache {
     group("velocity") {
         library(libs.cloud.velocity)
+        library(libs.keystone.platform.velocity)
     }
 }

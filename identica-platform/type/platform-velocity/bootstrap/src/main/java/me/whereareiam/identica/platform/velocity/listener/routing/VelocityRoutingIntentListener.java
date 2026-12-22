@@ -9,16 +9,15 @@ import com.velocitypowered.api.proxy.server.RegisteredServer;
 import me.whereareiam.identica.event.EventListener;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.base.IdenticEvent;
-import me.whereareiam.identica.event.routing.RoutingTargetMissingEvent;
 import me.whereareiam.identica.event.routing.intent.RoutingIntentRetryEvent;
 import me.whereareiam.identica.event.routing.intent.RoutingIntentStartedEvent;
 import me.whereareiam.identica.event.routing.intent.RoutingIntentUpdatedEvent;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.routing.RoutingIntent;
 import me.whereareiam.identica.model.routing.attempt.RoutingAttemptDecision;
 import me.whereareiam.identica.model.routing.attempt.RoutingAttemptReport;
 import me.whereareiam.identica.model.routing.attempt.RoutingAttemptRequest;
+import me.whereareiam.identica.platform.common.decision.MissingTargetRefusal;
 import me.whereareiam.identica.routing.RoutingAttemptService;
 import me.whereareiam.identica.type.routing.RoutingAttemptTrigger;
 import me.whereareiam.identica.type.routing.reason.RoutingAttemptFailureReason;
@@ -30,20 +29,18 @@ import java.util.Optional;
 public class VelocityRoutingIntentListener implements EventListener {
 	private final ProxyServer proxyServer;
 	private final RoutingAttemptService routingAttemptService;
-	private final EventManager eventManager;
-	private final MessageService messageService;
+	private final MissingTargetRefusal missingTarget;
 
 	@Inject
 	public VelocityRoutingIntentListener(
 			@NotNull ProxyServer proxyServer,
 			@NotNull RoutingAttemptService routingAttemptService,
 			@NotNull EventManager eventManager,
-			@NotNull MessageService messageService
+			@NotNull MissingTargetRefusal missingTarget
 	) {
 		this.proxyServer = proxyServer;
 		this.routingAttemptService = routingAttemptService;
-		this.eventManager = eventManager;
-		this.messageService = messageService;
+		this.missingTarget = missingTarget;
 		eventManager.register(this);
 	}
 
@@ -115,15 +112,7 @@ public class VelocityRoutingIntentListener implements EventListener {
 		if (server.isEmpty()) {
 			Logger.debug("Velocity routing intent %s target missing player=%s target=%s",
 					source, player.getUniqueId(), targetServer);
-			RoutingTargetMissingEvent missingEvent = new RoutingTargetMissingEvent(
-					player.getUniqueId(),
-					player.getUsername(),
-					currentIntent
-			);
-			eventManager.call(missingEvent);
-			if (missingEvent.isDisconnect() && missingEvent.getMessage() != null)
-				player.disconnect(messageService.disconnectReason(null, missingEvent.getMessage()));
-
+			missingTarget.find(player.getUniqueId(), player.getUsername(), currentIntent).ifPresent(player::disconnect);
 			routingAttemptService.record(RoutingAttemptReport.failed(
 					player.getUniqueId(),
 					trigger,

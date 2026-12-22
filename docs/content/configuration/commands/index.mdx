@@ -23,6 +23,50 @@ With `false`, help lists them in the order they were registered.
 
 </Setting>
 
+<Setting
+  name="commandsPerPage"
+  depth={4}
+  takes="an integer"
+  default="`7`"
+  affects="how many commands one page of the help lists"
+>
+
+</Setting>
+
+### pagination
+
+The line under a list of several pages, such as `/identica help` and `/identica admin session list`. Its text is in [`languages/`](../languages/index.mdx#help-and-page-line).
+
+<Setting
+  name="showIfOnePage"
+  depth={4}
+  takes="`true` or `false`"
+  default="`false`"
+  affects="whether the line is shown when everything fits on one page"
+>
+
+</Setting>
+
+<Setting
+  name="showPreviousOnFirst"
+  depth={4}
+  takes="`true` or `false`"
+  default="`false`"
+  affects="whether the first page shows the arrow to the previous one"
+>
+
+</Setting>
+
+<Setting
+  name="showNextOnLast"
+  depth={4}
+  takes="`true` or `false`"
+  default="`false`"
+  affects="whether the last page shows the arrow to the next one"
+>
+
+</Setting>
+
 ### suggestions
 
 <Setting

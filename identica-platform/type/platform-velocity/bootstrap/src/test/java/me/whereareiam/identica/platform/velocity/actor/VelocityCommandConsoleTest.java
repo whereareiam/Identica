@@ -1,0 +1,67 @@
+package me.whereareiam.identica.platform.velocity.actor;
+
+import com.velocitypowered.api.proxy.ConsoleCommandSource;
+import me.whereareiam.identica.identity.actor.Actor;
+import me.whereareiam.identica.text.TextService;
+import me.whereareiam.keystone.Messenger;
+import me.whereareiam.semantica.Message;
+import net.kyori.adventure.text.Component;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@DisplayName("Velocity Command Console")
+@ExtendWith(MockitoExtension.class)
+class VelocityCommandConsoleTest {
+	private static final Message RELOADED = Message.of("test.reloaded");
+
+	@Mock
+	private ConsoleCommandSource source;
+	@Mock
+	private TextService texts;
+	@Mock
+	private Messenger<Actor, Component> messenger;
+	@InjectMocks
+	private VelocityCommandConsole console;
+
+	@DisplayName("Is the console, with a fixed ID and no language of its own")
+	@Test
+	void isTheConsole() {
+		assertTrue(console.isConsole());
+		assertEquals(new UUID(0L, 0L), console.getUniqueId());
+		assertEquals("Console", console.getUsername());
+		assertEquals(Optional.empty(), console.getLanguage());
+		assertSame(source, console.getSource());
+		assertSame(source, console.getAudience());
+	}
+
+	@DisplayName("Sends a text through the messenger")
+	@Test
+	void sendsThroughTheMessenger() {
+		when(texts.messenger()).thenReturn(messenger);
+
+		console.send(RELOADED);
+
+		verify(messenger).send(console, RELOADED);
+	}
+
+	@DisplayName("Has the permissions Velocity grants, and always a blank one")
+	@Test
+	void asksVelocityForPermissions() {
+		when(source.hasPermission("identica.admin")).thenReturn(true);
+
+		assertTrue(console.hasPermission("identica.admin"));
+		assertFalse(console.hasPermission("identica.other"));
+		assertTrue(console.hasPermission(""));
+	}
+}

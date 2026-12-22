@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.adapter.command.executor.HelpCommand;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.identica.identity.actor.Actor;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 

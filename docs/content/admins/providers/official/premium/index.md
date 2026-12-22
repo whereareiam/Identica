@@ -5,7 +5,7 @@ description: Let players log in with their premium Minecraft account.
 
 Premium lets players log in with their premium Minecraft account, verified by Mojang, without a password. Install it as described in [Installation](../../../installation/index.mdx) and enable it in `providers/providers.yml`.
 
-Its files are in `providers/Premium/`: `settings.yml`, `messages.yml` and `commands.yml`.
+Its files are in `providers/Premium/`: `settings.yml` and `commands.yml`, its texts in `languages/`, and `display.yml` for the titles shown after a login.
 
 ## Who is asked for a premium login
 

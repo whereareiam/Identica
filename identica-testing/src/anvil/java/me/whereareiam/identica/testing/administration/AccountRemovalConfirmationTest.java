@@ -70,7 +70,7 @@ class AccountRemovalConfirmationTest {
 	private static Journey online(ScenarioContext anvil) {
 		return Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
@@ -82,7 +82,7 @@ class AccountRemovalConfirmationTest {
 		alice.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}

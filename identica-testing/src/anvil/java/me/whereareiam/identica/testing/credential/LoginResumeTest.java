@@ -24,18 +24,18 @@ class LoginResumeTest {
 		halfRegistered(anvil)
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	private static Journey halfRegistered(ScenarioContext anvil) {
 		return Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.sees(m -> m.credential().registration().repeatPrompt())
 				.leave();
 	}
 }

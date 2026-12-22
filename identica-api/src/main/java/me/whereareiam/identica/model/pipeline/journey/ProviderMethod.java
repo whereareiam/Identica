@@ -6,13 +6,14 @@ import lombok.Singular;
 import lombok.ToString;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.journey.step.Step;
+import me.whereareiam.identica.provider.IdenticaProvider;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Supplier;
 
 /**
  * One way a provider offers to get a scenario done, such as signing a player in with a password or migrating an
@@ -35,7 +36,8 @@ import java.util.function.Supplier;
  *         .providerId("website")
  *         .name("guided")
  *         .scenario(PipelineType.MIGRATION)
- *         .label(() -> messages.get().getGuidedLabel())
+ *         .label(messages.guided())
+ *         .description(messages.guidedDescription())
  *         .step(lookupStep)
  *         .step(setupStep)
  *         .build());
@@ -73,7 +75,12 @@ public class ProviderMethod {
 	/**
 	 * Text naming the method where the player picks an option, or {@code null} to name it by its provider only.
 	 */
-	private final @Nullable Supplier<String> label;
+	private final @Nullable Message label;
+	/**
+	 * Text telling what the method does where the player picks an option, or {@code null} to show the provider's
+	 * {@link IdenticaProvider#description()}.
+	 */
+	private final @Nullable Message description;
 
 	/**
 	 * Returns the ID of the method, {@code <provider>:<name>}, such as {@code credential:password}.

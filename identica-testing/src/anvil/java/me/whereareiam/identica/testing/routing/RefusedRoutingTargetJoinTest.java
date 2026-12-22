@@ -32,7 +32,7 @@ class RefusedRoutingTargetJoinTest {
 	void seesWhyTheCompletionServerRefusedThem(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.seesText(NOT_WHITELISTED)
 				.remainsOn(AUTH);
@@ -43,7 +43,7 @@ class RefusedRoutingTargetJoinTest {
 	void seesWhyOnceTheRetriesAreSpent(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.seesText(NOT_WHITELISTED)
 				.remainsOn(AUTH);

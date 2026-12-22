@@ -9,7 +9,7 @@ import me.whereareiam.identica.engine.pipeline.completion.group.step.CompletionS
 import me.whereareiam.identica.engine.pipeline.completion.group.step.phase.ExecuteCompletionStepsPhase;
 import me.whereareiam.identica.engine.pipeline.completion.registry.CompletionPipelineRegistry;
 import me.whereareiam.identica.engine.pipeline.completion.runtime.CompletionPipeline;
-import me.whereareiam.identica.identity.actor.Identity;
+import me.whereareiam.identica.common.text.testing.TestIdentity;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionConnection;
@@ -23,15 +23,10 @@ import me.whereareiam.identica.pipeline.completion.step.CompletionStep;
 import me.whereareiam.identica.provider.ProviderManager;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.provider.ProviderState;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -56,7 +51,7 @@ class CompletionPipelineTest {
 
 		UUID connectionUniqueId = UUID.randomUUID();
 		UUID accountUniqueId = UUID.randomUUID();
-		TestIdentity identity = new TestIdentity(connectionUniqueId, "PlayerOne");
+		TestIdentity identity = new TestIdentity(connectionUniqueId, connectionUniqueId, "PlayerOne");
 		CompletionPendingState pendingState = CompletionPendingState.builder()
 				.pipelineType(PipelineType.MIGRATION)
 				.connectionUniqueId(connectionUniqueId)
@@ -108,38 +103,5 @@ class CompletionPipelineTest {
 				new BuildCompletionContextPhase(),
 				new ExecuteCompletionStepsPhase(extensionRegistry)
 		);
-	}
-
-	private static final class TestIdentity extends Identity {
-		private TestIdentity(UUID uniqueId, String username) {
-			super(uniqueId, username);
-		}
-
-		@Override
-		public void sendMessage(@NonNull Component message) {
-		}
-
-		@Override
-		public void sendTitle(@NonNull Title title) {
-		}
-
-		@Override
-		public boolean hasPermission(@NonNull String permission) {
-			return true;
-		}
-
-		@Override
-		public @NonNull Locale getLocale() {
-			return Locale.ENGLISH;
-		}
-
-		@Override
-		public @NonNull Audience getAudience() {
-			return Audience.empty();
-		}
-
-		@Override
-		public void disconnect(@NonNull Component reason) {
-		}
 	}
 }

@@ -16,6 +16,7 @@ import me.whereareiam.identica.platform.bungeecord.actor.BungeeCordCommandPlayer
 import me.whereareiam.identica.platform.bungeecord.util.BaseComponentMapper;
 import me.whereareiam.identica.platform.common.adapter.PlatformResumeDecisionAdapter;
 import me.whereareiam.identica.platform.common.decision.ConnectionDecisionApplier;
+import me.whereareiam.identica.text.TextService;
 import net.kyori.adventure.platform.bungeecord.BungeeAudiences;
 import net.kyori.adventure.text.Component;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
@@ -37,6 +38,7 @@ public class BungeeCordResumeDecisionAdapter implements PlatformResumeDecisionAd
 	private final @NotNull PrepareStateStore prepareStateStore;
 	private final @NotNull ConnectionDecisionApplier decisionApplier;
 	private final @NotNull BungeeAudiences audiences;
+	private final @NotNull TextService texts;
 	private final Map<UUID, ConnectionDecision> resumedOnConnect = new ConcurrentHashMap<>();
 
 	/**
@@ -118,10 +120,10 @@ public class BungeeCordResumeDecisionAdapter implements PlatformResumeDecisionAd
 
 		UUID accountUniqueId = identity.getAccountUniqueId();
 		BungeeCordCommandPlayer liveIdentity = new BungeeCordCommandPlayer(
-				player.getUniqueId(),
 				accountUniqueId,
 				player,
 				audiences.player(player),
+				texts,
 				identity.getUsername(),
 				identity.getOrigin());
 		liveIdentity.setConnectionUsername(identity.getConnectionUsername());

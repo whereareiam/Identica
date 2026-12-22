@@ -4,7 +4,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import me.whereareiam.identica.feature.verification.VerificationMethod;
 import me.whereareiam.identica.feature.verification.VerificationRegistry;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.identica.identity.actor.Actor;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.suggestion.Suggestion;

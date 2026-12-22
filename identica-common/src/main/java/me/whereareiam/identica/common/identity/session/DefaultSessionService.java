@@ -12,14 +12,13 @@ import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.identity.session.exception.ConcurrentSessionChangeException;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.SessionMessages;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionCloseRequest;
 import me.whereareiam.identica.model.SessionConnection;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.Replication;
 import me.whereareiam.identica.model.config.Settings;
 import me.whereareiam.identica.model.config.provider.Providers;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.event.EventOrder;
 import me.whereareiam.identica.type.session.SessionConcurrencyPolicy;
 import org.jetbrains.annotations.NotNull;
@@ -43,7 +42,7 @@ public class DefaultSessionService implements SessionService, EventListener {
 	private final Provider<Settings> settingsProvider;
 	private final Provider<Providers> providersProvider;
 	private final Provider<Replication> replicationProvider;
-	private final Provider<Messages> messagesProvider;
+	private final SessionMessages messages;
 	private final IdentityService identityService;
 	private final EventManager eventManager;
 	private final SessionStore store;
@@ -54,7 +53,7 @@ public class DefaultSessionService implements SessionService, EventListener {
 			Provider<Settings> settingsProvider,
 			Provider<Providers> providersProvider,
 			Provider<Replication> replicationProvider,
-			Provider<Messages> messagesProvider,
+			SessionMessages messages,
 			IdentityService identityService,
 			EventManager eventManager,
 			SessionStore store,
@@ -63,7 +62,7 @@ public class DefaultSessionService implements SessionService, EventListener {
 		this.settingsProvider = settingsProvider;
 		this.providersProvider = providersProvider;
 		this.replicationProvider = replicationProvider;
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
 		this.identityService = identityService;
 		this.eventManager = eventManager;
 		this.store = store;
@@ -282,7 +281,7 @@ public class DefaultSessionService implements SessionService, EventListener {
 		return prepare(SessionCloseRequest.builder()
 				.uniqueId(incoming.getUniqueId())
 				.disconnect(disconnect)
-				.disconnectMessage(disconnect ? SessionMessages.CONCURRENT_LOGIN_KICK.create(messagesProvider.get()) : null)
+				.disconnectMessage(disconnect ? messages.concurrentLogin() : null)
 				.build());
 	}
 

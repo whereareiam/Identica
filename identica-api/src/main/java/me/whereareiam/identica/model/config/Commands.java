@@ -25,6 +25,7 @@ public class Commands extends CommandCatalog {
 	@ToString
 	public static class Behavior {
 		private @NotNull Help help;
+		private @NotNull Pagination pagination;
 		private @NotNull Suggestions suggestions;
 		private @NotNull Clear clear;
 		private @NotNull Sessions sessions;
@@ -45,6 +46,31 @@ public class Commands extends CommandCatalog {
 			 * Whether help entries should be sorted alphabetically.
 			 */
 			private boolean sortAlphabetically;
+			/**
+			 * Commands listed on one page of the help.
+			 */
+			private int commandsPerPage;
+		}
+
+		/**
+		 * Configuration for the page line under the help and the list of sessions.
+		 */
+		@Getter
+		@Setter
+		@ToString
+		public static class Pagination {
+			/**
+			 * Whether the line is shown when there is only one page.
+			 */
+			private boolean showIfOnePage;
+			/**
+			 * Whether the first page shows the arrow to the previous one.
+			 */
+			private boolean showPreviousOnFirst;
+			/**
+			 * Whether the last page shows the arrow to the next one.
+			 */
+			private boolean showNextOnLast;
 		}
 
 		/**

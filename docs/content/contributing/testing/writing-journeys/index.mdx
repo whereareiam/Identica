@@ -13,12 +13,12 @@ A test declares its network with `@Identica` and describes a player with `Journe
 void registersWithCredential(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)
-			.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
+			.sees(m -> m.providerChoice().choice(m.anyValue("options")))
 			.enroll(Provider.CREDENTIAL)
-			.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+			.sees(m -> m.credential().registration().prompt())
 			.register("Secret-123")
 			.on(LOBBY)
-			.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+			.sees(m -> m.credential().completion().registration(m.player()));
 }
 ```
 
@@ -30,9 +30,9 @@ void registersWithCredential(ScenarioContext anvil) {
 void registersOnTheLobbyWithoutAnyRouting(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(LOBBY)
-			.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+			.sees(m -> m.credential().registration().prompt())
 			.register("Secret-123")
-			.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+			.sees(m -> m.credential().completion().registration(m.player()))
 			.remainsOn(LOBBY);
 }
 ```
@@ -85,13 +85,15 @@ holder.named("Steve_credential").rejoin()
 
 The `auth` and `lobby` servers remember earlier tests: a player's position and inventory there belong to no test. Keep expectations on what the proxy and the player's client report, and do not rely on the state of a backend world.
 
-A message expectation names the message through Identica's own configuration models: `m.identica()` is `Messages`, `m.username()` is `UsernameMessages`, `m.credential()` is `CredentialMessages`, `m.premium()` is `PremiumMessages`, `m.sentinel()` is `SentinelMessages`, `m.verification()` is `VerificationMessages`, `m.joinRestriction()` is `JoinRestrictionMessages` and `m.example()` is the example provider's `ExampleMessages`. The models are read from the files the running proxy generated, so the expectation follows the configured text, and a renamed or removed message stops the tests from compiling. Formatting tags are ignored and placeholders match any text. Chain `.with(...)` and `.without(...)` after `.sees(...)` to check what else the same message contains. Do not copy message text into a test.
+A message expectation names the message as Identica sends it, through the same interfaces: `m.providerChoice()`, `m.scenarios()`, `m.connection()`, `m.sessions()`, `m.username()`, `m.accounts()` and `m.migration()` are Identica's own, `m.commands()` is what its commands answer, `m.commandant()` is the command help and the errors every command shares, `m.credential()`, `m.premium()` and `m.example()` are the providers', and `m.sentinel()`, `m.verification()` and `m.joinRestriction()` the features'. The message is worded in English by Identica's own text service over the language files of the running proxy, so the expectation follows a text the test changed, and a renamed or removed message stops the tests from compiling. Formatting is ignored.
 
-A player reads what a message hands out, such as a secret or a list of codes, with `.reads(placeholder)` after the `.sees(...)` that matched it. `Authenticator` stands in for an authenticator app, computing the codes for a secret the player read:
+A message takes the values the plugin gives it. Pass the ones the test knows, which the player then has to read, such as `m.username().taken("Steve")`; `m.player()` is the username the proxy gives the player of the journey. For a value the test does not know, `m.any("secret")` matches any text and `m.anyValue("codes")` any list or button. A number is replaced in the message: `m.sentinel().resumeSpam(0).with("seconds", m.any("seconds"))`. Chain `.with(...)` and `.without(...)` after `.sees(...)` to check which other messages the same text contains. Messages the plugin sends one after another, such as a wrong password and the attempts left, are each expected with their own `.sees(...)`. Do not copy message text into a test.
+
+A player reads what a message hands out, such as a secret or a list of codes, with `.reads(name)` after the `.sees(...)` that matched it, by the name the expectation gave the unknown value. `Authenticator` stands in for an authenticator app, computing the codes for a secret the player read:
 
 ```java
 Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-		.sees(m -> m.verification().getMethods().getTotp().getPending())
+		.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 		.reads("secret"));
 alice.command("2fa enroll confirm " + app.code());
 ```
@@ -128,12 +130,12 @@ void endingASessionDisconnectsThePlayer(ScenarioContext anvil) {
 private static final class NoDisconnectMessages implements Consumer<ProxyConfiguration> {
 	@Override
 	public void accept(ProxyConfiguration proxy) {
-		proxy.messages().getCommands().getAdmin().getSessions().getEnd().setDisconnect(List.of());
+		proxy.text("sessions.ended", "");
 	}
 }
 ```
 
-`proxy.engine()`, `proxy.routing()`, `proxy.commands()`, `proxy.settings()`, `proxy.providers()`, `proxy.messages()`, `proxy.credential()` (the Credential provider's settings), `proxy.sentinel()`, `proxy.recognition()`, `proxy.verification()` and `proxy.joinRestriction()` (those features' shared settings) return the models a test changes. `proxy.put(path, model)` adds another file, `proxy.omit(path)` leaves a file out, `proxy.corrupt(path, content)` writes one Identica cannot read, `proxy.seed(path, file)` places a file, such as a database an earlier version left, before the proxy first starts, and `ProxyConfiguration.generated(anvil, path, type)` reads a file as the running proxy left it. While the network runs, `ProxyConfiguration.editGenerated(anvil, path, type, change)` changes a file through its model and `ProxyConfiguration.corruptGenerated(anvil, path, content)` replaces it with content Identica cannot read; `Administrator.at(anvil, PROXY).reloads()` and `.failsToReload()` then reload the configuration and expect the configured answer.
+`proxy.engine()`, `proxy.routing()`, `proxy.commands()`, `proxy.settings()`, `proxy.providers()`, `proxy.credential()` (the Credential provider's settings), `proxy.sentinel()`, `proxy.recognition()`, `proxy.verification()` and `proxy.joinRestriction()` (those features' shared settings) return the models a test changes. `proxy.text(key, text)` changes one of Identica's English texts, and `proxy.text(provider, key, text)` one of a provider's, by the key the language files give it. `proxy.put(path, model)` adds another file, `proxy.omit(path)` leaves a file out, `proxy.corrupt(path, content)` writes one Identica cannot read, `proxy.seed(path, file)` places a file, such as a database an earlier version left, before the proxy first starts, and `ProxyConfiguration.generated(anvil, path, type)` reads a file as the running proxy left it. While the network runs, `ProxyConfiguration.editGenerated(anvil, path, type, change)` changes a file through its model, `ProxyConfiguration.editText(anvil, key, text)` changes a text, and `ProxyConfiguration.corruptGenerated(anvil, path, content)` replaces it with content Identica cannot read; `Administrator.at(anvil, PROXY).reloads()` and `.failsToReload()` then reload the configuration and expect the configured answer.
 
 A journey about a lockout or a validity window configures a short duration and lets it pass with `.waits(duration)`; it never waits to give the proxy time to act, because every other step already waits for that:
 
@@ -157,7 +159,7 @@ Text that belongs to no configuration file, such as an addon's own message or a 
 void holdsBackChat(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)
-			.sees(m -> m.example().getPrompt())
+			.sees(m -> m.example().prompt())
 			.chat("hello")
 			.doesNotSeeText("hello")
 			.seesText("Log in before you chat.");

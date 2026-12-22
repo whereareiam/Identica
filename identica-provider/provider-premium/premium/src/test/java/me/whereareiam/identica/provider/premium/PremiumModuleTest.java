@@ -10,11 +10,12 @@ import me.whereareiam.identica.ConnectionCoordinator;
 import me.whereareiam.identica.command.CommandService;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.feature.FeatureRegistry;
+import me.whereareiam.identica.feature.verification.GeneratedVerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.handshake.HandshakeStore;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.persistence.AccountPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.pipeline.completion.extension.CompletionExtensionRegistry;
@@ -26,13 +27,16 @@ import me.whereareiam.identica.provider.premium.command.PremiumCommand;
 import me.whereareiam.identica.provider.premium.completion.PremiumCompletionStep;
 import me.whereareiam.identica.provider.premium.config.PremiumCommands;
 import me.whereareiam.identica.provider.premium.config.provider.PremiumCommandsProvider;
-import me.whereareiam.identica.provider.premium.config.provider.PremiumMessagesProvider;
 import me.whereareiam.identica.provider.premium.config.provider.PremiumSettingsProvider;
 import me.whereareiam.identica.provider.premium.profile.PremiumProfileStore;
 import me.whereareiam.identica.provider.premium.resolver.PremiumProfileLookup;
 import me.whereareiam.identica.provider.selection.ProviderSelector;
 import me.whereareiam.identica.service.MigrationService;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
+import me.whereareiam.identica.text.SessionMessages;
+import me.whereareiam.identica.text.TextService;
 import me.whereareiam.identica.type.provider.ProviderGuarantee;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -41,35 +45,38 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@DisplayName("Premium Module")
 class PremiumModuleTest {
+	@DisplayName("Declares that Premium owns usernames, and the features it takes part in")
 	@Test
 	void declaresOnlyAuthoritativeUsernameCapabilityAndOptionalFeatures() {
 		PremiumProvider provider = new PremiumProvider();
-		assertEquals(java.util.Set.of(ProviderGuarantee.OWNED_USERNAME), provider.guarantees());
+		assertEquals(Set.of(ProviderGuarantee.OWNED_USERNAME), provider.guarantees());
 
 		assertEquals(Set.of("verification", "recognition", "restriction", "restriction-join", "sentinel"), provider.supportedFeatures());
 		assertTrue(provider.libraries().toLibraryRequests().isEmpty());
 	}
 
+	@DisplayName("Builds the provider without the features it can do without, described by its text")
 	@Test
 	void constructsProviderWiringWithFeaturesDisabled() {
 		PremiumCommandsProvider commandsProvider = mock(PremiumCommandsProvider.class);
 		when(commandsProvider.get()).thenReturn(new PremiumCommands());
 		Injector injector = Guice.createInjector(Modules.override(new PremiumModule()).with(binder -> {
 			binder.bind(FeatureRegistry.class).toInstance(mock(FeatureRegistry.class));
-			binder.bind(me.whereareiam.identica.feature.verification.VerificationService.class).toInstance(mock(me.whereareiam.identica.feature.verification.VerificationService.class));
+			binder.bind(VerificationService.class).toInstance(mock(VerificationService.class));
+			binder.bind(VerificationMessages.class).to(GeneratedVerificationMessages.class);
 			binder.bind(PremiumSettingsProvider.class).toInstance(mock(PremiumSettingsProvider.class));
-			binder.bind(PremiumMessagesProvider.class).toInstance(mock(PremiumMessagesProvider.class));
 			binder.bind(PremiumCommandsProvider.class).toInstance(commandsProvider);
 			binder.bind(ProviderLinkPersistenceService.class).toInstance(mock(ProviderLinkPersistenceService.class));
 			binder.bind(EventManager.class).toInstance(mock(EventManager.class));
 			binder.bind(ConnectionCoordinator.class).toInstance(mock(ConnectionCoordinator.class));
 			binder.bind(PipelineStateStore.class).toInstance(mock(PipelineStateStore.class));
 			binder.bind(SessionService.class).toInstance(mock(SessionService.class));
-			binder.bind(MessageService.class).toInstance(mock(MessageService.class));
+			binder.bind(TextService.class).toInstance(mock(TextService.class));
 			binder.bind(MigrationService.class).toInstance(mock(MigrationService.class));
 			binder.bind(Engine.class).toInstance(new Engine());
-			binder.bind(Messages.class).toInstance(new Messages());
+			binder.bind(SessionMessages.class).to(GeneratedSessionMessages.class);
 			binder.bind(AccountPersistenceService.class).toInstance(mock(AccountPersistenceService.class));
 			binder.bind(ProviderManager.class).toInstance(mock(ProviderManager.class));
 			binder.bind(ProviderAttemptStore.class).toInstance(mock(ProviderAttemptStore.class));
@@ -85,10 +92,10 @@ class PremiumModuleTest {
 		Set<Object> commands = injector.getInstance(Key.get(new TypeLiteral<Set<Object>>() {}, Names.named("premiumCommandInstances")));
 		assertTrue(commands.stream().anyMatch(PremiumCommand.class::isInstance));
 		assertNotNull(injector.getInstance(PremiumCompletionStep.class));
-		assertNotNull(injector.getInstance(PremiumProvider.class));
+		assertEquals(new GeneratedPremiumMessages().description(), injector.getInstance(PremiumProvider.class).description());
 		assertTrue(injector.getAllBindings().keySet().stream()
-				.noneMatch(key -> key.getTypeLiteral().getRawType().getName().startsWith("me.whereareiam.identica.feature.")
-						&& key.getTypeLiteral().getRawType() != FeatureRegistry.class
-						&& key.getTypeLiteral().getRawType() != me.whereareiam.identica.feature.verification.VerificationService.class));
+				.map(key -> key.getTypeLiteral().getRawType())
+				.filter(type -> type.getName().startsWith("me.whereareiam.identica.feature."))
+				.allMatch(Set.of(FeatureRegistry.class, VerificationService.class, VerificationMessages.class, GeneratedVerificationMessages.class)::contains));
 	}
 }

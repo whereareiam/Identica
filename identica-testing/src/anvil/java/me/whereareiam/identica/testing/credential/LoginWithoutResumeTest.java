@@ -30,10 +30,10 @@ class LoginWithoutResumeTest {
 	void registersAndLogsInOnOneConnection(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -41,17 +41,17 @@ class LoginWithoutResumeTest {
 	void startsARegistrationAgainAfterARejoin(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.sees(m -> m.credential().registration().repeatPrompt())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
-				.doesNotSee(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.sees(m -> m.credential().registration().prompt())
+				.doesNotSee(m -> m.credential().registration().repeatPrompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	/**
@@ -64,12 +64,12 @@ class LoginWithoutResumeTest {
 
 		Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
 				.enroll(Provider.PREMIUM)
-				.kickedWith(m -> m.premium().getVerification().getRejoin())
+				.kickedWith(m -> m.premium().rejoin())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
+				.sees(m -> m.premium().completion().registration(m.player()));
 	}
 
 	static final class NoResume implements Consumer<ProxyConfiguration> {

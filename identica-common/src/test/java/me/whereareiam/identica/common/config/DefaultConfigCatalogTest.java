@@ -9,16 +9,14 @@ import me.whereareiam.identica.Reloadable;
 import me.whereareiam.identica.common.registry.RegistryConfiguration;
 import me.whereareiam.identica.common.registry.ReloadableRegistry;
 import me.whereareiam.identica.config.ConfigProvider;
-import me.whereareiam.identica.model.config.MessageDocument;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DisplayName("Default Config Catalog")
 class DefaultConfigCatalogTest {
@@ -28,36 +26,39 @@ class DefaultConfigCatalogTest {
 		Injector core = Guice.createInjector(new RegistryConfiguration());
 		ReloadableRegistry registry = core.getInstance(ReloadableRegistry.class);
 		Injector provider = core.createChildInjector();
-		CoreMessages coreMessages = new CoreMessages();
+		CoreCommands coreCommands = new CoreCommands();
 		Settings settings = new Settings();
-		ProviderMessages providerMessages = new ProviderMessages();
-		new Document<>("messages", coreMessages, registry);
+		ProviderCommands providerCommands = new ProviderCommands();
+		new Document<>("commands", coreCommands, registry);
 		new Document<>("settings", settings, registry);
-		new Document<>("provider-messages", providerMessages, provider.getInstance(ReloadableRegistry.class));
+		new Document<>("provider-commands", providerCommands, provider.getInstance(ReloadableRegistry.class));
 		registry.register(() -> {});
 
 		DefaultConfigCatalog catalog = new DefaultConfigCatalog(registry);
 
 		assertEquals(3, catalog.documents().size());
 		// documents of one class have no load order among each other
-		assertEquals(Set.of(coreMessages, providerMessages), Set.copyOf(catalog.documents(MessageDocument.class)));
+		assertEquals(Set.of(coreCommands, providerCommands), Set.copyOf(catalog.documents(CommandsDocument.class)));
 	}
 
 	@DisplayName("A provider's documents leave the catalog when the provider is unloaded")
 	@Test
 	void unregisteredDocumentsLeave() {
 		ReloadableRegistry registry = new ReloadableRegistry();
-		Document<ProviderMessages> document = new Document<>("provider-messages", new ProviderMessages(), registry);
+		Document<ProviderCommands> document = new Document<>("provider-commands", new ProviderCommands(), registry);
 
 		registry.unregister(document);
 
-		assertEquals(List.of(), List.copyOf(new DefaultConfigCatalog(registry).documents(MessageDocument.class)));
+		assertEquals(List.of(), List.copyOf(new DefaultConfigCatalog(registry).documents(CommandsDocument.class)));
 	}
 
-	private static final class CoreMessages implements MessageDocument {
+	private interface CommandsDocument {
 	}
 
-	private static final class ProviderMessages implements MessageDocument {
+	private static final class CoreCommands implements CommandsDocument {
+	}
+
+	private static final class ProviderCommands implements CommandsDocument {
 	}
 
 	private static final class Settings {

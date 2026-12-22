@@ -1,25 +1,23 @@
 package me.whereareiam.identica.engine.pipeline.scenario.type.registration.group.policy;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.GroupOutcome;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.pipeline.PipelineGroup;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.registration.PolicyState;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class PolicyGroup implements PipelineGroup<PolicyState> {
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages messages;
 	@Override
 	public @NotNull String id() {
 		return "policy";
@@ -55,7 +53,7 @@ public class PolicyGroup implements PipelineGroup<PolicyState> {
 		return GroupOutcome.result(result);
 	}
 
-	private @NotNull PlayerMessage policyGroupMissingResultMessage() {
-		return ScenarioMessages.of(PipelineType.REGISTRATION).getPolicyMissingResult().create(messagesProvider.get());
+	private @NotNull Message policyGroupMissingResultMessage() {
+		return messages.policyMissing(PipelineType.REGISTRATION);
 	}
 }

@@ -1,0 +1,181 @@
+package me.whereareiam.identica.common.text;
+
+import me.whereareiam.identica.common.text.testing.TestPlayer;
+import me.whereareiam.identica.common.text.testing.TestTexts;
+import me.whereareiam.identica.event.lifecycle.IdenticaReloadedEvent;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
+import me.whereareiam.identica.text.SessionMessages;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+
+@DisplayName("Default Text Service")
+class DefaultTextServiceTest {
+	private static final String REQUIRED = "Identica | You must have an active session to use this command.";
+
+	private final SessionMessages messages = new GeneratedSessionMessages();
+	private TestTexts texts;
+
+	@TempDir
+	private Path folder;
+
+	@BeforeEach
+	void startTexts() {
+		texts = new TestTexts(folder);
+	}
+
+	@DisplayName("Shows a text with Identica's prefix in the chat of a player in a world")
+	@Test
+	void showsATextInChat() {
+		TestPlayer alice = texts.join("Alice");
+
+		alice.send(messages.required());
+
+		assertEquals(List.of(REQUIRED), alice.getAudience().chat());
+	}
+
+	@DisplayName("Holds a text until the client joined its first server, and while it switches servers")
+	@Test
+	void holdsATextWhileTheClientShowsNoWorld() {
+		TestPlayer alice = texts.connect("Alice");
+		alice.send(messages.required());
+		assertEquals(List.of(), alice.getAudience().chat());
+
+		texts.enterWorld(alice);
+		assertEquals(List.of(REQUIRED), alice.getAudience().chat());
+
+		texts.switchServer(alice);
+		alice.send(messages.playerOnly());
+		assertEquals(1, alice.getAudience().chat().size());
+
+		texts.enterWorld(alice);
+		assertEquals(2, alice.getAudience().chat().size());
+	}
+
+	@DisplayName("Holds a text while the proxy holds the client on the loading screen")
+	@Test
+	void holdsATextOnTheLoadingScreen() {
+		texts.holdOnLoadingScreen(true);
+		TestPlayer alice = texts.join("Alice");
+		alice.send(messages.required());
+		assertEquals(List.of(), alice.getAudience().chat());
+
+		texts.holdOnLoadingScreen(false);
+		texts.enterWorld(alice);
+		assertEquals(List.of(REQUIRED), alice.getAudience().chat());
+	}
+
+	@DisplayName("Drops what waited for a player who left")
+	@Test
+	void dropsWhatWaitedForAPlayerWhoLeft() {
+		TestPlayer alice = texts.connect("Alice");
+		alice.send(messages.required());
+
+		texts.leave(alice);
+		texts.enterWorld(alice);
+
+		assertEquals(List.of(), alice.getAudience().chat());
+	}
+
+	@DisplayName("Shows an admin's text and title after a reload, in the language of the player's client")
+	@Test
+	void showsAnAdminsTexts() throws IOException {
+		TestPlayer alice = texts.join("Alice");
+		alice.setClientLanguage(Locale.GERMAN);
+		write("languages/de/sessions.yml", "required: '{@messages.prefix}Bitte anmelden'\n");
+		write("display.yml", "sessions.required:\n  title:\n    title: '{@sessions.required}'\n    subtitle: Hallo\n");
+		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
+
+		alice.send(messages.required());
+
+		assertEquals(List.of("Identica | Bitte anmelden"), alice.getAudience().chat());
+		assertTrue(alice.getAudience().titles().containsAll(List.of("Identica | Bitte anmelden", "Hallo")), alice.getAudience().titles()::toString);
+	}
+
+	@DisplayName("Shows everyone the fallback language when the client's language is turned off")
+	@Test
+	void followsTheLanguageSettings() throws IOException {
+		TestPlayer alice = texts.join("Alice");
+		alice.setClientLanguage(Locale.GERMAN);
+		write("languages/de/sessions.yml", "required: Bitte anmelden\n");
+		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
+
+		texts.getSettings().getLanguage().setClientLanguage(false);
+		alice.send(messages.required());
+		texts.getSettings().getLanguage().setFallback("de");
+		alice.send(messages.required());
+
+		assertEquals(List.of(REQUIRED, "Bitte anmelden"), alice.getAudience().chat());
+	}
+
+	@DisplayName("Shows nothing for a text an admin emptied, in the chat, as a title and as a reason")
+	@Test
+	void showsNothingForAnEmptiedText() throws IOException {
+		TestPlayer alice = texts.join("Alice");
+		write("languages/en/sessions.yml", "required: ''\nplayer-only: ''\n");
+		write("display.yml", "sessions.player-only:\n  title: true\n");
+		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
+
+		alice.send(messages.required());
+		alice.send(messages.playerOnly());
+
+		assertEquals(List.of(), alice.getAudience().chat());
+		assertEquals(List.of(), alice.getAudience().titles());
+		assertEquals(Component.empty(), texts.getService().reason(null, List.of(messages.required())));
+	}
+
+	@DisplayName("Words the reasons of a disconnect on lines of their own, also for a connection that is no player yet")
+	@Test
+	void wordsADisconnect() {
+		String reason = PlainTextComponentSerializer.plainText()
+				.serialize(texts.getService().reason(null, List.of(messages.required(), messages.playerOnly())));
+
+		assertEquals(REQUIRED + "\nIdentica | This command can only be used by a player.", reason);
+	}
+
+	@DisplayName("Writes the files admins edit, and an owner's default display file only once")
+	@Test
+	void writesTheFilesOfAnOwner() throws IOException {
+		Path owner = folder.resolve("owner");
+		texts.getService().add("owner", DefaultTextServiceTest.class, owner).close();
+		assertTrue(Files.exists(folder.resolve("languages/en")));
+		assertEquals("sessions.required:\n  title: true\n", Files.readString(owner.resolve("display.yml")));
+
+		write("owner/display.yml", "{}\n");
+		texts.getService().add("owner", DefaultTextServiceTest.class, owner);
+		assertEquals("{}\n", Files.readString(owner.resolve("display.yml")));
+	}
+
+	@DisplayName("Shows an owner's titles until its texts are closed")
+	@Test
+	void takesAnOwnersTextsAway() {
+		TestPlayer alice = texts.join("Alice");
+		var added = texts.getService().add("owner", DefaultTextServiceTest.class, folder.resolve("owner"));
+		alice.send(messages.required());
+		assertTrue(alice.getAudience().titles().contains(REQUIRED));
+		int shown = alice.getAudience().titles().size();
+
+		added.close();
+		alice.send(messages.required());
+		assertEquals(shown, alice.getAudience().titles().size());
+		assertEquals(2, alice.getAudience().chat().size());
+	}
+
+	private void write(String file, String content) throws IOException {
+		Path path = folder.resolve(file);
+		Files.createDirectories(path.getParent());
+		Files.writeString(path, content);
+	}
+}

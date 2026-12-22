@@ -1,7 +1,6 @@
 package me.whereareiam.identica.provider.premium.policy;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.handshake.policy.ProviderScopedHandshakePolicy;
@@ -12,8 +11,7 @@ import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
 import me.whereareiam.identica.model.provider.selection.ProviderSelection;
 import me.whereareiam.identica.provider.ProviderAttemptStore;
 import me.whereareiam.identica.provider.premium.PremiumConstants;
-import me.whereareiam.identica.provider.premium.PremiumMessageDefinitions;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
+import me.whereareiam.identica.provider.premium.PremiumMessages;
 import me.whereareiam.identica.provider.premium.handshake.PremiumHandshakeAttributes;
 import me.whereareiam.identica.provider.premium.resolver.PremiumDetector;
 import me.whereareiam.identica.provider.selection.ProviderSelector;
@@ -31,7 +29,7 @@ import java.util.concurrent.CompletionStage;
 public class PremiumHandshakePolicy implements ProviderScopedHandshakePolicy {
 	private final PremiumDetector detector;
 	private final ProviderAttemptStore attemptStore;
-	private final Provider<PremiumMessages> messagesProvider;
+	private final PremiumMessages messages;
 	private final ProviderSelector providerSelector;
 
 	@Override
@@ -138,7 +136,7 @@ public class PremiumHandshakePolicy implements ProviderScopedHandshakePolicy {
 
 			return detection.premium()
 					? forceOnline()
-					: HandshakeDecision.deny(PremiumMessageDefinitions.OWNED_USERNAME.create(messagesProvider.get()));
+					: HandshakeDecision.deny(messages.ownedUsername());
 		});
 	}
 

@@ -5,15 +5,11 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.feature.sentinel.SentinelDefinition;
-import me.whereareiam.identica.feature.sentinel.SentinelMessageDefinitions;
+import me.whereareiam.identica.feature.sentinel.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.SentinelContext;
 import me.whereareiam.identica.feature.sentinel.model.SentinelPolicy;
-import me.whereareiam.identica.feature.sentinel.model.config.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.config.SentinelSettings;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Map;
 
 /**
  * Throttles an address that keeps connecting under usernames other connections are logging in under. Each refused
@@ -30,7 +26,7 @@ public class ContestedConnectionSentinelDefinition implements SentinelDefinition
 	private static final SentinelScope[] SCOPES = new SentinelScope[]{SentinelScope.PROCESS};
 
 	private final Provider<SentinelSettings> settingsProvider;
-	private final Provider<SentinelMessages> messagesProvider;
+	private final SentinelMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -57,7 +53,7 @@ public class ContestedConnectionSentinelDefinition implements SentinelDefinition
 		SentinelPolicy policy = settingsProvider.get().getSentinels().getContestedConnection();
 		if (policy.getLockout() == null) policy.setLockout(new SentinelPolicy.Lockout());
 
-		policy.getLockout().setMessageSupplier((ignored, remainingSeconds) -> message(remainingSeconds));
+		policy.getLockout().setMessageSupplier((ignored, remainingSeconds) -> messages.contestedConnection(Math.max(0L, remainingSeconds)));
 		return policy;
 	}
 
@@ -68,10 +64,5 @@ public class ContestedConnectionSentinelDefinition implements SentinelDefinition
 	public @NotNull SentinelKey key(@NotNull SentinelContext context) {
 		String ip = context.getIp();
 		return new SentinelKey(ip == null || ip.isBlank() ? null : ip.trim());
-	}
-
-	private @NotNull PlayerMessage message(long remainingSeconds) {
-		return SentinelMessageDefinitions.CONTESTED_CONNECTION.create(messagesProvider.get(),
-				Map.of("seconds", String.valueOf(Math.max(0L, remainingSeconds))));
 	}
 }

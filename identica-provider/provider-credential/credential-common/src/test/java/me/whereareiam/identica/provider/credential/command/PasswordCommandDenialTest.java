@@ -1,21 +1,19 @@
 package me.whereareiam.identica.provider.credential.command;
 
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.DecisionDelivery;
+import me.whereareiam.identica.common.text.DefaultDecisionDelivery;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.text.Component;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.identica.prompt.PromptService;
+import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -28,16 +26,12 @@ import static org.mockito.Mockito.*;
  */
 @DisplayName("Password Command Denials")
 class PasswordCommandDenialTest {
+	private static final Message WRONG_PASSWORD = Message.of("test.wrong-password");
+	private static final Message JOIN_AGAIN = Message.of("test.join-again");
+
 	private final ConnectionCoordinator coordinator = mock(ConnectionCoordinator.class);
 	private final Identity identity = mock(Identity.class);
-
-	@BeforeAll
-	static void initializeSerializer() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class)))
-				.thenAnswer(call -> Component.text(call.getArgument(0, SerializerContent.class).getMessage()));
-		Serializer.initialize(() -> engine);
-	}
+	private final DecisionDelivery delivery = new DefaultDecisionDelivery(mock(PromptService.class));
 
 	@BeforeEach
 	void connectedPlayer() {
@@ -46,11 +40,11 @@ class PasswordCommandDenialTest {
 
 	static Stream<ConnectionDecision> denials() {
 		return Stream.of(
-				ConnectionDecision.deny(message("")),
-				ConnectionDecision.deny(null),
-				ConnectionDecision.deny(message("Wrong password")),
-				ConnectionDecision.requireReconnect(message("")),
-				ConnectionDecision.requireReconnect(message("Join again"))
+				ConnectionDecision.deny(List.of()),
+				ConnectionDecision.deny(WRONG_PASSWORD),
+				ConnectionDecision.deny(List.of(WRONG_PASSWORD, JOIN_AGAIN)),
+				ConnectionDecision.requireReconnect(List.of()),
+				ConnectionDecision.requireReconnect(List.of(JOIN_AGAIN))
 		);
 	}
 
@@ -60,9 +54,9 @@ class PasswordCommandDenialTest {
 	void loginDisconnectsOnDenial(ConnectionDecision decision) {
 		when(coordinator.advance(any())).thenReturn(CompletableFuture.completedFuture(decision));
 
-		new LoginCommand(coordinator, CredentialMessages::new, messageService()).login(identity, "secret");
+		new LoginCommand(coordinator, new GeneratedCredentialMessages(), delivery).login(identity, "secret");
 
-		verify(identity).disconnect(decision.getMessage() == null ? Component.empty() : Component.text(decision.getMessage().getText()));
+		verify(identity).disconnect(decision.getMessages());
 	}
 
 	@DisplayName("/pass and /passconfirm disconnect on a denial with or without a reason")
@@ -70,23 +64,11 @@ class PasswordCommandDenialTest {
 	@MethodSource("denials")
 	void passDisconnectsOnDenial(ConnectionDecision decision) {
 		when(coordinator.advance(any())).thenReturn(CompletableFuture.completedFuture(decision));
-		PassCommand command = new PassCommand(coordinator, CredentialMessages::new, messageService());
+		PassCommand command = new PassCommand(coordinator, new GeneratedCredentialMessages(), delivery);
 
 		command.pass(identity, "secret");
 		command.passConfirm(identity, "secret");
 
-		verify(identity, times(2)).disconnect(decision.getMessage() == null ? Component.empty() : Component.text(decision.getMessage().getText()));
-	}
-
-	private static MessageService messageService() {
-		MessageService messageService = mock(MessageService.class);
-		when(messageService.disconnectReason(any(), any()))
-				.thenAnswer(call -> Component.text(call.getArgument(1, PlayerMessage.class).getText()));
-
-		return messageService;
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
+		verify(identity, times(2)).disconnect(decision.getMessages());
 	}
 }

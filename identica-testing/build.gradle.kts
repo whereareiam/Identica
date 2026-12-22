@@ -18,11 +18,13 @@ java {
 }
 
 dependencies {
-	// Identica's configuration and message models and defaults, to build and read the proxy's files through them.
+	// Identica's configuration models and defaults, to build and read the proxy's files through them, and its messages.
 	anvilImplementation(projects.identicaApi)
+	anvilImplementation(projects.identicaAdapterCommand)
 	anvilImplementation(projects.exampleProvider)
 	anvilImplementation(projects.identicaCommon)
-	// The configuration directories and databases earlier versions of Identica left, which upgrade journeys start from.
+	// The configuration directories and databases earlier versions of Identica left, which upgrade journeys start from,
+	// and Identica's text service, which words the messages a journey expects.
 	anvilImplementation(testFixtures(projects.identicaCommon))
 	anvilImplementation(testFixtures(projects.identicaAdapterDatabaseCommon))
 	anvilImplementation(testFixtures(projects.providerCredentialDatabase))

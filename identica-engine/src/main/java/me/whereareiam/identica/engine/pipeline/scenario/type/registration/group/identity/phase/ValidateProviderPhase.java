@@ -1,13 +1,9 @@
 package me.whereareiam.identica.engine.pipeline.scenario.type.registration.group.identity.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.identity.provider.AccountProviderProfile;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
 import me.whereareiam.identica.model.provider.ProviderContext;
@@ -15,8 +11,10 @@ import me.whereareiam.identica.model.registration.RegistrationContext;
 import me.whereareiam.identica.pipeline.PipelinePhase;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.registration.IdentityState;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -25,7 +23,7 @@ import java.util.concurrent.CompletionStage;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class ValidateProviderPhase implements PipelinePhase<IdentityState> {
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -77,8 +75,8 @@ public class ValidateProviderPhase implements PipelinePhase<IdentityState> {
 		return CompletableFuture.completedFuture(PhaseResult.pass(state));
 	}
 
-	private @NotNull PlayerMessage providerValidationMissingMessage() {
-		return ScenarioMessages.of(PipelineType.REGISTRATION).getProviderValidationMissing().create(messagesProvider.get());
+	private @NotNull Message providerValidationMissingMessage() {
+		return messages.providerValidationMissing(PipelineType.REGISTRATION);
 	}
 
 

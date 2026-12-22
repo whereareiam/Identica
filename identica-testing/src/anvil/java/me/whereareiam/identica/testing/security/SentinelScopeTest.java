@@ -39,21 +39,21 @@ class SentinelScopeTest {
 		Accounts.credentialByAdmin(anvil, "Alice", PASSWORD);
 		Journey guesser = Journey.of(anvil, Client.offline("Alice").from(FIRST)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		for (int attempt = 1; attempt < BRUTE_FORCE_ATTEMPTS; attempt++)
-			guesser.login(WRONG).sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid());
+			guesser.login(WRONG).sees(m -> m.credential().login().invalid());
 		guesser.login(WRONG)
-				.kickedWith(m -> m.credential().getScenario().getAuthentication().getBruteforce().getExceeded());
+				.kickedWith(m -> m.credential().login().attemptsExceeded(0).with("seconds", m.any("seconds")));
 
 		Journey.of(anvil, Client.offline("Alice").from(SECOND)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
 				.leave();
 
 		guesser.attemptAgain()
-				.kickedWith(m -> m.credential().getScenario().getAuthentication().getBruteforce().getExceeded());
+				.kickedWith(m -> m.credential().login().attemptsExceeded(0).with("seconds", m.any("seconds")));
 	}
 
 	@Test
@@ -63,21 +63,21 @@ class SentinelScopeTest {
 		Accounts.credentialByAdmin(anvil, "Bob", PASSWORD);
 		Journey flooder = Journey.of(anvil, Client.offline("Alice").from(FIRST)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		for (int attempt = 0; attempt < RESUME_ATTEMPTS; attempt++)
 			flooder.login(WRONG);
-		flooder.kickedWith(m -> m.sentinel().getResumeSpam().getDenied());
+		flooder.kickedWith(m -> m.sentinel().resumeSpam(0).with("seconds", m.any("seconds")));
 
 		logsIn(Journey.of(anvil, Client.offline("Bob").from(FIRST)));
 		logsIn(Journey.of(anvil, Client.offline("Alice").from(SECOND)));
 
-		flooder.attemptAgain().kickedWith(m -> m.sentinel().getResumeSpam().getDenied());
+		flooder.attemptAgain().kickedWith(m -> m.sentinel().resumeSpam(0).with("seconds", m.any("seconds")));
 	}
 
 	private static void logsIn(Journey player) {
 		player.join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
 				.leave();

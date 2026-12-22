@@ -63,11 +63,11 @@ These are some of the most useful services on `IdenticaAPI` for addon plugins:
 - `getSessionService()` for finding, listing, opening, or closing sessions
 - `getAccountService()` for account lookup and lifecycle operations
 - `getIdentityService()` for the identities of the players on this proxy
-- `getMessageService()` for telling players Identica's messages and showing them in more ways than chat, see [Messages to players](../../extending/messages/index.mdx)
+- `getTextService()` for Identica's texts and showing them in more ways than chat, and `getPromptService()` for what players are asked for, see [Messages to players](../../extending/messages/index.mdx)
 - `getReplicationSystem()` if you intentionally integrate with Identica's replicated caches or channels
 - `getEventManager()` for registering or calling Identica events
 - `getPendingScenarioService()` for whether a player still has to authenticate, register or migrate
-- `getConfigCatalog()` for the loaded configuration documents, such as every messages document
+- `getConfigCatalog()` for the loaded configuration documents, such as the settings of every feature
 - `getReloadables()` for being reloaded by `/identica admin reload`
 
 Addons that hold back chat or commands until a player has authenticated are covered in [Writing an addon](../../extending/addons/index.mdx).

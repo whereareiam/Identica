@@ -2,24 +2,23 @@ package me.whereareiam.identica.platform.bungeecord.adapter.profile;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.prepare.decision.PrepareDecision;
 import me.whereareiam.identica.pipeline.prepare.PrepareStateStore;
-import me.whereareiam.identica.platform.bungeecord.adapter.MiniMessageSerializerEngine;
 import me.whereareiam.identica.platform.common.stage.login.PreparedRefusal;
 import me.whereareiam.identica.platform.common.stage.profile.ProfileRewriteProcessor;
-import me.whereareiam.keystone.model.SerializerContent;
+import me.whereareiam.identica.text.GeneratedConnectionMessages;
+import me.whereareiam.identica.text.TextService;
+import me.whereareiam.semantica.Message;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.connection.PendingConnection;
 import net.md_5.bungee.api.event.LoginEvent;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.net.InetSocketAddress;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -32,10 +31,9 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("BungeeCord Profile Prepare Adapter")
 class BungeeCordProfilePrepareAdapterTest {
-	@BeforeAll
-	static void initializeSerializer() {
-		Serializer.initialize(MiniMessageSerializerEngine::new);
-	}
+	private static final Message RESTRICTED = Message.of("test.restricted");
+
+	private final TextService texts = mock(TextService.class);
 
 	@Test
 	@DisplayName("Updates both Bungee pending connection UUID fields")
@@ -55,9 +53,10 @@ class BungeeCordProfilePrepareAdapterTest {
 	@Test
 	@DisplayName("Cancels the login of a refused profile with the rendered message")
 	void refusedProfileCancelsTheLogin() {
+		when(texts.reason(null, List.of(RESTRICTED))).thenReturn(Component.text("Joining is restricted", NamedTextColor.RED));
 		LoginEvent event = loginEvent();
 
-		adapter(PrepareDecision.deny(message("<red>Joining is restricted"))).apply(event);
+		adapter(PrepareDecision.deny(RESTRICTED)).apply(event);
 
 		assertTrue(event.isCancelled());
 		assertEquals("Joining is restricted", event.getReason().toPlainText());
@@ -74,14 +73,14 @@ class BungeeCordProfilePrepareAdapterTest {
 		assertFalse(event.isCancelled());
 	}
 
-	private static BungeeCordProfilePrepareAdapter adapter(PrepareDecision decision) {
+	private BungeeCordProfilePrepareAdapter adapter(PrepareDecision decision) {
 		ConnectionCoordinator connectionCoordinator = mock(ConnectionCoordinator.class);
 		when(connectionCoordinator.prepare(any())).thenReturn(CompletableFuture.completedFuture(decision));
 		PrepareStateStore store = mock(PrepareStateStore.class);
 		return new BungeeCordProfilePrepareAdapter(new ProfileRewriteProcessor(
 				connectionCoordinator,
 				store,
-				new PreparedRefusal(store, Messages::new, messageService())
+				new PreparedRefusal(store, new GeneratedConnectionMessages(), texts)
 		));
 	}
 
@@ -99,22 +98,4 @@ class BungeeCordProfilePrepareAdapterTest {
 		private final UUID uniqueId;
 		private final UUID rewriteId;
 	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
-	}
-
-	private static MessageService messageService() {
-		MessageService messageService = mock(MessageService.class);
-		when(messageService.disconnectReason(any(), any())).thenAnswer(call -> {
-			PlayerMessage message = call.getArgument(1);
-			return Serializer.serialize(SerializerContent.builder()
-					.message(message.getText())
-					.placeholders(message.getPlaceholders())
-					.build());
-		});
-
-		return messageService;
-	}
-
 }

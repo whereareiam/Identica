@@ -8,7 +8,6 @@ import me.whereareiam.identica.common.event.EventController;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.model.checkpoint.CheckpointRequest;
 import me.whereareiam.identica.model.config.Routing;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.ScenarioTransitionItem;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
@@ -27,10 +26,12 @@ import me.whereareiam.identica.type.routing.RoutingPlanAction;
 import me.whereareiam.identica.type.routing.RoutingRetryMode;
 import me.whereareiam.identica.type.routing.reason.RoutingClearReason;
 import me.whereareiam.identica.type.routing.reason.RoutingReason;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.HashMap;
 import java.util.List;
@@ -40,8 +41,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DisplayName("Routing Planner")
 class RoutingPlannerTest {
@@ -58,7 +57,7 @@ class RoutingPlannerTest {
 				PipelineType.AUTHENTICATION,
 				StageType.PROVIDER,
 				step("credential"),
-				StepResult.waiting(message(""))
+				StepResult.waiting()
 		));
 
 		assertEquals(RoutingPlanAction.REPLACE, plan.getAction());
@@ -79,7 +78,7 @@ class RoutingPlannerTest {
 				PipelineType.AUTHENTICATION,
 				StageType.PROVIDER,
 				step("credential"),
-				StepResult.waiting(message(""))
+				StepResult.waiting()
 		));
 
 		assertEquals(RoutingPlanAction.IGNORE, plan.getAction());
@@ -99,7 +98,7 @@ class RoutingPlannerTest {
 				PipelineType.AUTHENTICATION,
 				StageType.PROVIDER,
 				step("credential"),
-				StepResult.waiting(message(""))
+				StepResult.waiting()
 		));
 
 		assertEquals(RoutingPlanAction.REPLACE, plan.getAction());
@@ -120,7 +119,7 @@ class RoutingPlannerTest {
 				PipelineType.AUTHENTICATION,
 				StageType.PROVIDER,
 				step("credential"),
-				StepResult.waiting(message(""))
+				StepResult.waiting()
 		));
 
 		assertEquals(RoutingPlanAction.REPLACE, plan.getAction());
@@ -155,7 +154,7 @@ class RoutingPlannerTest {
 				PipelineType.REGISTRATION,
 				StageType.PROVIDER,
 				step("credential"),
-				StepResult.waiting(message(""))
+				StepResult.waiting()
 		));
 		RoutingPlan completionPlan = planner.plan(RoutingSignal.pipelineFinished(
 				context(UUID.randomUUID()),
@@ -192,7 +191,7 @@ class RoutingPlannerTest {
 		RoutingPlan plan = planner.plan(RoutingSignal.pipelineFinished(
 				context(connectionId),
 				PipelineType.AUTHENTICATION,
-				PipelineResult.failed(message("no"))
+				PipelineResult.failed(Message.of("test.no"))
 		));
 
 		assertEquals(RoutingPlanAction.CLEAR, plan.getAction());
@@ -218,7 +217,7 @@ class RoutingPlannerTest {
 				PipelineType.AUTHENTICATION,
 				StageType.PROVIDER,
 				step("credential"),
-				StepResult.waiting(message(""))
+				StepResult.waiting()
 		));
 
 		assertEquals("step-server", plan.getIntent().getEndpoint().getServer());
@@ -237,7 +236,7 @@ class RoutingPlannerTest {
 				PipelineType.AUTHENTICATION,
 				StageType.PROVIDER,
 				step("credential"),
-				StepResult.waiting(message(""))
+				StepResult.waiting()
 		));
 
 		assertEquals(RoutingPlanAction.CLEAR, plan.getAction());
@@ -484,12 +483,8 @@ class RoutingPlannerTest {
 
 			@Override
 			public @NotNull CompletableFuture<StepResult> execute(@NotNull ScenarioContext context) {
-				return CompletableFuture.completedFuture(StepResult.waiting(message("")));
+				return CompletableFuture.completedFuture(StepResult.waiting());
 			}
 		};
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

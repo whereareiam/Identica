@@ -22,7 +22,9 @@ dependencies {
     add("compileOnly", libs.findLibrary("configura-feature-polymorphic").get())
     add("compileOnly", libs.findLibrary("configura-feature-postprocess").get())
     add("compileOnly", libs.findLibrary("commandant").get())
-    add("compileOnly", libs.findLibrary("keystone").get())
+    add("compileOnly", libs.findLibrary("keystone-api").get())
+    add("compileOnly", libs.findLibrary("semantica-api").get())
+    add("annotationProcessor", libs.findLibrary("semantica-processor").get())
     add("compileOnly", libs.findBundle("adventure").get())
     add("implementation", libs.findLibrary("attache-common").get())
 
@@ -34,7 +36,10 @@ dependencies {
     add("testImplementation", libs.findLibrary("configura-feature-extension").get())
     add("testImplementation", libs.findLibrary("configura-feature-polymorphic").get())
     add("testImplementation", libs.findLibrary("configura-feature-postprocess").get())
-    add("testImplementation", libs.findLibrary("keystone").get())
+    add("testImplementation", libs.findLibrary("keystone-api").get())
+    add("testImplementation", libs.findLibrary("keystone-common").get())
+    add("testImplementation", libs.findLibrary("semantica-common").get())
+    add("testImplementation", libs.findLibrary("semantica-syntax-icu").get())
     add("testImplementation", libs.findBundle("adventure").get())
     add("testImplementation", libs.findLibrary("mockito-core").get())
     add("testImplementation", libs.findLibrary("mockito-junit").get())
@@ -43,6 +48,12 @@ dependencies {
         add("compileOnly", project(":identica-api"))
         add("testImplementation", project(":identica-api"))
     }
+}
+
+// An incremental build hands Semantica's processor unchanged @Messages interfaces as compiled classes, which name their
+// parameters, the arguments of the texts, only with this option.
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.add("-parameters")
 }
 
 tasks.withType<Test>().configureEach {

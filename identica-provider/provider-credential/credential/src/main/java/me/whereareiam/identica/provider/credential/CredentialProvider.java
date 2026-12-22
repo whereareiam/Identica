@@ -11,7 +11,6 @@ import me.whereareiam.identica.BuildConfig;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.feature.FeatureRegistry;
 import me.whereareiam.identica.feature.sentinel.SentinelDefinition;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.provider.dependency.ProviderLibraries;
 import me.whereareiam.identica.model.provider.dependency.ProviderLibrary;
 import me.whereareiam.identica.pipeline.completion.extension.CompletionExtensionRegistry;
@@ -27,7 +26,9 @@ import me.whereareiam.identica.provider.credential.database.DatabaseModule;
 import me.whereareiam.identica.provider.credential.pipeline.CredentialPipelineExtension;
 import me.whereareiam.identica.provider.credential.sentinel.BruteForceSentinelDefinition;
 import me.whereareiam.identica.provider.credential.sentinel.CredentialSentinelModule;
+import me.whereareiam.identica.text.TextService;
 import me.whereareiam.identica.type.provider.ProviderGuarantee;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -43,11 +44,12 @@ public class CredentialProvider extends IdenticaProvider {
 	private CompletionExtensionRegistry completionExtensionRegistry;
 	private CredentialPipelineExtension credentialPipelineExtension;
 	private CredentialCompletionExtension credentialCompletionExtension;
-	private MessageService messageService;
+	private TextService textService;
+	private CredentialMessages messages;
 	private @NotNull FeatureRegistry features;
 	private @NotNull Injector injector;
 
-	private final List<MessageService.Registration> messageRegistrations = new ArrayList<>();
+	private final List<TextService.TextSource> texts = new ArrayList<>();
 
 	@Override
 	public @NotNull List<Module> modules() {
@@ -95,8 +97,13 @@ public class CredentialProvider extends IdenticaProvider {
 	}
 
 	@Override
+	public @NotNull Message description() {
+		return messages.description();
+	}
+
+	@Override
 	public void onEnable() {
-		messageRegistrations.add(messageService.register(CredentialMessageDefinitions.all()));
+		texts.add(textService.add(CredentialConstants.PROVIDER_ID, CredentialMessages.class, workingPath));
 		commandRegistrar.registerCommands();
 		pipelineExtensionRegistry.register(credentialPipelineExtension);
 		completionExtensionRegistry.register(credentialCompletionExtension);
@@ -109,8 +116,8 @@ public class CredentialProvider extends IdenticaProvider {
 	public void onDisable() {
 		pipelineExtensionRegistry.unregister(CredentialPipelineExtension.extensionId());
 		completionExtensionRegistry.unregister(CredentialCompletionExtension.extensionId());
-		messageRegistrations.forEach(MessageService.Registration::remove);
-		messageRegistrations.clear();
+		texts.forEach(TextService.TextSource::close);
+		texts.clear();
 		if (features.isAvailable("sentinel"))
 			injector.getInstance(Key.get(new TypeLiteral<Registry<SentinelDefinition>>() {}))
 					.unregister(injector.getInstance(BruteForceSentinelDefinition.class));

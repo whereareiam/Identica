@@ -17,6 +17,8 @@ dependencies {
     testImplementation(projects.providerPremiumApi)
     testImplementation(projects.providerPremiumPlatformBungeecord)
     testImplementation(projects.providerPremiumPlatformVelocity)
+    testImplementation(projects.identicaCommon)
+    testImplementation(testFixtures(projects.identicaCommon))
 }
 
 tasks.named<Jar>("shadowJar").configure {

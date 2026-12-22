@@ -11,8 +11,8 @@ A login from the same connection continues its session. When the account logs in
 
 | Policy | The earlier connection | The new login |
 | --- | --- | --- |
-| `REPLACE_EXISTING` (default) | is disconnected with `engine.concurrentLoginKick`, on whichever proxy holds it | keeps playing |
-| `REJECT_NEW` | keeps playing | is refused with `engine.concurrentLoginRefused` |
+| `REPLACE_EXISTING` (default) | is disconnected with `concurrent-login`, on whichever proxy holds it | keeps playing |
+| `REJECT_NEW` | keeps playing | is refused with `concurrent-login-refused` |
 
 ```yaml
 sessions:
@@ -25,7 +25,7 @@ The policy covers connections that have already logged in. A connection that is 
 
 ## Two logins at the same moment
 
-When two logins of one account finish at the same moment, on one proxy or on two that share Redis, only the one that is saved first counts. The other is disconnected with `engine.concurrentChangeKick`, which asks the player to reconnect, and leaves no session behind. When that player reconnects, the policy decides as for any later login.
+When two logins of one account finish at the same moment, on one proxy or on two that share Redis, only the one that is saved first counts. The other is disconnected with `concurrent-change`, which asks the player to reconnect, and leaves no session behind. When that player reconnects, the policy decides as for any later login.
 
 ## How a session ends
 
@@ -35,10 +35,10 @@ When two logins of one account finish at the same moment, on one proxy or on two
 
 ## Messages
 
-| Message in `messages.yml` | Shown to |
+| Text in `languages/en/sessions.yml` | Shown to |
 | --- | --- |
-| `engine.concurrentLoginKick` | the earlier connection that `REPLACE_EXISTING` disconnects, and a connection still logging in when the account logs in elsewhere |
-| `engine.concurrentLoginRefused` | the new login that `REJECT_NEW` refuses |
-| `engine.concurrentChangeKick` | a connection whose login was saved elsewhere first |
+| `concurrent-login` | the earlier connection that `REPLACE_EXISTING` disconnects, and a connection still logging in when the account logs in elsewhere |
+| `concurrent-login-refused` | the new login that `REJECT_NEW` refuses |
+| `concurrent-change` | a connection whose login was saved elsewhere first |
 
-Emptying a message changes only the text. The connection is still disconnected or refused; a login refused under `REJECT_NEW` then shows the scenario's general failure message.
+Emptying a message changes only the text. The connection is still disconnected or refused, with no reason shown.

@@ -132,10 +132,11 @@ Setting flags are badges; translate their text, keep `type`:
 | permission | право, разрешение | Keep permission nodes as code. |
 | message | сообщение | |
 | placeholder | плейсхолдер | |
-| message definition | определение сообщения | Keep `MessageDefinition` as code. |
-| message part, part type | часть сообщения, тип части | Chat is one part; an addon adds others. |
-| presentation | представление | How a message is shown; keep `Presentation` as code. |
-| renderer | отрисовщик | Shows one part to a player. |
+| text | текст | What an administrator edits in `languages/`; «сообщение» is a text sent to someone. |
+| fallback language | запасной язык | |
+| header, footer (of a text) | шапка, подвал | |
+| part, kind of part | часть, вид части | Chat, title or boss bar; an addon adds others. |
+| display | показ | The file stays `display.yml`. |
 | action bar | строка действий | |
 | event | событие | |
 | addon | аддон | |

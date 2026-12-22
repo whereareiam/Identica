@@ -18,10 +18,10 @@ import me.whereareiam.identica.feature.sentinel.type.SentinelKey;
 import me.whereareiam.identica.feature.sentinel.type.SentinelMode;
 import me.whereareiam.identica.feature.sentinel.type.SentinelScope;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.replication.ReplicationType;
 import me.whereareiam.identica.replication.ReplicationSystem;
 import me.whereareiam.identica.replication.cache.ReplicatedCache;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -163,7 +163,7 @@ public class DefaultSentinelService implements SentinelService {
 
 		long remainingMs = usage.getFreesAt() - System.currentTimeMillis();
 		long remainingSeconds = usage.getFreesAt() > 0 ? Math.max(0L, (remainingMs + 999) / 1000) : 0L;
-		PlayerMessage message = policy.getMessageSupplier() != null ? policy.getMessageSupplier().apply(ctx, usage) : null;
+		Message message = policy.getMessageSupplier() != null ? policy.getMessageSupplier().apply(ctx, usage) : null;
 
 		return SentinelDecision.exceeded(quota, remainingSeconds, message);
 	}
@@ -235,7 +235,7 @@ public class DefaultSentinelService implements SentinelService {
 
 		if (lockout.getMessageSupplier() != null) {
 			// The supplier only words the denial; a lockout without text still denies.
-			PlayerMessage message = lockout.getMessageSupplier().apply(ctx, remainingSeconds);
+			Message message = lockout.getMessageSupplier().apply(ctx, remainingSeconds);
 			return SentinelDecision.limited(definition, remainingSeconds, message, true);
 		}
 
@@ -272,8 +272,8 @@ public class DefaultSentinelService implements SentinelService {
 
 		int remainingAttempts = Math.max(0, maxAttempts - attempts);
 		if (warning.getMessageSupplier() != null) {
-			PlayerMessage warningMessage = warning.getMessageSupplier().apply(ctx, remainingAttempts);
-			if (warningMessage == null || warningMessage.isEmpty())
+			Message warningMessage = warning.getMessageSupplier().apply(ctx, remainingAttempts);
+			if (warningMessage == null)
 				return SentinelDecision.allowed(definition);
 
 			return SentinelDecision.allowed(definition, remainingAttempts, warningMessage);

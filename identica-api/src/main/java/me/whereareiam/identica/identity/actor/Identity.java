@@ -1,13 +1,10 @@
 package me.whereareiam.identica.identity.actor;
 
-import me.whereareiam.keystone.Actor;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Locale;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -55,55 +52,23 @@ public abstract class Identity extends ConnectionIdentity implements Actor {
 	 *
 	 * @return unique identity id
 	 */
-	@Override
 	public @NotNull UUID getUniqueId() {
 		return uniqueId;
 	}
 
 	/**
-	 * Sends a message to this identity.
+	 * Disconnects this identity from the proxy. The client shows the chat text of the reason only.
 	 *
-	 * @param message message component to send
+	 * @param reasons why the player is disconnected, a text below the other; empty for no reason
 	 */
-	@Override
-	public abstract void sendMessage(@NotNull Component message);
+	public abstract void disconnect(@NotNull List<Message> reasons);
 
 	/**
-	 * Sends a title to this identity.
+	 * Disconnects this identity from the proxy for one reason.
 	 *
-	 * @param title title payload
+	 * @param reason why the player is disconnected, or {@code null} for no reason
 	 */
-	public abstract void sendTitle(@NotNull Title title);
-
-	/**
-	 * Checks whether this identity has the specified permission.
-	 *
-	 * @param permission permission node
-	 * @return {@code true} when the permission is granted
-	 */
-	@Override
-	public abstract boolean hasPermission(@NotNull String permission);
-
-	/**
-	 * Returns the locale for this identity.
-	 *
-	 * @return locale associated with this identity
-	 */
-	@Override
-	public abstract @NotNull Locale getLocale();
-
-	/**
-	 * Returns the Adventure audience for this identity.
-	 *
-	 * @return audience instance
-	 */
-	@Override
-	public abstract @NotNull Audience getAudience();
-
-	/**
-	 * Disconnects this identity from the server.
-	 *
-	 * @param reason disconnect message
-	 */
-	public abstract void disconnect(@NotNull Component reason);
+	public final void disconnect(@Nullable Message reason) {
+		disconnect(reason != null ? List.of(reason) : List.of());
+	}
 }

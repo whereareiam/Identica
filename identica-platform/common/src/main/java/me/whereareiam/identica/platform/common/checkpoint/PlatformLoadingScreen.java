@@ -1,7 +1,7 @@
 package me.whereareiam.identica.platform.common.checkpoint;
 
 import com.google.inject.Singleton;
-import me.whereareiam.identica.message.LoadingScreen;
+import me.whereareiam.identica.platform.adapter.LoadingScreen;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;

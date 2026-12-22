@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.dialectica.exception.KeyConflictException;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameEntity;
+import me.whereareiam.identica.adapter.database.entity.username.UsernameEntityColumns;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameHistoryEntity;
 import me.whereareiam.identica.adapter.database.mapper.username.UsernameHistoryMapper;
 import me.whereareiam.identica.adapter.database.mapper.username.UsernameMapper;
@@ -49,8 +50,8 @@ public class DefaultAccountUsernamePersistenceService implements AccountUsername
 	public void setSource(@NotNull UUID uniqueId, @NotNull AccountUsernameSource source) {
 		try {
 			usernames.get().update(uniqueId)
-					.set("source", source.getId())
-					.set("changed_at", System.currentTimeMillis())
+					.set(UsernameEntityColumns.SOURCE, source.getId())
+					.set(UsernameEntityColumns.CHANGED_AT, System.currentTimeMillis())
 					.execute();
 		} catch (Exception e) {
 			Logger.warn(e, "Failed to set the username source of %s", uniqueId);
@@ -92,14 +93,14 @@ public class DefaultAccountUsernamePersistenceService implements AccountUsername
 					.filter(row -> !row.getUniqueId().equals(change.getUniqueId()));
 			if (holder.isPresent()) return UsernameWriteResult.taken(holder.get().getUniqueId());
 
-			boolean renamed = usernames.get().update(change.getUniqueId())
-					.set("username", change.getNewUsername())
-					.set(UsernameEntity.USERNAME_KEY, UsernameEntity.keyOf(change.getNewUsername()))
-					.set("source", change.getSource().getId())
-					.set("provider_id", change.getProviderId())
-					.set("changed_at", change.getChangedAt())
+			int renamed = usernames.get().update(change.getUniqueId())
+					.set(UsernameEntityColumns.USERNAME, change.getNewUsername())
+					.set(UsernameEntityColumns.USERNAME_KEY, UsernameEntity.keyOf(change.getNewUsername()))
+					.set(UsernameEntityColumns.SOURCE, change.getSource().getId())
+					.set(UsernameEntityColumns.PROVIDER_ID, change.getProviderId())
+					.set(UsernameEntityColumns.CHANGED_AT, change.getChangedAt())
 					.execute();
-			if (!renamed) throw new IllegalStateException("Account " + change.getUniqueId() + " has no username");
+			if (renamed == 0) throw new IllegalStateException("Account " + change.getUniqueId() + " has no username");
 
 			history.get().insert(UsernameHistoryMapper.toEntity(change));
 			return UsernameWriteResult.written();

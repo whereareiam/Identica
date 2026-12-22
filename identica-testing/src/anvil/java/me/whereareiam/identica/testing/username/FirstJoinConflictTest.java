@@ -44,12 +44,12 @@ class FirstJoinConflictTest {
 
 		Journey.of(anvil, premiumClient(account)).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.playsAs("Steve");
 
 		holder.named("Steve_credential").rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
 				.playsAs("Steve_credential");
@@ -104,7 +104,7 @@ class FirstJoinConflictTest {
 		Journey owner = Journey.of(anvil, premiumClient(account)).named("Steve_premium").join()
 				.on(LOBBY)
 				.playsAs("Steve_premium");
-		holder.kickedWith(m -> m.username().getPipeline().getPolicy().getHolderReplaced());
+		holder.kickedWith(m -> m.username().holderReplaced("Steve", "Steve_credential"));
 
 		owner.leave()
 				.named("Steve")
@@ -143,7 +143,7 @@ class FirstJoinConflictTest {
 		SessionIdentity account = yggdrasil.register("Christopherson");
 
 		Journey.of(anvil, premiumClient(account)).attempt()
-				.kickedWith(m -> m.username().getPipeline().getPolicy().getTaken());
+				.kickedWith(m -> m.username().taken("Christopherson"));
 
 		holder.rejoin()
 				.on(AUTH)
@@ -162,7 +162,7 @@ class FirstJoinConflictTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 
 		Journey.of(anvil, premiumClient(account)).attempt()
-				.kickedWith(m -> m.username().getPipeline().getPolicy().getTaken());
+				.kickedWith(m -> m.username().taken("Steve"));
 
 		holder.rejoin()
 				.on(AUTH)

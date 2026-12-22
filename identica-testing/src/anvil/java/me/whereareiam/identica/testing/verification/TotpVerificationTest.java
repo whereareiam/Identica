@@ -8,6 +8,7 @@ import me.whereareiam.identica.testing.fixture.Accounts;
 import me.whereareiam.identica.testing.fixture.Authenticator;
 import me.whereareiam.identica.testing.journey.Administrator;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -43,13 +44,13 @@ class TotpVerificationTest {
 		alice.journey().leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.remainsOn(AUTH)
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -60,16 +61,16 @@ class TotpVerificationTest {
 		alice.journey().leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().wrongCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
-				.doesNotSee(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.verification().invalidCode())
+				.doesNotSee(m -> m.credential().verification().code())
 				.remainsOn(AUTH)
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -84,15 +85,15 @@ class TotpVerificationTest {
 		alice.journey().leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.command("2fa confirm " + alice.app().wrongCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getNoPending())
-				.doesNotSee(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.verification().noPending())
+				.doesNotSee(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -104,20 +105,20 @@ class TotpVerificationTest {
 		alice.journey().leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + recoveryCode)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + recoveryCode)
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.remainsOn(AUTH);
 	}
 
@@ -127,16 +128,16 @@ class TotpVerificationTest {
 		Enrolled alice = enrolled(anvil);
 
 		alice.journey().command("2fa disable totp")
-				.sees(m -> m.verification().getCommands().getDisable().getProtectedPrompt())
+				.sees(m -> m.verification().confirmDisable(Authenticator.NAME))
 				.command("2fa confirm " + alice.app().nextCode())
-				.sees(m -> m.verification().getCommands().getDisable().getDisabled())
+				.sees(m -> m.verification().disabled(Authenticator.NAME))
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -145,15 +146,15 @@ class TotpVerificationTest {
 		Enrolled alice = enrolled(anvil);
 
 		alice.journey().command("2fa disable totp")
-				.sees(m -> m.verification().getCommands().getDisable().getProtectedPrompt())
+				.sees(m -> m.verification().confirmDisable(Authenticator.NAME))
 				.command("2fa confirm " + alice.app().wrongCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.remainsOn(AUTH);
 	}
 
@@ -162,22 +163,22 @@ class TotpVerificationTest {
 	void doesNotEnrollTheAuthenticatorWhenTheConfirmingCodeIsWrong(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 
 		alice.command("2fa enroll confirm " + app.wrongCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -188,14 +189,14 @@ class TotpVerificationTest {
 		verificationPrompt(alice.journey().leave())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 		verificationPrompt(alice.journey().leave())
 				.command("2fa confirm " + alice.app().usedCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.remainsOn(AUTH)
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -205,11 +206,11 @@ class TotpVerificationTest {
 
 		verificationPrompt(alice.journey().leave())
 				.command("2fa confirm " + alice.app().usedCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.remainsOn(AUTH)
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -224,14 +225,14 @@ class TotpVerificationTest {
 		verificationPrompt(alice.journey().leave())
 				.command("2fa confirm " + alice.app().codeAhead())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 		verificationPrompt(alice.journey().leave())
 				.command("2fa confirm " + alice.app().usedCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.remainsOn(AUTH)
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -240,9 +241,9 @@ class TotpVerificationTest {
 		Enrolled alice = enrolled(anvil);
 
 		verificationPrompt(alice.journey().command("2fa disable totp")
-				.sees(m -> m.verification().getCommands().getDisable().getProtectedPrompt())
+				.sees(m -> m.verification().confirmDisable(Authenticator.NAME))
 				.command("2fa confirm " + alice.app().usedCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.leave())
 				.remainsOn(AUTH);
 	}
@@ -255,25 +256,25 @@ class TotpVerificationTest {
 	void refusesTheCodeThatConfirmedAReEnrolledAuthenticator(ScenarioContext anvil) {
 		Enrolled alice = enrolled(anvil);
 		Journey journey = alice.journey().command("2fa disable totp")
-				.sees(m -> m.verification().getCommands().getDisable().getProtectedPrompt())
+				.sees(m -> m.verification().confirmDisable(Authenticator.NAME))
 				.command("2fa confirm " + alice.app().nextCode())
-				.sees(m -> m.verification().getCommands().getDisable().getDisabled());
+				.sees(m -> m.verification().disabled(Authenticator.NAME));
 
 		Authenticator phone = Authenticator.of(journey.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 		journey.command("2fa enroll confirm " + phone.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getRecoveryCodes().getBody())
+				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
 				.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().getCommands().getConfirm().getEnabled());
+				.sees(m -> m.verification().enabled(Authenticator.NAME));
 
 		verificationPrompt(journey.leave())
 				.command("2fa confirm " + phone.usedCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.remainsOn(AUTH)
 				.command("2fa confirm " + phone.nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -281,9 +282,9 @@ class TotpVerificationTest {
 	void refusesALoginWithoutAMethodWhileVerificationIsRequired(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.kickedWith(m -> m.credential().getScenario().getAuthentication().getVerification().getRequired());
+				.kickedWith(m -> m.credential().verification().required());
 	}
 
 	/**
@@ -300,10 +301,10 @@ class TotpVerificationTest {
 
 		alice.journey().rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -316,10 +317,10 @@ class TotpVerificationTest {
 		alice.journey().leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -333,10 +334,10 @@ class TotpVerificationTest {
 
 		alice.journey().rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -344,23 +345,23 @@ class TotpVerificationTest {
 	void statusShowsAMethodOnlyOnceEnrolled(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
 				.command("2fa status")
-				.sees(m -> m.verification().getCommands().getStatus().getBody())
-				.with(m -> m.verification().getCommands().getStatus().getEmptyEnrollments());
+				.sees(m -> m.verification().status().body(m.anyValue("enrollments"), m.anyValue("selections")))
+				.with(m -> m.verification().status().noEnrollments());
 
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 		alice.command("2fa enroll confirm " + app.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getRecoveryCodes().getBody())
+				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
 				.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().getCommands().getConfirm().getEnabled())
+				.sees(m -> m.verification().enabled(Authenticator.NAME))
 				.command("2fa status")
-				.sees(m -> m.verification().getCommands().getStatus().getBody())
-				.without(m -> m.verification().getCommands().getStatus().getEmptyEnrollments());
+				.sees(m -> m.verification().status().body(m.anyValue("enrollments"), m.anyValue("selections")))
+				.without(m -> m.verification().status().noEnrollments());
 	}
 
 	@Test
@@ -368,23 +369,23 @@ class TotpVerificationTest {
 	void cancellingAnEnrollmentLeavesTheAccountWithoutVerification(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 
 		alice.command("2fa enroll cancel")
-				.sees(m -> m.verification().getCommands().getCancel().getCancelled())
+				.sees(m -> m.verification().enrollmentCancelled())
 				.command("2fa enroll confirm " + app.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getNoPending())
+				.sees(m -> m.verification().noPending())
 				.command("2fa enroll cancel")
-				.sees(m -> m.verification().getCommands().getCancel().getNoPending())
+				.sees(m -> m.verification().noPending())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
@@ -394,20 +395,20 @@ class TotpVerificationTest {
 	void anEnrollmentConfirmedTooLateLeavesTheAccountWithoutVerification(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 
 		alice.waits(SHORT_TTL)
 				.command("2fa enroll confirm " + app.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getNoPending())
+				.sees(m -> m.verification().noPending())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
@@ -424,18 +425,18 @@ class TotpVerificationTest {
 		alice.journey().leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.waits(SHORT_TTL)
 				.command("2fa confirm " + alice.app().nextCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getNoPending())
+				.sees(m -> m.verification().noPending())
 				.remainsOn(AUTH)
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -448,20 +449,20 @@ class TotpVerificationTest {
 			journey.leave()
 					.rejoin()
 					.on(AUTH)
-					.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+					.sees(m -> m.credential().login().prompt())
 					.login(PASSWORD)
-					.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+					.sees(m -> m.credential().verification().code())
 					.command("2fa confirm " + recoveryCode)
 					.on(LOBBY);
 
 		journey.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.recoveryCodes().getFirst())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY);
 	}
@@ -473,22 +474,22 @@ class TotpVerificationTest {
 	private static Enrolled enrolled(ScenarioContext anvil, int recoveryCodeCount) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 		List<String> recoveryCodes = Arrays.asList(alice.command("2fa enroll confirm " + app.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getRecoveryCodes().getBody())
-				.reads("entries")
+				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
+				.reads("codes")
 				.split("\\s+"));
 		assertEquals(recoveryCodeCount, recoveryCodes.size(), "Alice must be shown every recovery code: " + recoveryCodes);
 
 		alice.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().getCommands().getConfirm().getEnabled())
-				.sees(m -> m.verification().getCommands().getConfirm().getAutoSelected());
+				.sees(m -> m.verification().enabled(Authenticator.NAME))
+				.sees(m -> m.verification().autoSelected(Authenticator.NAME, Provider.CREDENTIAL.getId()));
 		return new Enrolled(alice, app, recoveryCodes);
 	}
 
@@ -498,9 +499,9 @@ class TotpVerificationTest {
 	private static Journey verificationPrompt(Journey left) {
 		return left.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt());
+				.sees(m -> m.credential().verification().code());
 	}
 
 	private record Enrolled(Journey journey, Authenticator app, List<String> recoveryCodes) {

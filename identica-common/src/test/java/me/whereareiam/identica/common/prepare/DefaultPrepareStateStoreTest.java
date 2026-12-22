@@ -2,22 +2,21 @@ package me.whereareiam.identica.common.prepare;
 
 import me.whereareiam.identica.common.replication.DefaultReplicationSystem;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.prepare.decision.PrepareDecision;
 import me.whereareiam.identica.replication.ReplicationAdapter;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.time.Duration;
-import java.util.Optional;
-import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import java.time.Duration;
+import java.util.Optional;
+import java.util.UUID;
 
 @DisplayName("Default Prepare State Store")
 class DefaultPrepareStateStoreTest {
@@ -32,7 +31,7 @@ class DefaultPrepareStateStoreTest {
 	@Test
 	void clearByUniqueIdClearsConnectionKey() {
 		UUID uniqueId = UUID.randomUUID();
-		store.put(uniqueId, CONNECTION_KEY, PrepareDecision.deny(message("restricted")));
+		store.put(uniqueId, CONNECTION_KEY, PrepareDecision.deny(Message.of("test.restricted")));
 
 		assertTrue(store.clear(uniqueId));
 		assertEquals(Optional.empty(), store.peek(uniqueId));
@@ -43,7 +42,7 @@ class DefaultPrepareStateStoreTest {
 	@Test
 	void clearIfClearsBothKeys() {
 		UUID uniqueId = UUID.randomUUID();
-		store.put(uniqueId, CONNECTION_KEY, PrepareDecision.deny(message("restricted")));
+		store.put(uniqueId, CONNECTION_KEY, PrepareDecision.deny(Message.of("test.restricted")));
 
 		assertTrue(store.clearIf(uniqueId, CONNECTION_KEY, PrepareDecision::isDenied));
 		assertEquals(Optional.empty(), store.peek(uniqueId));
@@ -55,7 +54,7 @@ class DefaultPrepareStateStoreTest {
 	@Test
 	void clearIfKeepsNewerDecisionUnderConnectionKey() {
 		UUID uniqueId = UUID.randomUUID();
-		store.put(uniqueId, CONNECTION_KEY, PrepareDecision.deny(message("restricted")));
+		store.put(uniqueId, CONNECTION_KEY, PrepareDecision.deny(Message.of("test.restricted")));
 		PrepareDecision handshake = PrepareDecision.allow();
 		store.put(CONNECTION_KEY, handshake);
 
@@ -79,7 +78,7 @@ class DefaultPrepareStateStoreTest {
 	@DisplayName("Clears a matching decision under the connection key alone")
 	@Test
 	void clearIfWithoutUniqueId() {
-		store.put(CONNECTION_KEY, PrepareDecision.deny(message("restricted")));
+		store.put(CONNECTION_KEY, PrepareDecision.deny(Message.of("test.restricted")));
 
 		assertTrue(store.clearIf(null, CONNECTION_KEY, PrepareDecision::isDenied));
 		assertEquals(Optional.empty(), store.peek(CONNECTION_KEY));
@@ -97,9 +96,5 @@ class DefaultPrepareStateStoreTest {
 		ReplicationAdapter adapter = mock(ReplicationAdapter.class);
 		when(adapter.isAvailable()).thenReturn(false);
 		return adapter;
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

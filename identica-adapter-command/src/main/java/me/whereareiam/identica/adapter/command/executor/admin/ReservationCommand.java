@@ -3,17 +3,15 @@ package me.whereareiam.identica.adapter.command.executor.admin;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.model.config.Messages;
+import me.whereareiam.identica.adapter.command.text.AccountCommandMessages;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.config.Settings;
 import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,17 +21,17 @@ import java.util.UUID;
  */
 public class ReservationCommand {
 	private final AccountReservationPersistenceService reservationPersistenceService;
-	private final Provider<Messages> messagesProvider;
+	private final AccountCommandMessages.Reservation messages;
 	private final Provider<Settings> settingsProvider;
 
 	@Inject
 	public ReservationCommand(
 			@NotNull AccountReservationPersistenceService reservationPersistenceService,
-			@NotNull Provider<Messages> messagesProvider,
+			@NotNull CommandMessages messages,
 			@NotNull Provider<Settings> settingsProvider
 	) {
 		this.reservationPersistenceService = reservationPersistenceService;
-		this.messagesProvider = messagesProvider;
+		this.messages = messages.account().reservation();
 		this.settingsProvider = settingsProvider;
 	}
 
@@ -46,17 +44,14 @@ public class ReservationCommand {
 	) {
 		String reservationKey = AccountReservationPersistenceService.usernameKey(username);
 		if (reservationKey == null) {
-			sendMessage(sender, messages().getInvalidKey(), Map.of("key", String.valueOf(username)));
+			sender.send(messages.invalid(String.valueOf(username)));
 			return;
 		}
 
 		long now = System.currentTimeMillis();
 		long expiresAt = now + settingsProvider.get().getIdentity().reservationTtlMillis();
 		reservationPersistenceService.reserve(reservationKey, uniqueId, now, expiresAt);
-		sendMessage(sender, messages().getSet(), Map.of(
-				"key", username.trim(),
-				"uniqueId", uniqueId.toString()
-		));
+		sender.send(messages.set(username.trim(), uniqueId.toString()));
 	}
 
 	@Definition("admin-reservation-info")
@@ -67,20 +62,17 @@ public class ReservationCommand {
 	) {
 		String reservationKey = AccountReservationPersistenceService.usernameKey(username);
 		if (reservationKey == null) {
-			sendMessage(sender, messages().getInvalidKey(), Map.of("key", String.valueOf(username)));
+			sender.send(messages.invalid(String.valueOf(username)));
 			return;
 		}
 
 		Optional<UUID> reservation = reservationPersistenceService.find(reservationKey);
 		if (reservation.isEmpty()) {
-			sendMessage(sender, messages().getNotFound(), Map.of("key", username.trim()));
+			sender.send(messages.notFound(username.trim()));
 			return;
 		}
 
-		sendMessage(sender, messages().getInfo(), Map.of(
-				"key", username.trim(),
-				"uniqueId", reservation.get().toString()
-		));
+		sender.send(messages.info(username.trim(), reservation.get().toString()));
 	}
 
 	@Definition("admin-reservation-delete")
@@ -91,26 +83,11 @@ public class ReservationCommand {
 	) {
 		String reservationKey = AccountReservationPersistenceService.usernameKey(username);
 		if (reservationKey == null) {
-			sendMessage(sender, messages().getInvalidKey(), Map.of("key", String.valueOf(username)));
+			sender.send(messages.invalid(String.valueOf(username)));
 			return;
 		}
 
 		reservationPersistenceService.delete(reservationKey);
-		sendMessage(sender, messages().getDeleted(), Map.of("key", username.trim()));
-	}
-
-	private Messages.Commands.Admin.Reservation messages() {
-		return messagesProvider.get().getCommands().getAdmin().getReservation();
-	}
-
-	private void sendMessage(@NotNull Actor sender, String message, Map<String, String> placeholders) {
-		if (message == null || message.isBlank()) return;
-		SerializerContent content = SerializerContent.builder()
-				.receiver(sender)
-				.message(message)
-				.placeholders(placeholders)
-				.build();
-
-		sender.sendMessage(Serializer.serialize(content));
+		sender.send(messages.deleted(username.trim()));
 	}
 }

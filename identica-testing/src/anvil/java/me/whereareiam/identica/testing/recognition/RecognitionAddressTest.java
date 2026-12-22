@@ -34,7 +34,7 @@ class RecognitionAddressTest {
 	void recognisesAPlayerReturningFromTheSameAddress(ScenarioContext anvil) {
 		Accounts.credential(anvil, Client.offline("Alice").from(HOME), PASSWORD).rejoin()
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRecognition().getBody());
+				.sees(m -> m.credential().completion().recognition(m.player()));
 	}
 
 	@Test
@@ -44,10 +44,10 @@ class RecognitionAddressTest {
 
 		Journey.of(anvil, Client.offline("Alice").from(ELSEWHERE)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -57,7 +57,7 @@ class RecognitionAddressTest {
 
 		Journey.of(anvil, Client.offline("Alice").from(HOME).through("play.identica.test")).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	@Test
@@ -65,7 +65,7 @@ class RecognitionAddressTest {
 	void neverRecognisesAPlayerFromAnUntrustedAddress(ScenarioContext anvil) {
 		Accounts.credential(anvil, Client.offline("Alice").from(UNTRUSTED), PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	@Test
@@ -73,7 +73,7 @@ class RecognitionAddressTest {
 	void recognisesAPlayerFromAnAddressOffTheUntrustedList(ScenarioContext anvil) {
 		Accounts.credential(anvil, Client.offline("Alice").from(HOME), PASSWORD).rejoin()
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRecognition().getBody());
+				.sees(m -> m.credential().completion().recognition(m.player()));
 	}
 
 	/**

@@ -3,10 +3,11 @@ package me.whereareiam.identica.provider;
 import com.google.inject.Module;
 import lombok.Setter;
 import me.whereareiam.identica.conflict.ConflictOutcome;
+import me.whereareiam.identica.feature.FeatureRegistry;
 import me.whereareiam.identica.model.provider.ProviderDescriptor;
 import me.whereareiam.identica.model.provider.dependency.ProviderLibraries;
 import me.whereareiam.identica.type.provider.ProviderGuarantee;
-import me.whereareiam.identica.feature.FeatureRegistry;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -92,6 +93,15 @@ public abstract class IdenticaProvider {
 	 */
 	public @NotNull List<ConflictOutcome<?, ?, ?>> conflictOutcomes() {
 		return List.of();
+	}
+
+	/**
+	 * Tells what the provider does where the player picks how to register, log in or migrate.
+	 *
+	 * @return the description, or {@code null} to show the provider's name only
+	 */
+	public @Nullable Message description() {
+		return null;
 	}
 
 	/**

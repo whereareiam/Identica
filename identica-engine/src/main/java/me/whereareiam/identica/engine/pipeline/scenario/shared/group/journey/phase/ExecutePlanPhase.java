@@ -10,11 +10,7 @@ import me.whereareiam.identica.event.step.StepFinishedEvent;
 import me.whereareiam.identica.event.step.StepPrepareEvent;
 import me.whereareiam.identica.event.step.StepStartedEvent;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.JourneyMessages;
-import me.whereareiam.identica.message.ScenarioMessages;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.ScenarioTransitionItem;
 import me.whereareiam.identica.model.pipeline.journey.JourneyOverrideItem;
@@ -39,9 +35,11 @@ import me.whereareiam.identica.provider.selection.ProviderSelector;
 import me.whereareiam.identica.provider.subject.SubjectResolution;
 import me.whereareiam.identica.provider.subject.SubjectResolveContext;
 import me.whereareiam.identica.routing.RoutingCoordinator;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.pipeline.journey.JourneyExecutionPolicy;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,7 +54,7 @@ import java.util.concurrent.CompletionStage;
 public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 	private final EventManager eventManager;
 	private final Provider<Engine> engineProvider;
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages messages;
 	private final ProviderManager providerManager;
 	private final ProviderOperations providerOperations;
 	private final RoutingCoordinator routingCoordinator;
@@ -265,7 +263,7 @@ public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 		}
 
 		if (!anySuccess)
-			return new FallbackOutcome(PipelineResult.failed(journeyNoCompletionMessage()), null);
+			return new FallbackOutcome(PipelineResult.failed(messages.stageIncomplete(pipelineType)), null);
 
 		return null;
 	}
@@ -517,7 +515,7 @@ public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 			}
 
 			if (stage.isRequireCompletion() && !completedStage)
-				return PipelineResult.failed(journeyNoCompletionMessage());
+				return PipelineResult.failed(messages.stageIncomplete(pipelineType));
 		}
 		return null;
 	}
@@ -550,7 +548,7 @@ public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 		try {
 			result = journeyStep.getStep().execute(context, pipelineState).join();
 			if (result == null)
-				result = StepResult.failed(journeyStepNoStatusMessage());
+				result = StepResult.failed(messages.stepWithoutStatus(pipelineType));
 		} catch (Exception exception) {
 			if (!(unwrap(exception) instanceof CancellationException))
 				Logger.severe(exception, "Step %s failed in %s", journeyStep.getStep().getName(), pipelineType);
@@ -801,24 +799,16 @@ public class ExecutePlanPhase implements PipelinePhase<JourneyState> {
 		return current != null ? current : fallback;
 	}
 
-	private @NotNull PlayerMessage journeyNoCompletionMessage() {
-		return JourneyMessages.STAGE_NO_COMPLETION.create(messagesProvider.get());
+	private @NotNull Message journeyMissingContextMessage(@NotNull PipelineState pipelineState) {
+		return messages.journeyContextMissing(scenarioOf(pipelineState));
 	}
 
-	private @NotNull PlayerMessage journeyStepNoStatusMessage() {
-		return JourneyMessages.STEP_NO_STATUS.create(messagesProvider.get());
+	private @NotNull Message journeyMissingPlanMessage(@NotNull PipelineState pipelineState) {
+		return messages.journeyPlanMissing(scenarioOf(pipelineState));
 	}
 
-	private @NotNull PlayerMessage journeyMissingContextMessage(@NotNull PipelineState pipelineState) {
-		return ScenarioMessages.of(scenarioOf(pipelineState)).getJourneyMissingContext().create(messagesProvider.get());
-	}
-
-	private @NotNull PlayerMessage journeyMissingPlanMessage(@NotNull PipelineState pipelineState) {
-		return ScenarioMessages.of(scenarioOf(pipelineState)).getJourneyMissingPlan().create(messagesProvider.get());
-	}
-
-	private @NotNull PlayerMessage failureMessage(@Nullable PipelineType pipelineType) {
-		return ScenarioMessages.of(pipelineType != null ? pipelineType : PipelineType.AUTHENTICATION).getFailed().create(messagesProvider.get());
+	private @NotNull Message failureMessage(@Nullable PipelineType pipelineType) {
+		return messages.failed(pipelineType != null ? pipelineType : PipelineType.AUTHENTICATION);
 	}
 
 	private @Nullable InternalProvider resolveProvider(@Nullable String providerId) {

@@ -5,6 +5,7 @@ import me.whereareiam.anvil.api.scenario.ScenarioContext;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
 
 /**
  * The files in Identica's data directory of a running proxy, wherever Anvil keeps the proxy's workspace. Paths are
@@ -37,6 +38,19 @@ public final class IdenticaFiles {
 			return files.exists(resolve(path));
 		} catch (IOException failure) {
 			throw new UncheckedIOException("Could not look for " + describe(path), failure);
+		}
+	}
+
+	/**
+	 * Lists the names of the entries of a directory, in name order. A directory the proxy does not have is empty.
+	 */
+	public List<String> list(String directory) {
+		if (!exists(directory)) return List.of();
+
+		try {
+			return files.list(resolve(directory));
+		} catch (IOException failure) {
+			throw new UncheckedIOException("Could not list " + describe(directory), failure);
 		}
 	}
 

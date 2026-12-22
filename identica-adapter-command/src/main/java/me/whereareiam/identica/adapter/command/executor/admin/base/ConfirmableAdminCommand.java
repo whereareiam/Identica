@@ -1,9 +1,10 @@
 package me.whereareiam.identica.adapter.command.executor.admin.base;
 
 import com.google.inject.Provider;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
 import me.whereareiam.identica.identity.account.AccountService;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.keystone.Actor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -17,9 +18,10 @@ public abstract class ConfirmableAdminCommand<T> extends AdminCommand {
 
 	protected ConfirmableAdminCommand(
 			@NotNull Provider<Commands> commandsProvider,
-			@NotNull AccountService accountService
+			@NotNull AccountService accountService,
+			@NotNull CommandMessages messages
 	) {
-		super(accountService);
+		super(accountService, messages);
 		this.commandsProvider = commandsProvider;
 	}
 

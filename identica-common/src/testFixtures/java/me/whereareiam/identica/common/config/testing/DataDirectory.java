@@ -9,7 +9,6 @@ import lombok.Getter;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
-import me.whereareiam.identica.common.config.IdenticaModule;
 import me.whereareiam.identica.common.config.migration.ConfigMigrations;
 import me.whereareiam.strata.MigrationAction;
 import me.whereareiam.strata.MigrationStream;
@@ -56,7 +55,6 @@ public final class DataDirectory {
 		this.path = path;
 		this.configura = Config.builder()
 				.format(format)
-				.module(new IdenticaModule())
 				.feature(new StrataFeature())
 				.build();
 	}

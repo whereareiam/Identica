@@ -1,12 +1,8 @@
 package me.whereareiam.identica.engine.pipeline.scenario.shared.group.journey.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.journey.JourneyPlan;
 import me.whereareiam.identica.model.pipeline.journey.execution.JourneyExecutionPlan;
@@ -19,7 +15,9 @@ import me.whereareiam.identica.pipeline.journey.registry.type.MigrationJourneyRe
 import me.whereareiam.identica.pipeline.journey.registry.type.RegistrationJourneyRegistry;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.shared.JourneyState;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -31,7 +29,7 @@ public class BuildExecutionPlanPhase implements PipelinePhase<JourneyState> {
 	private final AuthenticationJourneyRegistry authenticationJourneyRegistry;
 	private final RegistrationJourneyRegistry registrationJourneyRegistry;
 	private final MigrationJourneyRegistry migrationJourneyRegistry;
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -78,8 +76,8 @@ public class BuildExecutionPlanPhase implements PipelinePhase<JourneyState> {
 		return authenticationJourneyRegistry;
 	}
 
-	private @NotNull PlayerMessage journeyMissingContextMessage(@NotNull PipelineState pipelineState) {
-		return ScenarioMessages.of(scenarioOf(pipelineState)).getJourneyMissingContext().create(messagesProvider.get());
+	private @NotNull Message journeyMissingContextMessage(@NotNull PipelineState pipelineState) {
+		return messages.journeyContextMissing(scenarioOf(pipelineState));
 	}
 
 	private static @NotNull PipelineType scenarioOf(@NotNull PipelineState pipelineState) {

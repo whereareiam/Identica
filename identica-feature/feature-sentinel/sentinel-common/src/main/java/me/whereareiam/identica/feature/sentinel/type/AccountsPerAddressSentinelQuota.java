@@ -4,18 +4,17 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.feature.sentinel.SentinelMessageDefinitions;
+import me.whereareiam.identica.feature.sentinel.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.SentinelQuota;
 import me.whereareiam.identica.feature.sentinel.model.SentinelContext;
 import me.whereareiam.identica.feature.sentinel.model.SentinelQuotaPolicy;
 import me.whereareiam.identica.feature.sentinel.model.SentinelQuotaUsage;
-import me.whereareiam.identica.feature.sentinel.model.config.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.config.SentinelSettings;
 import me.whereareiam.identica.identity.address.AccountAddressService;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.identity.address.AddressRange;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.util.NetworkUtil;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -23,7 +22,6 @@ import java.net.InetAddress;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Refuses a registration once {@code maxAccounts} accounts were registered from the connection's address, within the
@@ -40,7 +38,7 @@ public class AccountsPerAddressSentinelQuota implements SentinelQuota {
 	private static final SentinelScope[] SCOPES = new SentinelScope[]{SentinelScope.REGISTRATION};
 
 	private final Provider<SentinelSettings> settingsProvider;
-	private final Provider<SentinelMessages> messagesProvider;
+	private final SentinelMessages messages;
 	private final AccountAddressService addresses;
 	private volatile @Nullable Allowlist allowlist;
 
@@ -98,13 +96,10 @@ public class AccountsPerAddressSentinelQuota implements SentinelQuota {
 		Logger.warn("The sentinel's accountsPerAddress limit is on, but identity/addresses.yml records no addresses, so it limits nothing");
 	}
 
-	private @NotNull PlayerMessage message(int maxAccounts, @NotNull SentinelQuotaUsage usage) {
+	private @NotNull Message message(int maxAccounts, @NotNull SentinelQuotaUsage usage) {
 		long seconds = usage.getFreesAt() > 0 ? Math.max(0L, (usage.getFreesAt() - System.currentTimeMillis() + 999) / 1000) : 0L;
 
-		return SentinelMessageDefinitions.ACCOUNTS_PER_ADDRESS.create(messagesProvider.get(), Map.of(
-				"maxAccounts", String.valueOf(maxAccounts),
-				"seconds", String.valueOf(seconds)
-		));
+		return messages.accountsPerAddress(maxAccounts, seconds);
 	}
 
 	private boolean isAllowed(@NotNull List<String> entries, @Nullable String ip) {

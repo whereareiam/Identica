@@ -29,8 +29,8 @@ public final class ConsoleCheckpoints {
 	 */
 	public static ConsoleCheckpoints register(IdenticaAPI identica, Consumer<String> console) {
 		List<ConsoleCheckpoint> checkpoints = List.of(
-				new ConsoleCheckpoint("hold.", List.of(CheckpointPlacement.LOADING_SCREEN, CheckpointPlacement.STEP_SERVER), console),
-				new ConsoleCheckpoint("ask.", List.of(CheckpointPlacement.STEP_SERVER), console)
+				new ConsoleCheckpoint("hold.", List.of(CheckpointPlacement.LOADING_SCREEN, CheckpointPlacement.STEP_SERVER), identica.getTextService(), console),
+				new ConsoleCheckpoint("ask.", List.of(CheckpointPlacement.STEP_SERVER), identica.getTextService(), console)
 		);
 		checkpoints.forEach(checkpoint -> {
 			identica.getCheckpoints().register(checkpoint);

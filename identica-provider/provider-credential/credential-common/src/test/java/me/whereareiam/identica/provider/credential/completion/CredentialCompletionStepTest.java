@@ -2,95 +2,76 @@ package me.whereareiam.identica.provider.credential.completion;
 
 import com.google.inject.Guice;
 import com.google.inject.Injector;
-import com.google.inject.Provider;
+import me.whereareiam.identica.common.text.testing.TestIdentity;
 import me.whereareiam.identica.feature.FeatureRegistry;
 import me.whereareiam.identica.feature.recognition.store.RecognizedConnectionStore;
-import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.pipeline.completion.CompletionContext;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
-import me.whereareiam.identica.provider.credential.config.defaults.CredentialMessagesDefaults;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
+import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
 @DisplayName("Credential Completion Step")
 class CredentialCompletionStepTest {
+	private final CredentialMessages messages = new GeneratedCredentialMessages();
+	private final TestIdentity player = new TestIdentity(UUID.randomUUID(), UUID.randomUUID(), "PlayerOne");
+
 	@DisplayName("Uses the recognition completion message for recognized authentication")
 	@Test
 	void authenticationUsesRecognitionMessageWhenAuthenticationRecognized() {
-		CredentialMessages messages = new CredentialMessagesDefaults().supply(new CredentialMessages());
-		InspectableCredentialCompletionStep step = new InspectableCredentialCompletionStep(() -> messages, recognizedStore(true));
+		CredentialCompletionStep step = step(recognizedStore(true));
 
-		List<String> lines = step.lines(context(true, PipelineType.AUTHENTICATION));
+		step.execute(context(PipelineType.AUTHENTICATION));
 
-		assertEquals(messages.getCompletion().getRecognition().getBody(), lines);
+		assertEquals(List.of(messages.completion().recognition("PlayerOne")), player.getSent());
 	}
 
 	@DisplayName("Uses the authentication completion message for authentication pipelines")
 	@Test
 	void authenticationUsesAuthenticationCompletionMessage() {
-		CredentialMessages messages = new CredentialMessagesDefaults().supply(new CredentialMessages());
-		InspectableCredentialCompletionStep step = new InspectableCredentialCompletionStep(() -> messages, recognizedStore(false));
+		CredentialCompletionStep step = step(recognizedStore(false));
 
-		List<String> lines = step.lines(context(false, PipelineType.AUTHENTICATION));
+		step.execute(context(PipelineType.AUTHENTICATION));
 
-		assertEquals(messages.getCompletion().getAuthentication().getBody(), lines);
+		assertEquals(List.of(messages.completion().authentication("PlayerOne")), player.getSent());
 	}
 
 	@DisplayName("Uses the registration completion message for registration pipelines")
 	@Test
 	void registrationUsesRegistrationCompletionMessage() {
-		CredentialMessages messages = new CredentialMessagesDefaults().supply(new CredentialMessages());
-		InspectableCredentialCompletionStep step = new InspectableCredentialCompletionStep(() -> messages, recognizedStore(false));
+		CredentialCompletionStep step = step(recognizedStore(false));
 
-		List<String> lines = step.lines(context(false, PipelineType.REGISTRATION));
+		step.execute(context(PipelineType.REGISTRATION));
 
-		assertEquals(messages.getCompletion().getRegistration().getBody(), lines);
+		assertEquals(List.of(messages.completion().registration("PlayerOne")), player.getSent());
 	}
 
 	@DisplayName("Uses the migration completion message for migration pipelines")
 	@Test
 	void migrationUsesMigrationCompletionMessage() {
-		CredentialMessages messages = new CredentialMessagesDefaults().supply(new CredentialMessages());
-		InspectableCredentialCompletionStep step = new InspectableCredentialCompletionStep(() -> messages, recognizedStore(true));
+		CredentialCompletionStep step = step(recognizedStore(true));
 
-		List<String> lines = step.lines(context(true, PipelineType.MIGRATION));
+		step.execute(context(PipelineType.MIGRATION));
 
-		assertEquals(messages.getCompletion().getMigration().getBody(), lines);
+		assertEquals(List.of(messages.completion().migration()), player.getSent());
 	}
 
-	@DisplayName("Migration completion copy announces credential migration completion")
-	@Test
-	void migrationCompletionCopyAnnouncesCredentialMigrationCompletion() {
-		CredentialMessages messages = new CredentialMessagesDefaults().supply(new CredentialMessages());
-		InspectableCredentialCompletionStep step = new InspectableCredentialCompletionStep(() -> messages, recognizedStore(true));
-
-		List<String> lines = step.lines(context(true, PipelineType.MIGRATION));
-
-		assertTrue(lines.contains("  <white>Credential provider migration <green>completed</green>.</white>"));
-		assertFalse(lines.stream().anyMatch(line -> line.contains("Welcome back")));
-	}
-
+	@DisplayName("Uses the authentication completion message while recognition is not installed")
 	@Test
 	void authenticationCompletesWithoutRecognitionBindings() {
-		CredentialMessages messages = new CredentialMessagesDefaults().supply(new CredentialMessages());
-		Injector injector = Guice.createInjector();
-		InspectableCredentialCompletionStep step = new InspectableCredentialCompletionStep(() -> messages, features(false), injector);
+		CredentialCompletionStep step = new CredentialCompletionStep(messages, features(false), Guice.createInjector());
 
-		assertEquals(messages.getCompletion().getAuthentication().getBody(), step.lines(context(false, PipelineType.AUTHENTICATION)));
+		step.execute(context(PipelineType.AUTHENTICATION));
+
+		assertEquals(List.of(messages.completion().authentication("PlayerOne")), player.getSent());
 	}
 
 	private static FeatureRegistry features(boolean installed) {
@@ -103,10 +84,9 @@ class CredentialCompletionStepTest {
 		return Guice.createInjector(binder -> binder.bind(RecognizedConnectionStore.class).toInstance(store));
 	}
 
-	private CompletionContext context(boolean recognized, PipelineType pipelineType) {
-		TestIdentity identity = new TestIdentity();
+	private CompletionContext context(PipelineType pipelineType) {
 		return CompletionContext.builder()
-				.identity(identity)
+				.identity(player)
 				.pipelineType(pipelineType)
 				.session(Session.builder()
 						.uniqueId(UUID.randomUUID())
@@ -124,53 +104,7 @@ class CredentialCompletionStepTest {
 		return store;
 	}
 
-	private static final class InspectableCredentialCompletionStep extends CredentialCompletionStep {
-		private InspectableCredentialCompletionStep(
-				Provider<CredentialMessages> messagesProvider,
-				RecognizedConnectionStore recognizedConnectionStore
-		) {
-			super(messagesProvider, mock(MessageService.class), features(true), injector(recognizedConnectionStore));
-		}
-
-		private InspectableCredentialCompletionStep(Provider<CredentialMessages> messagesProvider, FeatureRegistry features, Injector injector) {
-			super(messagesProvider, mock(MessageService.class), features, injector);
-		}
-
-		private List<String> lines(CompletionContext context) {
-			return List.of(message(context).getText().split("\n", -1));
-		}
-	}
-
-	private static final class TestIdentity extends Identity {
-		private TestIdentity() {
-			super(UUID.randomUUID(), UUID.randomUUID(), "PlayerOne", "127.0.0.1");
-		}
-
-		@Override
-		public void sendMessage(@NonNull Component message) {
-		}
-
-		@Override
-		public void sendTitle(@NonNull Title title) {
-		}
-
-		@Override
-		public boolean hasPermission(@NonNull String permission) {
-			return true;
-		}
-
-		@Override
-		public @NonNull Locale getLocale() {
-			return Locale.ENGLISH;
-		}
-
-		@Override
-		public @NonNull Audience getAudience() {
-			return Audience.empty();
-		}
-
-		@Override
-		public void disconnect(@NonNull Component reason) {
-		}
+	private CredentialCompletionStep step(RecognizedConnectionStore store) {
+		return new CredentialCompletionStep(messages, features(true), injector(store));
 	}
 }

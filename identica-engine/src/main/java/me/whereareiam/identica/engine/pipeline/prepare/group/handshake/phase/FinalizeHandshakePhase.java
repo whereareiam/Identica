@@ -1,22 +1,19 @@
 package me.whereareiam.identica.engine.pipeline.prepare.group.handshake.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.handshake.HandshakeDecisionEvent;
-import me.whereareiam.identica.message.ConnectionMessages;
 import me.whereareiam.identica.model.auth.handshake.HandshakeDecision;
 import me.whereareiam.identica.model.auth.handshake.HandshakeRequest;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
 import me.whereareiam.identica.model.pipeline.prepare.PrepareContextItem;
 import me.whereareiam.identica.model.pipeline.prepare.decision.PrepareDecision;
 import me.whereareiam.identica.pipeline.PipelinePhase;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.prepare.PrepareGroupState;
+import me.whereareiam.identica.text.ConnectionMessages;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -26,7 +23,7 @@ import java.util.concurrent.CompletionStage;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class FinalizeHandshakePhase implements PipelinePhase<PrepareGroupState> {
 	private final EventManager eventManager;
-	private final Provider<Messages> messagesProvider;
+	private final ConnectionMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -75,9 +72,8 @@ public class FinalizeHandshakePhase implements PipelinePhase<PrepareGroupState> 
 			resolved = decision;
 		HandshakeDecision.Status status = resolved.getStatus();
 		if (status == HandshakeDecision.Status.DENY) {
-			PlayerMessage message = resolved.getMessage();
-			if (message == null || message.isEmpty())
-				resolved = HandshakeDecision.deny(ConnectionMessages.HANDSHAKE_DENIED.create(messagesProvider.get()));
+			if (resolved.getMessage() == null)
+				resolved = HandshakeDecision.deny(messages.handshakeDenied());
 			context.setHandshake(resolved);
 			pipelineState.put(PrepareContextItem.KEY, context);
 			pipelineState.put(PrepareDecision.KEY, PrepareDecision.deny(

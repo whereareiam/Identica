@@ -1,11 +1,9 @@
 package me.whereareiam.identica.engine.pipeline;
 
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.common.event.EventController;
-import me.whereareiam.identica.common.messaging.DefaultMessageService;
 import me.whereareiam.identica.engine.pipeline.scenario.PendingPipelineKickCoordinator;
+import me.whereareiam.identica.common.text.testing.TestIdentity;
 import me.whereareiam.identica.event.EventListener;
-import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.base.IdenticEvent;
 import me.whereareiam.identica.event.scenario.authentication.AuthenticationRequiredEvent;
 import me.whereareiam.identica.event.scenario.authentication.AuthenticationResolvedEvent;
@@ -13,24 +11,17 @@ import me.whereareiam.identica.event.scenario.migration.MigrationRequiredEvent;
 import me.whereareiam.identica.event.scenario.migration.MigrationResolvedEvent;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
-import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.auth.AuthContext;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.migration.MigrationContext;
 import me.whereareiam.identica.model.scheduler.*;
 import me.whereareiam.identica.service.DeliveryService;
 import me.whereareiam.identica.service.Scheduler;
+import me.whereareiam.identica.text.GeneratedMigrationMessages;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.MigrationMessages;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.ScenarioResolution;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
-import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.identica.type.pipeline.PipelineType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -41,38 +32,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @DisplayName("Pending Pipeline Kick Coordinator")
 class PendingPipelineKickCoordinatorTest {
-	private static final MessageService MESSAGE_SERVICE =
-			new DefaultMessageService(() -> connection -> false, () -> null, mock(EventManager.class));
-
-	@BeforeAll
-	static void initializeSerializer() {
-		Serializer.initialize(() -> TEST_SERIALIZER);
-	}
-
-	private static final SerializerEngine TEST_SERIALIZER = new SerializerEngine() {
-		@Override
-		public @NotNull String serialize(Component component) {
-			return component.toString();
-		}
-
-		@Override
-		public @NotNull Component serialize(SerializerContent content) {
-			return Component.text(content.getMessage());
-		}
-
-		public @NotNull String renderTemplate(@NotNull SerializerContent content) {
-			return content.getMessage();
-		}
-
-		@Override
-		public @NotNull SerializerOptions.PlaceholderFormat getPlaceholderFormat() {
-			return SerializerOptions.PlaceholderFormat.CURLY_BRACES;
-		}
-	};
-
+	private final ScenarioMessages scenarioMessages = new GeneratedScenarioMessages();
+	private final MigrationMessages migrationMessages = new GeneratedMigrationMessages();
 	@DisplayName("Resolving a pending scenario cancels timeout tasks by stable flow reference")
 	@Test
 	void resolvedScenarioCancelsPendingKickByStableFlowReference() {
@@ -80,12 +45,12 @@ class PendingPipelineKickCoordinatorTest {
 		TestScheduler scheduler = new TestScheduler();
 		IdentityService identityService = mock(IdentityService.class);
 		DeliveryService deliveryService = mock(DeliveryService.class);
-		TestIdentity identity = new TestIdentity(UUID.randomUUID(), "PlayerOne");
+		TestIdentity identity = new TestIdentity(UUID.randomUUID(), UUID.randomUUID(), "PlayerOne");
 		when(identityService.findByConnectionUniqueId(identity.getConnectionUniqueId())).thenReturn(Optional.of(identity));
 
 		new PendingPipelineKickCoordinator(
-				this::messages,
-				MESSAGE_SERVICE,
+				scenarioMessages,
+				migrationMessages,
 				identityService,
 				deliveryService,
 				scheduler,
@@ -132,13 +97,13 @@ class PendingPipelineKickCoordinatorTest {
 		eventManager.register(listener);
 		UUID connectionUniqueId = UUID.randomUUID();
 		UUID accountUniqueId = UUID.randomUUID();
-		TestIdentity identity = new TestIdentity(connectionUniqueId, "PlayerOne");
+		TestIdentity identity = new TestIdentity(connectionUniqueId, connectionUniqueId, "PlayerOne");
 		identity.setAccountUniqueId(accountUniqueId);
 		when(identityService.findByConnectionUniqueId(connectionUniqueId)).thenReturn(Optional.of(identity));
 
 		new PendingPipelineKickCoordinator(
-				this::messages,
-				MESSAGE_SERVICE,
+				scenarioMessages,
+				migrationMessages,
 				identityService,
 				deliveryService,
 				scheduler,
@@ -160,30 +125,15 @@ class PendingPipelineKickCoordinatorTest {
 
 		scheduler.runAll();
 
-		verify(deliveryService).queue(argThat(request -> accountUniqueId.equals(request.getTarget().getAccountUniqueId())));
+		verify(deliveryService).queue(argThat(request -> accountUniqueId.equals(request.getTarget().getAccountUniqueId())
+				&& List.of(migrationMessages.cancelled()).equals(request.getPayload().getMessages())));
+		assertEquals(List.of(scenarioMessages.expired(PipelineType.MIGRATION)), identity.getDisconnectReasons());
 		MigrationResolvedEvent resolvedEvent = listener.lastResolved.get();
 		assertTrue(resolvedEvent != null
 				&& connectionUniqueId.equals(resolvedEvent.getConnectionUniqueId())
 				&& accountUniqueId.equals(resolvedEvent.getAccountUniqueId())
 				&& resolvedEvent.getReason() == ScenarioResolution.EXPIRED
 				&& !resolvedEvent.isSessionOpened());
-	}
-
-	private Messages messages() {
-		Messages messages = new Messages();
-		Messages.Scenarios connection = new Messages.Scenarios();
-		Messages.Scenarios.Authentication authentication = new Messages.Scenarios.Authentication();
-		authentication.setPipelineExpired(List.of("expired"));
-		Messages.Scenarios.Registration registration = new Messages.Scenarios.Registration();
-		registration.setPipelineExpired(List.of("expired"));
-		Messages.Scenarios.Migration migration = new Messages.Scenarios.Migration();
-		migration.setPipelineExpired(List.of("expired"));
-		migration.setCancelled(List.of("cancelled"));
-		connection.setAuthentication(authentication);
-		connection.setRegistration(registration);
-		connection.setMigration(migration);
-		messages.setScenarios(connection);
-		return messages;
 	}
 
 	private static final class TestScheduler implements Scheduler {
@@ -236,39 +186,6 @@ class PendingPipelineKickCoordinatorTest {
 			delayedTasks.clear();
 			for (DelayedRunnableTask task : tasks)
 				task.getRunnable().run();
-		}
-	}
-
-	private static final class TestIdentity extends Identity {
-		private TestIdentity(UUID uniqueId, String username) {
-			super(uniqueId, username);
-		}
-
-		@Override
-		public void sendMessage(@NonNull Component message) {
-		}
-
-		@Override
-		public void sendTitle(@NonNull Title title) {
-		}
-
-		@Override
-		public boolean hasPermission(@NonNull String permission) {
-			return true;
-		}
-
-		@Override
-		public @NonNull Locale getLocale() {
-			return Locale.ENGLISH;
-		}
-
-		@Override
-		public @NonNull Audience getAudience() {
-			return Audience.empty();
-		}
-
-		@Override
-		public void disconnect(@NonNull Component reason) {
 		}
 	}
 

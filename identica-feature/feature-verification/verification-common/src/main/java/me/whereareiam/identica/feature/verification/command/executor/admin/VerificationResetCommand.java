@@ -1,50 +1,35 @@
 package me.whereareiam.identica.feature.verification.command.executor.admin;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationService;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
 import me.whereareiam.identica.feature.verification.type.status.VerificationResetStatus;
 import me.whereareiam.identica.identity.IdentityService;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.persistence.AccountPersistenceService;
 import me.whereareiam.identica.util.UniqueIdUtil;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 @Singleton
+@RequiredArgsConstructor(onConstructor_ = @Inject)
 public class VerificationResetCommand {
-	private final Provider<VerificationMessages> messagesProvider;
+	private final VerificationMessages messages;
 	private final VerificationService verificationService;
 	private final IdentityService identityService;
 	private final AccountPersistenceService accountPersistenceService;
-
-	@Inject
-	public VerificationResetCommand(
-			Provider<VerificationMessages> messagesProvider,
-			VerificationService verificationService,
-			IdentityService identityService,
-			AccountPersistenceService accountPersistenceService
-	) {
-		this.messagesProvider = messagesProvider;
-		this.verificationService = verificationService;
-		this.identityService = identityService;
-		this.accountPersistenceService = accountPersistenceService;
-	}
 
 	@Definition("admin-verification-reset")
 	@Command("identica admin 2fa reset <target> [provider]")
@@ -59,7 +44,7 @@ public class VerificationResetCommand {
 		if (verificationService.reset(resolved.uniqueId(), isBlank(providerId) ? null : providerId).getStatus() != VerificationResetStatus.RESET)
 			return;
 
-		sendMessage(sender, resetMessages().getCompleted(), Map.of("target", resolved.display()));
+		sender.send(messages.reset().completed(resolved.display()));
 	}
 
 	private @Nullable ResolvedTarget resolveTarget(@NotNull Actor sender, @NotNull String target) {
@@ -71,7 +56,7 @@ public class VerificationResetCommand {
 
 		List<Account> matches = accountPersistenceService.findByUsername(target);
 		if (matches.isEmpty()) {
-			sendMessage(sender, resetMessages().getTargetNotFound(), Map.of("target", target));
+			sender.send(messages.reset().targetNotFound(target));
 			return null;
 		}
 
@@ -82,24 +67,11 @@ public class VerificationResetCommand {
 	private @Nullable ResolvedTarget resolveUniqueId(@NotNull Actor sender, @NotNull UUID uniqueId, @NotNull String target) {
 		Optional<Account> account = accountPersistenceService.findByUniqueId(uniqueId);
 		if (account.isEmpty()) {
-			sendMessage(sender, resetMessages().getTargetNotFound(), Map.of("target", target));
+			sender.send(messages.reset().targetNotFound(target));
 			return null;
 		}
 
 		return new ResolvedTarget(uniqueId, target);
-	}
-
-	private VerificationMessages.Commands.Admin.Reset resetMessages() {
-		return messagesProvider.get().getCommands().getAdmin().getReset();
-	}
-
-	private void sendMessage(@NotNull Actor sender, @Nullable String message, @NotNull Map<String, String> placeholders) {
-		if (message == null || message.isBlank()) return;
-		sender.sendMessage(Serializer.serialize(SerializerContent.builder()
-				.receiver(sender)
-				.message(message)
-				.placeholders(placeholders)
-				.build()));
 	}
 
 	private boolean isBlank(@Nullable String value) {

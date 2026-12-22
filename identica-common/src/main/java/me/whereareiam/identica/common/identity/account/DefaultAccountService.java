@@ -19,11 +19,11 @@ import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.AccountOperationRequest;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
 import me.whereareiam.identica.model.identity.username.UsernameWriteResult;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.persistence.AccountPersistenceService;
 import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -96,7 +96,7 @@ public class DefaultAccountService implements AccountService {
 		}
 	}
 
-	private void closeSession(@NotNull Account account, boolean disconnect, @Nullable PlayerMessage disconnectMessage) {
+	private void closeSession(@NotNull Account account, boolean disconnect, @Nullable Message disconnectMessage) {
 		sessionService.close(SessionCloseRequest.builder()
 				.uniqueId(account.getUniqueId())
 				.disconnect(disconnect)

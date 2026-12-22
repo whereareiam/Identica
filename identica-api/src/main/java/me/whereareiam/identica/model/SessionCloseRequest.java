@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -58,5 +58,5 @@ public class SessionCloseRequest {
 	 * Reason shown when {@link #isDisconnect()} disconnects the player. Without it the player is disconnected with an
 	 * empty reason.
 	 */
-	private @Nullable PlayerMessage disconnectMessage;
+	private @Nullable Message disconnectMessage;
 }

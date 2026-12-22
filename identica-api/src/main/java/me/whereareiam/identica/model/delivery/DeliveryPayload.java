@@ -1,10 +1,13 @@
 package me.whereareiam.identica.model.delivery;
 
 import lombok.*;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 @Getter
@@ -14,13 +17,18 @@ import java.util.UUID;
 @Builder(toBuilder = true)
 public class DeliveryPayload {
 	/**
-	 * Message shown once the player can see it, through {@code MessageService}.
+	 * The texts the player is shown, in order; empty for none.
 	 */
-	private @Nullable PlayerMessage message;
+	@Builder.Default
+	private @NotNull List<Message> messages = List.of();
+	/**
+	 * What the texts ask the player for, or {@code null} when they ask for nothing.
+	 */
+	private @Nullable Prompt prompt;
 	private @Nullable CompletionPayload completion;
 
 	public boolean isEmpty() {
-		return (message == null || message.isEmpty()) && completion == null;
+		return messages.isEmpty() && completion == null;
 	}
 
 	@Getter

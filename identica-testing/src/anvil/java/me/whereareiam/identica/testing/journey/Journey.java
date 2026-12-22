@@ -18,6 +18,7 @@ import me.whereareiam.anvil.player.api.model.text.Text;
 import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Platform;
 import me.whereareiam.identica.testing.environment.Provider;
+import me.whereareiam.semantica.Message;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -67,7 +68,8 @@ public final class Journey {
 	private final Map<String, Players> backends;
 	/** What the proxy prints from the journey's start on. */
 	private final ConsoleLines proxy;
-	private final IdenticaMessages configured;
+	private final IdenticaMessages identica;
+	private final ProxyTexts texts;
 
 	private String playedAs;
 	/** Backend the player was last expected on. */
@@ -99,7 +101,8 @@ public final class Journey {
 		this.arrivals = backends.entrySet().stream()
 				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> entry.getValue().watch()));
 		this.proxy = ConsoleLines.from(anvil.processes().proxy(proxy).console());
-		this.configured = new IdenticaMessages(IdenticaFiles.of(anvil, proxy));
+		this.identica = new IdenticaMessages(() -> playedAs);
+		this.texts = new ProxyTexts(IdenticaFiles.of(anvil, proxy));
 	}
 
 	/**
@@ -300,15 +303,16 @@ public final class Journey {
 	}
 
 	/**
-	 * Expects a message, arrived after the previous expectation, that contains every line of a configured message.
+	 * Expects a message, arrived after the previous expectation, that contains every line of one of Identica's
+	 * messages.
 	 *
 	 * <pre>{@code
-	 * player.sees(messages -> messages.credential().getScenario().getRegistration().getPrompt());
+	 * player.sees(m -> m.credential().registration().prompt());
 	 * }</pre>
 	 *
-	 * @param message selects the message, a line or a list of lines, from the proxy's configuration
+	 * @param message selects the message, worded with the texts of the proxy
 	 */
-	public Journey sees(Function<IdenticaMessages, ?> message) {
+	public Journey sees(Function<IdenticaMessages, Message> message) {
 		MessageText expected = text(message);
 		matched = receive(expected::in, List.of(expected));
 		matchedMessage = expected;
@@ -316,33 +320,33 @@ public final class Journey {
 	}
 
 	/**
-	 * Returns what a placeholder holds in the message matched by the previous {@link #sees}, as the player reads
+	 * Returns what a value the journey did not know holds in the message matched by the previous {@link #sees}, as the player reads
 	 * it, such as a secret or codes the message hands out.
 	 *
 	 * <pre>{@code
-	 * String secret = player.sees(m -> m.verification().getMethods().getTotp().getPending()).reads("secret");
+	 * String secret = player.sees(m -> m.verification().totp().setup(m.any("secret"), m.anyValue("qrCode"))).reads("secret");
 	 * }</pre>
 	 *
-	 * @param placeholder name of the placeholder in the configured message, without braces
+	 * @param name name the expectation gave the value with {@link IdenticaMessages#any(String)}
 	 */
-	public String reads(String placeholder) {
-		if (matchedMessage == null) throw new IllegalStateException(name + " has not seen a message to read from");
-		return matchedMessage.value(matched, placeholder);
+	public String reads(String name) {
+		if (matchedMessage == null) throw new IllegalStateException(this.name + " has not seen a message to read from");
+		return matchedMessage.value(matched, name);
 	}
 
 	/**
-	 * Expects the message matched by the previous {@link #sees} to contain another configured text as well.
+	 * Expects the message matched by the previous {@link #sees} to contain another message as well.
 	 */
-	public Journey with(Function<IdenticaMessages, ?> message) {
+	public Journey with(Function<IdenticaMessages, Message> message) {
 		MessageText expected = text(message);
 		assertTrue(expected.in(matched), name + " must also read " + expected + " in: " + matched);
 		return this;
 	}
 
 	/**
-	 * Expects the message matched by the previous {@link #sees} not to contain a configured text.
+	 * Expects the message matched by the previous {@link #sees} not to contain another message.
 	 */
-	public Journey without(Function<IdenticaMessages, ?> message) {
+	public Journey without(Function<IdenticaMessages, Message> message) {
 		MessageText unexpected = text(message);
 		assertFalse(unexpected.in(matched), name + " must not read " + unexpected + " in: " + matched);
 		return this;
@@ -354,7 +358,7 @@ public final class Journey {
 	 * @return position of the alternative that arrived, starting at zero
 	 */
 	@SafeVarargs
-	public final int seesAnyOf(Function<IdenticaMessages, ?>... alternatives) {
+	public final int seesAnyOf(Function<IdenticaMessages, Message>... alternatives) {
 		List<MessageText> expected = Arrays.stream(alternatives).map(this::text).toList();
 		String message = receive(received -> expected.stream().anyMatch(alternative -> alternative.in(received)), expected);
 		for (int index = 0; index < expected.size(); index++)
@@ -369,8 +373,8 @@ public final class Journey {
 	 * either answered or disconnected, depending on how the race went.
 	 *
 	 * <pre>{@code
-	 * int outcome = player.seesAnyOfOrIsKickedWith(m -> m.identica().getEngine().getConcurrentChangeKick(),
-	 *         m -> m.verification().getCommands().getConfirm().getInvalidCode());
+	 * int outcome = player.seesAnyOfOrIsKickedWith(m -> m.sessions().concurrentChange(),
+	 *         m -> m.verification().invalidCode());
 	 * }</pre>
 	 *
 	 * @param reason reason the proxy gives when it disconnects the player first
@@ -378,7 +382,7 @@ public final class Journey {
 	 * player was disconnected
 	 */
 	@SafeVarargs
-	public final int seesAnyOfOrIsKickedWith(Function<IdenticaMessages, ?> reason, Function<IdenticaMessages, ?>... alternatives) {
+	public final int seesAnyOfOrIsKickedWith(Function<IdenticaMessages, Message> reason, Function<IdenticaMessages, Message>... alternatives) {
 		List<MessageText> expected = Arrays.stream(alternatives).map(this::text).toList();
 		Predicate<String> matcher = received -> expected.stream().anyMatch(alternative -> alternative.in(received));
 		int first;
@@ -401,9 +405,9 @@ public final class Journey {
 	}
 
 	/**
-	 * Expects that a configured message has not arrived since the previous expectation, after giving it time to.
+	 * Expects that a message has not arrived since the previous expectation, after giving it time to.
 	 */
-	public Journey doesNotSee(Function<IdenticaMessages, ?> message) {
+	public Journey doesNotSee(Function<IdenticaMessages, Message> message) {
 		MessageText unexpected = text(message);
 		chat.neverReceived(unexpected::in, SETTLE);
 		return this;
@@ -468,7 +472,7 @@ public final class Journey {
 	 * Returns the profile the backend the player was last expected {@link #on} reports for the player.
 	 */
 	public PlayerProfile profile() {
-		if (backend == null) throw new IllegalStateException(name + " has not been expected on a backend");
+		if (backend == null) throw new IllegalStateException(this.name + " has not been expected on a backend");
 		return players(backend).profile(player)
 				.orElseThrow(() -> new AssertionError(backend + " does not see " + name));
 	}
@@ -489,7 +493,7 @@ public final class Journey {
 	 */
 	public Journey register(String password) {
 		command("pass " + password);
-		sees(configured -> configured.credential().getScenario().getRegistration().getConfirmPrompt());
+		sees(m -> m.credential().registration().repeatPrompt());
 		return command("passconfirm " + password);
 	}
 
@@ -525,10 +529,10 @@ public final class Journey {
 
 	/**
 	 * Expects a message, arrived after the previous expectation, that contains a text, for messages that are
-	 * not part of Identica's configuration, such as an addon's or a chat message.
+	 * not Identica's own, such as an addon's or a chat message.
 	 */
 	public Journey seesText(String text) {
-		matched = receive(received -> received.contains(text), List.of(new MessageText(text)));
+		matched = receive(received -> received.contains(text), List.of(new MessageText(List.of(text))));
 		matchedMessage = null;
 		return this;
 	}
@@ -544,7 +548,7 @@ public final class Journey {
 	/**
 	 * Expects the proxy to refuse the connection before accepting it, with the given message.
 	 */
-	public Journey refusedWith(Function<IdenticaMessages, ?> message) {
+	public Journey refusedWith(Function<IdenticaMessages, Message> message) {
 		MessageText reason = text(message);
 		Predicate<String> refused = reports.refused(source);
 		if (refused != null)
@@ -564,7 +568,7 @@ public final class Journey {
 	 * proxy closed the connection while the client was switching protocol state: such a client only sees the
 	 * connection end, so the reason is compared whenever the client attributes the disconnect to the server.
 	 */
-	public Journey kickedWith(Function<IdenticaMessages, ?> message) {
+	public Journey kickedWith(Function<IdenticaMessages, Message> message) {
 		MessageText reason = text(message);
 		if (reports.namesLogins() || named)
 			reportedKick(reason);
@@ -581,7 +585,7 @@ public final class Journey {
 	 * with the given message, which the client receives as the reason. The proxy never sends the player to a
 	 * backend, and no message, such as a prompt, reaches the player before the refusal.
 	 */
-	public Journey refusedAtLoginWith(Function<IdenticaMessages, ?> message) {
+	public Journey refusedAtLoginWith(Function<IdenticaMessages, Message> message) {
 		kickedWith(message);
 		assertEquals(DisconnectCause.SERVER, session.state().disconnectCause(), name + " must be refused by the proxy");
 		List<String> routed = proxy.after(attempted).stream()
@@ -631,8 +635,8 @@ public final class Journey {
 			reported(line -> line.contains(reason.signature()), reason.signature());
 	}
 
-	private MessageText text(Function<IdenticaMessages, ?> message) {
-		return new MessageText(message.apply(configured));
+	private MessageText text(Function<IdenticaMessages, Message> message) {
+		return texts.text(message.apply(identica));
 	}
 
 	/**

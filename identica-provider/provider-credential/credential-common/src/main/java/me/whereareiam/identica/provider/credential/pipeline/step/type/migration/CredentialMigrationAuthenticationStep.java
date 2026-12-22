@@ -5,21 +5,20 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.pipeline.ScenarioContext;
-import me.whereareiam.identica.provider.credential.CredentialMessageDefinitions;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.pipeline.step.base.AbstractCredentialPasswordStep;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 @Singleton
 public class CredentialMigrationAuthenticationStep extends AbstractCredentialPasswordStep {
 	@Inject
 	public CredentialMigrationAuthenticationStep(
-			Provider<CredentialMessages> messagesProvider,
+			CredentialMessages messages,
 			Provider<Engine> coreSettingsProvider,
 			CredentialAccountService credentialService,
 			CryptographyService cryptographyService,
@@ -27,7 +26,7 @@ public class CredentialMigrationAuthenticationStep extends AbstractCredentialPas
 	) {
 		super(
 				"password-migration-authentication",
-				messagesProvider,
+				messages,
 				coreSettingsProvider,
 				credentialService,
 				cryptographyService,
@@ -41,21 +40,18 @@ public class CredentialMigrationAuthenticationStep extends AbstractCredentialPas
 	}
 
 	@Override
-	protected @NotNull StepResult handleMissingCredential(
-			@NotNull ScenarioContext context,
-			@NotNull CredentialMessages messages
-	) {
+	protected @NotNull StepResult handleMissingCredential(@NotNull ScenarioContext context) {
 		return StepResult.proceed(context);
 	}
 
 	@Override
-	protected @NotNull PlayerMessage promptMessage(@NotNull CredentialMessages messages) {
-		return CredentialMessageDefinitions.MIGRATION_PASSWORD.create(messages);
+	protected @NotNull Message promptMessage() {
+		return messages.migration().passwordPrompt();
 	}
 
 	@Override
-	protected @NotNull PlayerMessage invalidMessage(@NotNull CredentialMessages messages) {
-		return CredentialMessageDefinitions.MIGRATION_PASSWORD_INVALID.create(messages);
+	protected @NotNull Message invalidMessage() {
+		return messages.migration().passwordInvalid();
 	}
 
 	@Override

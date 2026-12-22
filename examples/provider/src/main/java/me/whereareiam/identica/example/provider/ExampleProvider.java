@@ -7,10 +7,10 @@ import lombok.NoArgsConstructor;
 import me.whereareiam.identica.command.CommandService;
 import me.whereareiam.identica.example.provider.command.ExamplePassphraseCommand;
 import me.whereareiam.identica.example.provider.pipeline.ExamplePipelineExtension;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.CommandDefinition;
 import me.whereareiam.identica.pipeline.extension.PipelineExtensionRegistry;
 import me.whereareiam.identica.provider.IdenticaProvider;
+import me.whereareiam.identica.text.TextService;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -36,9 +36,9 @@ public class ExampleProvider extends IdenticaProvider {
 	private PipelineExtensionRegistry pipelineExtensionRegistry;
 	private ExamplePipelineExtension pipelineExtension;
 	private ExamplePassphraseCommand passphraseCommand;
-	private MessageService messageService;
+	private TextService textService;
 
-	private final List<MessageService.Registration> messageRegistrations = new ArrayList<>();
+	private final List<TextService.TextSource> texts = new ArrayList<>();
 
 	@Override
 	public @NotNull List<Module> modules() {
@@ -47,7 +47,7 @@ public class ExampleProvider extends IdenticaProvider {
 
 	@Override
 	public void onEnable() {
-		messageRegistrations.add(messageService.register(ExampleMessageDefinitions.all()));
+		texts.add(textService.add(ID, ExampleMessages.class, workingPath));
 		pipelineExtensionRegistry.register(pipelineExtension);
 		commandService.registerCommandInstances(Map.of(PASSPHRASE_COMMAND, passphraseDefinition()), passphraseCommand);
 	}
@@ -56,8 +56,8 @@ public class ExampleProvider extends IdenticaProvider {
 	public void onDisable() {
 		commandService.unregisterCommands(Set.of(PASSPHRASE_COMMAND));
 		pipelineExtensionRegistry.unregister(pipelineExtension.id());
-		messageRegistrations.forEach(MessageService.Registration::remove);
-		messageRegistrations.clear();
+		texts.forEach(TextService.TextSource::close);
+		texts.clear();
 	}
 
 	/**

@@ -1,6 +1,5 @@
 package me.whereareiam.identica.engine.pipeline.scenario;
 
-import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.engine.pipeline.PipelineExecutor;
 import me.whereareiam.identica.engine.pipeline.scenario.type.authentication.AuthenticationPipeline;
 import me.whereareiam.identica.engine.pipeline.scenario.type.migration.MigrationPipeline;
@@ -9,14 +8,16 @@ import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.model.auth.AuthContext;
 import me.whereareiam.identica.model.auth.request.ResumeRequest;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.migration.MigrationContext;
 import me.whereareiam.identica.model.registration.RegistrationContext;
+import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.pipeline.PipelineRegistry;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.PipelineStateReference;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -122,7 +123,8 @@ class ScenarioPipelineResumeContextTest {
 		private TestRegistrationPipeline() {
 			super(
 					mock(PipelineRegistry.class),
-					Messages::new,
+					new GeneratedScenarioMessages(),
+					new GeneratedSessionMessages(),
 					Engine::new,
 					mock(PipelineStateStore.class),
 					mock(PipelineExecutor.class),
@@ -139,7 +141,8 @@ class ScenarioPipelineResumeContextTest {
 		private TestAuthenticationPipeline() {
 			super(
 					mock(PipelineRegistry.class),
-					Messages::new,
+					new GeneratedScenarioMessages(),
+					new GeneratedSessionMessages(),
 					Engine::new,
 					mock(PipelineStateStore.class),
 					mock(PipelineExecutor.class),
@@ -156,7 +159,8 @@ class ScenarioPipelineResumeContextTest {
 		private TestMigrationPipeline() {
 			super(
 					mock(PipelineRegistry.class),
-					Messages::new,
+					new GeneratedScenarioMessages(),
+					new GeneratedSessionMessages(),
 					Engine::new,
 					mock(PipelineStateStore.class),
 					mock(PipelineExecutor.class)

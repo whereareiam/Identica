@@ -4,17 +4,14 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionConnection;
-import me.whereareiam.identica.model.message.MessageDefinition;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.provider.credential.CredentialConstants;
-import me.whereareiam.identica.provider.credential.CredentialMessageDefinitions;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.cryptography.PasswordCandidate;
@@ -22,7 +19,7 @@ import me.whereareiam.identica.provider.credential.model.CredentialAccount;
 import me.whereareiam.identica.provider.credential.type.PasswordChangeReason;
 import me.whereareiam.identica.provider.credential.util.PasswordRules;
 import me.whereareiam.identica.util.UniqueIdGenerator;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.semantica.Message;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
@@ -32,13 +29,12 @@ import java.util.UUID;
 
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class PasswordChangeCommand {
-	private final Provider<CredentialMessages> messagesProvider;
+	private final CredentialMessages messages;
 	private final Provider<CredentialSettings> settingsProvider;
 	private final SessionService sessionService;
 	private final CredentialAccountService credentialService;
 	private final CryptographyService cryptographyService;
 	private final PasswordRules passwordPolicy;
-	private final MessageService messageService;
 
 	@Definition("change-password")
 	@Command("changepassword <current> <new> [repeat]")
@@ -51,21 +47,20 @@ public class PasswordChangeCommand {
 		if (!(sender instanceof Identity identity))
 			return;
 
-		CredentialMessages messages = messagesProvider.get();
 		Session session = sessionService.findByConnection(identity.getAccountUniqueId(), SessionConnection.of(identity.getUniqueId())).join().orElse(null);
 		if (session == null) {
-			sendMessage(identity, CredentialMessageDefinitions.CHANGE_PASSWORD_NOT_LOGGED_IN.create(messages));
+			identity.send(messages.passwordChange().notLoggedIn());
 			return;
 		}
 
 		if (next == null || isRepeatMismatch(next, repeat)) {
-			sendMessage(identity, CredentialMessageDefinitions.CHANGE_PASSWORD_MISMATCH.create(messages));
+			identity.send(messages.passwordChange().mismatch());
 			return;
 		}
 
-		MessageDefinition<CredentialMessages> violation = passwordPolicy.check(next);
+		Message violation = passwordPolicy.check(next);
 		if (violation != null) {
-			sendMessage(identity, violation.create(messages));
+			identity.send(violation);
 			return;
 		}
 
@@ -80,12 +75,12 @@ public class PasswordChangeCommand {
 				? credentialService.find(providerSubject).orElse(null)
 				: null;
 		if (credential == null) {
-			sendMessage(identity, CredentialMessageDefinitions.NOT_REGISTERED.create(messages));
+			identity.send(messages.login().notRegistered());
 			return;
 		}
 
 		if (!cryptographyService.verify(credential, current)) {
-			sendMessage(identity, CredentialMessageDefinitions.CHANGE_PASSWORD_INVALID_CURRENT.create(messages));
+			identity.send(messages.passwordChange().invalidCurrent());
 			return;
 		}
 
@@ -98,7 +93,7 @@ public class PasswordChangeCommand {
 					PasswordChangeReason.CHANGE
 			);
 		}
-		sendMessage(identity, CredentialMessageDefinitions.CHANGE_PASSWORD_SUCCESS.create(messages));
+		identity.send(messages.passwordChange().changed());
 	}
 
 	private boolean isRepeatMismatch(@NotNull String next, String repeat) {
@@ -115,12 +110,6 @@ public class PasswordChangeCommand {
 
 		CredentialSettings.Scenario.ChangePassword changePassword = settings.getScenario().getChangePassword();
 		return changePassword == null || changePassword.isRequireRepeat();
-	}
-
-	private void sendMessage(@NotNull Identity identity, @NotNull PlayerMessage message) {
-		if (message.isEmpty()) return;
-
-		messageService.send(identity, message);
 	}
 
 	private String resolveProviderSubject(String username) {

@@ -29,23 +29,23 @@ class ProviderMigrationTest {
 
 		Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
 				.enroll(Provider.CREDENTIAL)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.command("premium")
-				.sees(m -> m.premium().getCommands().getPremium().getConfirm())
+				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
-				.kickedWith(m -> m.premium().getCommands().getPremium().getConfirmed())
+				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getMigration().getBody())
+				.sees(m -> m.premium().completion().migration())
 				.leave()
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.premium().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -55,37 +55,37 @@ class ProviderMigrationTest {
 
 		Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
 				.enroll(Provider.CREDENTIAL)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.command("premium")
-				.sees(m -> m.premium().getCommands().getPremium().getConfirm())
+				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
-				.kickedWith(m -> m.premium().getCommands().getPremium().getConfirmed())
+				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getMigration().getBody())
+				.sees(m -> m.premium().completion().migration())
 				.command("credential")
-				.sees(m -> m.credential().getCommands().getCredential().getConfirm())
+				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
-				.kickedWith(m -> m.credential().getCommands().getCredential().getConfirmed())
+				.kickedWith(m -> m.credential().move().confirmed())
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getMigration().getVerification().getPrompt())
+				.sees(m -> m.credential().migration().passwordPrompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getMigration().getBody())
-				.doesNotSee(m -> m.identica().getScenarios().getMigration().getCancelled())
+				.sees(m -> m.credential().completion().migration())
+				.doesNotSee(m -> m.migration().cancelled())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -102,22 +102,22 @@ class ProviderMigrationTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
 				.command("premium")
-				.sees(m -> m.premium().getCommands().getPremium().getConfirm())
+				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
-				.kickedWith(m -> m.premium().getCommands().getPremium().getConfirmed());
+				.kickedWith(m -> m.premium().move().confirmed());
 
 		alice.attemptAgain().authenticationRequired();
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
-				.sees(m -> m.identica().getScenarios().getMigration().getCancelled())
+				.sees(m -> m.credential().login().prompt())
+				.sees(m -> m.migration().cancelled())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 }

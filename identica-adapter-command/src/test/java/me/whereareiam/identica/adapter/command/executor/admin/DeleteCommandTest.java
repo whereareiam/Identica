@@ -1,29 +1,26 @@
 package me.whereareiam.identica.adapter.command.executor.admin;
 
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.adapter.command.testing.TestCommandLinks;
+import me.whereareiam.identica.adapter.command.text.AccountCommandMessages;
+import me.whereareiam.identica.adapter.command.text.CommandLinks;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
+import me.whereareiam.identica.adapter.command.text.GeneratedCommandMessages;
+import me.whereareiam.identica.common.text.testing.TestIdentity;
 import me.whereareiam.identica.identity.account.AccountService;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.AccountOperationRequest;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
-import org.jetbrains.annotations.NotNull;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.identica.text.AccountMessages;
+import me.whereareiam.identica.text.GeneratedAccountMessages;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -38,20 +35,14 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Delete Command")
 class DeleteCommandTest {
+	private final CommandMessages commandMessages = new GeneratedCommandMessages();
+	private final AccountCommandMessages.Delete messages = commandMessages.account().delete();
+	private final AccountMessages accountMessages = new GeneratedAccountMessages();
 	private final AccountService accounts = mock(AccountService.class);
 	private final Commands commands = commands(Duration.ofMinutes(1));
-	private final DeleteCommand command = new DeleteCommand(() -> commands, DeleteCommandTest::messages, accounts);
+	private final DeleteCommand command = new DeleteCommand(() -> commands, commandMessages, accountMessages, TestCommandLinks.create(), accounts);
 	private final Account alice = Account.builder().uniqueId(UUID.randomUUID()).username("Alice").build();
-	private final RecordingActor admin = new RecordingActor();
-
-	@BeforeAll
-	static void initializeSerializer() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class)))
-				.thenAnswer(call -> Component.text(call.getArgument(0, SerializerContent.class).getMessage()));
-		when(engine.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
-		Serializer.initialize(() -> engine);
-	}
+	private final TestIdentity admin = new TestIdentity(UUID.randomUUID(), null, "Admin");
 
 	@BeforeEach
 	void registerAlice() {
@@ -64,7 +55,7 @@ class DeleteCommandTest {
 	void requestAsksForConfirmation() {
 		command.delete(admin, "Alice");
 
-		assertEquals(List.of("confirm"), admin.received);
+		assertEquals(List.of(request(alice)), admin.getSent());
 		verify(accounts, never()).delete(any());
 	}
 
@@ -78,9 +69,9 @@ class DeleteCommandTest {
 		verify(accounts).delete(request.capture());
 		assertEquals(alice, request.getValue().getAccount());
 		assertTrue(request.getValue().isDisconnect());
-		assertEquals("deleted\nby an administrator", request.getValue().getDisconnectMessage().getText());
+		assertEquals(accountMessages.deleted(), request.getValue().getDisconnectMessage());
 		assertEquals("admin-delete", request.getValue().getReason());
-		assertEquals(List.of("confirm", "success"), admin.received);
+		assertEquals(List.of(request(alice), messages.done(alice.getUniqueId().toString())), admin.getSent());
 	}
 
 	@DisplayName("A target given as a unique id resolves to that account")
@@ -102,7 +93,7 @@ class DeleteCommandTest {
 		command.confirmDelete(admin);
 
 		verify(accounts, never()).delete(any());
-		assertEquals(List.of("confirm", "cancelled", "no-pending"), admin.received);
+		assertEquals(List.of(request(alice), messages.cancelled(), messages.noPending()), admin.getSent());
 	}
 
 	@DisplayName("Cancelling without a pending request says so")
@@ -110,7 +101,7 @@ class DeleteCommandTest {
 	void cancelWithoutRequest() {
 		command.cancelDelete(admin);
 
-		assertEquals(List.of("no-pending"), admin.received);
+		assertEquals(List.of(messages.noPending()), admin.getSent());
 	}
 
 	@DisplayName("Confirming without a pending request deletes nothing")
@@ -119,7 +110,7 @@ class DeleteCommandTest {
 		command.confirmDelete(admin);
 
 		verify(accounts, never()).delete(any());
-		assertEquals(List.of("no-pending"), admin.received);
+		assertEquals(List.of(messages.noPending()), admin.getSent());
 	}
 
 	@DisplayName("A confirmation after the window has passed deletes nothing and is used up")
@@ -133,18 +124,18 @@ class DeleteCommandTest {
 		command.confirmDelete(admin);
 
 		verify(accounts, never()).delete(any());
-		assertEquals(List.of("confirm", "expired", "no-pending"), admin.received);
+		assertEquals(List.of(request(alice), messages.expired(), messages.noPending()), admin.getSent());
 	}
 
 	@DisplayName("Another administrator cannot confirm someone else's request")
 	@Test
 	void confirmationBelongsToItsSender() {
-		RecordingActor other = new RecordingActor();
+		TestIdentity other = new TestIdentity(UUID.randomUUID(), null, "Admin");
 		command.delete(admin, "Alice");
 		command.confirmDelete(other);
 
 		verify(accounts, never()).delete(any());
-		assertEquals(List.of("no-pending"), other.received);
+		assertEquals(List.of(messages.noPending()), other.getSent());
 	}
 
 	@DisplayName("The latest request replaces an earlier one")
@@ -171,7 +162,7 @@ class DeleteCommandTest {
 		command.confirmDelete(admin);
 
 		verify(accounts, never()).delete(any());
-		assertEquals(List.of("not-found", "no-pending"), admin.received);
+		assertEquals(List.of(commandMessages.accountNotFound("Nobody"), messages.noPending()), admin.getSent());
 	}
 
 	@DisplayName("An unknown unique id is reported and leaves nothing to confirm")
@@ -182,7 +173,7 @@ class DeleteCommandTest {
 
 		command.delete(admin, unknown.toString());
 
-		assertEquals(List.of("not-found"), admin.received);
+		assertEquals(List.of(commandMessages.accountNotFound(unknown.toString())), admin.getSent());
 	}
 
 	@DisplayName("A name shared by several accounts lists them and leaves nothing to confirm")
@@ -195,11 +186,8 @@ class DeleteCommandTest {
 		command.confirmDelete(admin);
 
 		verify(accounts, never()).delete(any());
-		assertEquals(2, admin.received.size());
-		String listing = admin.received.getFirst();
-		assertTrue(listing.contains(alice.getUniqueId().toString()), listing);
-		assertTrue(listing.contains(other.getUniqueId().toString()), listing);
-		assertEquals("no-pending", admin.received.get(1));
+		Message listing = commandMessages.matches().list(2, "Alice", CommandLinks.lines(List.of(picks(alice), picks(other))));
+		assertEquals(List.of(listing, messages.noPending()), admin.getSent());
 	}
 
 	@DisplayName("A failing deletion is reported instead of the success message")
@@ -210,7 +198,7 @@ class DeleteCommandTest {
 		command.delete(admin, "Alice");
 		command.confirmDelete(admin);
 
-		assertEquals(List.of("confirm", "error"), admin.received);
+		assertEquals(List.of(request(alice), messages.failed("storage")), admin.getSent());
 	}
 
 	static Commands commands(Duration confirmTtl) {
@@ -223,71 +211,23 @@ class DeleteCommandTest {
 		return commands;
 	}
 
-	static Messages.Commands.Admin.Clear.Multiple multiple() {
-		Messages.Commands.EntryFormat entry = new Messages.Commands.EntryFormat();
-		entry.setFormat("{username} {uniqueId}");
-		entry.setEmptyFormat("{uniqueId}");
-		Messages.Commands.Admin.Clear.Multiple multiple = new Messages.Commands.Admin.Clear.Multiple();
-		multiple.setBody(List.of("multiple {target}", "{entries}"));
-		multiple.setEntry(entry);
-		return multiple;
+	/** The question whether to delete an account, with the answers to click. */
+	private Message request(Account account) {
+		return messages.request(
+				account.getUsername(),
+				account.getUniqueId().toString(),
+				Value.linked(Value.nested(messages.confirm()), Value.Link.runCommand("/admin-delete-confirm")),
+				Value.linked(Value.nested(messages.cancel()), Value.Link.runCommand("/admin-delete-cancel"))
+		);
 	}
 
-	private static Messages messages() {
-		Messages.Commands.Admin.Delete delete = new Messages.Commands.Admin.Delete();
-		delete.setConfirm(List.of("confirm"));
-		delete.setNoPending("no-pending");
-		delete.setExpired("expired");
-		delete.setCancelled("cancelled");
-		delete.setNotFound("not-found");
-		delete.setMultiple(multiple());
-		delete.setSuccess("success");
-		delete.setError("error");
-		delete.setDisconnect(List.of("deleted", "by an administrator"));
-		Messages.Commands.Admin admin = new Messages.Commands.Admin();
-		admin.setDelete(delete);
-		Messages.Commands commands = new Messages.Commands();
-		commands.setAdmin(admin);
-		Messages messages = new Messages();
-		messages.setCommands(commands);
-		return messages;
-	}
+	/** An account of the list, which a click deletes instead. */
+	private Value picks(Account account) {
+		String uniqueId = account.getUniqueId().toString();
 
-	/**
-	 * An administrator whose received messages a test reads as plain text, one entry per message.
-	 */
-	static final class RecordingActor implements Actor {
-		final List<String> received = new ArrayList<>();
-		private final UUID uniqueId = UUID.randomUUID();
-
-		@Override
-		public UUID getUniqueId() {
-			return uniqueId;
-		}
-
-		@Override
-		public String getUsername() {
-			return "Admin";
-		}
-
-		@Override
-		public void sendMessage(@NotNull Component message) {
-			received.add(((TextComponent) message).content());
-		}
-
-		@Override
-		public boolean hasPermission(String permission) {
-			return true;
-		}
-
-		@Override
-		public Locale getLocale() {
-			return Locale.ENGLISH;
-		}
-
-		@Override
-		public Audience getAudience() {
-			return Audience.empty();
-		}
+		return Value.linked(
+				Value.nested(commandMessages.matches().account(uniqueId, account.getUsername())),
+				Value.Link.runCommand("/admin-delete " + uniqueId)
+		);
 	}
 }

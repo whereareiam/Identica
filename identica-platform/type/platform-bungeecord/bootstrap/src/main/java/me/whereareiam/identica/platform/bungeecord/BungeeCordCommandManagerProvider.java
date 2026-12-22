@@ -4,9 +4,9 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.config.Commands;
 import me.whereareiam.identica.platform.bungeecord.mapper.CommandSourceMapper;
-import me.whereareiam.keystone.Actor;
 import org.incendo.cloud.CommandManager;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 

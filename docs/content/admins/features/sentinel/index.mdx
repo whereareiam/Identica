@@ -73,7 +73,7 @@ The limit runs once the player's provider is known, so it follows each provider'
 
 A sentinel can warn before it locks out: with `warning.enabled` and `warning.thresholdPercentage: 70`, a player with `maxAttempts: 10` is warned from the eighth attempt.
 
-The lockout messages are in `features/sentinel/messages`; `{seconds}` is the time left. An emptied message silences the text, but the lockout still applies. The message of the account limit also knows `{maxAccounts}`.
+The lockout texts are in `languages/en/sentinel.yml`; `{seconds}` is the time left. An emptied message silences the text, but the lockout still applies. The message of the account limit also knows `{maxAccounts}`.
 
 With [replication](../../guides/network/several-proxies/index.mdx), counters and lockouts are shared by every proxy of the network. The account limit counts in the database, so proxies that share a database share it too.
 

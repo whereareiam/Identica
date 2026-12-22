@@ -56,7 +56,7 @@ class AccountReservationTest {
 
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 
@@ -72,7 +72,7 @@ class AccountReservationTest {
 		assertNotEquals(reserved, deleted);
 
 		Administrator admin = Administrator.at(anvil, PROXY).deletes("Alice");
-		alice.kickedWith(m -> m.identica().getCommands().getAdmin().getDelete().getDisconnect());
+		alice.kickedWith(m -> m.accounts().deleted());
 		admin.reserves("Alice", reserved);
 
 		registered(alice.rejoin());
@@ -132,17 +132,17 @@ class AccountReservationTest {
 	private static Journey loggedIn(Journey player) {
 		return player.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
 
 	private static Journey registered(Journey joined) {
 		return joined.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	private static UUID offline(String username) {

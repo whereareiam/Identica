@@ -1,15 +1,11 @@
 package me.whereareiam.identica.engine.pipeline.scenario.shared.group.session.phase.base;
 
-import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.session.SessionOpenedEvent;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.identity.session.exception.ConcurrentSessionChangeException;
-import me.whereareiam.identica.message.SessionMessages;
 import me.whereareiam.identica.model.Session;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
 import me.whereareiam.identica.pipeline.PipelinePhase;
@@ -17,8 +13,11 @@ import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.state.AbstractGroupState;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.shared.item.IdentityMetaItem;
+import me.whereareiam.identica.text.ScenarioMessages;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,7 +29,8 @@ import java.util.concurrent.CompletionStage;
 @RequiredArgsConstructor
 public abstract class AbstractOpenSessionPhase<C extends ScenarioContext, S extends AbstractGroupState> implements PipelinePhase<S> {
 	private final SessionService sessionService;
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages scenarioMessages;
+	private final SessionMessages sessionMessages;
 	private final EventManager eventManager;
 
 	@Override
@@ -55,15 +55,16 @@ public abstract class AbstractOpenSessionPhase<C extends ScenarioContext, S exte
 		C context = resolveContext(state);
 		Session session = resolveSession(state);
 		if (context == null || session == null) {
-			state.setResult(PipelineResult.failed(failedMessage(messagesProvider.get())));
+			state.setResult(PipelineResult.failed(failedMessage(scenarioMessages)));
 			return CompletableFuture.completedFuture(PhaseResult.pass(state));
 		}
 
 		return sessionService.open(session)
 				.handle((openedSession, error) -> {
 					if (error != null) return lostToAnotherLogin(state, error);
+					// Refused only under REJECT_NEW, when the account is online through another connection.
 					if (openedSession == null) {
-						state.setResult(PipelineResult.denied(concurrentLoginRefusedMessage(messagesProvider.get())));
+						state.setResult(PipelineResult.denied(sessionMessages.concurrentLoginRefused()));
 						return PhaseResult.pass(state);
 					}
 
@@ -79,14 +80,6 @@ public abstract class AbstractOpenSessionPhase<C extends ScenarioContext, S exte
 	protected abstract @NotNull PipelineType pipelineType();
 
 	/**
-	 * The session service refuses a session only when the account is already online through another connection
-	 * under {@code REJECT_NEW}. The denied status refuses the login; the message only explains it.
-	 */
-	private @NotNull PlayerMessage concurrentLoginRefusedMessage(@NotNull Messages messages) {
-		return SessionMessages.CONCURRENT_LOGIN_REFUSED.create(messages);
-	}
-
-	/**
 	 * Asks the player to reconnect when another login of the account was committed while this one opened its
 	 * session; other failures fail the run.
 	 */
@@ -95,11 +88,11 @@ public abstract class AbstractOpenSessionPhase<C extends ScenarioContext, S exte
 		if (!(cause instanceof ConcurrentSessionChangeException))
 			throw error instanceof CompletionException completion ? completion : new CompletionException(error);
 
-		state.setResult(PipelineResult.requireReconnect(SessionMessages.CONCURRENT_CHANGE_KICK.create(messagesProvider.get())));
+		state.setResult(PipelineResult.requireReconnect(sessionMessages.concurrentChange()));
 		return PhaseResult.pass(state);
 	}
 
-	protected abstract @NotNull PlayerMessage failedMessage(@NotNull Messages messages);
+	protected abstract @NotNull Message failedMessage(@NotNull ScenarioMessages messages);
 
 	protected abstract @Nullable C resolveContext(@NotNull S state);
 

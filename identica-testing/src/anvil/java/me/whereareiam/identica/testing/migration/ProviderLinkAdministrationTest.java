@@ -47,7 +47,7 @@ class ProviderLinkAdministrationTest {
 
 		steve.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.premium().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -63,10 +63,10 @@ class ProviderLinkAdministrationTest {
 
 		steve.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	private static Journey movedToPremium(ScenarioContext anvil, YggdrasilMock yggdrasil) {
@@ -74,17 +74,17 @@ class ProviderLinkAdministrationTest {
 
 		return Journey.premium(anvil, account).join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody())
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")))
 				.enroll(Provider.CREDENTIAL)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
 				.command("premium")
-				.sees(m -> m.premium().getCommands().getPremium().getConfirm())
+				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
-				.kickedWith(m -> m.premium().getCommands().getPremium().getConfirmed())
+				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getMigration().getBody());
+				.sees(m -> m.premium().completion().migration());
 	}
 }

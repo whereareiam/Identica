@@ -24,9 +24,27 @@ public class Settings {
 	 * Verbosity level for logging.
 	 */
 	private int level;
+	private @NotNull Language language = new Language();
 	private @NotNull Identity identity = new Identity();
 	private @NotNull Sessions sessions = new Sessions();
 	private @NotNull Listeners listeners = new Listeners();
+
+	/**
+	 * Which languages players read Identica's texts in.
+	 */
+	@Getter
+	@Setter
+	@ToString
+	public static class Language {
+		/**
+		 * Language of the console and of texts a player's language lacks, such as {@code en}.
+		 */
+		private @NotNull String fallback;
+		/**
+		 * Whether players read the language their client is set to, or everyone the fallback.
+		 */
+		private boolean clientLanguage;
+	}
 
 	/**
 	 * Identity configuration settings.

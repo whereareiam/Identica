@@ -17,10 +17,8 @@ import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.identity.username.UsernameAssigner;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.UsernameConflictMessages;
 import me.whereareiam.identica.model.SessionCloseRequest;
 import me.whereareiam.identica.model.config.UsernameConflicts;
-import me.whereareiam.identica.model.config.UsernameMessages;
 import me.whereareiam.identica.model.conflict.ConflictParty;
 import me.whereareiam.identica.model.conflict.ConflictRuleOutcome;
 import me.whereareiam.identica.model.conflict.ConflictSituation;
@@ -40,6 +38,7 @@ import me.whereareiam.identica.model.provider.ProviderDescriptor;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.persistence.username.AccountUsernamePersistenceService;
 import me.whereareiam.identica.provider.ProviderManager;
+import me.whereareiam.identica.text.UsernameMessages;
 import me.whereareiam.identica.type.conflict.ConflictSide;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
 import me.whereareiam.identica.type.identity.username.UsernameConflictTrigger;
@@ -86,7 +85,7 @@ public class DefaultUsernameAssigner implements UsernameAssigner {
 	private final IdentityService identities;
 	private final EventManager events;
 	private final UsernameRenamer renamer;
-	private final Provider<UsernameMessages> messages;
+	private final UsernameMessages messages;
 
 	@Override
 	public @NotNull UsernameAssignment preview(@NotNull UsernameArrival arrival) {
@@ -340,7 +339,7 @@ public class DefaultUsernameAssigner implements UsernameAssigner {
 	}
 
 	private @NotNull UsernameAssignment refuse(@NotNull String username) {
-		return UsernameAssignment.refuse(UsernameConflictMessages.TAKEN.create(messages.get(), Map.of("username", username)));
+		return UsernameAssignment.refuse(messages.taken(username));
 	}
 
 	private static @Nullable AccountUsernameHistoryEntry change(
@@ -394,10 +393,7 @@ public class DefaultUsernameAssigner implements UsernameAssigner {
 		sessions.close(SessionCloseRequest.builder()
 				.uniqueId(change.getUniqueId())
 				.disconnect(true)
-				.disconnectMessage(UsernameConflictMessages.HOLDER_REPLACED.create(messages.get(), Map.of(
-						"username", change.getOldUsername(),
-						"renamed", change.getNewUsername()
-				)))
+				.disconnectMessage(messages.holderReplaced(change.getOldUsername(), change.getNewUsername()))
 				.build()).join();
 	}
 

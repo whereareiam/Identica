@@ -2,8 +2,6 @@ package me.whereareiam.identica.testing.administration;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.testing.environment.Identica;
 import me.whereareiam.identica.testing.environment.Provider;
@@ -15,7 +13,6 @@ import me.whereareiam.identica.type.pipeline.journey.JourneyChoice;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.AUTH;
@@ -31,21 +28,18 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.PROXY;
 class ConfigurationReloadTest {
 	private static final String PASSWORD = "Secret-123";
 	private static final String WRONG = "Wrong-456";
-	private static final String MESSAGES = "messages.yml";
 	private static final String ENGINE = "engine.yml";
-	private static final String CREDENTIAL_MESSAGES = "providers/Credential/messages.yml";
 	private static final String CREDENTIAL_SETTINGS = "providers/Credential/settings.yml";
 
 	@Test
 	@Identica(choice = JourneyChoice.PROMPTED, providers = {Provider.CREDENTIAL, Provider.EXAMPLE})
 	void showsAChangedCoreMessageAfterAReload(ScenarioContext anvil) {
-		ProxyConfiguration.editGenerated(anvil, MESSAGES, Messages.class, messages ->
-				messages.getEngine().getJourney().getStep().getEnrollment().setBody(List.of("<white>Choose how you sign in:</white>")));
+		ProxyConfiguration.editText(anvil, "provider-choice.choice", "<white>Choose how you sign in:</white>");
 		Administrator.at(anvil, PROXY).reloads();
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody());
+				.sees(m -> m.providerChoice().choice(m.anyValue("options")));
 	}
 
 	@Test
@@ -57,19 +51,18 @@ class ConfigurationReloadTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	@Test
 	@Identica(providers = Provider.CREDENTIAL)
 	void showsAChangedProviderMessageAfterAReload(ScenarioContext anvil) {
-		ProxyConfiguration.editGenerated(anvil, CREDENTIAL_MESSAGES, CredentialMessages.class, messages ->
-				messages.getScenario().getRegistration().setPrompt(List.of("<white>Pick a password and type it after /pass.</white>")));
+		ProxyConfiguration.editText(anvil, Provider.CREDENTIAL, "credential.registration.prompt", "<white>Pick a password and type it after /pass.</white>");
 		Administrator.at(anvil, PROXY).reloads();
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	@Test
@@ -82,11 +75,11 @@ class ConfigurationReloadTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(WRONG)
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
+				.sees(m -> m.credential().login().invalid())
 				.login(WRONG)
-				.kickedWith(m -> m.credential().getScenario().getAuthentication().getBruteforce().getExceeded());
+				.kickedWith(m -> m.credential().login().attemptsExceeded(0).with("seconds", m.any("seconds")));
 	}
 
 	@Test
@@ -94,24 +87,23 @@ class ConfigurationReloadTest {
 	void appliesChangesWhilePlayersAreOnline(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Accounts.credentialByAdmin(anvil, "Bob", PASSWORD);
 
-		ProxyConfiguration.editGenerated(anvil, CREDENTIAL_MESSAGES, CredentialMessages.class, messages ->
-				messages.getScenario().getAuthentication().setPrompt(List.of("<white>Welcome back, sign in with /login.</white>")));
+		ProxyConfiguration.editText(anvil, Provider.CREDENTIAL, "credential.login.prompt", "<white>Welcome back, sign in with /login.</white>");
 		ProxyConfiguration.editGenerated(anvil, CREDENTIAL_SETTINGS, CredentialSettings.class, settings ->
 				settings.getScenario().getAuthentication().getBruteforce().setMaxAttempts(2));
 		Administrator.at(anvil, PROXY).reloads();
 
 		Journey.offline(anvil, "Bob").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(WRONG)
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
+				.sees(m -> m.credential().login().invalid())
 				.login(WRONG)
-				.kickedWith(m -> m.credential().getScenario().getAuthentication().getBruteforce().getExceeded());
+				.kickedWith(m -> m.credential().login().attemptsExceeded(0).with("seconds", m.any("seconds")));
 	}
 
 	@Test
@@ -123,11 +115,11 @@ class ConfigurationReloadTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(WRONG)
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
+				.sees(m -> m.credential().login().invalid())
 				.login(WRONG)
-				.kickedWith(m -> m.credential().getScenario().getAuthentication().getBruteforce().getExceeded());
+				.kickedWith(m -> m.credential().login().attemptsExceeded(0).with("seconds", m.any("seconds")));
 	}
 
 	/**

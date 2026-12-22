@@ -2,10 +2,11 @@ package me.whereareiam.identica.engine.pipeline.prepare.group.profile.phase;
 
 import me.whereareiam.identica.common.provider.selection.DefaultProviderSelector;
 import me.whereareiam.identica.common.provider.selection.ProviderClaimRanking;
+import me.whereareiam.identica.common.text.testing.TestPlayer;
+import me.whereareiam.identica.common.text.testing.TestTexts;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.scenario.migration.MigrationResolvedEvent;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.delivery.DeliveryRequest;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
@@ -29,20 +30,27 @@ import me.whereareiam.identica.pipeline.state.prepare.PrepareGroupState;
 import me.whereareiam.identica.provider.ProviderManager;
 import me.whereareiam.identica.provider.selection.ProviderSelector;
 import me.whereareiam.identica.service.DeliveryService;
+import me.whereareiam.identica.text.GeneratedMigrationMessages;
+import me.whereareiam.identica.text.MigrationMessages;
 import me.whereareiam.identica.type.PrepareStage;
 import me.whereareiam.identica.type.ScenarioResolution;
 import me.whereareiam.identica.type.migration.MigrationInitiator;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.provider.ProviderClaimOrigin;
 import me.whereareiam.identica.type.provider.ProviderState;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -62,7 +70,6 @@ class ResolvePendingMigrationAccountPhaseTest {
 	private static final String STEP_PROVIDER = "pin";
 	/** A custom provider the account migrates to. */
 	private static final String TARGET = "alpha";
-	private static final List<String> CANCELLED = List.of("Identica", "Your pending migration was cancelled.");
 
 	@Mock
 	private PipelineStateStore pipelineStateStore;
@@ -79,7 +86,7 @@ class ResolvePendingMigrationAccountPhaseTest {
 
 	private final UUID connectionUniqueId = UUID.randomUUID();
 	private final UUID accountUniqueId = UUID.randomUUID();
-	private List<String> cancelled = CANCELLED;
+	private final MigrationMessages messages = new GeneratedMigrationMessages();
 	private String target = TARGET;
 	private ResolvePendingMigrationAccountPhase phase;
 
@@ -100,7 +107,7 @@ class ResolvePendingMigrationAccountPhaseTest {
 				deliveryService,
 				eventManager,
 				providerSelector,
-				this::messages
+				messages
 		);
 	}
 
@@ -167,10 +174,10 @@ class ResolvePendingMigrationAccountPhaseTest {
 		execute(state);
 
 		assertCancelled(state);
-		assertEquals(String.join("\n", CANCELLED), queuedNotice());
+		assertEquals(List.of(messages.cancelled()), queuedNotice());
 	}
 
-	@DisplayName("Cancels with the configured notice when the verified login is with a provider the account does not use")
+	@DisplayName("Cancels with a notice when the verified login is with a provider the account does not use")
 	@Test
 	void cancelsForAProviderTheAccountDoesNotUse() {
 		pending(pendingState(TARGET));
@@ -181,20 +188,22 @@ class ResolvePendingMigrationAccountPhaseTest {
 		execute(state);
 
 		assertCancelled(state);
-		assertEquals(String.join("\n", CANCELLED), queuedNotice());
+		assertEquals(List.of(messages.cancelled()), queuedNotice());
 	}
 
-	@DisplayName("Cancels without a notice when the configured notice is empty")
+	@DisplayName("Cancels without showing the player anything when an admin turned the notice off")
 	@Test
-	void cancelsSilentlyWhenTheNoticeIsEmpty() {
-		cancelled = List.of();
+	void cancelsSilentlyWhenTheNoticeIsTurnedOff(@TempDir Path folder) throws IOException {
+		Files.writeString(folder.resolve("display.yml"), "migration.cancelled:\n  chat: false\n");
+		TestPlayer player = new TestTexts(folder).join(USERNAME);
 		pending(pendingState(TARGET));
 
 		PipelineState state = observed(STEP_PROVIDER, "pin-subject", false);
 		execute(state);
 
 		assertCancelled(state);
-		verify(deliveryService, never()).queue(any());
+		queuedNotice().forEach(player::send);
+		assertEquals(List.of(), player.getAudience().chat());
 	}
 
 	@DisplayName("Leaves the connection alone without a pending migration")
@@ -251,11 +260,11 @@ class ResolvePendingMigrationAccountPhaseTest {
 		assertEquals(ScenarioResolution.CANCELLED, resolved.getValue().getReason());
 	}
 
-	private String queuedNotice() {
+	private List<Message> queuedNotice() {
 		ArgumentCaptor<DeliveryRequest> queued = ArgumentCaptor.forClass(DeliveryRequest.class);
 		verify(deliveryService).queue(queued.capture());
 		assertEquals(accountUniqueId, queued.getValue().getTarget().getAccountUniqueId());
-		return queued.getValue().getPayload().getMessage().getText();
+		return queued.getValue().getPayload().getMessages();
 	}
 
 	private void execute(PipelineState state) {
@@ -338,16 +347,6 @@ class ResolvePendingMigrationAccountPhaseTest {
 		), ttlMillis);
 		pendingState.put(JourneyStateItem.KEY, new JourneyStateItem(null, 0), ttlMillis);
 		return pendingState;
-	}
-
-	private Messages messages() {
-		Messages.Scenarios.Migration migration = new Messages.Scenarios.Migration();
-		migration.setCancelled(cancelled);
-		Messages.Scenarios scenarios = new Messages.Scenarios();
-		scenarios.setMigration(migration);
-		Messages messages = new Messages();
-		messages.setScenarios(scenarios);
-		return messages;
 	}
 
 	/**

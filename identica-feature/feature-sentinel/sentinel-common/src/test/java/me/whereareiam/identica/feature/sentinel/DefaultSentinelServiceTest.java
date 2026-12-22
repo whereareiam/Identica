@@ -8,19 +8,20 @@ import me.whereareiam.identica.feature.sentinel.model.SentinelQuotaUsage;
 import me.whereareiam.identica.feature.sentinel.model.config.SentinelSettings;
 import me.whereareiam.identica.feature.sentinel.type.SentinelMode;
 import me.whereareiam.identica.feature.sentinel.type.SentinelScope;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.replication.ReplicationSystem;
 import me.whereareiam.identica.replication.cache.ReplicatedCache;
 import me.whereareiam.identica.replication.cache.base.ReplicationCacheBuilder;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -87,11 +88,15 @@ class DefaultSentinelServiceTest {
 		verify(replicationSystem).cache("identica:test:sentinels");
 	}
 
-	@DisplayName("A lockout denies whether or not its message has text")
-	@ParameterizedTest(name = "message \"{0}\"")
-	@ValueSource(strings = {"", "Locked for {seconds}s"})
+	static Stream<Message> lockoutTexts() {
+		return Stream.of(null, Message.of("test.locked"));
+	}
+
+	@DisplayName("A lockout denies whether or not it has a text")
+	@ParameterizedTest(name = "text {0}")
+	@MethodSource("lockoutTexts")
 	@SuppressWarnings({"unchecked", "rawtypes"})
-	void lockoutDeniesWithOrWithoutText(String message) {
+	void lockoutDeniesWithOrWithoutText(Message text) {
 		ReplicationSystem replicationSystem = mock(ReplicationSystem.class);
 		ReplicationCacheBuilder cacheBuilder = mock(ReplicationCacheBuilder.class);
 		ReplicatedCache cache = mock(ReplicatedCache.class);
@@ -105,7 +110,7 @@ class DefaultSentinelServiceTest {
 		policy.setMaxAttempts(1);
 		SentinelPolicy.Lockout lockout = new SentinelPolicy.Lockout();
 		lockout.setDuration(Duration.ofSeconds(30));
-		lockout.setMessageSupplier((context, seconds) -> message(message));
+		lockout.setMessageSupplier((context, seconds) -> text);
 		policy.setLockout(lockout);
 
 		SentinelRegistry<SentinelDefinition> registry = new SentinelRegistry<>();
@@ -125,7 +130,7 @@ class DefaultSentinelServiceTest {
 
 		assertTrue(decision.isLimited());
 		assertTrue(decision.isDeny());
-		assertEquals(message, decision.getMessage().getText());
+		assertEquals(text, decision.getMessage());
 	}
 
 	@DisplayName("Refuses a connection whose usage reached a quota's limit, with the quota's message and the time left")
@@ -138,7 +143,7 @@ class DefaultSentinelServiceTest {
 
 		assertTrue(decision.isLimited());
 		assertTrue(decision.isDeny());
-		assertEquals("limit 3 used 3", decision.getMessage().getText());
+		assertEquals(exceeded(3, 3), decision.getMessage());
 		assertTrue(decision.getRemainingSeconds() > 25 && decision.getRemainingSeconds() <= 30);
 	}
 
@@ -196,7 +201,7 @@ class DefaultSentinelServiceTest {
 				SentinelQuotaPolicy policy = new SentinelQuotaPolicy();
 				policy.setEnabled(true);
 				policy.setLimit(limit);
-				policy.setMessageSupplier((ignored, current) -> message("limit " + limit + " used " + current.getUsed()));
+				policy.setMessageSupplier((ignored, current) -> exceeded(limit, current.getUsed()));
 				return policy;
 			}
 
@@ -205,6 +210,10 @@ class DefaultSentinelServiceTest {
 				return usage;
 			}
 		};
+	}
+
+	private static Message exceeded(int limit, long used) {
+		return Message.of("test.exceeded").with("limit", limit).with("used", used);
 	}
 
 	private static SentinelDefinition definition(SentinelPolicy policy) {
@@ -229,9 +238,5 @@ class DefaultSentinelServiceTest {
 				return policy;
 			}
 		};
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

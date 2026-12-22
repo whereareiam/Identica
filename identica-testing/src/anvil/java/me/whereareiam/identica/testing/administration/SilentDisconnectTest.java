@@ -1,7 +1,6 @@
 package me.whereareiam.identica.testing.administration;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.testing.environment.Identica;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.identica.testing.environment.ProxyConfiguration;
@@ -11,7 +10,6 @@ import me.whereareiam.identica.testing.journey.Journey;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.AUTH;
@@ -59,7 +57,7 @@ class SilentDisconnectTest {
 	private static Journey online(ScenarioContext anvil) {
 		return Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
@@ -67,10 +65,9 @@ class SilentDisconnectTest {
 	private static final class NoDisconnectMessages implements Consumer<ProxyConfiguration> {
 		@Override
 		public void accept(ProxyConfiguration proxy) {
-			Messages.Commands.Admin admin = proxy.messages().getCommands().getAdmin();
-			admin.getSessions().getEnd().setDisconnect(List.of());
-			admin.getClear().setDisconnect(List.of());
-			admin.getDelete().setDisconnect(List.of());
+			proxy.text("sessions.ended", "");
+			proxy.text("accounts.cleared", "");
+			proxy.text("accounts.deleted", "");
 		}
 	}
 }

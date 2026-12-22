@@ -9,11 +9,9 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.identica.feature.restriction.join.command.JoinRestrictionCommand;
 import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionCommands;
-import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
 import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionSettings;
 import me.whereareiam.identica.feature.restriction.join.config.migration.JoinRestrictionConfigMigrations;
 import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionCommandsProvider;
-import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionMessagesProvider;
 import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionProvidersProvider;
 import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionSettingsProvider;
 import me.whereareiam.identica.feature.restriction.join.pipeline.JoinPipelineExtension;
@@ -36,8 +34,7 @@ public class JoinRestrictionModule extends AbstractModule {
 		bind(JoinRestrictionSettings.class).toProvider(JoinRestrictionSettingsProvider.class);
 		bind(JoinRestrictionProvidersProvider.class).asEagerSingleton();
 		bind(JoinRestrictionCommandsProvider.class).asEagerSingleton();
-		bind(JoinRestrictionMessagesProvider.class).asEagerSingleton();
-		bind(JoinRestrictionMessages.class).toProvider(JoinRestrictionMessagesProvider.class);
+		bind(JoinRestrictionMessages.class).to(GeneratedJoinRestrictionMessages.class);
 		bind(JoinRestrictionTypeResolver.class).asEagerSingleton();
 		bind(ApplyJoinRestrictionPhase.class).asEagerSingleton();
 		bind(EnforceAuthenticationJoinRestrictionPhase.class).asEagerSingleton();
@@ -58,13 +55,6 @@ public class JoinRestrictionModule extends AbstractModule {
 	@Singleton
 	@Named("joinRestriction")
 	JoinRestrictionCommands provideJoinRestrictionCommands(JoinRestrictionCommandsProvider provider) {
-		return provider.get();
-	}
-
-	@Provides
-	@Singleton
-	@Named("joinRestrictionMessages")
-	JoinRestrictionMessages provideJoinRestrictionMessages(JoinRestrictionMessagesProvider provider) {
 		return provider.get();
 	}
 

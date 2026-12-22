@@ -22,8 +22,8 @@ The reservation must be used within `identity.reservationTtl` of `settings.yml`,
 
 The command only creates accounts:
 
-- when an account holds the username already, in any case and through any provider, nothing is registered and the command names that account with `commands.admin.accountExists` of Credential's `messages.yml`;
-- when the reserved UUID belongs to another account already, it answers with `commands.admin.reservationTaken` and registers nothing either.
+- when an account holds the username already, in any case and through any provider, nothing is registered and the command names that account with `admin.account-exists` of Credential's `languages/en/credential.yml`;
+- when the reserved UUID belongs to another account already, it answers with `admin.reservation-taken` and registers nothing either.
 
 ## Passwords
 

@@ -1,17 +1,18 @@
 package me.whereareiam.identica.adapter.command.executor.admin;
 
-import me.whereareiam.identica.Serializer;
-import me.whereareiam.identica.adapter.command.executor.admin.DeleteCommandTest.RecordingActor;
+import me.whereareiam.identica.adapter.command.testing.TestCommandLinks;
+import me.whereareiam.identica.adapter.command.text.AccountCommandMessages;
+import me.whereareiam.identica.adapter.command.text.CommandMessages;
+import me.whereareiam.identica.adapter.command.text.GeneratedCommandMessages;
+import me.whereareiam.identica.common.text.testing.TestIdentity;
 import me.whereareiam.identica.identity.account.AccountService;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.AccountOperationRequest;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.model.SerializerOptions;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.text.Component;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.identica.text.AccountMessages;
+import me.whereareiam.identica.text.GeneratedAccountMessages;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,20 +32,14 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Clear Command")
 class ClearCommandTest {
+	private final CommandMessages commandMessages = new GeneratedCommandMessages();
+	private final AccountCommandMessages.Clear messages = commandMessages.account().clear();
+	private final AccountMessages accountMessages = new GeneratedAccountMessages();
 	private final AccountService accounts = mock(AccountService.class);
 	private final Commands commands = DeleteCommandTest.commands(Duration.ofMinutes(1));
-	private final ClearCommand command = new ClearCommand(() -> commands, ClearCommandTest::messages, accounts);
+	private final ClearCommand command = new ClearCommand(() -> commands, commandMessages, accountMessages, TestCommandLinks.create(), accounts);
 	private final Account alice = Account.builder().uniqueId(UUID.randomUUID()).username("Alice").build();
-	private final RecordingActor admin = new RecordingActor();
-
-	@BeforeAll
-	static void initializeSerializer() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class)))
-				.thenAnswer(call -> Component.text(call.getArgument(0, SerializerContent.class).getMessage()));
-		when(engine.getPlaceholderFormat()).thenReturn(SerializerOptions.PlaceholderFormat.CURLY_BRACES);
-		Serializer.initialize(() -> engine);
-	}
+	private final TestIdentity admin = new TestIdentity(UUID.randomUUID(), null, "Admin");
 
 	@BeforeEach
 	void registerAlice() {
@@ -64,9 +59,9 @@ class ClearCommandTest {
 		verify(accounts, never()).delete(any());
 		assertEquals(alice, request.getValue().getAccount());
 		assertTrue(request.getValue().isDisconnect());
-		assertEquals("cleared", request.getValue().getDisconnectMessage().getText());
+		assertEquals(accountMessages.cleared(), request.getValue().getDisconnectMessage());
 		assertEquals("admin-clear", request.getValue().getReason());
-		assertEquals(List.of("confirm", "success"), admin.received);
+		assertEquals(List.of(request(alice), messages.done(alice.getUniqueId().toString())), admin.getSent());
 	}
 
 	@DisplayName("Cancelling keeps the account")
@@ -77,7 +72,7 @@ class ClearCommandTest {
 		command.confirmClear(admin);
 
 		verify(accounts, never()).clear(any());
-		assertEquals(List.of("confirm", "cancelled", "no-pending"), admin.received);
+		assertEquals(List.of(request(alice), messages.cancelled(), messages.noPending()), admin.getSent());
 	}
 
 	@DisplayName("A confirmation after the window has passed clears nothing")
@@ -90,13 +85,13 @@ class ClearCommandTest {
 		command.confirmClear(admin);
 
 		verify(accounts, never()).clear(any());
-		assertEquals(List.of("confirm", "expired"), admin.received);
+		assertEquals(List.of(request(alice), messages.expired()), admin.getSent());
 	}
 
 	@DisplayName("A pending clear and a pending delete of one administrator stay apart")
 	@Test
 	void clearAndDeleteKeepTheirOwnRequests() {
-		DeleteCommand delete = new DeleteCommand(() -> commands, ClearCommandTest::messages, accounts);
+		DeleteCommand delete = new DeleteCommand(() -> commands, commandMessages, accountMessages, TestCommandLinks.create(), accounts);
 		command.clear(admin, "Alice");
 
 		delete.confirmDelete(admin);
@@ -105,26 +100,13 @@ class ClearCommandTest {
 		verify(accounts, never()).clear(any());
 	}
 
-	private static Messages messages() {
-		Messages.Commands.Admin.Clear clear = new Messages.Commands.Admin.Clear();
-		clear.setConfirm(List.of("confirm"));
-		clear.setNoPending("no-pending");
-		clear.setExpired("expired");
-		clear.setCancelled("cancelled");
-		clear.setNotFound("not-found");
-		clear.setMultiple(DeleteCommandTest.multiple());
-		clear.setSuccess("success");
-		clear.setError("error");
-		clear.setDisconnect(List.of("cleared"));
-		Messages.Commands.Admin.Delete delete = new Messages.Commands.Admin.Delete();
-		delete.setNoPending("delete-no-pending");
-		Messages.Commands.Admin admin = new Messages.Commands.Admin();
-		admin.setClear(clear);
-		admin.setDelete(delete);
-		Messages.Commands commands = new Messages.Commands();
-		commands.setAdmin(admin);
-		Messages messages = new Messages();
-		messages.setCommands(commands);
-		return messages;
+	/** The question whether to clear an account, with the answers to click. */
+	private Message request(Account account) {
+		return messages.request(
+				account.getUsername(),
+				account.getUniqueId().toString(),
+				Value.linked(Value.nested(messages.confirm()), Value.Link.runCommand("/admin-clear-confirm")),
+				Value.linked(Value.nested(messages.cancel()), Value.Link.runCommand("/admin-clear-cancel"))
+		);
 	}
 }

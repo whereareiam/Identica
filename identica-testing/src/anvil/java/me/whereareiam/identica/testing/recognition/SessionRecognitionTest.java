@@ -34,8 +34,8 @@ class SessionRecognitionTest {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(LOBBY)
 				.bypasses(AUTH)
-				.doesNotSee(m -> m.credential().getScenario().getAuthentication().getPrompt())
-				.sees(m -> m.credential().getCompletion().getRecognition().getBody());
+				.doesNotSee(m -> m.credential().login().prompt())
+				.sees(m -> m.credential().completion().recognition(m.player()));
 	}
 
 	@Test
@@ -49,7 +49,7 @@ class SessionRecognitionTest {
 				.rejoin()
 				.on(LOBBY)
 				.bypasses(AUTH)
-				.sees(m -> m.premium().getCompletion().getRecognition().getBody());
+				.sees(m -> m.premium().completion().recognition(m.player()));
 	}
 
 	@Test
@@ -58,10 +58,10 @@ class SessionRecognitionTest {
 		Accounts.credential(anvil, "Alice", PASSWORD).waits(VALIDITY)
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -69,7 +69,7 @@ class SessionRecognitionTest {
 	void asksForThePasswordFromAnAddressRecognitionDistrustsByDefault(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	/**

@@ -13,7 +13,8 @@ This section describes every setting, file by file. Each page's place mirrors it
 | `engine.yml` | [Engine](./engine/index.mdx) |
 | `routing.yml` | [Routing](./routing/index.mdx) |
 | `commands.yml` | [Commands](./commands/index.mdx) |
-| `messages.yml` | [Messages](./messages/index.mdx) |
+| `languages/` | [Languages](./languages/index.mdx) |
+| `display.yml` | [Display](./display/index.mdx) |
 | `persistence.yml` | [Persistence](./persistence/index.mdx) |
 | `replication.yml` | [Replication](./replication/index.mdx) |
 | `providers/providers.yml` | [Providers](./providers/index.mdx) |
@@ -55,13 +56,13 @@ A list is taken as you wrote it, including an empty one: `[]` means "nothing", n
 
 ## Reloading
 
-`/identica admin reload` reads every file of the running proxy again: Identica's own, those of its features, and those of every loaded provider. Messages and settings that are read when they are used, such as the prompts players see or a provider's attempt limits, apply to the next players without a restart. The database connection is opened at startup, so a change to `persistence.yml` takes effect on the next start.
+`/identica admin reload` reads every file of the running proxy again: Identica's own, those of its features, and those of every loaded provider. Texts and settings that are read when they are used, such as the prompts players see or a provider's attempt limits, apply to the next players without a restart. The database connection is opened at startup, so a change to `persistence.yml` takes effect on the next start.
 
-A file that cannot be read keeps the values it had, and the other files are still reloaded. The command then answers with `commands.reload.error` from `messages.yml`, whose `{error}` names each file that failed; it answers with `commands.reload.success` only when every file was reloaded. Identica does not rewrite a file it could not read, so you can fix it and reload again.
+A file that cannot be read keeps the values it had, and the other files are still reloaded. The command then answers with `reload.failed` from `languages/en/commands.yml`, whose `{error}` names each file that failed; it answers with `reload.done` only when every file was reloaded. Identica does not rewrite a file it could not read, so you can fix it and reload again.
 
 ## Value formats
 
 - **Durations**: `"30s"`, `"10m"`, `"2h"`, `"1d12h"`, or ISO-8601 such as `"PT10M"`. A bare number such as `10` means minutes. Quoted strings with a unit are the clearest.
 - **Choices**: upper case strings, such as `"RANDOM"` or `"REPLACE_EXISTING"`.
 - **Switches**: `true` or `false`.
-- **Messages**: [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/) text; see [Messages](./messages/index.mdx#formatting).
+- **Texts**: [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/); see [Languages](./languages/index.mdx#formatting).

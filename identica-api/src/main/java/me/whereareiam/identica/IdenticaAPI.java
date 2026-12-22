@@ -10,13 +10,14 @@ import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.account.AccountService;
 import me.whereareiam.identica.identity.account.RegistrationAccountService;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.pipeline.PendingScenarioService;
 import me.whereareiam.identica.pipeline.extension.PipelineExtensionRegistry;
+import me.whereareiam.identica.prompt.PromptService;
 import me.whereareiam.identica.provider.ProviderManager;
 import me.whereareiam.identica.provider.ProviderOperations;
 import me.whereareiam.identica.replication.ReplicationSystem;
 import me.whereareiam.identica.service.MigrationService;
+import me.whereareiam.identica.text.TextService;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
@@ -202,12 +203,18 @@ public interface IdenticaAPI {
 	@NotNull ConfigCatalog getConfigCatalog();
 
 	/**
-	 * Returns the service that shows players Identica's messages, where addons register other ways of showing them,
-	 * such as dialogs.
+	 * Returns Identica's texts and the messenger that shows them.
 	 *
-	 * @return message service
+	 * @return text service
 	 */
-	@NotNull MessageService getMessageService();
+	@NotNull TextService getTextService();
+
+	/**
+	 * Returns what players are asked for, such as a password.
+	 *
+	 * @return prompt service
+	 */
+	@NotNull PromptService getPromptService();
 
 	/**
 	 * Returns the service that tells whether a connection still has to authenticate, register or migrate.

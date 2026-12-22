@@ -1,27 +1,26 @@
 package me.whereareiam.identica.adapter.command.executor;
 
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.DecisionDelivery;
+import me.whereareiam.identica.common.text.DefaultDecisionDelivery;
+import me.whereareiam.identica.common.text.testing.TestIdentity;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.ResumeRequest;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
 import me.whereareiam.identica.model.provider.selection.ProviderClaim;
 import me.whereareiam.identica.model.provider.selection.ProviderSelection;
 import me.whereareiam.identica.model.registration.RegistrationContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
+import me.whereareiam.identica.prompt.PromptService;
 import me.whereareiam.identica.provider.selection.ProviderSelector;
+import me.whereareiam.identica.text.GeneratedProviderChoiceMessages;
+import me.whereareiam.identica.text.ProviderChoiceMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.provider.ProviderClaimOrigin;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.text.Component;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,21 +40,14 @@ import static org.mockito.Mockito.*;
 
 @DisplayName("Enroll Command")
 class EnrollCommandTest {
-	@BeforeAll
-	static void initializeSerializer() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class)))
-				.thenAnswer(call -> Component.text(call.getArgument(0, SerializerContent.class).getMessage()));
-		Serializer.initialize(() -> engine);
-	}
+	private final ProviderChoiceMessages messages = new GeneratedProviderChoiceMessages();
 
 	static Stream<ConnectionDecision> denials() {
 		return Stream.of(
-				ConnectionDecision.deny(message("")),
-				ConnectionDecision.deny(null),
-				ConnectionDecision.deny(message("Registration failed")),
-				ConnectionDecision.requireReconnect(message("")),
-				ConnectionDecision.requireReconnect(message("Join again"))
+				ConnectionDecision.deny(List.of()),
+				ConnectionDecision.deny(Message.of("test.registration-failed")),
+				ConnectionDecision.requireReconnect(List.of()),
+				ConnectionDecision.requireReconnect(List.of(Message.of("test.join-again")))
 		);
 	}
 
@@ -68,9 +60,28 @@ class EnrollCommandTest {
 		Identity identity = mock(Identity.class);
 		when(identity.getUniqueId()).thenReturn(UUID.randomUUID());
 
-		new EnrollCommand(coordinator, Engine::new, EnrollCommandTest::messages, mock(ProviderSelector.class), messageService()).enroll(identity, "credential");
+		new EnrollCommand(coordinator, Engine::new, messages, mock(ProviderSelector.class), delivery()).enroll(identity, "credential");
 
-		verify(identity).disconnect(decision.getMessage() == null ? Component.empty() : Component.text(decision.getMessage().getText()));
+		verify(identity).disconnect(decision.getMessages());
+		verify(identity, never()).send(any());
+	}
+
+	@DisplayName("Tells the player that the choice finished, or that nothing waited for one")
+	@Test
+	void tellsTheOutcome() {
+		ConnectionCoordinator coordinator = mock(ConnectionCoordinator.class);
+		when(coordinator.resume(any())).thenReturn(
+				CompletableFuture.completedFuture(ConnectionDecision.allow()),
+				CompletableFuture.completedFuture(ConnectionDecision.noPending())
+		);
+		TestIdentity player = new TestIdentity(UUID.randomUUID(), null, "Alice");
+		EnrollCommand command = new EnrollCommand(coordinator, Engine::new, messages, mock(ProviderSelector.class), delivery());
+
+		command.enroll(player, "credential");
+		command.enroll(player, "credential");
+
+		assertEquals(List.of(messages.completed(), messages.noPending()), player.getSent());
+		assertEquals(List.of(), player.getDisconnectReasons());
 	}
 
 	@DisplayName("Adds the player's choice to the selection of the pending registration and runs the chosen provider")
@@ -84,7 +95,7 @@ class EnrollCommandTest {
 		Identity identity = mock(Identity.class);
 		when(identity.getUniqueId()).thenReturn(UUID.randomUUID());
 
-		new EnrollCommand(coordinator, EnrollCommandTest::engine, EnrollCommandTest::messages, selector, messageService()).enroll(identity, "alpha");
+		new EnrollCommand(coordinator, EnrollCommandTest::engine, messages, selector, delivery()).enroll(identity, "alpha");
 
 		ArgumentCaptor<ResumeRequest> request = ArgumentCaptor.forClass(ResumeRequest.class);
 		verify(coordinator).resume(request.capture());
@@ -103,12 +114,8 @@ class EnrollCommandTest {
 		assertEquals("provider", state.get(JourneyStateItem.KEY).orElseThrow().getStageId());
 	}
 
-	private static MessageService messageService() {
-		MessageService messageService = mock(MessageService.class);
-		when(messageService.disconnectReason(any(), any()))
-				.thenAnswer(call -> Component.text(call.getArgument(1, PlayerMessage.class).getText()));
-
-		return messageService;
+	private static DecisionDelivery delivery() {
+		return new DefaultDecisionDelivery(mock(PromptService.class));
 	}
 
 	private static Engine engine() {
@@ -117,17 +124,5 @@ class EnrollCommandTest {
 		Engine engine = new Engine();
 		engine.setScenarios(scenarios);
 		return engine;
-	}
-
-	private static Messages messages() {
-		Messages messages = new Messages();
-		Messages.Commands commands = new Messages.Commands();
-		commands.setEnroll(new Messages.Commands.Enroll());
-		messages.setCommands(commands);
-		return messages;
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

@@ -6,7 +6,7 @@ import me.whereareiam.identica.model.auth.AuthContext;
 import me.whereareiam.identica.model.config.Engine;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.provider.ProviderAttemptStore;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
+import me.whereareiam.identica.provider.premium.GeneratedPremiumMessages;
 import me.whereareiam.identica.provider.premium.pipeline.step.shared.OfflineCheckStep;
 import me.whereareiam.identica.provider.premium.policy.PremiumHandshakeInstructions;
 import me.whereareiam.identica.provider.premium.profile.PremiumProfileSnapshot;
@@ -20,7 +20,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Duration;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
@@ -41,7 +40,7 @@ class OfflineCheckStepTest {
 	@BeforeEach
 	void setUp() {
 		step = new OfflineCheckStep(
-				this::messages,
+				new GeneratedPremiumMessages(),
 				profileStore,
 				attemptStore,
 				handshakeStore,
@@ -68,22 +67,6 @@ class OfflineCheckStepTest {
 		assertEquals(StepResult.StepStatus.FAILED, result.getStatus());
 		verify(attemptStore).clearAttempt("premium", "verify", username, ip);
 		verify(handshakeStore).invalidateInstruction(username, ip);
-	}
-
-	private PremiumMessages messages() {
-		PremiumMessages.Verification.Authentication authentication = new PremiumMessages.Verification.Authentication();
-		authentication.setPrompt(List.of("prompt"));
-		authentication.setInvalid("invalid");
-		authentication.setRequired("required");
-		authentication.setUnavailable("unavailable");
-
-		PremiumMessages.Verification verification = new PremiumMessages.Verification();
-		verification.setRejoin(List.of("rejoin"));
-		verification.setAuthentication(authentication);
-
-		PremiumMessages messages = new PremiumMessages();
-		messages.setVerification(verification);
-		return messages;
 	}
 
 	private Engine settings() {

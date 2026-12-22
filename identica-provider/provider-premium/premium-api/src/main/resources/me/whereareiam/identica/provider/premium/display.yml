@@ -1,0 +1,17 @@
+# How texts are shown besides the chat, by key. The texts themselves are in languages/.
+premium.completion.recognition:
+  title:
+    title: "{@premium.completion.recognition-title}"
+    subtitle: "{@premium.completion.recognition-subtitle}"
+premium.completion.authentication:
+  title:
+    title: "{@premium.completion.authentication-title}"
+    subtitle: "{@premium.completion.authentication-subtitle}"
+premium.completion.registration:
+  title:
+    title: "{@premium.completion.registration-title}"
+    subtitle: "{@premium.completion.registration-subtitle}"
+premium.completion.migration:
+  title:
+    title: "{@premium.completion.migration-title}"
+    subtitle: "{@premium.completion.migration-subtitle}"

@@ -1,5 +1,7 @@
 package me.whereareiam.identica.common.identity.session;
 
+import me.whereareiam.configura.Config;
+import me.whereareiam.configura.type.Format;
 import me.whereareiam.identica.common.event.EventController;
 import me.whereareiam.identica.common.replication.DefaultReplicationSystem;
 import me.whereareiam.identica.common.replication.ReplicationTestFixtures;
@@ -16,15 +18,26 @@ import me.whereareiam.identica.identity.session.exception.ConcurrentSessionChang
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionCloseRequest;
 import me.whereareiam.identica.model.SessionConnection;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.Settings;
 import me.whereareiam.identica.model.config.provider.Providers;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.session.SessionConcurrencyPolicy;
+import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.configura.SemanticaModule;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import static me.whereareiam.identica.common.identity.session.SessionFixtures.LIFETIME_MS;
+import static me.whereareiam.identica.common.identity.session.SessionFixtures.replication;
+import static me.whereareiam.identica.common.identity.session.SessionFixtures.session;
+import static me.whereareiam.identica.common.identity.session.SessionFixtures.stored;
+import static me.whereareiam.identica.type.session.SessionConcurrencyPolicy.REJECT_NEW;
+import static me.whereareiam.identica.type.session.SessionConcurrencyPolicy.REPLACE_EXISTING;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -35,26 +48,23 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
-import static me.whereareiam.identica.common.identity.session.SessionFixtures.LIFETIME_MS;
-import static me.whereareiam.identica.common.identity.session.SessionFixtures.replication;
-import static me.whereareiam.identica.common.identity.session.SessionFixtures.session;
-import static me.whereareiam.identica.common.identity.session.SessionFixtures.stored;
-import static me.whereareiam.identica.type.session.SessionConcurrencyPolicy.REJECT_NEW;
-import static me.whereareiam.identica.type.session.SessionConcurrencyPolicy.REPLACE_EXISTING;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-
 /**
  * Two or three proxies on one shared store, each with its own session service, keepalive and events.
  */
 @DisplayName("Default Session Service")
 class DefaultSessionServiceTest {
-	private static final String KICK = "Logged in from another location.";
+	private static final SessionMessages MESSAGES = new GeneratedSessionMessages();
+	private static final Message ENDED = Message.of("test.ended");
 
 	private final ReplicationTestFixtures.TestReplicationAdapter adapter = SessionFixtures.sharedStore();
 	private final Node alpha = new Node("alpha", providers());
 	private final Node beta = new Node("beta", providers());
 	private final UUID account = UUID.randomUUID();
+
+	@BeforeEach
+	void readMessages() {
+		Config.setConfigured(Config.builder().format(Format.YAML).module(new SemanticaModule()).build());
+	}
 
 	@DisplayName("A login from the connection that holds a session continues it under every policy")
 	@Test
@@ -86,7 +96,7 @@ class DefaultSessionServiceTest {
 		SessionClosedEvent received = alpha.closed();
 		assertEquals(earlier.getSessionId(), received.getSession().getSessionId());
 		assertTrue(received.getRequest().isDisconnect());
-		assertEquals(KICK, received.getRequest().getDisconnectMessage().getText());
+		assertEquals(MESSAGES.concurrentLogin(), received.getRequest().getDisconnectMessage());
 		assertEquals("alpha", received.getRequest().getConnection().getServerId());
 		assertEquals(connection, received.getRequest().getConnection().getConnectionUniqueId());
 		assertEquals(List.of(later.getSessionId()), ids(alpha.store.findByAccount(account).join()));
@@ -214,14 +224,14 @@ class DefaultSessionServiceTest {
 		beta.service.close(SessionCloseRequest.builder()
 				.uniqueId(account)
 				.disconnect(true)
-				.disconnectMessage(message("ended"))
+				.disconnectMessage(ENDED)
 				.build()).join();
 
 		assertTrue(alpha.store.findByAccount(account).join().isEmpty());
 		assertEquals(2, alpha.closes.size());
 		assertEquals(Set.of(first.getConnection().getConnectionUniqueId(), second.getConnection().getConnectionUniqueId()), connections(alpha.closes));
 		assertTrue(alpha.closes.stream().allMatch(close -> close.getRequest().isDisconnect()
-				&& "ended".equals(close.getRequest().getDisconnectMessage().getText())));
+				&& ENDED.equals(close.getRequest().getDisconnectMessage())));
 		assertEquals(2, alpha.closes.stream().map(SessionClosedEvent::getReplicationEventId).distinct().count());
 	}
 
@@ -231,7 +241,7 @@ class DefaultSessionServiceTest {
 		alpha.service.close(SessionCloseRequest.builder()
 				.uniqueId(account)
 				.disconnect(true)
-				.disconnectMessage(message("ended"))
+				.disconnectMessage(ENDED)
 				.build()).join();
 
 		assertNull(beta.closed().getSession());
@@ -345,7 +355,7 @@ class DefaultSessionServiceTest {
 					DefaultSessionServiceTest::settings,
 					() -> providers,
 					() -> replication(serverId),
-					DefaultSessionServiceTest::messages,
+					MESSAGES,
 					identities(),
 					events,
 					store,
@@ -439,17 +449,5 @@ class DefaultSessionServiceTest {
 		sessions.setConcurrencyPolicy(REPLACE_EXISTING);
 		settings.setSessions(sessions);
 		return settings;
-	}
-
-	private static Messages messages() {
-		Messages messages = new Messages();
-		Messages.Engine engine = new Messages.Engine();
-		engine.setConcurrentLoginKick(List.of(KICK));
-		messages.setEngine(engine);
-		return messages;
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

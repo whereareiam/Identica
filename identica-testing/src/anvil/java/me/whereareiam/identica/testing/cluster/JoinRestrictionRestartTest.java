@@ -6,6 +6,7 @@ import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.identica.testing.environment.ProxyConfiguration;
 import me.whereareiam.identica.testing.journey.Administrator;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -25,7 +26,7 @@ class JoinRestrictionRestartTest {
 		anvil.processes().restart(PROXY_A);
 
 		Journey.offline(anvil, "Bob", PROXY_A).attempt()
-				.refusedAtLoginWith(m -> m.joinRestriction().getDenied());
+				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.text("linked")));
 	}
 
 	static final class JoinRestriction implements Consumer<ProxyConfiguration> {

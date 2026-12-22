@@ -5,17 +5,12 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.feature.sentinel.SentinelDefinition;
-import me.whereareiam.identica.feature.sentinel.SentinelMessageDefinitions;
+import me.whereareiam.identica.feature.sentinel.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.SentinelContext;
 import me.whereareiam.identica.feature.sentinel.model.SentinelPolicy;
-import me.whereareiam.identica.feature.sentinel.model.config.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.config.SentinelSettings;
 import me.whereareiam.identica.feature.sentinel.type.SentinelMode;
 import me.whereareiam.identica.feature.sentinel.type.SentinelScope;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import org.jetbrains.annotations.NotNull;
-
-import java.util.Map;
 
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
@@ -27,7 +22,7 @@ public class ResumeSpamSentinelDefinition implements SentinelDefinition {
 	};
 
 	private final Provider<SentinelSettings> settingsProvider;
-	private final Provider<SentinelMessages> messagesProvider;
+	private final SentinelMessages messages;
 
 	@Override
 	public String id() {
@@ -52,12 +47,7 @@ public class ResumeSpamSentinelDefinition implements SentinelDefinition {
 			policy.setLockout(new SentinelPolicy.Lockout());
 		}
 
-		policy.getLockout().setMessageSupplier((ignored, remainingSeconds) -> buildMessage(remainingSeconds));
+		policy.getLockout().setMessageSupplier((ignored, remainingSeconds) -> messages.resumeSpam(Math.max(0L, remainingSeconds)));
 		return policy;
-	}
-
-	private @NotNull PlayerMessage buildMessage(long remainingSeconds) {
-		return SentinelMessageDefinitions.RESUME_SPAM.create(messagesProvider.get(),
-				Map.of("seconds", String.valueOf(Math.max(0L, remainingSeconds))));
 	}
 }

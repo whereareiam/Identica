@@ -4,6 +4,8 @@ plugins {
 }
 
 dependencies {
+    testImplementation(projects.identicaCommon)
+    testImplementation(testFixtures(projects.identicaCommon))
     testImplementation(libs.cloud.annotations)
     testImplementation(libs.cloud.cooldowns)
     testImplementation(libs.cloud.core)

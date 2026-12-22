@@ -41,7 +41,7 @@ class CheckpointHoldTest {
 		console.answersFor("Alice", "passconfirm " + PASSWORD);
 
 		alice.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.neverJoins(AUTH);
 	}
 
@@ -65,7 +65,7 @@ class CheckpointHoldTest {
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY);
 	}
@@ -75,13 +75,13 @@ class CheckpointHoldTest {
 	void asksAPlayerOnTheStepsServerWhereTheCheckpointHoldsThemThere(ScenarioContext anvil) {
 		Journey alice = Journey.of(anvil, Client.offline("Alice").through(ASK_HOST)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 		Administrator console = Administrator.at(anvil, PROXY);
 
 		console.answersFor("Alice", "pass " + PASSWORD);
 		console.answersFor("Alice", "passconfirm " + PASSWORD);
 
 		alice.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 }

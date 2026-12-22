@@ -2,12 +2,11 @@ package me.whereareiam.identica.provider.premium.pipeline.step.type.authenticati
 
 import com.google.inject.Inject;
 import com.google.inject.Injector;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.identica.feature.FeatureRegistry;
-import me.whereareiam.identica.feature.verification.VerificationMessageDefinitions;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationPrompts;
 import me.whereareiam.identica.feature.verification.VerificationService;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
 import me.whereareiam.identica.feature.verification.model.resolution.VerificationCodeAttempt;
 import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionRequest;
 import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionResult;
@@ -15,7 +14,6 @@ import me.whereareiam.identica.feature.verification.type.status.VerificationChal
 import me.whereareiam.identica.feature.verification.type.status.VerificationResolutionStatus;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
@@ -23,8 +21,8 @@ import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.journey.step.AbstractStep;
 import me.whereareiam.identica.pipeline.journey.step.StatefulStep;
 import me.whereareiam.identica.pipeline.state.PipelineState;
-import me.whereareiam.identica.provider.premium.PremiumMessageDefinitions;
-import me.whereareiam.identica.provider.premium.config.PremiumMessages;
+import me.whereareiam.identica.provider.premium.PremiumMessages;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +31,7 @@ import java.util.concurrent.CompletableFuture;
 
 @Singleton
 public class PremiumVerificationStep extends AbstractStep implements StatefulStep {
-	private final Provider<PremiumMessages> messagesProvider;
+	private final PremiumMessages messages;
 	private final ProviderLinkPersistenceService providerLinkPersistenceService;
 
 	private final @NotNull FeatureRegistry features;
@@ -41,7 +39,7 @@ public class PremiumVerificationStep extends AbstractStep implements StatefulSte
 
 	@Inject
 	public PremiumVerificationStep(
-			Provider<PremiumMessages> messagesProvider,
+			PremiumMessages messages,
 			ProviderLinkPersistenceService providerLinkPersistenceService,
 			@NotNull FeatureRegistry features,
 			@NotNull Injector injector
@@ -49,7 +47,7 @@ public class PremiumVerificationStep extends AbstractStep implements StatefulSte
 		super("premium-authentication-verification");
 		this.features = features;
 		this.injector = injector;
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
 		this.providerLinkPersistenceService = providerLinkPersistenceService;
 	}
 
@@ -100,28 +98,27 @@ public class PremiumVerificationStep extends AbstractStep implements StatefulSte
 				result.isRequired()
 		);
 
-		return CompletableFuture.completedFuture(toStepResult(result, context, messagesProvider.get()));
+		return CompletableFuture.completedFuture(toStepResult(result, context));
 	}
 
 	private StepResult toStepResult(
 			@NotNull VerificationResolutionResult result,
-			@NotNull ScenarioContext context,
-			@NotNull PremiumMessages messages
+			@NotNull ScenarioContext context
 	) {
 		VerificationResolutionStatus status = result.getStatus();
 		if (status == VerificationResolutionStatus.SATISFIED || status == VerificationResolutionStatus.SKIPPED)
 			return StepResult.complete(context);
 		if (status == VerificationResolutionStatus.WAITING)
-			return StepResult.waiting(PremiumMessageDefinitions.VERIFICATION_CODE.create(messages));
+			return StepResult.waiting(VerificationPrompts.CODE, messages.verification().code());
 		if (status == VerificationResolutionStatus.REJECTED)
-			return StepResult.waiting(rejectionMessage(result));
+			return StepResult.waiting(VerificationPrompts.CODE, rejectionMessage(result));
 
 		if (status == VerificationResolutionStatus.DENIED)
 			return StepResult.denied(result.getMethodId() == null
-					? PremiumMessageDefinitions.VERIFICATION_REQUIRED.create(messages)
-					: PremiumMessageDefinitions.VERIFICATION_UNAVAILABLE.create(messages));
+					? messages.verification().required()
+					: messages.verification().unavailable());
 
-		return StepResult.failed(null);
+		return StepResult.failed();
 	}
 
 	/**
@@ -139,11 +136,11 @@ public class PremiumVerificationStep extends AbstractStep implements StatefulSte
 	 * Asks again for a code the challenge did not take: a wrong code is invalid, and a code without a challenge to
 	 * take it finds nothing pending.
 	 */
-	private @NotNull PlayerMessage rejectionMessage(@NotNull VerificationResolutionResult result) {
-		VerificationMessages messages = injector.getInstance(VerificationMessages.class);
+	private @NotNull Message rejectionMessage(@NotNull VerificationResolutionResult result) {
+		VerificationMessages verification = injector.getInstance(VerificationMessages.class);
 		if (result.getRejection() == VerificationChallengeStatus.INVALID)
-			return VerificationMessageDefinitions.CODE_INVALID.create(messages);
+			return verification.invalidCode();
 
-		return VerificationMessageDefinitions.CODE_NO_CHALLENGE.create(messages);
+		return verification.noPending();
 	}
 }

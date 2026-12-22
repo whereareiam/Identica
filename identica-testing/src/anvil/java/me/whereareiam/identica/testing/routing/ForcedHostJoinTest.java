@@ -31,10 +31,10 @@ class ForcedHostJoinTest {
 	void reachesTheForcedHostServerOnceDone(ScenarioContext anvil) {
 		Journey.of(anvil, Client.offline("Alice").through(LOBBY_HOST)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -55,9 +55,9 @@ class ForcedHostJoinTest {
 	void staysOnTheStepServerThroughAHostnameWithoutAForcedHost(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.remainsOn(AUTH);
 	}
 
@@ -66,9 +66,9 @@ class ForcedHostJoinTest {
 	void staysOnTheStepServerWhenRoutingDoesNotFollowForcedHosts(ScenarioContext anvil) {
 		Journey.of(anvil, Client.offline("Alice").through(LOBBY_HOST)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.remainsOn(AUTH);
 	}
 

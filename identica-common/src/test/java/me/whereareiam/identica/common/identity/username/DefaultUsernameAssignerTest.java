@@ -3,9 +3,7 @@ package me.whereareiam.identica.common.identity.username;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import me.whereareiam.configura.Config;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.common.config.defaults.UsernameConflictsDefaults;
-import me.whereareiam.identica.common.config.defaults.messages.UsernameMessagesDefaults;
 import me.whereareiam.identica.common.config.provider.UsernameConflictsProvider;
 import me.whereareiam.identica.common.conflict.DefaultConflictService;
 import me.whereareiam.identica.common.identity.username.outcome.RefuseOutcome;
@@ -19,7 +17,6 @@ import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionCloseRequest;
 import me.whereareiam.identica.model.config.UsernameConflicts;
-import me.whereareiam.identica.model.config.UsernameMessages;
 import me.whereareiam.identica.model.conflict.ConflictRuleOutcome;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
 import me.whereareiam.identica.model.identity.username.AccountUsername;
@@ -32,17 +29,24 @@ import me.whereareiam.identica.model.provider.ProviderDescriptor;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.persistence.username.AccountUsernamePersistenceService;
 import me.whereareiam.identica.provider.ProviderManager;
+import me.whereareiam.identica.text.GeneratedUsernameMessages;
+import me.whereareiam.identica.text.UsernameMessages;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
 import me.whereareiam.identica.type.provider.ProviderGuarantee;
 import me.whereareiam.identica.type.provider.ProviderState;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.serializer.SerializerEngine;
 import org.jetbrains.annotations.NotNull;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -53,15 +57,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @DisplayName("Default Username Assigner")
 class DefaultUsernameAssignerTest {
@@ -78,7 +73,7 @@ class DefaultUsernameAssignerTest {
 	private final SessionService sessions = mock(SessionService.class);
 	private final IdentityService identities = mock(IdentityService.class);
 	private final EventManager events = mock(EventManager.class);
-	private final UsernameMessages messages = new UsernameMessagesDefaults().supply(new UsernameMessages());
+	private final UsernameMessages messages = new GeneratedUsernameMessages();
 	private final UsernameConflicts settings = new UsernameConflictsDefaults().supply(new UsernameConflicts());
 	private final DefaultUsernameAssigner assigner = new DefaultUsernameAssigner(
 			usernames,
@@ -90,27 +85,11 @@ class DefaultUsernameAssignerTest {
 			identities,
 			events,
 			new UsernameRenamer(usernames),
-			() -> messages
+			messages
 	);
-
-	@BeforeAll
-	static void initializeSerializer() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.renderTemplate(any(SerializerContent.class))).thenAnswer(call -> {
-			SerializerContent content = call.getArgument(0, SerializerContent.class);
-			String message = content.getMessage();
-			for (Map.Entry<String, String> placeholder : content.getPlaceholders().entrySet())
-				message = message.replace("{" + placeholder.getKey() + "}", placeholder.getValue());
-
-			return message;
-		});
-		Serializer.initialize(() -> engine);
-	}
 
 	@BeforeEach
 	void setUp() {
-		messages.getPipeline().getPolicy().setTaken(List.of("taken {username}"));
-		messages.getPipeline().getPolicy().setHolderReplaced(List.of("replaced {username} by {renamed}"));
 		when(settingsProvider.get()).thenReturn(settings);
 		when(providers.getProviders()).thenReturn(List.of(provider(OWNING, ProviderGuarantee.OWNED_USERNAME), provider(CHOOSING)));
 		when(sessions.findByUniqueId(any())).thenReturn(CompletableFuture.completedFuture(Optional.empty()));
@@ -171,8 +150,7 @@ class DefaultUsernameAssignerTest {
 		verify(sessions).close(close.capture());
 		assertEquals(HOLDER, close.getValue().getUniqueId());
 		assertTrue(close.getValue().isDisconnect());
-		assertEquals("identica:username-holder-replaced", close.getValue().getDisconnectMessage().getId());
-		assertEquals(Map.of("username", "Steve", "renamed", "Steve_beta"), close.getValue().getDisconnectMessage().getPlaceholders());
+		assertEquals(messages.holderReplaced("Steve", "Steve_beta"), close.getValue().getDisconnectMessage());
 	}
 
 	@DisplayName("Gives a temporary name while a renamed holder still plays under the account's name")
@@ -211,8 +189,7 @@ class DefaultUsernameAssignerTest {
 		UsernameAssignment assignment = assigner.assign(firstJoin(ARRIVING, CHOOSING, "steve"));
 
 		assertTrue(assignment.isRefused());
-		assertEquals("identica:username-taken", assignment.getMessage().getId());
-		assertEquals("steve", assignment.getMessage().getPlaceholders().get("username"));
+		assertEquals(messages.taken("steve"), assignment.getMessage());
 		assertEquals("Steve", usernames.name(HOLDER));
 	}
 

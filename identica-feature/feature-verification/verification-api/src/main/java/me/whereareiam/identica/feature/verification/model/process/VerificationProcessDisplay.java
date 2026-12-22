@@ -1,27 +1,48 @@
 package me.whereareiam.identica.feature.verification.model.process;
 
-import lombok.*;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import me.whereareiam.identica.model.prompt.Prompt;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 /**
- * Display payload returned by verification processes.
+ * What a verification process shows the player, such as an authenticator app's secret.
  */
 @Getter
-@Setter
-@ToString
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder(toBuilder = true)
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class VerificationProcessDisplay {
 	/**
-	 * What the player is shown, such as an authenticator app's secret, or {@code null} for nothing.
+	 * What the player is asked for, or {@code null} for nothing.
 	 */
-	private @Nullable PlayerMessage message;
-	@Builder.Default
-	private @NotNull Map<String, String> placeholders = new HashMap<>();
+	private final @Nullable Prompt prompt;
+	/**
+	 * What the player is told, in order.
+	 */
+	private final @NotNull List<Message> messages;
+
+	/**
+	 * Shows texts that ask for nothing.
+	 *
+	 * @param messages the texts, in order
+	 * @return the display
+	 */
+	public static @NotNull VerificationProcessDisplay of(@NotNull Message... messages) {
+		return new VerificationProcessDisplay(null, List.of(messages));
+	}
+
+	/**
+	 * Asks the player for something.
+	 *
+	 * @param prompt   what the player is asked for
+	 * @param messages the texts that ask, in order
+	 * @return the display
+	 */
+	public static @NotNull VerificationProcessDisplay asking(@NotNull Prompt prompt, @NotNull Message... messages) {
+		return new VerificationProcessDisplay(prompt, List.of(messages));
+	}
 }

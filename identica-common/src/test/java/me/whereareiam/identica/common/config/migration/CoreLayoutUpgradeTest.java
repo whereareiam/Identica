@@ -7,10 +7,10 @@ import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
-import me.whereareiam.identica.common.conflict.DefaultConflictService;
 import me.whereareiam.identica.common.config.provider.*;
 import me.whereareiam.identica.common.config.testing.DataDirectory;
 import me.whereareiam.identica.common.config.testing.EarlierConfiguration;
+import me.whereareiam.identica.common.conflict.DefaultConflictService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,15 +18,14 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import java.nio.file.Path;
-import java.util.Set;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Stream;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Upgrades the configuration directories of 2.2.1 and the 3.0.0 development builds with the core's migrations
@@ -130,13 +129,11 @@ class CoreLayoutUpgradeTest {
 		new SettingsProvider(data, registry).get();
 		new EngineProvider(data, registry).get();
 		new RoutingProvider(data, registry).get();
-		new MessagesProvider(data, registry).get();
 		new CommandsProvider(data, registry).get();
 		new PersistenceProvider(data, registry).get();
 		new ReplicationProvider(data, registry).get();
 		new ProvidersProvider(providers, registry).get();
 		new UsernameConflictsProvider(username, registry, () -> new DefaultConflictService(Set::of)).get();
-		new UsernameMessagesProvider(username, registry).get();
 	}
 
 	private static List<String> fieldNames(ObjectNode object) {

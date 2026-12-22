@@ -57,10 +57,10 @@ class DatabaseBackendTest {
 	private static void registersAndLogsIn(ScenarioContext anvil, Class<? extends Persistence> model, DatabaseType type) {
 		Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 
 		assertEquals(type, ProxyConfiguration.generated(anvil, "persistence.yml", model).getType(),
 				"The proxy must keep the database it was given");

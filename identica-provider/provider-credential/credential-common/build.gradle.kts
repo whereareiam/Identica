@@ -12,4 +12,6 @@ dependencies {
     testImplementation(projects.featureSentinelApi)
     testImplementation(projects.featureVerificationApi)
     testImplementation(projects.providerCredentialApi)
+    testImplementation(projects.identicaCommon)
+    testImplementation(testFixtures(projects.identicaCommon))
 }

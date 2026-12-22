@@ -15,6 +15,8 @@ import java.util.function.Consumer;
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.AUTH;
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.PROXY;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A player with a Credential account manages it on a network whose only provider is Credential: they change their
@@ -32,17 +34,17 @@ class PasswordChangeTest {
 	void asksForTheNewPasswordOnceItIsChanged(ScenarioContext anvil) {
 		loggedIn(anvil)
 				.command("changepassword " + PASSWORD + " " + NEW_PASSWORD + " " + NEW_PASSWORD)
-				.sees(m -> m.credential().getChangePassword().getSuccess())
+				.sees(m -> m.credential().passwordChange().changed())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
+				.sees(m -> m.credential().login().invalid())
 				.remainsOn(AUTH)
 				.login(NEW_PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -50,14 +52,14 @@ class PasswordChangeTest {
 	void keepsThePasswordWhenTheCurrentOneIsWrong(ScenarioContext anvil) {
 		loggedIn(anvil)
 				.command("changepassword Wrong-789 " + NEW_PASSWORD + " " + NEW_PASSWORD)
-				.sees(m -> m.credential().getChangePassword().getInvalidCurrent())
+				.sees(m -> m.credential().passwordChange().invalidCurrent())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -65,25 +67,29 @@ class PasswordChangeTest {
 	void refusesANewPasswordThatDiffersFromItsRepetition(ScenarioContext anvil) {
 		loggedIn(anvil)
 				.command("changepassword " + PASSWORD + " " + NEW_PASSWORD + " Other-789")
-				.sees(m -> m.credential().getChangePassword().getMismatch());
+				.sees(m -> m.credential().passwordChange().mismatch());
 	}
 
 	@Test
 	@Identica(providers = Provider.CREDENTIAL)
 	void offersTheRepeatArgumentInTheSyntaxWhileTheRepetitionIsRequired(ScenarioContext anvil) {
-		loggedIn(anvil)
+		String syntax = loggedIn(anvil)
 				.command("changepassword " + PASSWORD)
-				.sees(m -> m.identica().getCommands().getExceptions().getInvalidSyntax())
-				.with(m -> m.identica().getCommands().getHelp().getOptionalArgument());
+				.sees(m -> m.commandant().exception().invalidSyntax(m.any("syntax")))
+				.reads("syntax");
+
+		assertTrue(syntax.contains("[repeat]"), syntax);
 	}
 
 	@Test
 	@Identica(providers = Provider.CREDENTIAL, configure = WithoutRepeat.class)
 	void leavesTheRepeatArgumentOutOfTheSyntaxOnceTheUsageDropsIt(ScenarioContext anvil) {
-		loggedIn(anvil)
+		String syntax = loggedIn(anvil)
 				.command("changepassword " + PASSWORD)
-				.sees(m -> m.identica().getCommands().getExceptions().getInvalidSyntax())
-				.without(m -> m.identica().getCommands().getHelp().getOptionalArgument());
+				.sees(m -> m.commandant().exception().invalidSyntax(m.any("syntax")))
+				.reads("syntax");
+
+		assertFalse(syntax.contains("repeat"), syntax);
 	}
 
 	@Test
@@ -91,14 +97,14 @@ class PasswordChangeTest {
 	void changesThePasswordWithoutARepetitionWhenItIsNotRequired(ScenarioContext anvil) {
 		loggedIn(anvil)
 				.command("changepassword " + PASSWORD + " " + NEW_PASSWORD)
-				.sees(m -> m.credential().getChangePassword().getSuccess())
+				.sees(m -> m.credential().passwordChange().changed())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(NEW_PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -106,7 +112,7 @@ class PasswordChangeTest {
 	void refusesANewPasswordThePasswordRulesReject(ScenarioContext anvil) {
 		loggedIn(anvil)
 				.command("changepassword " + PASSWORD + " Ab1 Ab1")
-				.sees(m -> m.credential().getPassword().getTooShort());
+				.sees(m -> m.credential().password().tooShort());
 	}
 
 	@Test
@@ -117,12 +123,12 @@ class PasswordChangeTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getStatus().getInvalid())
+				.sees(m -> m.credential().login().invalid())
 				.login(NEW_PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -130,16 +136,16 @@ class PasswordChangeTest {
 	void answersThatCredentialIsAlreadyThePrimaryProvider(ScenarioContext anvil) {
 		loggedIn(anvil)
 				.command("credential")
-				.sees(m -> m.credential().getCommands().getCredential().getAlreadyPrimary());
+				.sees(m -> m.credential().move().alreadyPrimary());
 	}
 
 	private static Journey loggedIn(ScenarioContext anvil) {
 		return Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**

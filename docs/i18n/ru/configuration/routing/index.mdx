@@ -1,7 +1,7 @@
 ---
 title: routing.yml
 description: Все настройки routing.yml.
-sourceHash: a76880dd5ea2e0c91d745566071e889f913aab3a
+sourceHash: 216a6bcfa790104daeb488d3ebee18d973fc1655
 ---
 
 `routing.yml` задаёт серверы, на которые отправляются игроки, пока вход ждёт их (`step`), и после того, как они вошли (`complete`). Руководство [Маршрутизация игроков](../../admins/guides/network/routing/index.mdx) объясняет их на примерах.
@@ -72,7 +72,7 @@ scenarios: {}
   affects="то, на какой сервер отправляется игрок"
 >
 
-Сервер, которого прокси не знает, отключает игрока с сообщением [`routing.missingServer`](../messages/index.mdx#routing).
+Сервер, которого прокси не знает, отключает игрока с текстом [`connection.missing-server`](../languages/index.mdx#a-missing-server).
 
 </Setting>
 

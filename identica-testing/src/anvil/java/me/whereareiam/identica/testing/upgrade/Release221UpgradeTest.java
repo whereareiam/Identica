@@ -1,14 +1,13 @@
 package me.whereareiam.identica.testing.upgrade;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import me.whereareiam.anvil.api.process.ProcessConsole;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.identica.adapter.database.testing.schema.EarlierInstallation;
 import me.whereareiam.identica.common.config.testing.EarlierConfiguration;
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.provider.Providers;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.testing.environment.Identica;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.identica.testing.environment.ProxyConfiguration;
@@ -64,19 +63,19 @@ class Release221UpgradeTest {
 
 		Journey.offline(anvil, "Upgrader").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.leave();
 
 		// Usernames are compared without regard to case: in another case it is the same player and the same account.
 		Journey.offline(anvil, "upgrader").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -88,8 +87,8 @@ class Release221UpgradeTest {
 		assertEquals(Duration.ofMinutes(9), engine.getBehavior().getBridgeTtl());
 		VerificationSettings verification = ProxyConfiguration.generated(anvil, "features/verification/settings.yml", VerificationSettings.class);
 		assertEquals(8, verification.getTotp().getDigits());
-		Messages messages = ProxyConfiguration.generated(anvil, "messages.yml", Messages.class);
-		assertEquals(CUSTOMISED, last(messages.getScenarios().getRegistration().getRouting().getMissingServer()));
+		JsonNode missingServer = ProxyConfiguration.generated(anvil, "messages.yml").at("/scenarios/registration/routing/missingServer");
+		assertEquals(CUSTOMISED, missingServer.path(missingServer.size() - 1).asText());
 		// One session per account: the provider's ALLOW_MULTIPLE of 2.2.1 lets the newest login take over instead.
 		Providers providers = ProxyConfiguration.generated(anvil, "providers/providers.yml", Providers.class);
 		assertEquals(SessionConcurrencyPolicy.REPLACE_EXISTING, providers.getProviders().stream()
@@ -99,24 +98,24 @@ class Release221UpgradeTest {
 				.getSession()
 				.getConcurrencyPolicy());
 		// Credential's messages of 2.2.1 still name a message this version no longer has; the rest of the file loads.
-		CredentialMessages credential = ProxyConfiguration.generated(anvil, "providers/Credential/messages.yml", CredentialMessages.class);
+		JsonNode credential = ProxyConfiguration.generated(anvil, "providers/Credential/messages.yml");
 		assertEquals(
 				"{prefix}<white>Your current password is <red>invalid</red>.</white>",
-				credential.getScenario().getMigration().getVerification().getStatus().getInvalid()
+				credential.at("/scenario/migration/verification/status/invalid").asText()
 		);
 
 		Journey.offline(anvil, "Upgrader").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.leave();
 
 		// The registration scenario selects the only provider on its own, as the operator set in 2.2.1.
 		Journey.offline(anvil, "Newcomer").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	/**
@@ -132,16 +131,12 @@ class Release221UpgradeTest {
 		for (String username : List.of("Dave", "dave"))
 			Journey.offline(anvil, username).join()
 					.on(AUTH)
-					.sees(m -> m.example().getPrompt())
+					.sees(m -> m.example().prompt())
 					.command("passphrase " + PASSPHRASE)
 					.on(LOBBY)
 					.leave();
 
 		Administrator.at(anvil, PROXY).findsDuplicateUsername("dave");
-	}
-
-	private static String last(List<String> lines) {
-		return lines.get(lines.size() - 1);
 	}
 
 	/**

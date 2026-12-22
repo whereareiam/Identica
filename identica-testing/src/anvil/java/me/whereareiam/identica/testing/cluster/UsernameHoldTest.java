@@ -9,6 +9,7 @@ import me.whereareiam.identica.testing.fixture.Accounts;
 import me.whereareiam.identica.testing.fixture.Authenticator;
 import me.whereareiam.identica.testing.journey.Client;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -36,13 +37,13 @@ class UsernameHoldTest {
 	void refusesAnotherAddressWhileThePlayerTypesHerPassword(ScenarioContext anvil) {
 		Journey owner = Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 
-		elsewhereThroughProxyB(anvil, "Alice").kickedWith(m -> m.identica().getEngine().getUsernameHeld());
+		elsewhereThroughProxyB(anvil, "Alice").kickedWith(m -> m.username().held());
 
 		owner.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -51,11 +52,11 @@ class UsernameHoldTest {
 		Enrolled alice = enrolled(anvil);
 		Journey owner = verificationPrompt(alice.journey().rejoin());
 
-		elsewhereThroughProxyB(anvil, "Alice").kickedWith(m -> m.identica().getEngine().getUsernameHeld());
+		elsewhereThroughProxyB(anvil, "Alice").kickedWith(m -> m.username().held());
 
 		owner.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -63,13 +64,13 @@ class UsernameHoldTest {
 	void refusesAnotherAddressWhileThePlayerConfirmsHerNewPassword(ScenarioContext anvil) {
 		Journey owner = registrationPrompt(Journey.offline(anvil, "Bob", PROXY_A).join())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt());
+				.sees(m -> m.credential().registration().repeatPrompt());
 
-		elsewhereThroughProxyB(anvil, "Bob").kickedWith(m -> m.identica().getEngine().getUsernameHeld());
+		elsewhereThroughProxyB(anvil, "Bob").kickedWith(m -> m.username().held());
 
 		owner.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -80,10 +81,10 @@ class UsernameHoldTest {
 
 		Journey.offline(anvil, "Alice", PROXY_B).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -96,16 +97,16 @@ class UsernameHoldTest {
 	void disconnectsTheOtherClientOnceOneLogsIn(ScenarioContext anvil) {
 		Journey first = Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 		Journey second = Journey.offline(anvil, "Alice", PROXY_B).join()
 				.on(AUTH_B)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 
 		second.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 
-		first.kickedWith(m -> m.identica().getEngine().getConcurrentLoginKick());
+		first.kickedWith(m -> m.sessions().concurrentLogin());
 		second.remainsOn(LOBBY);
 	}
 
@@ -114,14 +115,14 @@ class UsernameHoldTest {
 	void letsAnotherAddressInOnceThePlayerLoggedIn(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
 				.leave();
 
 		Journey.of(anvil, Client.offline("Alice").at(PROXY_B).from(ELSEWHERE)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	/**
@@ -134,16 +135,16 @@ class UsernameHoldTest {
 	void letsAnotherAddressInOnceACrashedProxysHoldExpired(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 
 		anvil.processes().kill(PROXY_A);
 
 		elsewhereThroughProxyB(anvil, "Alice")
-				.kickedWith(m -> m.identica().getEngine().getUsernameHeld())
+				.kickedWith(m -> m.username().held())
 				.waits(HEARTBEAT_TIMEOUT.plusSeconds(2))
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 	}
 
 	@Test
@@ -151,15 +152,15 @@ class UsernameHoldTest {
 	void locksOutAnAddressThatKeepsTryingHeldUsernames(ScenarioContext anvil) {
 		Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 
 		Journey impostor = elsewhereThroughProxyB(anvil, "Alice")
-				.kickedWith(m -> m.identica().getEngine().getUsernameHeld());
+				.kickedWith(m -> m.username().held());
 		for (int attempt = 1; attempt < HELD_ATTEMPTS; attempt++)
-			impostor.attemptAgain().kickedWith(m -> m.identica().getEngine().getUsernameHeld());
+			impostor.attemptAgain().kickedWith(m -> m.username().held());
 
 		Journey.of(anvil, Client.offline("Carol").at(PROXY_B).from(ELSEWHERE)).attempt()
-				.kickedWith(m -> m.sentinel().getContestedConnection().getDenied());
+				.kickedWith(m -> m.sentinel().contestedConnection(0).with("seconds", m.any("seconds")));
 	}
 
 	private static Journey elsewhereThroughProxyB(ScenarioContext anvil, String username) {
@@ -173,10 +174,10 @@ class UsernameHoldTest {
 	private static Journey registrationPrompt(Journey joined) {
 		joined.on(AUTH);
 		int asked = joined.seesAnyOf(
-				m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody(),
-				m -> m.credential().getScenario().getRegistration().getPrompt());
+				m -> m.providerChoice().choice(m.anyValue("options")),
+				m -> m.credential().registration().prompt());
 		if (asked == 0)
-			joined.enroll(Provider.CREDENTIAL).sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+			joined.enroll(Provider.CREDENTIAL).sees(m -> m.credential().registration().prompt());
 
 		return joined;
 	}
@@ -187,16 +188,16 @@ class UsernameHoldTest {
 	private static Enrolled enrolled(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 		alice.command("2fa enroll confirm " + app.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getRecoveryCodes().getBody())
+				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
 				.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().getCommands().getConfirm().getEnabled())
+				.sees(m -> m.verification().enabled(Authenticator.NAME))
 				.leave();
 		return new Enrolled(alice, app);
 	}
@@ -207,9 +208,9 @@ class UsernameHoldTest {
 	 */
 	private static Journey verificationPrompt(Journey joined) {
 		return joined.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt());
+				.sees(m -> m.credential().verification().code());
 	}
 
 	private record Enrolled(Journey journey, Authenticator app) {

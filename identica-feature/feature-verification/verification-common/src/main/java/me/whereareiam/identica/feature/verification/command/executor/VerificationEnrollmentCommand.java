@@ -1,60 +1,57 @@
 package me.whereareiam.identica.feature.verification.command.executor;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.feature.verification.VerificationInteraction;
-import me.whereareiam.identica.feature.verification.VerificationMessageDefinitions;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationPrompts;
 import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.feature.verification.command.ProtectedActionCommand;
 import me.whereareiam.identica.feature.verification.command.suggestion.VerificationMethodSuggestions;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
 import me.whereareiam.identica.feature.verification.model.enrollment.VerificationEnrollmentResult;
 import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
 import me.whereareiam.identica.feature.verification.model.interaction.SavedVerificationInteraction;
 import me.whereareiam.identica.feature.verification.type.status.VerificationEnrollmentStatus;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.message.SessionMessages;
 import me.whereareiam.identica.model.Session;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.MessageDefinition;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.identica.prompt.PromptService;
+import me.whereareiam.identica.text.SessionMessages;
+import me.whereareiam.semantica.Message;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
+import java.util.UUID;
 
 @Singleton
 public class VerificationEnrollmentCommand extends ProtectedActionCommand<Void> {
-	private final Provider<Messages> coreMessagesProvider;
-	private final Provider<VerificationMessages> messagesProvider;
+	private final VerificationMessages messages;
+	private final SessionMessages sessionMessages;
 	private final VerificationService verificationService;
 	private final VerificationResultRenderer resultRenderer;
+	private final PromptService prompts;
 	private final SessionService sessionService;
-	private final MessageService messageService;
 
 	@Inject
 	public VerificationEnrollmentCommand(
-			Provider<Messages> coreMessagesProvider,
-			Provider<VerificationMessages> messagesProvider,
+			VerificationMessages messages,
+			SessionMessages sessionMessages,
 			VerificationService verificationService,
 			VerificationResultRenderer resultRenderer,
-			SessionService sessionService,
-			MessageService messageService
+			PromptService prompts,
+			SessionService sessionService
 	) {
 		super(verificationService);
-		this.coreMessagesProvider = coreMessagesProvider;
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
+		this.sessionMessages = sessionMessages;
 		this.verificationService = verificationService;
 		this.resultRenderer = resultRenderer;
+		this.prompts = prompts;
 		this.sessionService = sessionService;
-		this.messageService = messageService;
 	}
 
 	@Override
@@ -63,13 +60,8 @@ public class VerificationEnrollmentCommand extends ProtectedActionCommand<Void> 
 	}
 
 	@Override
-	protected @Nullable PlayerMessage currentSessionRequiredMessage() {
-		return SessionMessages.CURRENT_SESSION_REQUIRED.create(coreMessagesProvider.get());
-	}
-
-	@Override
-	protected @NotNull MessageService messageService() {
-		return messageService;
+	protected @NotNull Message sessionRequired() {
+		return sessionMessages.required();
 	}
 
 	@Definition("verification-enroll")
@@ -78,14 +70,14 @@ public class VerificationEnrollmentCommand extends ProtectedActionCommand<Void> 
 			@NotNull Actor sender,
 			@Argument(value = "method", suggestions = VerificationMethodSuggestions.KEY) String methodId
 	) {
-		Identity identity = requireIdentity(sender, VerificationMessageDefinitions.PLAYER_ONLY.create(messagesProvider.get()));
+		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
 		if (identity == null) return;
 		Session session = requireCurrentSession(identity);
 		if (session == null) return;
-		var accountUniqueId = requireAccountUniqueId(identity);
+		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) return;
 
-		resultRenderer.presentEnrollmentResult(sender, verificationService.beginEnrollment(
+		resultRenderer.presentEnrollmentResult(identity, verificationService.beginEnrollment(
 				accountUniqueId,
 				identity.getUsername(),
 				session.getProviderId(),
@@ -96,31 +88,31 @@ public class VerificationEnrollmentCommand extends ProtectedActionCommand<Void> 
 	@Definition("verification-enroll-confirm")
 	@Command("2fa enroll confirm <input>")
 	public void enrollConfirm(@NotNull Actor sender, @Argument("input") String input) {
-		Identity identity = requireIdentity(sender, VerificationMessageDefinitions.PLAYER_ONLY.create(messagesProvider.get()));
+		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
 		if (identity == null) return;
-		var accountUniqueId = requireAccountUniqueId(identity);
+		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) return;
 
 		VerificationEnrollmentResult result = verificationService.submitEnrollment(accountUniqueId, interaction(accountUniqueId, input));
-		resultRenderer.presentEnrollmentResult(sender, result);
+		resultRenderer.presentEnrollmentResult(identity, result);
 		if (!stillAsks(result.getStatus())) endEnrollmentPrompt(identity);
 	}
 
 	@Definition("verification-enroll-cancel")
 	@Command("2fa enroll cancel")
 	public void cancel(@NotNull Actor sender) {
-		Identity identity = requireIdentity(sender, VerificationMessageDefinitions.PLAYER_ONLY.create(messagesProvider.get()));
+		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
 		if (identity == null) return;
-		var accountUniqueId = requireAccountUniqueId(identity);
+		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) return;
 
 		if (verificationService.cancelPendingEnrollment(accountUniqueId)) {
-			send(sender, VerificationMessageDefinitions.CANCEL_CANCELLED, Map.of());
+			identity.send(messages.enrollmentCancelled());
 			endEnrollmentPrompt(identity);
 			return;
 		}
 
-		send(sender, VerificationMessageDefinitions.CANCEL_NO_PENDING, Map.of());
+		identity.send(messages.noPending());
 	}
 
 	/**
@@ -136,10 +128,10 @@ public class VerificationEnrollmentCommand extends ProtectedActionCommand<Void> 
 	private void endEnrollmentPrompt(@NotNull Identity identity) {
 		if (identity.getConnectionUniqueId() == null) return;
 
-		messageService.endPrompt(identity.getConnectionUniqueId(), VerificationMessageDefinitions.ENROLLMENT_CODE_PROMPT);
+		prompts.end(identity.getConnectionUniqueId(), VerificationPrompts.ENROLLMENT_CODE);
 	}
 
-	private VerificationInteraction interaction(@NotNull java.util.UUID uniqueId, @NotNull String input) {
+	private VerificationInteraction interaction(@NotNull UUID uniqueId, @NotNull String input) {
 		if ("saved".equalsIgnoreCase(input.trim()))
 			return SavedVerificationInteraction.builder()
 					.subjectUniqueId(uniqueId)
@@ -149,13 +141,5 @@ public class VerificationEnrollmentCommand extends ProtectedActionCommand<Void> 
 				.subjectUniqueId(uniqueId)
 				.code(input)
 				.build();
-	}
-
-	private void send(
-			@NotNull Actor sender,
-			@NotNull MessageDefinition<VerificationMessages> definition,
-			@NotNull Map<String, String> placeholders
-	) {
-		sendMessage(sender, definition.create(messagesProvider.get(), placeholders));
 	}
 }

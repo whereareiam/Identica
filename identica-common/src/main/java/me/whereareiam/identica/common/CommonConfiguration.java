@@ -7,12 +7,10 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.common.checkpoint.CheckpointConfiguration;
 import me.whereareiam.identica.common.config.ConfigBindings;
-import me.whereareiam.identica.common.config.migration.ConfigMigrations;
 import me.whereareiam.identica.common.config.ConfigurationLifecycle;
-import me.whereareiam.identica.common.config.IdenticaModule;
+import me.whereareiam.identica.common.config.migration.ConfigMigrations;
 import me.whereareiam.identica.common.config.resolver.FileSystemConfigurationTypeResolver;
 import me.whereareiam.identica.common.conflict.ConflictConfiguration;
 import me.whereareiam.identica.common.connection.ConnectionStateConfiguration;
@@ -24,16 +22,16 @@ import me.whereareiam.identica.common.logging.LoggingLifecycle;
 import me.whereareiam.identica.common.messaging.MessagingConfiguration;
 import me.whereareiam.identica.common.prepare.PipelineStateConfiguration;
 import me.whereareiam.identica.common.provider.ProviderConfiguration;
-import me.whereareiam.identica.common.provider.SerializerEngineProvider;
 import me.whereareiam.identica.common.registry.RegistryConfiguration;
 import me.whereareiam.identica.common.replication.ReplicationConfiguration;
 import me.whereareiam.identica.common.routing.RoutingConfiguration;
+import me.whereareiam.identica.common.text.TextConfiguration;
 import me.whereareiam.identica.config.ConfigurationTypeResolver;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.lifecycle.RuntimeLifecycle;
 import me.whereareiam.identica.logging.BannerContributor;
 import me.whereareiam.identica.util.EventUtil;
-import me.whereareiam.keystone.serializer.SerializerEngine;
+import me.whereareiam.semantica.configura.SemanticaModule;
 import me.whereareiam.strata.MigrationStream;
 import me.whereareiam.strata.Strata;
 import me.whereareiam.strata.adapter.configura.ConfigContext;
@@ -69,6 +67,7 @@ public class CommonConfiguration extends AbstractModule {
 		install(new RegistryConfiguration());
 		install(new ConnectionStateConfiguration());
 		install(new PipelineStateConfiguration());
+		install(new TextConfiguration());
 		install(new MessagingConfiguration());
 		install(new ReplicationConfiguration());
 		install(new IdentityConfiguration());
@@ -81,14 +80,8 @@ public class CommonConfiguration extends AbstractModule {
 
 		// Core services
 		bind(EventManager.class).to(EventController.class);
-		bind(SerializerEngine.class).toProvider(SerializerEngineProvider.class);
 		Multibinder.newSetBinder(binder(), BannerContributor.class);
 		bind(Identica.class).asEagerSingleton();
-	}
-
-	@Inject
-	void initializeSerializationHelper(Provider<SerializerEngine> serializerProvider) {
-		Serializer.initialize(serializerProvider);
 	}
 
 	@Inject
@@ -115,7 +108,7 @@ public class CommonConfiguration extends AbstractModule {
 		Format format = new FileSystemConfigurationTypeResolver(dataPath).getConfigurationType();
 		return Config.builder()
 				.format(format)
-				.module(new IdenticaModule())
+				.module(new SemanticaModule())
 				.feature(new StrataFeature())
 				.build();
 	}

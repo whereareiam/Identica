@@ -1,59 +1,53 @@
 package me.whereareiam.identica.feature.verification.command.executor;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.adapter.command.suggestion.ProviderIdSuggestions;
-import me.whereareiam.identica.feature.verification.VerificationMessageDefinitions;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
 import me.whereareiam.identica.feature.verification.command.ProtectedActionCommand;
 import me.whereareiam.identica.feature.verification.command.suggestion.VerificationMethodSuggestions;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
 import me.whereareiam.identica.feature.verification.model.VerificationDisablePendingState;
 import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionRequest;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
-import me.whereareiam.identica.message.SessionMessages;
 import me.whereareiam.identica.model.Session;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.keystone.Actor;
+import me.whereareiam.identica.text.SessionMessages;
+import me.whereareiam.semantica.Message;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 @Singleton
 public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
-	private final Provider<Messages> coreMessagesProvider;
-	private final Provider<VerificationMessages> messagesProvider;
+	private final VerificationMessages messages;
+	private final SessionMessages sessionMessages;
 	private final VerificationService verificationService;
 	private final VerificationResultRenderer resultRenderer;
 	private final VerificationChallengeStore challengeStore;
 	private final SessionService sessionService;
-	private final MessageService messageService;
 
 	@Inject
 	public VerificationSelectionCommand(
-			Provider<Messages> coreMessagesProvider,
-			Provider<VerificationMessages> messagesProvider,
+			VerificationMessages messages,
+			SessionMessages sessionMessages,
 			VerificationService verificationService,
 			VerificationResultRenderer resultRenderer,
 			VerificationChallengeStore challengeStore,
-			SessionService sessionService,
-			MessageService messageService
+			SessionService sessionService
 	) {
 		super(verificationService);
-		this.coreMessagesProvider = coreMessagesProvider;
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
+		this.sessionMessages = sessionMessages;
 		this.verificationService = verificationService;
 		this.resultRenderer = resultRenderer;
 		this.challengeStore = challengeStore;
 		this.sessionService = sessionService;
-		this.messageService = messageService;
 	}
 
 	@Override
@@ -62,13 +56,8 @@ public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
 	}
 
 	@Override
-	protected @Nullable PlayerMessage currentSessionRequiredMessage() {
-		return SessionMessages.CURRENT_SESSION_REQUIRED.create(coreMessagesProvider.get());
-	}
-
-	@Override
-	protected @NotNull MessageService messageService() {
-		return messageService;
+	protected @NotNull Message sessionRequired() {
+		return sessionMessages.required();
 	}
 
 	@Definition("verification-use")
@@ -78,13 +67,13 @@ public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
 			@Argument(value = "provider", suggestions = ProviderIdSuggestions.KEY) String providerId,
 			@Argument(value = "method", suggestions = VerificationMethodSuggestions.KEY) String methodId
 	) {
-		Identity identity = requireIdentity(sender, VerificationMessageDefinitions.PLAYER_ONLY.create(messagesProvider.get()));
+		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
 		if (identity == null) return;
 		if (requireCurrentSession(identity) == null) return;
-		var accountUniqueId = requireAccountUniqueId(identity);
+		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) return;
 
-		resultRenderer.presentSelectionResult(sender, verificationService.selectMethod(accountUniqueId, providerId, methodId));
+		resultRenderer.presentSelectionResult(identity, verificationService.selectMethod(accountUniqueId, providerId, methodId));
 	}
 
 	@Definition("verification-disable")
@@ -93,17 +82,17 @@ public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
 			@NotNull Actor sender,
 			@Argument(value = "method", suggestions = VerificationMethodSuggestions.KEY) String methodId
 	) {
-		Identity identity = requireIdentity(sender, VerificationMessageDefinitions.PLAYER_ONLY.create(messagesProvider.get()));
+		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
 		if (identity == null) return;
 		Session session = requireCurrentSession(identity);
 		if (session == null) return;
-		var accountUniqueId = requireAccountUniqueId(identity);
+		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) return;
 
 		boolean enrolled = verificationService.findEnrollments(accountUniqueId).stream()
 				.anyMatch(entry -> entry != null && methodId.equalsIgnoreCase(entry.getMethodId()));
 		if (!enrolled) {
-			resultRenderer.presentDisableResult(sender, verificationService.disableMethod(accountUniqueId, methodId));
+			resultRenderer.presentDisableResult(identity, verificationService.disableMethod(accountUniqueId, methodId));
 			return;
 		}
 
@@ -114,6 +103,6 @@ public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
 				.purpose("disable-method")
 				.build());
 
-		resultRenderer.presentDisablePrompt(sender, methodId);
+		resultRenderer.presentDisablePrompt(identity, methodId);
 	}
 }

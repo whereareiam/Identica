@@ -7,6 +7,7 @@ import me.whereareiam.identica.testing.fixture.Accounts;
 import me.whereareiam.identica.testing.fixture.Authenticator;
 import me.whereareiam.identica.testing.journey.Client;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -30,10 +31,10 @@ class LoginProgressTest {
 		verificationPrompt(alice.journey().rejoin()).leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -44,16 +45,16 @@ class LoginProgressTest {
 
 		Journey.of(anvil, Client.offline("Alice").from(ELSEWHERE)).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
-				.doesNotSee(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().login().prompt())
+				.doesNotSee(m -> m.credential().verification().code())
 				.leave();
 
 		owner.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt())
+				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -61,20 +62,20 @@ class LoginProgressTest {
 	void leavesARegistrationInProgressToItsOwner(ScenarioContext anvil) {
 		Journey owner = registrationPrompt(Journey.offline(anvil, "Bob").join())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.sees(m -> m.credential().registration().repeatPrompt())
 				.leave();
 
 		registrationPrompt(Journey.of(anvil, Client.offline("Bob").from(ELSEWHERE)).join())
 				.command("passconfirm Wrong-456")
-				.doesNotSee(m -> m.credential().getCompletion().getRegistration().getBody())
+				.doesNotSee(m -> m.credential().completion().registration(m.player()))
 				.leave();
 
 		owner.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getConfirmPrompt())
+				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	/**
@@ -86,13 +87,13 @@ class LoginProgressTest {
 	void aRefusedSecondClientLeavesTheConnectedPlayerAtHerPrompt(ScenarioContext anvil) {
 		Journey owner = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 
 		Journey.of(anvil, Client.offline("Alice").from(ELSEWHERE)).attempt().disconnected();
 
 		owner.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -102,10 +103,10 @@ class LoginProgressTest {
 	private static Journey registrationPrompt(Journey joined) {
 		joined.on(AUTH);
 		int asked = joined.seesAnyOf(
-				m -> m.identica().getEngine().getJourney().getStep().getEnrollment().getBody(),
-				m -> m.credential().getScenario().getRegistration().getPrompt());
+				m -> m.providerChoice().choice(m.anyValue("options")),
+				m -> m.credential().registration().prompt());
 		if (asked == 0)
-			joined.enroll(Provider.CREDENTIAL).sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+			joined.enroll(Provider.CREDENTIAL).sees(m -> m.credential().registration().prompt());
 
 		return joined;
 	}
@@ -116,16 +117,16 @@ class LoginProgressTest {
 	private static Enrolled enrolled(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 		alice.command("2fa enroll confirm " + app.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getRecoveryCodes().getBody())
+				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
 				.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().getCommands().getConfirm().getEnabled())
+				.sees(m -> m.verification().enabled(Authenticator.NAME))
 				.leave();
 		return new Enrolled(alice, app);
 	}
@@ -136,9 +137,9 @@ class LoginProgressTest {
 	 */
 	private static Journey verificationPrompt(Journey joined) {
 		return joined.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt());
+				.sees(m -> m.credential().verification().code());
 	}
 
 	private record Enrolled(Journey journey, Authenticator app) {

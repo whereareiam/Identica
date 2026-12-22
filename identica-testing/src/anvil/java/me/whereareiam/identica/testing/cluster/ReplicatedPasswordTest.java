@@ -28,9 +28,9 @@ class ReplicatedPasswordTest {
 	void aLoginDuringRegistrationIsNotReplicated(ScenarioContext anvil, RedisContainer redis) throws Exception {
 		Journey.offline(anvil, "Alice", PROXY_A).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.login(TYPED)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 
 		assertNotReplicated(redis, TYPED);
 	}
@@ -40,9 +40,9 @@ class ReplicatedPasswordTest {
 	void aRegistrationPasswordDuringAuthenticationIsNotReplicated(ScenarioContext anvil, RedisContainer redis) throws Exception {
 		Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.command("pass " + TYPED)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt());
+				.sees(m -> m.credential().login().prompt());
 
 		assertNotReplicated(redis, TYPED);
 	}

@@ -8,6 +8,7 @@ import me.whereareiam.identica.testing.fixture.Accounts;
 import me.whereareiam.identica.testing.fixture.Authenticator;
 import me.whereareiam.identica.testing.journey.Administrator;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -57,16 +58,16 @@ class AccountDeletionTest {
 	void leavesNoRowOfADeletedAccountBehind(ScenarioContext anvil) throws IOException, SQLException {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 		alice.command("2fa enroll confirm " + app.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getRecoveryCodes().getBody());
+				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())));
 		alice.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().getCommands().getConfirm().getEnabled())
+				.sees(m -> m.verification().enabled(Authenticator.NAME))
 				.leave();
 
 		Administrator.at(anvil, PROXY)

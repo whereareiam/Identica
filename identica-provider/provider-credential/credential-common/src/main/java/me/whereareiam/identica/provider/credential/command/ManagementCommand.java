@@ -1,22 +1,20 @@
 package me.whereareiam.identica.provider.credential.command;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.annotation.Definition;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.identity.account.AccountService;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
 import me.whereareiam.identica.model.identity.provider.AccountProviderProfile;
 import me.whereareiam.identica.model.identity.username.UsernameWriteResult;
-import me.whereareiam.identica.model.message.MessageDefinition;
 import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
 import me.whereareiam.identica.persistence.provider.ProviderProfilePersistenceService;
 import me.whereareiam.identica.provider.credential.CredentialConstants;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.cryptography.PasswordCandidate;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
@@ -25,19 +23,17 @@ import me.whereareiam.identica.provider.credential.type.PasswordChangeReason;
 import me.whereareiam.identica.provider.credential.util.PasswordRules;
 import me.whereareiam.identica.type.identity.AccountUsernameSource;
 import me.whereareiam.identica.util.UniqueIdGenerator;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.model.SerializerContent;
+import me.whereareiam.semantica.Message;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
 import java.util.UUID;
 
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class ManagementCommand {
-	private final Provider<CredentialMessages> messagesProvider;
+	private final CredentialMessages messages;
 	private final CredentialAccountService credentialService;
 	private final CryptographyService cryptographyService;
 	private final PasswordRules passwordPolicy;
@@ -59,33 +55,32 @@ public class ManagementCommand {
 			@Argument("username") String username,
 			@Argument(value = "password", parserName = "password") String password
 	) {
-		CredentialMessages.Commands.Admin messages = messagesProvider.get().getCommands().getAdmin();
 		String providerSubject = offlineSubject(username);
 		if (providerSubject == null) {
-			sendMessage(sender, messages.getNotFound());
+			sender.send(messages.admin().notFound());
 			return;
 		}
 
 		Account existing = findExistingAccount(username, providerSubject);
 		if (existing != null) {
-			sendMessage(sender, messages.getAccountExists(), accountPlaceholders(username, existing));
+			sender.send(messages.admin().accountExists(username, existing.getUsername(), existing.getUniqueId().toString()));
 			return;
 		}
 
 		if (credentialService.find(providerSubject).isPresent()) {
-			sendMessage(sender, messages.getAlreadyRegistered());
+			sender.send(messages.admin().alreadyRegistered());
 			return;
 		}
 
-		MessageDefinition<CredentialMessages> violation = passwordPolicy.check(password);
+		Message violation = passwordPolicy.check(password);
 		if (violation != null) {
-			sendMessage(sender, violation.create(messagesProvider.get()).getText());
+			sender.send(violation);
 			return;
 		}
 
 		PasswordCandidate candidate = cryptographyService.hash(password);
 		if (candidate == null) {
-			sendMessage(sender, messages.getNotFound());
+			sender.send(messages.admin().notFound());
 			return;
 		}
 
@@ -100,11 +95,11 @@ public class ManagementCommand {
 				PasswordChangeReason.ADMIN_SET
 		).orElse(null);
 		if (credential == null) {
-			sendMessage(sender, messages.getNotFound());
+			sender.send(messages.admin().notFound());
 			return;
 		}
 
-		sendMessage(sender, messages.getRegistered());
+		sender.send(messages.admin().registered());
 	}
 
 	@Definition("admin-set-password")
@@ -114,22 +109,21 @@ public class ManagementCommand {
 			@Argument("username") String username,
 			@Argument(value = "password", parserName = "password") String password
 	) {
-		CredentialMessages.Commands.Admin messages = messagesProvider.get().getCommands().getAdmin();
 		String providerSubject = subjectResolver.resolve(username);
 		if (providerSubject == null) {
-			sendMessage(sender, messages.getNotFound());
+			sender.send(messages.admin().notFound());
 			return;
 		}
 
 		CredentialAccount credential = credentialService.find(providerSubject).orElse(null);
 		if (credential == null) {
-			sendMessage(sender, messages.getNotFound());
+			sender.send(messages.admin().notFound());
 			return;
 		}
 
-		MessageDefinition<CredentialMessages> violation = passwordPolicy.check(password);
+		Message violation = passwordPolicy.check(password);
 		if (violation != null) {
-			sendMessage(sender, violation.create(messagesProvider.get()).getText());
+			sender.send(violation);
 			return;
 		}
 
@@ -142,21 +136,7 @@ public class ManagementCommand {
 					PasswordChangeReason.ADMIN_SET
 			);
 		}
-		sendMessage(sender, messages.getPasswordSet());
-	}
-
-	private void sendMessage(@NotNull Actor sender, @NotNull String message) {
-		sendMessage(sender, message, Map.of());
-	}
-
-	private void sendMessage(@NotNull Actor sender, @NotNull String message, @NotNull Map<String, String> placeholders) {
-		if (message.isBlank()) return;
-		SerializerContent content = SerializerContent.builder()
-				.receiver(sender)
-				.message(message)
-				.placeholders(placeholders)
-				.build();
-		sender.sendMessage(Serializer.serialize(content));
+		sender.send(messages.admin().passwordSet());
 	}
 
 	/**
@@ -178,16 +158,15 @@ public class ManagementCommand {
 	 * assigns its own. A refusal is told to the sender, and nothing is created.
 	 */
 	private @Nullable Account createAccount(@NotNull Actor sender, @NotNull String username, @NotNull String providerSubject) {
-		CredentialMessages.Commands.Admin messages = messagesProvider.get().getCommands().getAdmin();
 		UUID uniqueId = resolveNewAccountId(username, providerSubject);
 		if (uniqueId == null) {
-			sendMessage(sender, messages.getNotFound());
+			sender.send(messages.admin().notFound());
 			return null;
 		}
 
 		Account holder = accountService.find(uniqueId).orElse(null);
 		if (holder != null) {
-			sendMessage(sender, messages.getReservationTaken(), accountPlaceholders(username, holder));
+			sender.send(messages.admin().reservationTaken(username, holder.getUsername(), holder.getUniqueId().toString()));
 			return null;
 		}
 
@@ -213,14 +192,13 @@ public class ManagementCommand {
 	 * Names the account that took the username between the check and the creation.
 	 */
 	private void refuseTakenUsername(@NotNull Actor sender, @NotNull String username, @Nullable UUID holderUniqueId) {
-		CredentialMessages.Commands.Admin messages = messagesProvider.get().getCommands().getAdmin();
 		Account holder = holderUniqueId != null ? accountService.find(holderUniqueId).orElse(null) : null;
 		if (holder == null) {
-			sendMessage(sender, messages.getNotFound());
+			sender.send(messages.admin().notFound());
 			return;
 		}
 
-		sendMessage(sender, messages.getAccountExists(), accountPlaceholders(username, holder));
+		sender.send(messages.admin().accountExists(username, holder.getUsername(), holder.getUniqueId().toString()));
 	}
 
 	/**
@@ -263,14 +241,6 @@ public class ManagementCommand {
 		if (reservationKey == null) return;
 
 		accountReservationPersistenceService.delete(reservationKey);
-	}
-
-	private static @NotNull Map<String, String> accountPlaceholders(@NotNull String target, @NotNull Account account) {
-		return Map.of(
-				"target", target,
-				"username", account.getUsername(),
-				"uniqueId", account.getUniqueId().toString()
-		);
 	}
 
 	private static @Nullable String offlineSubject(@Nullable String username) {

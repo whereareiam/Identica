@@ -6,31 +6,25 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.commandant.AnnotatedCommands;
 import me.whereareiam.commandant.Commandant;
-import me.whereareiam.commandant.CommandantKeys;
-import me.whereareiam.commandant.CommandantSyntaxFormatter;
+import me.whereareiam.commandant.key.CommandantKeys;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.exception.ExceptionHandlerRegistrar;
-import me.whereareiam.commandant.exception.format.CloudPermissionFormatters;
+import me.whereareiam.commandant.exception.CloudPermissionFormatters;
 import me.whereareiam.commandant.exception.format.ExceptionFormatting;
-import me.whereareiam.commandant.model.message.ExceptionMessages;
-import me.whereareiam.identica.Serializer;
 import me.whereareiam.identica.adapter.command.definition.CommandDefinitionAdapter;
 import me.whereareiam.identica.adapter.command.executor.*;
 import me.whereareiam.identica.adapter.command.executor.admin.*;
 import me.whereareiam.identica.adapter.command.parser.PasswordParser;
-import me.whereareiam.identica.adapter.command.serializer.ScopedSerializerEngine;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
 import me.whereareiam.identica.adapter.command.suggestion.ProviderIdSuggestions;
 import me.whereareiam.identica.annotation.AvailableWhilePending;
 import me.whereareiam.identica.command.CommandService;
+import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.lifecycle.RuntimeLifecycle;
 import me.whereareiam.identica.lifecycle.StartupPhase;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.identica.model.CommandDefinition;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.keystone.Actor;
-import me.whereareiam.keystone.serializer.SerializerEngine;
 import org.incendo.cloud.CloudCapability;
 import org.incendo.cloud.Command;
 import org.incendo.cloud.CommandManager;
@@ -52,9 +46,7 @@ import java.util.concurrent.atomic.AtomicReference;
 @Singleton
 public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	private final Provider<Commands> commandsProvider;
-	private final Provider<Messages> messagesProvider;
 	private final Provider<CommandManager<Actor>> commandManagerProvider;
-	private final Provider<SerializerEngine> serializer;
 	private final Injector injector;
 	private final CrossPlayerSuggestions crossPlayerSuggestions;
 	private final ProviderIdSuggestions providerIdSuggestions;
@@ -67,17 +59,13 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	@Inject
 	public DefaultCommandService(
 			Provider<Commands> commandsProvider,
-			Provider<Messages> messagesProvider,
 			Provider<CommandManager<Actor>> commandManagerProvider,
-			Provider<SerializerEngine> serializer,
 			Injector injector,
 			CrossPlayerSuggestions crossPlayerSuggestions,
 			ProviderIdSuggestions providerIdSuggestions
 	) {
 		this.commandsProvider = commandsProvider;
-		this.messagesProvider = messagesProvider;
 		this.commandManagerProvider = commandManagerProvider;
-		this.serializer = serializer;
 		this.injector = injector;
 		this.crossPlayerSuggestions = crossPlayerSuggestions;
 		this.providerIdSuggestions = providerIdSuggestions;
@@ -94,7 +82,6 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	@Override
 	public void initialize() {
 		CommandManager<Actor> commandManager = commandManagerProvider.get();
-		registerSyntaxFormatter(commandManager);
 		registerSuggestions(commandManager);
 		registerInternal(
 				injector.getInstance(PasswordParser.class),
@@ -298,31 +285,6 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 				.registerSuggestionProvider(ProviderIdSuggestions.KEY, providerIdSuggestions);
 	}
 
-	private void registerSyntaxFormatter(@NotNull CommandManager<Actor> commandManager) {
-		Messages messages = messagesProvider.get();
-		commandManager.commandSyntaxFormatter(new CommandantSyntaxFormatter<>(
-				commandManager,
-				collectArgumentDescriptions(),
-				messages.getCommands().getHelp().getArgument(),
-				messages.getCommands().getHelp().getOptionalArgument(),
-				Serializer.getEngine().getPlaceholderFormat()
-		));
-	}
-
-	private @NotNull Map<String, String> collectArgumentDescriptions() {
-		Map<String, String> argumentDescriptions = new HashMap<>();
-		Commands commands = commandsProvider.get();
-		if (commands == null) return argumentDescriptions;
-
-		for (CommandDefinition definition : commands.getCommands().values()) {
-			Map<String, String> arguments = definition.getArguments();
-			if (arguments == null || arguments.isEmpty()) continue;
-			argumentDescriptions.putAll(arguments);
-		}
-
-		return argumentDescriptions;
-	}
-
 	private void processParsedCommands(
 			@NotNull Collection<Command<Actor>> parsed,
 			@NotNull CommandManager<Actor> commandManager
@@ -376,14 +338,9 @@ public class DefaultCommandService implements CommandService, RuntimeLifecycle {
 	}
 
 	private void registerExceptionHandlers(@NotNull CommandManager<Actor> commandManager) {
-		ExceptionMessages exceptionMessages = messagesProvider.get().getCommands().getExceptions();
-
-		SerializerEngine scopedSerializer = new ScopedSerializerEngine(serializer.get(), Serializer.SCOPE);
 		ExceptionHandlerRegistrar.register(
 				commandManager,
-				exceptionMessages,
-				scopedSerializer,
-				Actor::getAudience,
+				Actor::send,
 				ExceptionFormatting.builder()
 						.format(Permission.class, CloudPermissionFormatters.minimal())
 						.build()

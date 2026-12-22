@@ -6,10 +6,11 @@ import me.whereareiam.identica.feature.sentinel.SentinelService;
 import me.whereareiam.identica.feature.sentinel.model.SentinelDecision;
 import me.whereareiam.identica.feature.sentinel.type.SentinelScope;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,13 +23,15 @@ import static org.mockito.Mockito.when;
 
 @DisplayName("Connection Attempt Sentinel Lifecycle")
 class ConnectionAttemptSentinelLifecycleTest {
+	private static final Message BLOCKED = Message.of("test.blocked");
+
 	@DisplayName("Resume attempt is denied when a sentinel returns a denying decision")
 	@Test
 	void resumeAttemptIsDeniedWhenSentinelReturnsDeny() {
 		SentinelService sentinelService = mock(SentinelService.class);
 		EventManager eventManager = mock(EventManager.class);
 		when(sentinelService.evaluate(eq(SentinelScope.RESUME), any()))
-				.thenReturn(Optional.of(SentinelDecision.limited(null, 30, message("blocked"))));
+				.thenReturn(Optional.of(SentinelDecision.limited(null, 30, BLOCKED)));
 
 		ConnectionAttemptSentinelLifecycle lifecycle = new ConnectionAttemptSentinelLifecycle(sentinelService, mock(me.whereareiam.identica.pipeline.state.PipelineStateStore.class));
 		ConnectionResumeAttemptEvent event = new ConnectionResumeAttemptEvent(
@@ -42,10 +45,6 @@ class ConnectionAttemptSentinelLifecycleTest {
 
 		assertNotNull(event.getDecision());
 		assertEquals(ConnectionDecision.Status.DENY, event.getDecision().getStatus());
-		assertEquals("blocked", event.getDecision().getMessage().getText());
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
+		assertEquals(List.of(BLOCKED), event.getDecision().getMessages());
 	}
 }

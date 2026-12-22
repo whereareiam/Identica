@@ -17,6 +17,7 @@ import me.whereareiam.identica.pipeline.prepare.PrepareStateStore;
 import me.whereareiam.identica.platform.common.adapter.PlatformResumeDecisionAdapter;
 import me.whereareiam.identica.platform.common.decision.ConnectionDecisionApplier;
 import me.whereareiam.identica.platform.velocity.actor.VelocityCommandPlayer;
+import me.whereareiam.identica.text.TextService;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -33,6 +34,7 @@ public class VelocityResumeDecisionAdapter implements PlatformResumeDecisionAdap
 	private final @NotNull IdentityService identityService;
 	private final @NotNull PrepareStateStore prepareStateStore;
 	private final @NotNull ConnectionDecisionApplier decisionApplier;
+	private final @NotNull TextService texts;
 	private final Set<UUID> resumedBeforeJoin = ConcurrentHashMap.newKeySet();
 
 	/**
@@ -119,9 +121,9 @@ public class VelocityResumeDecisionAdapter implements PlatformResumeDecisionAdap
 
 		UUID accountUniqueId = identity.getAccountUniqueId();
 		VelocityCommandPlayer liveIdentity = new VelocityCommandPlayer(
-				player.getUniqueId(),
 				accountUniqueId,
 				player,
+				texts,
 				identity.getUsername(),
 				identity.getOrigin());
 		liveIdentity.setConnectionUsername(identity.getConnectionUsername());

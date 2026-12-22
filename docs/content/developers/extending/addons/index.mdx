@@ -1,6 +1,6 @@
 ---
 title: Writing an addon
-description: Hold back chat or commands until a player has authenticated, read Identica's messages, and follow reloads.
+description: Hold back chat or commands until a player has authenticated, read Identica's configuration, and follow reloads.
 ---
 
 An addon is a separate plugin on the same proxy that builds on Identica, such as a plugin that blocks chat or commands until a player has logged in. This page covers what such an addon usually needs. Set up the dependency first, as described in [Getting started](../../api/index.mdx).
@@ -43,17 +43,19 @@ Set<String> allowed = identica.getCommandService().getCommandsAvailableWhilePend
 
 The set holds each command as a player types it, without the slash and in lower case, with subcommands under every alias of Identica's root command: `login`, `l`, `identica enroll`, `id enroll`, `2fa confirm`. A typed command is allowed when it is one of them or starts with one of them followed by a space. A provider or feature that adds its own login command marks its method with `@AvailableWhilePending` next to `@Definition`, and the command appears here once registered.
 
-## Read Identica's messages
+## Read Identica's configuration
 
-Core, every feature and every loaded provider keep their own messages document. Each one implements `MessageDocument`, so the catalog returns all of them, including those of providers loaded later:
+The catalog returns the loaded documents of a type, including those of providers loaded later:
 
 ```java
-Collection<MessageDocument> messages = identica.getConfigCatalog().documents(MessageDocument.class);
+Collection<CommandCatalog> commands = identica.getConfigCatalog().documents(CommandCatalog.class);
 ```
 
 `documents()` without a type returns every loaded document. The models are the current ones; read them again after a reload instead of keeping them.
 
-To show a message to players another way, such as a dialog instead of chat or an action bar next to it, present it by its ID through `MessageService`. See [Messages to players](../messages/index.mdx).
+## Show Identica's texts
+
+`identica.getTextService().messenger()` words any text of Identica or a provider for a player, and lets an addon show texts its own way, such as in a dialog instead of chat. See [Messages to players](../messages/index.mdx).
 
 ## Follow reloads
 

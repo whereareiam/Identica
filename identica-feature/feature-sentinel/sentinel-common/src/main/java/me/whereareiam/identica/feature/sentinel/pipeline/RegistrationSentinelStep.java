@@ -10,6 +10,7 @@ import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.journey.step.AbstractStep;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -53,6 +54,7 @@ public class RegistrationSentinelStep extends AbstractStep {
 		if (decision == null || !decision.isLimited() || !decision.isDeny())
 			return CompletableFuture.completedFuture(StepResult.proceed(context));
 
-		return CompletableFuture.completedFuture(StepResult.denied(decision.getMessage()));
+		Message message = decision.getMessage();
+		return CompletableFuture.completedFuture(message != null ? StepResult.denied(message) : StepResult.denied());
 	}
 }

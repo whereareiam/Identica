@@ -13,6 +13,8 @@ dependencies {
     compileOnlyApi(libs.strata.adapter.database)
     compileOnlyApi(libs.strata.adapter.database.dialectica)
 
+    annotationProcessor(libs.dialectica.processor)
+
     // The databases the schema is tested on, and the credential tables earlier versions of Identica left.
     testImplementation(testFixtures(projects.identicaAdapterDatabaseCommon))
     testImplementation(testFixtures(projects.providerCredentialDatabase))

@@ -67,5 +67,15 @@ public class VerificationSettings {
 		private int amount;
 		private int length;
 		private int groupSize;
+		/** How the codes are arranged when they are shown. */
+		private @NotNull Layout layout;
+
+		/** The arrangements of a batch. */
+		public enum Layout {
+			/** One code on each line. */
+			SINGLE_COLUMN,
+			/** Two codes on each line. */
+			TWO_COLUMN
+		}
 	}
 }

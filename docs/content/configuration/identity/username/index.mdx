@@ -1,9 +1,9 @@
 ---
 title: identity/username/
-description: Every setting of identity/username/conflicts.yml and identity/username/messages.yml.
+description: Every setting of identity/username/conflicts.yml.
 ---
 
-`identity/username/conflicts.yml` holds the rules that settle two accounts wanting one username, and `identity/username/messages.yml` what players see when it happens. [Usernames and conflicts](../../../admins/guides/accounts/usernames/index.mdx) explains when a conflict comes up and what the default rules do.
+`identity/username/conflicts.yml` holds the rules that settle two accounts wanting one username, and [`languages/en/username.yml`](../../languages/index.mdx) what players see when it happens. [Usernames and conflicts](../../../admins/guides/accounts/usernames/index.mdx) explains when a conflict comes up and what the default rules do.
 
 ## conflicts.yml
 
@@ -131,7 +131,7 @@ Leave it out for both. See [When a conflict comes up](../../../admins/guides/acc
 
 | Outcome | Effect |
 | --- | --- |
-| `refuse` | The joining player is refused with `pipeline.policy.taken`; the holder keeps the name. |
+| `refuse` | The joining player is refused with `username.taken`; the holder keeps the name. |
 | `rename-arriving` | The holder keeps the name; the joining player's account gets a renamed one. |
 | `rename-holder` | The joining player's account gets the name; the holder gets a renamed one. |
 
@@ -207,7 +207,7 @@ providers:
 
 With `KEEP_PLAYING`, the holder keeps playing under the name until leaving and plays under the renamed name from the next join on. Both stored names change at once, so the joining player plays this session under a name made with the same `rename-holder` settings, such as `Steve_premium`, and under the name itself from their next join on, once the holder has left.
 
-With `KICK_HOLDER`, the holder is disconnected with `pipeline.policy.holderReplaced`, so the name is free from then on. The proxy names the joining player while the holder is still connected, so the joining player also plays this first session under a name made with these settings.
+With `KICK_HOLDER`, the holder is disconnected with `username.holder-replaced`, so the name is free from then on. The proxy names the joining player while the holder is still connected, so the joining player also plays this first session under a name made with these settings.
 
 </Setting>
 
@@ -218,43 +218,11 @@ Identica uses the `rename-holder` settings in two cases no rule decides:
 - Two accounts of the same provider with `OWNED_USERNAME` want one name, so the holder's name is outdated: the holder was renamed at the provider and has not joined since. The current owner gets the name, and the holder a name made with `rename-holder`'s settings for its provider. On the holder's next join, the provider's new name for it goes through the rules as a `PROVIDER_RENAME`.
 - Another player on this proxy still plays under the account's username, such as a holder renamed while online who has not left yet. The player plays this session under a name made with `rename-holder`'s settings for the player's provider.
 
-## messages.yml
+## Texts
 
-The messages apply to every scenario.
-
-<Setting
-  name="pipeline.identity.synchronizationFailed"
-  takes="a list of lines"
-  affects="the message shown when Identica cannot update the account's username"
->
-
-</Setting>
-
-<Setting
-  name="pipeline.policy.taken"
-  takes="a list of lines"
-  affects="the message a player is refused with when the conflict rules refuse them"
->
-
-`{username}` is the username the player wanted.
-
-</Setting>
-
-<Setting
-  name="pipeline.policy.holderReplaced"
-  takes="a list of lines"
-  affects="the message an online holder is disconnected with under `holderOnline: KICK_HOLDER`"
->
-
-`{username}` is the username the holder lost and `{renamed}` the one they play under from the next join on.
-
-</Setting>
+`languages/en/username.yml` holds the texts; see [Usernames and conflicts](../../../admins/guides/accounts/usernames/index.mdx#messages) for when each is shown.
 
 ```yaml
-pipeline:
-  policy:
-    taken:
-      - "<red>{username} is taken, please join with another name.</red>"
-    holderReplaced:
-      - "<yellow>The owner of {username} has joined. Join again to play as {renamed}.</yellow>"
+taken: "<red>{username} is taken, please join with another name.</red>"
+holder-replaced: "<yellow>The owner of {username} has joined. Join again to play as {renamed}.</yellow>"
 ```

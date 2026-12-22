@@ -5,12 +5,12 @@ import lombok.Getter;
 import lombok.ToString;
 import me.whereareiam.identica.model.auth.handshake.HandshakeDecision;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.prepare.PrepareContextItem;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.model.provider.selection.ProviderSelection;
 import me.whereareiam.identica.pipeline.state.StateKey;
 import me.whereareiam.identica.type.pipeline.journey.JourneyChoice;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -68,7 +68,7 @@ public class PrepareDecision {
 	 */
 	private final @Nullable JourneyChoice choice;
 
-	private final @Nullable PlayerMessage denialMessage;
+	private final @Nullable Message denialMessage;
 	private final @NotNull Status status;
 
 	/**
@@ -97,7 +97,7 @@ public class PrepareDecision {
 	 * @param message denial message
 	 * @return deny decision
 	 */
-	public static @NotNull PrepareDecision deny(@Nullable PlayerMessage message) {
+	public static @NotNull PrepareDecision deny(@Nullable Message message) {
 		return PrepareDecision.builder()
 				.status(Status.DENY)
 				.denialMessage(message)
@@ -132,7 +132,7 @@ public class PrepareDecision {
 	 * @return deny decision
 	 */
 	public static @NotNull PrepareDecision deny(
-			@Nullable PlayerMessage message,
+			@Nullable Message message,
 			@Nullable PrepareContextItem context,
 			@Nullable UUID accountUniqueId,
 			@Nullable String effectiveUsername

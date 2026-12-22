@@ -29,13 +29,13 @@ class ExampleAddonTest {
 	void holdsBackChatUntilThePlayerHasRegistered(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.chat("hello before registering")
 				.doesNotSeeText("hello before registering")
 				.seesText(CHAT_HELD_BACK)
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody())
+				.sees(m -> m.credential().completion().registration(m.player()))
 				.chat("hello after registering")
 				.seesText("hello after registering")
 				.doesNotSeeText(CHAT_HELD_BACK);
@@ -46,13 +46,13 @@ class ExampleAddonTest {
 	void holdsBackOtherCommandsButLetsTheRegistrationCommandsThrough(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.command("server " + LOBBY)
 				.seesText(COMMAND_HELD_BACK)
 				.remainsOn(AUTH)
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -65,9 +65,9 @@ class ExampleAddonTest {
 
 	@Test
 	@Identica(providers = Provider.CREDENTIAL, addon = true)
-	void readsTheCommandsAndMessagesAgainWhenIdenticaReloads(ScenarioContext anvil) {
+	void readsTheCommandsAgainWhenIdenticaReloads(ScenarioContext anvil) {
 		Administrator.at(anvil, PROXY)
 				.reloads()
-				.seesOnConsole("Example addon allows", "login", "identica enroll", "message documents");
+				.seesOnConsole("Example addon allows", "login", "identica enroll");
 	}
 }

@@ -6,6 +6,7 @@ import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.adapter.database.entity.address.AccountAddressEntity;
+import me.whereareiam.identica.adapter.database.entity.address.AccountAddressEntityColumns;
 import me.whereareiam.identica.adapter.database.mapper.address.AccountAddressMapper;
 import me.whereareiam.identica.adapter.database.repository.address.AccountAddressRepository;
 import me.whereareiam.identica.model.identity.address.AccountAddress;
@@ -23,10 +24,6 @@ import java.util.UUID;
 @Singleton
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class DefaultAccountAddressPersistenceService implements AccountAddressPersistenceService {
-	private static final String NETWORK = "network";
-	private static final String LAST_SEEN_AT = "last_seen_at";
-	private static final String REGISTRATION = "is_registration";
-
 	private final Provider<Jdbi> jdbi;
 	private final Provider<EntityAccess<AccountAddressEntity>> addresses;
 	private final Provider<AccountAddressRepository> repository;
@@ -38,8 +35,17 @@ public class DefaultAccountAddressPersistenceService implements AccountAddressPe
 	@Override
 	public void record(@NotNull AccountAddress address) {
 		AccountAddressEntity entity = AccountAddressMapper.toEntity(address);
-		if (address.isRegistration()) addresses.get().upsert(entity, NETWORK, LAST_SEEN_AT, REGISTRATION);
-		else addresses.get().upsert(entity, NETWORK, LAST_SEEN_AT);
+		if (address.isRegistration()) {
+			addresses.get().upsert(
+					entity,
+					AccountAddressEntityColumns.NETWORK,
+					AccountAddressEntityColumns.LAST_SEEN_AT,
+					AccountAddressEntityColumns.IS_REGISTRATION
+			);
+			return;
+		}
+
+		addresses.get().upsert(entity, AccountAddressEntityColumns.NETWORK, AccountAddressEntityColumns.LAST_SEEN_AT);
 	}
 
 	@Override
@@ -73,10 +79,10 @@ public class DefaultAccountAddressPersistenceService implements AccountAddressPe
 
 			AccountAddressEntity kept = existing.get();
 			addresses.get().update(uniqueId, stored.getAddress())
-					.set(NETWORK, stored.getNetwork())
-					.set(REGISTRATION, kept.isRegistration() || stored.isRegistration())
-					.set("first_seen_at", Math.min(kept.getFirstSeenAt(), stored.getFirstSeenAt()))
-					.set(LAST_SEEN_AT, Math.max(kept.getLastSeenAt(), stored.getLastSeenAt()))
+					.set(AccountAddressEntityColumns.NETWORK, stored.getNetwork())
+					.set(AccountAddressEntityColumns.IS_REGISTRATION, kept.isRegistration() || stored.isRegistration())
+					.set(AccountAddressEntityColumns.FIRST_SEEN_AT, Math.min(kept.getFirstSeenAt(), stored.getFirstSeenAt()))
+					.set(AccountAddressEntityColumns.LAST_SEEN_AT, Math.max(kept.getLastSeenAt(), stored.getLastSeenAt()))
 					.execute();
 			addresses.get().delete(uniqueId, address);
 		});

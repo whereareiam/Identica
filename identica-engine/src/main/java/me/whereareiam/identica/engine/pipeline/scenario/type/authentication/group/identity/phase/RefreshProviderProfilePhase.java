@@ -1,13 +1,9 @@
 package me.whereareiam.identica.engine.pipeline.scenario.type.authentication.group.identity.phase;
 
 import com.google.inject.Inject;
-import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.identity.provider.AccountProviderProfile;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.model.pipeline.phase.PhaseResult;
 import me.whereareiam.identica.model.provider.ProviderContext;
@@ -15,8 +11,10 @@ import me.whereareiam.identica.persistence.provider.ProviderProfilePersistenceSe
 import me.whereareiam.identica.pipeline.PipelinePhase;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.authentication.IdentityState;
+import me.whereareiam.identica.text.ScenarioMessages;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,7 +25,7 @@ import java.util.concurrent.CompletionStage;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class RefreshProviderProfilePhase implements PipelinePhase<IdentityState> {
 	private final ProviderProfilePersistenceService providerProfilePersistenceService;
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages messages;
 
 	@Override
 	public @NotNull String id() {
@@ -81,8 +79,8 @@ public class RefreshProviderProfilePhase implements PipelinePhase<IdentityState>
 		return CompletableFuture.completedFuture(PhaseResult.pass(state));
 	}
 
-	private @NotNull PlayerMessage identityProfileMissingMessage() {
-		return ScenarioMessages.of(PipelineType.AUTHENTICATION).getProfileMissing().create(messagesProvider.get());
+	private @NotNull Message identityProfileMissingMessage() {
+		return messages.profileMissing(PipelineType.AUTHENTICATION);
 	}
 
 	private boolean isBlank(@Nullable String value) {

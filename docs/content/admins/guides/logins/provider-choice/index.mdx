@@ -58,6 +58,6 @@ See [`methods`](../../../../configuration/providers/index.mdx#methods).
 
 ## What the player sees
 
-The options are listed with `engine.journey.step.enrollment` from `messages.yml`. Its `entryFormat` names each option with `{optionName}` and the answer with `{optionId}`; `descriptions` may describe an option by its ID, such as `website:guided`, or every option of a provider by the provider's ID.
+The options are listed with `choice` from `languages/en/provider-choice.yml`, each with `option`, or `plain-option` when it has no description. A provider describes its options in its own texts, such as `description` in `providers/Credential/languages/en/credential.yml`.
 
 See [`engine.yml`](../../../../configuration/engine/index.mdx) for every scenario setting.

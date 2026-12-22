@@ -34,34 +34,34 @@ class PremiumToCredentialMigrationTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.command("credential")
-				.sees(m -> m.credential().getCommands().getCredential().getConfirm())
+				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
-				.kickedWith(m -> m.credential().getCommands().getCredential().getConfirmed())
+				.kickedWith(m -> m.credential().move().confirmed())
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getMigration().getSetup().getPrompt())
+				.sees(m -> m.credential().migration().prompt())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getMigration().getSetup().getConfirmPrompt())
+				.sees(m -> m.credential().migration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getMigration().getBody())
-				.doesNotSee(m -> m.identica().getScenarios().getMigration().getCancelled())
+				.sees(m -> m.credential().completion().migration())
+				.doesNotSee(m -> m.migration().cancelled())
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.command("premium")
-				.sees(m -> m.premium().getCommands().getPremium().getConfirm())
+				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
-				.kickedWith(m -> m.premium().getCommands().getPremium().getConfirmed())
+				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getMigration().getBody());
+				.sees(m -> m.premium().completion().migration());
 	}
 
 	/**
@@ -76,21 +76,21 @@ class PremiumToCredentialMigrationTest {
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
 				.command("credential")
-				.sees(m -> m.credential().getCommands().getCredential().getConfirm())
+				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
-				.kickedWith(m -> m.credential().getCommands().getCredential().getConfirmed())
+				.kickedWith(m -> m.credential().move().confirmed())
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getMigration().getSetup().getPrompt())
+				.sees(m -> m.credential().migration().prompt())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getMigration().getSetup().getConfirmPrompt())
+				.sees(m -> m.credential().migration().repeatPrompt())
 				.command("passconfirm Other-456")
-				.sees(m -> m.credential().getScenario().getMigration().getSetup().getStatus().getMismatch())
+				.sees(m -> m.credential().migration().mismatch())
 				.command("pass " + PASSWORD)
-				.sees(m -> m.credential().getScenario().getMigration().getSetup().getConfirmPrompt())
+				.sees(m -> m.credential().migration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getMigration().getBody());
+				.sees(m -> m.credential().completion().migration());
 	}
 
 	@Test
@@ -99,7 +99,7 @@ class PremiumToCredentialMigrationTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.leave();
 
 		Journey impostor = Journey.offline(anvil, "Steve", anvil.definition().entrypoint()).attempt();
@@ -116,9 +116,9 @@ class PremiumToCredentialMigrationTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.command("credential")
-				.sees(m -> m.credential().getCommands().getCredential().getConfirm())
+				.sees(m -> m.credential().move().confirm())
 				.leave();
 
 		Journey.offline(anvil, "Steve", anvil.definition().entrypoint()).attempt()
@@ -134,18 +134,18 @@ class PremiumToCredentialMigrationTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey owner = Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.command("credential")
-				.sees(m -> m.credential().getCommands().getCredential().getConfirm())
+				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
-				.kickedWith(m -> m.credential().getCommands().getCredential().getConfirmed());
+				.kickedWith(m -> m.credential().move().confirmed());
 
 		Journey.offline(anvil, "Steve", anvil.definition().entrypoint()).attempt()
 				.authenticationRequired();
 
 		owner.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getMigration().getSetup().getPrompt());
+				.sees(m -> m.credential().migration().prompt());
 	}
 
 	@Test
@@ -155,16 +155,16 @@ class PremiumToCredentialMigrationTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
+				.sees(m -> m.premium().completion().registration(m.player()))
 				.command("credential")
-				.sees(m -> m.credential().getCommands().getCredential().getConfirm())
+				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
-				.kickedWith(m -> m.credential().getCommands().getCredential().getConfirmed())
+				.kickedWith(m -> m.credential().move().confirmed())
 				.waits(WINDOW.plusSeconds(1))
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getAuthentication().getBody())
-				.doesNotSee(m -> m.credential().getScenario().getMigration().getSetup().getPrompt());
+				.sees(m -> m.premium().completion().authentication(m.player()))
+				.doesNotSee(m -> m.credential().migration().prompt());
 	}
 
 	private static final class ShortMigrationWindow implements Consumer<ProxyConfiguration> {

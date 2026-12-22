@@ -7,11 +7,12 @@ import me.whereareiam.identica.event.base.IdenticEvent;
 import me.whereareiam.identica.event.step.StepFinishedEvent;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.model.checkpoint.CheckpointRequest;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
+import me.whereareiam.identica.text.TextService;
 import me.whereareiam.identica.type.checkpoint.CheckpointPlacement;
+import me.whereareiam.semantica.Message;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
@@ -32,6 +33,7 @@ import java.util.stream.Collectors;
 public final class ConsoleCheckpoint implements Checkpoint, EventListener {
 	private final String hostnamePrefix;
 	private final List<CheckpointPlacement> placements;
+	private final TextService texts;
 	private final Consumer<String> console;
 	private final Map<UUID, CheckpointStop> stops = new ConcurrentHashMap<>();
 	private final Map<UUID, String> names = new ConcurrentHashMap<>();
@@ -39,11 +41,13 @@ public final class ConsoleCheckpoint implements Checkpoint, EventListener {
 	/**
 	 * @param hostnamePrefix the start of the hostname players join through to be held here, such as {@code hold.}
 	 * @param placements     where the checkpoint asks, most wanted first
+	 * @param texts          Identica's texts, which word what a step asks
 	 * @param console        where the checkpoint tells what it holds and asks
 	 */
-	public ConsoleCheckpoint(String hostnamePrefix, List<CheckpointPlacement> placements, Consumer<String> console) {
+	public ConsoleCheckpoint(String hostnamePrefix, List<CheckpointPlacement> placements, TextService texts, Consumer<String> console) {
 		this.hostnamePrefix = hostnamePrefix;
 		this.placements = placements;
+		this.texts = texts;
 		this.console = console;
 	}
 
@@ -81,12 +85,8 @@ public final class ConsoleCheckpoint implements Checkpoint, EventListener {
 		});
 		console.accept("Example checkpoint holds " + name + " on the " + stop.getPlacement().name().toLowerCase(Locale.ROOT).replace('_', ' '));
 		stop.getWaiting()
-				.filter(waiting -> asksSomething(waiting.getResult()))
-				.ifPresent(waiting -> asks(name, waiting.getStep().getName(), waiting.getResult().getMessage()));
-	}
-
-	private static boolean asksSomething(@NotNull StepResult result) {
-		return result.getMessage() != null && !result.getMessage().isEmpty();
+				.filter(waiting -> !waiting.getResult().getMessages().isEmpty())
+				.ifPresent(waiting -> asks(name, waiting.getStep().getName(), waiting.getResult().getMessages()));
 	}
 
 	/**
@@ -96,9 +96,9 @@ public final class ConsoleCheckpoint implements Checkpoint, EventListener {
 	public void onStepFinished(StepFinishedEvent event) {
 		UUID connection = event.getContext().getConnectionUniqueId();
 		if (connection == null || !stops.containsKey(connection)) return;
-		if (event.getResult().getStatus() != StepResult.StepStatus.WAITING || !asksSomething(event.getResult())) return;
+		if (event.getResult().getStatus() != StepResult.StepStatus.WAITING || event.getResult().getMessages().isEmpty()) return;
 
-		asks(names.getOrDefault(connection, connection.toString()), event.getStep().getName(), event.getResult().getMessage());
+		asks(names.getOrDefault(connection, connection.toString()), event.getStep().getName(), event.getResult().getMessages());
 	}
 
 	/**
@@ -117,9 +117,11 @@ public final class ConsoleCheckpoint implements Checkpoint, EventListener {
 				.map(stop -> stop.answer(command));
 	}
 
-	private void asks(String name, String step, @Nullable PlayerMessage message) {
-		String text = message == null ? "" : message.sequence().stream()
-				.map(PlayerMessage::getText)
+	/**
+	 * Words the texts as a player would read them; the console has no player's language, so it reads the fallback one.
+	 */
+	private void asks(String name, String step, List<Message> messages) {
+		String text = PlainTextComponentSerializer.plainText().serialize(texts.reason(null, messages)).lines()
 				.filter(line -> !line.isBlank())
 				.collect(Collectors.joining(" "));
 		console.accept("Example checkpoint asks " + name + " for " + step + (text.isBlank() ? "" : ": " + text));

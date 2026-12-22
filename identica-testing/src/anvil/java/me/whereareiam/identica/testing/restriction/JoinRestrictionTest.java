@@ -9,6 +9,7 @@ import me.whereareiam.identica.testing.environment.ProxyConfiguration;
 import me.whereareiam.identica.testing.fixture.Accounts;
 import me.whereareiam.identica.testing.journey.Administrator;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -36,10 +37,10 @@ class JoinRestrictionTest {
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -50,7 +51,7 @@ class JoinRestrictionTest {
 
 		alice.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRecognition().getBody());
+				.sees(m -> m.credential().completion().recognition(m.player()));
 	}
 
 	@Test
@@ -59,7 +60,7 @@ class JoinRestrictionTest {
 		Administrator.at(anvil, PROXY).restrictsJoins(Provider.CREDENTIAL);
 
 		Journey.offline(anvil, "Bob").attempt()
-				.refusedAtLoginWith(m -> m.joinRestriction().getDenied());
+				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.text("linked")));
 	}
 
 	@Test
@@ -69,7 +70,7 @@ class JoinRestrictionTest {
 		Administrator.at(anvil, PROXY).restrictsJoins(Provider.CREDENTIAL);
 
 		alice.attemptAgain()
-				.refusedAtLoginWith(m -> m.joinRestriction().getDenied());
+				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.nested(m.joinRestriction().nobody())));
 	}
 
 	@Test
@@ -79,7 +80,7 @@ class JoinRestrictionTest {
 		Administrator.at(anvil, PROXY).restrictsJoins(Provider.CREDENTIAL);
 
 		Journey.offline(anvil, "Bob").attempt()
-				.refusedAtLoginWith(m -> m.joinRestriction().getDenied());
+				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.text("recognized")));
 	}
 
 	@Test
@@ -87,16 +88,16 @@ class JoinRestrictionTest {
 	void letsANewPlayerRegisterOnceTheRestrictionIsLifted(ScenarioContext anvil) {
 		Administrator administrator = Administrator.at(anvil, PROXY).restrictsJoins(Provider.CREDENTIAL);
 		Journey bob = Journey.offline(anvil, "Bob").attempt()
-				.refusedAtLoginWith(m -> m.joinRestriction().getDenied());
+				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.text("linked")));
 
 		administrator.liftsJoinRestriction(Provider.CREDENTIAL);
 
 		bob.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
+				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getRegistration().getBody());
+				.sees(m -> m.credential().completion().registration(m.player()));
 	}
 
 	@Test
@@ -105,16 +106,16 @@ class JoinRestrictionTest {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD);
 		Administrator administrator = Administrator.at(anvil, PROXY).restrictsJoins(Provider.CREDENTIAL);
 		alice.attemptAgain()
-				.refusedAtLoginWith(m -> m.joinRestriction().getDenied());
+				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.nested(m.joinRestriction().nobody())));
 
 		administrator.liftsJoinRestriction(Provider.CREDENTIAL);
 
 		alice.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	@Test
@@ -124,7 +125,7 @@ class JoinRestrictionTest {
 
 		Journey.offline(anvil, "Bob").join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getRegistration().getPrompt());
+				.sees(m -> m.credential().registration().prompt());
 	}
 
 	/**

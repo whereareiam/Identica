@@ -32,7 +32,7 @@ class ConcurrentLoginTest {
 
 		Journey later = loginThroughProxyB(anvil);
 
-		earlier.kickedWith(m -> m.identica().getEngine().getConcurrentLoginKick());
+		earlier.kickedWith(m -> m.sessions().concurrentLogin());
 		later.on(LOBBY).remainsOn(LOBBY);
 		Administrator.at(anvil, PROXY_A).findsSessionOf("Alice", PROXY_B).listsSessionsHeldBy(PROXY_B);
 	}
@@ -43,7 +43,7 @@ class ConcurrentLoginTest {
 		Journey earlier = online(anvil);
 
 		loginThroughProxyB(anvil)
-				.kickedWith(m -> m.identica().getEngine().getConcurrentLoginRefused());
+				.kickedWith(m -> m.sessions().concurrentLoginRefused());
 
 		earlier.remainsOn(LOBBY);
 	}
@@ -70,11 +70,11 @@ class ConcurrentLoginTest {
 		anvil.processes().kill(PROXY_A);
 
 		loginThroughProxyB(anvil)
-				.kickedWith(m -> m.identica().getEngine().getConcurrentLoginRefused())
+				.kickedWith(m -> m.sessions().concurrentLoginRefused())
 				.waits(HEARTBEAT_TIMEOUT.plusSeconds(2))
 				.rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
 				.remainsOn(LOBBY);
@@ -83,7 +83,7 @@ class ConcurrentLoginTest {
 	private static Journey online(ScenarioContext anvil) {
 		return Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 	}
@@ -91,7 +91,7 @@ class ConcurrentLoginTest {
 	private static Journey loginThroughProxyB(ScenarioContext anvil) {
 		return Journey.offline(anvil, "Alice", PROXY_B).join()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD);
 	}
 

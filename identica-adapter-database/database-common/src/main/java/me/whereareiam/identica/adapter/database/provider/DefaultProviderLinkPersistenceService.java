@@ -5,6 +5,7 @@ import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.adapter.database.entity.account.AccountProviderLinkEntity;
+import me.whereareiam.identica.adapter.database.entity.account.AccountProviderLinkEntityColumns;
 import me.whereareiam.identica.adapter.database.mapper.account.AccountProviderLinkMapper;
 import me.whereareiam.identica.adapter.database.repository.provider.ProviderLinkRepository;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
@@ -62,7 +63,11 @@ public class DefaultProviderLinkPersistenceService implements ProviderLinkPersis
 
 		// A known link keeps its account and link time; a second link of the account to the provider
 		// is refused with Dialectica's KeyConflictException.
-		links.get().upsert(AccountProviderLinkMapper.toEntity(link), "is_primary", "last_seen_at");
+		links.get().upsert(
+				AccountProviderLinkMapper.toEntity(link),
+				AccountProviderLinkEntityColumns.IS_PRIMARY,
+				AccountProviderLinkEntityColumns.LAST_SEEN_AT
+		);
 		if (link.isPrimaryLink())
 			repository.get().updatePrimary(link.getUniqueId(), link.getProviderId(), true);
 

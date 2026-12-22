@@ -1,7 +1,7 @@
 ---
 title: Ники и конфликты
 description: Как аккаунты получают ники и как Identica решает, когда два аккаунта хотят один ник.
-sourceHash: b71e2732fef2cb54b40b186a10a01c14bbdc859f
+sourceHash: 4791cc07a5e11c42f0035b59b79bf203688a4f00
 ---
 
 У каждого аккаунта один ник, и он следует за провайдером аккаунта: аккаунт Premium играет под своим ником Mojang, аккаунт Credential — под ником, с которым игрок зарегистрировался.
@@ -96,10 +96,10 @@ Duplicate usernames: steve is shared by steve (…, providers credential, last s
 
 ## Сообщения [#messages]
 
-`identity/username/messages.yml` содержит то, что видят игроки:
+`languages/en/username.yml` содержит то, что видят игроки:
 
 | Сообщение | Когда показывается |
 | --- | --- |
-| `pipeline.policy.taken` | правило отказывает входящему игроку; `{username}` — ник, который он хотел |
-| `pipeline.policy.holderReplaced` | держатель в сети отключается при `KICK_HOLDER`; `{username}` — потерянный ник, `{renamed}` — новый |
-| `pipeline.identity.synchronizationFailed` | Identica не может обновить ник аккаунта |
+| `taken` | правило отказывает входящему игроку; `{username}` — ник, который он хотел |
+| `holder-replaced` | держатель в сети отключается при `KICK_HOLDER`; `{username}` — потерянный ник, `{renamed}` — новый |
+| `synchronization-failed` | Identica не может обновить ник аккаунта |

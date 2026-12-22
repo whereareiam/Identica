@@ -11,11 +11,19 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum Provider {
-	PREMIUM("premium", 200, "premium.identica.test"),
-	CREDENTIAL("credential", 100, "credential.identica.test"),
-	EXAMPLE("example", 50, "example.identica.test");
+	PREMIUM("premium", "Premium", 200, "premium.identica.test"),
+	CREDENTIAL("credential", "Credential", 100, "credential.identica.test"),
+	EXAMPLE("example", "Example", 50, "example.identica.test");
 
 	private final String id;
+	private final String displayName;
 	private final int priority;
 	private final String entrypoint;
+
+	/**
+	 * Returns the provider's folder inside Identica's data directory.
+	 */
+	public String getDirectory() {
+		return "providers/" + displayName;
+	}
 }

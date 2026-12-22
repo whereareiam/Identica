@@ -5,6 +5,7 @@ import me.whereareiam.identica.testing.environment.IdenticaCluster;
 import me.whereareiam.identica.testing.fixture.Accounts;
 import me.whereareiam.identica.testing.fixture.Authenticator;
 import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 import org.junit.jupiter.api.Test;
 
 import java.util.function.UnaryOperator;
@@ -46,7 +47,7 @@ class SharedAuthenticatorCodeTest {
 	@IdenticaCluster(ownStepServers = true, configure = Authenticator.ShortPeriod.class)
 	void acceptsACodeTypedThroughBothProxiesAtOnceOnlyOnce(ScenarioContext anvil) {
 		acceptsACodeTypedThroughBothProxiesOnce(anvil, joined -> joined.on(AUTH_B)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt()));
+				.sees(m -> m.credential().verification().code()));
 	}
 
 	@Test
@@ -61,16 +62,16 @@ class SharedAuthenticatorCodeTest {
 		verificationPrompt(Journey.offline(anvil, "Alice", PROXY_B).join())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.credential().completion().authentication(m.player()))
 				.leave();
 
 		verificationPrompt(alice.journey().rejoin())
 				.command("2fa confirm " + alice.app().usedCode())
-				.sees(m -> m.verification().getCommands().getConfirm().getInvalidCode())
+				.sees(m -> m.verification().invalidCode())
 				.remainsOn(AUTH)
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().getCompletion().getAuthentication().getBody());
+				.sees(m -> m.credential().completion().authentication(m.player()));
 	}
 
 	/**
@@ -112,10 +113,10 @@ class SharedAuthenticatorCodeTest {
 	 */
 	private static int outcome(Journey journey) {
 		return journey.seesAnyOfOrIsKickedWith(
-				m -> m.identica().getEngine().getConcurrentChangeKick(),
-				m -> m.verification().getCommands().getConfirm().getInvalidCode(),
-				m -> m.credential().getCompletion().getAuthentication().getBody(),
-				m -> m.verification().getCommands().getConfirm().getNoPending()
+				m -> m.sessions().concurrentChange(),
+				m -> m.verification().invalidCode(),
+				m -> m.credential().completion().authentication(m.player()),
+				m -> m.verification().noPending()
 		);
 	}
 
@@ -125,16 +126,16 @@ class SharedAuthenticatorCodeTest {
 	private static Enrolled enrolled(ScenarioContext anvil) {
 		Journey alice = Accounts.credential(anvil, "Alice", PASSWORD, PROXY_A).rejoin()
 				.on(AUTH)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY);
 		Authenticator app = Authenticator.of(alice.command("2fa enroll totp")
-				.sees(m -> m.verification().getMethods().getTotp().getPending())
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
 				.reads("secret"));
 		alice.command("2fa enroll confirm " + app.code())
-				.sees(m -> m.verification().getCommands().getConfirm().getRecoveryCodes().getBody())
+				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
 				.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().getCommands().getConfirm().getEnabled())
+				.sees(m -> m.verification().enabled(Authenticator.NAME))
 				.leave();
 		return new Enrolled(alice, app);
 	}
@@ -153,9 +154,9 @@ class SharedAuthenticatorCodeTest {
 	 */
 	private static Journey verificationPrompt(Journey joined, String stepServer) {
 		return joined.on(stepServer)
-				.sees(m -> m.credential().getScenario().getAuthentication().getPrompt())
+				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().getScenario().getAuthentication().getVerification().getPrompt());
+				.sees(m -> m.credential().verification().code());
 	}
 
 	private record Enrolled(Journey journey, Authenticator app) {

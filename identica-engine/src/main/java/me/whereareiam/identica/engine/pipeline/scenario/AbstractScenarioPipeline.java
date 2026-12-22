@@ -6,14 +6,10 @@ import me.whereareiam.identica.engine.pipeline.PipelineExecutor;
 import me.whereareiam.identica.event.pipeline.attempt.ScenarioContextBuiltEvent;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.logging.Logger;
-import me.whereareiam.identica.message.ScenarioMessages;
-import me.whereareiam.identica.message.SessionMessages;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.ConnectionRequest;
 import me.whereareiam.identica.model.auth.request.ResumeRequest;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.GroupOutcome;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.pipeline.PipelineGroup;
@@ -25,13 +21,17 @@ import me.whereareiam.identica.pipeline.state.PipelineStateReference;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
 import me.whereareiam.identica.pipeline.state.StateKey;
 import me.whereareiam.identica.pipeline.state.exception.UnreadablePipelineStateException;
+import me.whereareiam.identica.text.ScenarioMessages;
+import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.type.ScenarioResolution;
 import me.whereareiam.identica.type.pipeline.PipelineStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.util.EventUtil;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -46,7 +46,8 @@ public abstract class AbstractScenarioPipeline {
 	static final StateKey<Long> RECONNECT_REQUESTED = StateKey.persisted("engine:reconnect-requested", Long.class);
 
 	private final PipelineRegistry registry;
-	private final Provider<Messages> messagesProvider;
+	private final ScenarioMessages scenarioMessages;
+	private final SessionMessages sessionMessages;
 	private final Provider<Engine> engineProvider;
 	private final PipelineStateStore pipelineStateStore;
 	private final PipelineType pipelineType;
@@ -138,9 +139,9 @@ public abstract class AbstractScenarioPipeline {
 
 		return switch (result.getStatus()) {
 			case CONTINUE, COMPLETE -> ConnectionDecision.allow();
-			case WAITING -> ConnectionDecision.waiting(result.getMessage());
-			case FAILED, DENIED -> ConnectionDecision.deny(messageOrFallback(result.getMessage()));
-			case REQUIRE_RECONNECT -> ConnectionDecision.requireReconnect(messageOrFallback(result.getMessage()));
+			case WAITING -> ConnectionDecision.waiting(result.getPrompt(), result.getMessages());
+			case FAILED, DENIED -> ConnectionDecision.deny(messagesOrFallback(result.getMessages()));
+			case REQUIRE_RECONNECT -> ConnectionDecision.requireReconnect(messagesOrFallback(result.getMessages()));
 			case NO_PENDING -> ConnectionDecision.noPending();
 		};
 	}
@@ -149,18 +150,16 @@ public abstract class AbstractScenarioPipeline {
 		return ConnectionDecision.deny(failureMessage());
 	}
 
-	protected @NotNull PlayerMessage messageOrFallback(@Nullable PlayerMessage message) {
-		if (message != null && !message.isEmpty())
-			return message;
-		return failureMessage();
+	private @NotNull List<Message> messagesOrFallback(@NotNull List<Message> messages) {
+		return messages.isEmpty() ? List.of(failureMessage()) : messages;
 	}
 
-	protected @NotNull PlayerMessage failureMessage() {
-		return ScenarioMessages.of(pipelineType).getFailed().create(messagesProvider.get());
+	protected @NotNull Message failureMessage() {
+		return scenarioMessages.failed(pipelineType);
 	}
 
-	protected @NotNull PlayerMessage noCompletionMessage() {
-		return ScenarioMessages.of(pipelineType).getNoCompletionPipeline().create(messagesProvider.get());
+	protected @NotNull Message noCompletionMessage() {
+		return scenarioMessages.noCompletion(pipelineType);
 	}
 
 	protected @Nullable ScenarioContext resolveScenarioContext(@NotNull PipelineResult result) {
@@ -296,13 +295,13 @@ public abstract class AbstractScenarioPipeline {
 	 * Ends a run whose state another writer changed while it ran, typically the same player starting or continuing
 	 * on another proxy. The run cannot apply its work to that state, because its steps already acted on what it
 	 * read, so instead of saving over the newer state it disconnects the player with
-	 * {@code engine.concurrentChangeKick}; the next join continues from what the other writer saved.
+	 * {@code sessions.concurrent-change}; the next join continues from what the other writer saved.
 	 */
 	private @NotNull PipelineResult staleRunResult(@NotNull PipelineState pipelineState) {
 		ScenarioContext context = resolveScenarioContext(pipelineState);
 		Logger.warn("%s run of connection %s was not saved: the pipeline state changed while it ran",
 				pipelineType, context != null ? context.getConnectionUniqueId() : null);
-		return PipelineResult.requireReconnect(SessionMessages.CONCURRENT_CHANGE_KICK.create(messagesProvider.get()))
+		return PipelineResult.requireReconnect(sessionMessages.concurrentChange())
 				.withState(pipelineState);
 	}
 
@@ -479,15 +478,6 @@ public abstract class AbstractScenarioPipeline {
 
 		return null;
 	}
-
-	protected @NotNull Messages.Scenarios.Scenario resolveScenarioMessages(@NotNull PipelineType type) {
-		Messages.Scenarios scenarios = messagesProvider.get().getScenarios();
-		if (type == PipelineType.REGISTRATION) return scenarios.getRegistration();
-		if (type == PipelineType.MIGRATION) return scenarios.getMigration();
-
-		return scenarios.getAuthentication();
-	}
-
 
 	protected @NotNull Engine.Scenario resolveScenario(@NotNull PipelineType type) {
 		Engine.Scenarios scenarios = engineProvider.get().getScenarios();

@@ -202,7 +202,7 @@ class DefaultAccountPersistenceServiceTest {
 
 		service.onAccountLifecycle(event);
 
-		verify(accounts, never()).delete(org.mockito.ArgumentMatchers.any());
+		verify(accounts, never()).delete(org.mockito.ArgumentMatchers.<Object[]>any());
 	}
 
 	/**

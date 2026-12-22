@@ -4,7 +4,6 @@ import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeLifecycle;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
 import me.whereareiam.identica.feature.verification.challenge.VerificationStateCodec;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
 import me.whereareiam.identica.feature.verification.config.defaults.VerificationDefaults;
 import me.whereareiam.identica.feature.verification.database.VerificationPersistenceService;
 import me.whereareiam.identica.feature.verification.enrollment.VerificationEnrollmentActivator;
@@ -52,7 +51,7 @@ class DefaultVerificationServiceEnrollmentFlowTest {
 	private static final Instant NOW = Instant.parse("2026-10-12T12:00:00Z");
 	private static final TotpClock CLOCK = new TotpClock(InstantSource.fixed(NOW));
 
-	private final VerificationMessages commandsMessages = messages();
+	private final VerificationMessages messages = new GeneratedVerificationMessages();
 
 	@Test
 	@SuppressWarnings("unchecked")
@@ -178,7 +177,7 @@ class DefaultVerificationServiceEnrollmentFlowTest {
 			@NotNull VerificationSettings verification,
 			@NotNull VerificationPersistenceService persistenceService
 	) {
-		TotpSetupStep setupStep = new TotpSetupStep(() -> verification, () -> commandsMessages);
+		TotpSetupStep setupStep = new TotpSetupStep(() -> verification, messages);
 		TotpConfirmCodeStep confirmCodeStep = new TotpConfirmCodeStep(() -> verification, CLOCK);
 		TotpConfirmSavedStep confirmSavedStep = new TotpConfirmSavedStep();
 		TotpChallengeVerificationStep challengeStep = new TotpChallengeVerificationStep(() -> verification, persistenceService, CLOCK);
@@ -187,15 +186,5 @@ class DefaultVerificationServiceEnrollmentFlowTest {
 				new TotpEnrollmentProcess(setupStep, confirmCodeStep, confirmSavedStep),
 				new TotpChallengeProcess(challengeStep)
 		);
-	}
-
-	private VerificationMessages messages() {
-		VerificationMessages messages = new VerificationMessages();
-		VerificationMessages.Methods.Totp totp = new VerificationMessages.Methods.Totp();
-		totp.setPending(List.of("TOTP secret {secret}"));
-		VerificationMessages.Methods methods = new VerificationMessages.Methods();
-		methods.setTotp(totp);
-		messages.setMethods(methods);
-		return messages;
 	}
 }

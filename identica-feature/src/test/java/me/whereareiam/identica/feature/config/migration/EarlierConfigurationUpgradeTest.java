@@ -18,14 +18,11 @@ import me.whereareiam.identica.feature.restriction.config.migration.RestrictionC
 import me.whereareiam.identica.feature.restriction.config.provider.RestrictionSettingsProvider;
 import me.whereareiam.identica.feature.restriction.join.config.migration.JoinRestrictionConfigMigrations;
 import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionCommandsProvider;
-import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionMessagesProvider;
 import me.whereareiam.identica.feature.restriction.join.config.provider.JoinRestrictionSettingsProvider;
 import me.whereareiam.identica.feature.sentinel.config.migration.SentinelConfigMigrations;
-import me.whereareiam.identica.feature.sentinel.config.provider.SentinelMessagesProvider;
 import me.whereareiam.identica.feature.sentinel.config.provider.SentinelSettingsProvider;
 import me.whereareiam.identica.feature.verification.config.migration.VerificationConfigMigrations;
 import me.whereareiam.identica.feature.verification.config.provider.VerificationCommandsProvider;
-import me.whereareiam.identica.feature.verification.config.provider.VerificationMessagesProvider;
 import me.whereareiam.identica.feature.verification.config.provider.VerificationSettingsProvider;
 import me.whereareiam.strata.adapter.configura.StrataFeature;
 import me.whereareiam.strata.model.AppliedMigration;
@@ -47,6 +44,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -111,6 +109,18 @@ class EarlierConfigurationUpgradeTest {
 			SentinelConfigMigrations.ID, "features/sentinel/settings",
 			VerificationConfigMigrations.ID, "features/verification/settings"
 	);
+
+	/** The documents of texts the migrations write, which no model reads. */
+	private static final Set<String> TEXTS = Set.of(
+			"messages",
+			"identity/username/messages",
+			"features/restriction/join/messages",
+			"features/sentinel/messages",
+			"features/verification/messages"
+	);
+
+	/** The switches and numbers between the texts of the command help. */
+	private static final Pattern HELP_SETTING = Pattern.compile("^messages:/commands/(help/commandsPerPage|pagination/show\\w+)$");
 
 	@TempDir
 	Path dataPath;
@@ -280,7 +290,7 @@ class EarlierConfigurationUpgradeTest {
 		assertTrue(directory.at("settings", "/connection").isMissingNode());
 	}
 
-	@DisplayName("Identica loads every core and feature document of the upgraded directory")
+	@DisplayName("Identica loads every core and feature setting of the upgraded directory")
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("layouts")
 	void loadsEveryCoreDocument(String layout, Format format) {
@@ -288,6 +298,23 @@ class EarlierConfigurationUpgradeTest {
 		directory.migrate(FEATURES);
 
 		assertDoesNotThrow(() -> load(directory));
+	}
+
+	@DisplayName("The upgraded documents of texts hold only texts and lists of texts, next to the settings of the command help")
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("layouts")
+	void textDocumentsHoldTexts(String layout, Format format) {
+		DataDirectory directory = copy(layout, format);
+		directory.migrate(FEATURES);
+
+		assertTrue(directory.exists("messages"));
+		List<String> others = directory.values().entrySet().stream()
+				.filter(value -> TEXTS.contains(value.getKey().substring(0, value.getKey().indexOf(':'))))
+				.filter(value -> !HELP_SETTING.matcher(value.getKey()).matches())
+				.filter(value -> !isText(value.getValue()))
+				.map(value -> value.getKey() + " = " + value.getValue())
+				.toList();
+		assertEquals(List.of(), others);
 	}
 
 	@DisplayName("A customised 2.2.1 directory keeps its settings in their new places")
@@ -462,6 +489,12 @@ class EarlierConfigurationUpgradeTest {
 				.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
 	}
 
+	private static boolean isText(JsonNode value) {
+		if (!value.isArray()) return value.isTextual();
+
+		return StreamSupport.stream(value.spliterator(), false).allMatch(JsonNode::isTextual);
+	}
+
 	private static List<Integer> versions(MigrationReport report, String stream) {
 		return report.getApplied().getOrDefault(stream, List.of()).stream()
 				.map(AppliedMigration::getVersion)
@@ -479,24 +512,19 @@ class EarlierConfigurationUpgradeTest {
 		new SettingsProvider(data, registry).get();
 		new EngineProvider(data, registry).get();
 		new RoutingProvider(data, registry).get();
-		new MessagesProvider(data, registry).get();
 		new CommandsProvider(data, registry).get();
 		new PersistenceProvider(data, registry).get();
 		new ReplicationProvider(data, registry).get();
 		new ProvidersProvider(providers, registry).get();
 		new UsernameConflictsProvider(username, registry, () -> new DefaultConflictService(Set::of)).get();
-		new UsernameMessagesProvider(username, registry).get();
 
 		Path features = data.resolve("features");
 		new RecognitionSettingsProvider(features.resolve("recognition"), registry).get();
 		new RestrictionSettingsProvider(features.resolve("restriction"), registry).get();
 		new JoinRestrictionSettingsProvider(features.resolve("restriction/join"), registry).get();
-		new JoinRestrictionMessagesProvider(features.resolve("restriction/join"), registry).get();
 		new JoinRestrictionCommandsProvider(features.resolve("restriction/join"), registry).get();
 		new SentinelSettingsProvider(features.resolve("sentinel"), registry).get();
-		new SentinelMessagesProvider(features.resolve("sentinel"), registry).get();
 		new VerificationSettingsProvider(features.resolve("verification"), registry).get();
-		new VerificationMessagesProvider(features.resolve("verification"), registry).get();
 		new VerificationCommandsProvider(features.resolve("verification"), registry).get();
 	}
 

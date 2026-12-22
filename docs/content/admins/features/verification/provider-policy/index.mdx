@@ -40,7 +40,7 @@ providers:
 Here every Credential player has to use verification, and Premium players are never asked. Premium accounts are already protected by Mojang's login, so many networks require verification only for password providers.
 
 <Callout type="warn" title="Required means refused without it">
-  With `required: true`, a player of that provider who has not set up a method is refused when they log in, with the `scenario.authentication.verification.required` message of the provider's `messages.yml`. Players set verification up while they are logged in, so tell them to set it up before you require it.
+  With `required: true`, a player of that provider who has not set up a method is refused when they log in, with the `verification.required` text of the provider's `languages/`. Players set verification up while they are logged in, so tell them to set it up before you require it.
 </Callout>
 
 A method entry can also set `required` or `unavailableSelectionPolicy` for that method alone.

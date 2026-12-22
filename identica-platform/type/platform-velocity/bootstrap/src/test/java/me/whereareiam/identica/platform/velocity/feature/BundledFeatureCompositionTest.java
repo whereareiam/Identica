@@ -9,6 +9,7 @@ import com.google.inject.Module;
 import com.google.inject.Stage;
 import com.google.inject.TypeLiteral;
 import com.google.inject.name.Names;
+import com.velocitypowered.api.proxy.ProxyServer;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
@@ -20,9 +21,11 @@ import me.whereareiam.identica.Reloadable;
 import me.whereareiam.identica.command.CommandService;
 import me.whereareiam.identica.common.config.ConfigBindings;
 import me.whereareiam.identica.common.config.ConfigInitializer;
-import me.whereareiam.identica.common.config.IdenticaModule;
 import me.whereareiam.identica.common.feature.FeatureRuntime;
 import me.whereareiam.identica.common.registry.ReloadableRegistry;
+import me.whereareiam.identica.common.text.ClientLifecycle;
+import me.whereareiam.identica.common.text.MessengerFactory;
+import me.whereareiam.identica.common.text.TextConfiguration;
 import me.whereareiam.identica.conflict.ConflictService;
 import me.whereareiam.identica.database.schema.SchemaInstaller;
 import me.whereareiam.identica.event.EventListener;
@@ -31,7 +34,6 @@ import me.whereareiam.identica.feature.BuiltinFeatures;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.address.AccountAddressService;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.CommandDefinition;
 import me.whereareiam.identica.model.provider.ProviderDescriptor;
 import me.whereareiam.identica.model.replication.ReplicationPage;
@@ -41,12 +43,16 @@ import me.whereareiam.identica.persistence.provider.ProviderProfilePersistenceSe
 import me.whereareiam.identica.pipeline.extension.PipelineExtension;
 import me.whereareiam.identica.pipeline.extension.PipelineExtensionRegistry;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
+import me.whereareiam.identica.platform.velocity.VelocityIdentica;
+import me.whereareiam.identica.platform.velocity.VelocityMessengerFactory;
+import me.whereareiam.identica.prompt.PromptService;
 import me.whereareiam.identica.provider.ProviderManager;
 import me.whereareiam.identica.provider.ProviderOperations;
 import me.whereareiam.identica.replication.ReplicationSystem;
 import me.whereareiam.identica.replication.cache.LocalCache;
 import me.whereareiam.identica.replication.cache.ReplicatedCache;
 import me.whereareiam.identica.replication.cache.base.ReplicationCacheBuilder;
+import me.whereareiam.identica.text.TextService;
 import me.whereareiam.strata.adapter.configura.StrataFeature;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.sqlobject.SqlObjectPlugin;
@@ -56,6 +62,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.slf4j.Logger;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -107,7 +114,7 @@ class BundledFeatureCompositionTest {
 	@BeforeEach
 	void configureRealDocumentsAndBoundaryRegistrations() {
 		previousConfiguration = Config.configured();
-		Config.setConfigured(Config.builder().format(Format.YAML).module(new IdenticaModule()).feature(new StrataFeature()).build());
+		Config.setConfigured(Config.builder().format(Format.YAML).feature(new StrataFeature()).build());
 		doAnswer(invocation -> {
 			assertTrue(listeners.add(invocation.getArgument(0)), "Listener registered twice");
 			return null;
@@ -210,9 +217,14 @@ class BundledFeatureCompositionTest {
 			verify(schema).install(any());
 			var providerNodes = Config.configured().readNode(dataPath.resolve("providers/providers.yml")).get("providers");
 			assertEquals("custom-value", providerNodes.get(0).path("features").path("custom-extension").path("retained").asText());
+			Set<Object> coreListeners = Set.of(
+					root.getInstance(TextService.class),
+					root.getInstance(PromptService.class),
+					root.getInstance(ClientLifecycle.class)
+			);
 			runtime.shutdown();
 			assertAll(
-					() -> assertTrue(listeners.isEmpty()),
+					() -> assertEquals(coreListeners, listeners, "Only the listeners of core's texts stay"),
 					() -> assertTrue(pipelineExtensions.isEmpty()),
 					() -> assertTrue(commandIds.isEmpty()),
 					() -> assertTrue(suggestionIds.isEmpty())
@@ -277,7 +289,12 @@ class BundledFeatureCompositionTest {
 			bind(ProviderManager.class).toInstance(mock(ProviderManager.class));
 			bind(ProviderOperations.class).toInstance(mock(ProviderOperations.class));
 			bind(SessionService.class).toInstance(mock(SessionService.class));
-			bind(MessageService.class).toInstance(mock(MessageService.class, RETURNS_DEEP_STUBS));
+			install(new TextConfiguration());
+			bind(MessengerFactory.class).toInstance(new VelocityMessengerFactory(
+					mock(ProxyServer.class, RETURNS_DEEP_STUBS),
+					mock(VelocityIdentica.class),
+					mock(Logger.class)
+			));
 			bind(IdentityService.class).toInstance(mock(IdentityService.class));
 			bind(ConflictService.class).toInstance(mock(ConflictService.class));
 			bind(AccountPersistenceService.class).toInstance(mock(AccountPersistenceService.class));

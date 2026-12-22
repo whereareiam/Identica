@@ -7,15 +7,15 @@ import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.auth.AuthContext;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.pipeline.PipelineResult;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.scenario.type.authentication.SessionState;
+import me.whereareiam.identica.text.GeneratedScenarioMessages;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -31,7 +31,8 @@ class OpenSessionCompletionPendingTest {
 		EventManager eventManager = mock(EventManager.class);
 		OpenSessionPhase phase = new OpenSessionPhase(
 				sessionService,
-				this::messages,
+				new GeneratedScenarioMessages(),
+				new GeneratedSessionMessages(),
 				eventManager
 		);
 
@@ -68,15 +69,5 @@ class OpenSessionCompletionPendingTest {
 				&& accountUniqueId.equals(requested.getSession().getUniqueId())
 				&& "credential".equals(requested.getSession().getProviderId())
 		));
-	}
-
-	private Messages messages() {
-		Messages messages = new Messages();
-		Messages.Scenarios connection = new Messages.Scenarios();
-		Messages.Scenarios.Authentication authentication = new Messages.Scenarios.Authentication();
-		authentication.setAuthenticationFailed(List.of("failed"));
-		connection.setAuthentication(authentication);
-		messages.setScenarios(connection);
-		return messages;
 	}
 }

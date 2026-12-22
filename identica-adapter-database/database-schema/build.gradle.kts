@@ -17,6 +17,8 @@ dependencies {
     compileOnlyApi(libs.strata.adapter.database.jdbi)
     compileOnlyApi(libs.jdbi.core)
 
+    annotationProcessor(libs.dialectica.processor)
+
     // The databases the schema is tested on, and the layouts earlier versions of Identica left.
     testImplementation(testFixtures(projects.identicaAdapterDatabaseCommon))
 }

@@ -1,10 +1,10 @@
 package me.whereareiam.identica.feature.sentinel.type;
 
+import me.whereareiam.identica.feature.sentinel.GeneratedSentinelMessages;
+import me.whereareiam.identica.feature.sentinel.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.SentinelContext;
 import me.whereareiam.identica.feature.sentinel.model.SentinelPolicy;
-import me.whereareiam.identica.feature.sentinel.model.config.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.config.SentinelSettings;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -17,10 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Contested Connection Sentinel Definition")
 class ContestedConnectionSentinelDefinitionTest {
+	private final SentinelMessages messages = new GeneratedSentinelMessages();
 	private final SentinelSettings settings = settings();
 	private final ContestedConnectionSentinelDefinition definition = new ContestedConnectionSentinelDefinition(
 			() -> settings,
-			ContestedConnectionSentinelDefinitionTest::messages
+			messages
 	);
 
 	@DisplayName("Counts the attempts of an address whatever username they use")
@@ -40,15 +41,14 @@ class ContestedConnectionSentinelDefinitionTest {
 		assertEquals(SentinelMode.CHECK, definition.modeFor(SentinelScope.PROCESS));
 	}
 
-	@DisplayName("Words the lockout with the configured message and the seconds left")
+	@DisplayName("Tells the seconds left of the lockout, and never fewer than none")
 	@Test
 	void wordsTheLockout() {
 		SentinelPolicy policy = definition.policy(SentinelContext.builder().ip("203.0.113.10").build());
 
 		assertTrue(policy.isActive());
-		PlayerMessage message = policy.getLockout().getMessageSupplier().apply(null, 12L);
-		assertEquals("Wait {seconds}s.", message.getText());
-		assertEquals("12", message.getPlaceholders().get("seconds"));
+		assertEquals(messages.contestedConnection(12L), policy.getLockout().getMessageSupplier().apply(null, 12L));
+		assertEquals(messages.contestedConnection(0L), policy.getLockout().getMessageSupplier().apply(null, -1L));
 	}
 
 	@DisplayName("Takes no part while the sentinel feature is turned off")
@@ -71,13 +71,5 @@ class ContestedConnectionSentinelDefinitionTest {
 		SentinelSettings settings = new SentinelSettings();
 		settings.getSentinels().setContestedConnection(policy);
 		return settings;
-	}
-
-	private static SentinelMessages messages() {
-		SentinelMessages.ContestedConnection contestedConnection = new SentinelMessages.ContestedConnection();
-		contestedConnection.setDenied(List.of("Wait {seconds}s."));
-		SentinelMessages messages = new SentinelMessages();
-		messages.setContestedConnection(contestedConnection);
-		return messages;
 	}
 }

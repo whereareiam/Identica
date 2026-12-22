@@ -10,9 +10,7 @@ import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.feature.sentinel.SentinelDefinition;
 import me.whereareiam.identica.feature.sentinel.SentinelService;
 import me.whereareiam.identica.feature.sentinel.config.migration.SentinelConfigMigrations;
-import me.whereareiam.identica.feature.sentinel.config.provider.SentinelMessagesProvider;
 import me.whereareiam.identica.feature.sentinel.config.provider.SentinelSettingsProvider;
-import me.whereareiam.identica.feature.sentinel.model.config.SentinelMessages;
 import me.whereareiam.identica.feature.sentinel.model.config.SentinelSettings;
 import me.whereareiam.identica.feature.sentinel.pipeline.SentinelPipelineExtension;
 import me.whereareiam.identica.feature.sentinel.type.AccountsPerAddressSentinelQuota;
@@ -26,7 +24,7 @@ import java.nio.file.Path;
 public class SentinelCommonConfiguration extends AbstractModule {
 	@Override
 	protected void configure() {
-		bind(SentinelMessages.class).toProvider(SentinelMessagesProvider.class);
+		bind(SentinelMessages.class).to(GeneratedSentinelMessages.class);
 		bind(SentinelSettings.class).toProvider(SentinelSettingsProvider.class);
 		bind(new TypeLiteral<Registry<SentinelDefinition>>() {}).toInstance(new SentinelRegistry<>());
 		bind(new TypeLiteral<Registry<SentinelQuota>>() {}).toInstance(new SentinelRegistry<>());

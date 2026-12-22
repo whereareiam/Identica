@@ -1,10 +1,12 @@
 package me.whereareiam.identica.feature.verification.command.executor;
 
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.Serializer;
+import me.whereareiam.identica.DecisionDelivery;
+import me.whereareiam.identica.feature.verification.GeneratedVerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
+import me.whereareiam.identica.feature.verification.VerificationPrompts;
 import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
-import me.whereareiam.identica.feature.verification.config.VerificationMessages;
 import me.whereareiam.identica.feature.verification.model.VerificationDisablePendingState;
 import me.whereareiam.identica.feature.verification.model.VerificationDisableResult;
 import me.whereareiam.identica.feature.verification.model.challenge.VerificationChallengeResult;
@@ -13,22 +15,17 @@ import me.whereareiam.identica.feature.verification.type.status.VerificationChal
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.message.MessageService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.auth.AuthContext;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.model.auth.request.AdvanceRequest;
-import me.whereareiam.identica.model.config.Messages;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
 import me.whereareiam.identica.model.provider.ProviderContext;
 import me.whereareiam.identica.pipeline.state.PipelineInput;
 import me.whereareiam.identica.pipeline.state.PipelineState;
+import me.whereareiam.identica.text.GeneratedSessionMessages;
 import me.whereareiam.identica.type.pipeline.PipelineType;
-import me.whereareiam.keystone.model.SerializerContent;
-import me.whereareiam.keystone.serializer.SerializerEngine;
-import net.kyori.adventure.text.Component;
-import org.junit.jupiter.api.BeforeAll;
+import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,6 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -54,8 +52,6 @@ import static org.mockito.Mockito.*;
  */
 @DisplayName("Verification Confirm Command")
 class VerificationConfirmCommandTest {
-	private static final String NO_PENDING = "Nothing to confirm.";
-
 	private final UUID accountUniqueId = UUID.randomUUID();
 	private final Identity identity = mock(Identity.class);
 	private final VerificationChallengeStore challenges = mock(VerificationChallengeStore.class);
@@ -63,58 +59,50 @@ class VerificationConfirmCommandTest {
 	private final VerificationResultRenderer renderer = mock(VerificationResultRenderer.class);
 	private final VerificationService verification = mock(VerificationService.class);
 	private final ConnectionCoordinator coordinator = mock(ConnectionCoordinator.class);
-	private final MessageService messageService = mock(MessageService.class);
-
-	@BeforeAll
-	static void initializeSerializer() {
-		SerializerEngine engine = mock(SerializerEngine.class);
-		when(engine.serialize(any(SerializerContent.class)))
-				.thenAnswer(call -> Component.text(call.getArgument(0, SerializerContent.class).getMessage()));
-		Serializer.initialize(() -> engine);
-	}
+	private final DecisionDelivery delivery = mock(DecisionDelivery.class);
+	private final VerificationMessages messages = new GeneratedVerificationMessages();
 
 	@BeforeEach
 	void connectedPlayer() {
 		when(identity.getAccountUniqueId()).thenReturn(accountUniqueId);
 		when(identity.getConnectionUniqueId()).thenReturn(UUID.randomUUID());
-		when(messageService.disconnectReason(any(), any()))
-				.thenAnswer(call -> Component.text(call.getArgument(1, PlayerMessage.class).getText()));
 		when(challenges.findPendingDisable(any())).thenReturn(Optional.empty());
 	}
 
 	static Stream<ConnectionDecision> denials() {
 		return Stream.of(
-				ConnectionDecision.deny(message("")),
-				ConnectionDecision.deny(null),
-				ConnectionDecision.deny(message("Sign-in failed")),
-				ConnectionDecision.requireReconnect(message("")),
-				ConnectionDecision.requireReconnect(message("Join again"))
+				ConnectionDecision.deny(List.of()),
+				ConnectionDecision.deny(Message.of("test.failed")),
+				ConnectionDecision.requireReconnect(List.of()),
+				ConnectionDecision.requireReconnect(List.of(Message.of("test.join-again")))
 		);
 	}
 
-	@DisplayName("Disconnects when the journey denies after the code, with or without a reason")
+	@DisplayName("Hands a denial after the code over to the player, with or without a reason")
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("denials")
-	void disconnectsOnDenialAfterTheCode(ConnectionDecision decision) {
+	void deliversADenialAfterTheCode(ConnectionDecision decision) {
 		answers(decision);
 
 		confirm("123456");
 
-		verify(identity).disconnect(decision.getMessage() == null ? Component.empty() : Component.text(decision.getMessage().getText()));
+		verify(delivery).deliver(identity, decision);
+		verify(identity, never()).send(any());
 	}
 
 	@DisplayName("Hands a code typed before its prompt to the pipeline instead of looking for the journey itself")
 	@Test
 	void handsTheCodeToThePipeline() {
-		answers(ConnectionDecision.waiting(message("Invalid code.")));
+		ConnectionDecision decision = ConnectionDecision.waiting(VerificationPrompts.CODE, List.of(messages.invalidCode()));
+		answers(decision);
 
 		confirm("123456");
 
 		PipelineState state = PipelineState.initial();
 		input().applyTo(state);
 		assertEquals("123456", state.get(VerificationCodeAttempt.KEY).orElseThrow().getCode());
-		verify(messageService).send(eq(identity), argThat(message -> "Invalid code.".equals(message.getText())));
-		verify(messageService, never()).send(eq(identity), argThat(message -> "verification:confirm-no-pending".equals(message.getId())));
+		verify(delivery).deliver(identity, decision);
+		verify(identity, never()).send(messages.noPending());
 	}
 
 	@DisplayName("The code is taken only by a journey whose authentication challenge waits for it")
@@ -139,8 +127,7 @@ class VerificationConfirmCommandTest {
 
 		confirm("123456");
 
-		verify(messageService).send(eq(identity), argThat(message -> "verification:confirm-no-pending".equals(message.getId())
-				&& NO_PENDING.equals(message.getText())));
+		verify(identity).send(messages.noPending());
 	}
 
 	@DisplayName("Confirms the method the account asked to disable, kept apart from the pipeline state")
@@ -170,22 +157,15 @@ class VerificationConfirmCommandTest {
 	}
 
 	private void confirm(String code) {
-		VerificationMessages.Commands.Confirm confirm = new VerificationMessages.Commands.Confirm();
-		confirm.setNoPending(NO_PENDING);
-		VerificationMessages.Commands commands = new VerificationMessages.Commands();
-		commands.setConfirm(confirm);
-		VerificationMessages messages = new VerificationMessages();
-		messages.setCommands(commands);
-
 		new VerificationConfirmCommand(
-				Messages::new,
-				() -> messages,
+				messages,
+				new GeneratedSessionMessages(),
 				verification,
 				challenges,
 				coordinator,
+				delivery,
 				renderer,
-				sessions,
-				messageService
+				sessions
 		).confirm(identity, code);
 	}
 
@@ -204,9 +184,5 @@ class VerificationConfirmCommandTest {
 				.build());
 		if (waiting) state.put(JourneyStateItem.KEY, new JourneyStateItem(null, 0), 60_000L);
 		return state;
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

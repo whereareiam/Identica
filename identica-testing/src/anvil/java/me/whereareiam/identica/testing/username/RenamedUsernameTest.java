@@ -55,7 +55,7 @@ class RenamedUsernameTest {
 
 		Journey.premium(anvil, renamed).named("Captain").join()
 				.on(LOBBY)
-				.sees(m -> m.premium().getCompletion().getAuthentication().getBody())
+				.sees(m -> m.premium().completion().authentication(m.player()))
 				.playsAs("Captain");
 	}
 

@@ -3,7 +3,6 @@ package me.whereareiam.identica.common.config.defaults;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
-import me.whereareiam.identica.common.config.IdenticaModule;
 import me.whereareiam.identica.model.Event;
 import me.whereareiam.identica.model.config.Settings;
 import me.whereareiam.identica.type.event.EventPriority;
@@ -55,7 +54,6 @@ class SettingsDefaultsTest {
 		Path settingsPath = tempDir.resolve("settings.yml");
 		Configura yaml = Config.builder()
 				.format(Format.YAML)
-				.module(new IdenticaModule())
 				.defaults(SettingsDefaults.class)
 				.build();
 

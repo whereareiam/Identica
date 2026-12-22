@@ -1,27 +1,21 @@
 package me.whereareiam.identica.common.identity;
 
+import me.whereareiam.identica.common.text.testing.TestIdentity;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.event.session.SessionOpenedEvent;
-import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.util.EventUtil;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.Locale;
-import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Default Identity Service")
@@ -76,42 +70,5 @@ class DefaultIdentityServiceTest {
 		));
 
 		assertTrue(service.list().isEmpty());
-	}
-
-	private static final class TestIdentity extends Identity {
-		private TestIdentity(
-				@NotNull UUID connectionUniqueId,
-				UUID accountUniqueId,
-				@NotNull String username
-		) {
-			super(connectionUniqueId, accountUniqueId, username, null);
-		}
-
-		@Override
-		public void sendMessage(@NotNull Component message) {
-		}
-
-		@Override
-		public void sendTitle(@NotNull Title title) {
-		}
-
-		@Override
-		public boolean hasPermission(@NotNull String permission) {
-			return true;
-		}
-
-		@Override
-		public @NotNull Locale getLocale() {
-			return Locale.ENGLISH;
-		}
-
-		@Override
-		public @NotNull Audience getAudience() {
-			return Audience.empty();
-		}
-
-		@Override
-		public void disconnect(@NotNull Component reason) {
-		}
 	}
 }

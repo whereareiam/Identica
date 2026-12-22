@@ -2,13 +2,12 @@ package me.whereareiam.identica.provider.credential.pipeline.step.base;
 
 import com.google.inject.Provider;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.message.MessageDefinition;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
 import me.whereareiam.identica.pipeline.ScenarioContext;
 import me.whereareiam.identica.pipeline.state.PipelineState;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
+import me.whereareiam.identica.provider.credential.CredentialPrompts;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.cryptography.PasswordCandidate;
@@ -16,13 +15,14 @@ import me.whereareiam.identica.provider.credential.model.CredentialAccount;
 import me.whereareiam.identica.provider.credential.pipeline.CredentialRegisterStateItem;
 import me.whereareiam.identica.provider.credential.type.PasswordChangeReason;
 import me.whereareiam.identica.provider.credential.util.PasswordRules;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
 public abstract class AbstractCredentialSetupStep extends AbstractCredentialStatefulStep {
-	protected final Provider<CredentialMessages> messagesProvider;
+	protected final CredentialMessages messages;
 	private final Provider<CredentialSettings> settingsProvider;
 	private final CredentialAccountService credentialService;
 	private final CryptographyService cryptographyService;
@@ -30,7 +30,7 @@ public abstract class AbstractCredentialSetupStep extends AbstractCredentialStat
 
 	protected AbstractCredentialSetupStep(
 			@NotNull String name,
-			@NotNull Provider<CredentialMessages> messagesProvider,
+			@NotNull CredentialMessages messages,
 			@NotNull Provider<CredentialSettings> settingsProvider,
 			@NotNull Provider<Engine> coreSettingsProvider,
 			@NotNull CredentialAccountService credentialService,
@@ -38,7 +38,7 @@ public abstract class AbstractCredentialSetupStep extends AbstractCredentialStat
 			@NotNull PasswordRules passwordPolicy
 	) {
 		super(name, coreSettingsProvider);
-		this.messagesProvider = messagesProvider;
+		this.messages = messages;
 		this.settingsProvider = settingsProvider;
 		this.credentialService = credentialService;
 		this.cryptographyService = cryptographyService;
@@ -53,7 +53,6 @@ public abstract class AbstractCredentialSetupStep extends AbstractCredentialStat
 		StepResult existingResult = existingCredentialResult(context, existing);
 		if (existingResult != null) return CompletableFuture.completedFuture(existingResult);
 
-		CredentialMessages messages = messagesProvider.get();
 		CredentialSettings settings = settingsProvider.get();
 		CredentialSettings.Scenario.Registration registrationSettings = settings != null
 				&& settings.getScenario() != null
@@ -61,7 +60,7 @@ public abstract class AbstractCredentialSetupStep extends AbstractCredentialStat
 				: null;
 
 		if (registrationSettings == null || !registrationSettings.isEnabled())
-			return CompletableFuture.completedFuture(StepResult.denied(disabledMessage(messages)));
+			return CompletableFuture.completedFuture(StepResult.denied(disabledMessage()));
 
 		boolean requireRepeat = registrationSettings.isRequireRepeat();
 		CredentialRegisterStateItem pending = getRegisterState(state);
@@ -72,16 +71,16 @@ public abstract class AbstractCredentialSetupStep extends AbstractCredentialStat
 
 		var input = consumeRegistrationAttempt(state);
 		if (input == null)
-			return CompletableFuture.completedFuture(StepResult.waiting(registerPrompt(messages)));
+			return CompletableFuture.completedFuture(StepResult.waiting(CredentialPrompts.NEW_PASSWORD, registerPrompt()));
 		if (input.isConfirm())
-			return CompletableFuture.completedFuture(StepResult.waiting(noPendingMessage(messages)));
+			return CompletableFuture.completedFuture(StepResult.waiting(CredentialPrompts.NEW_PASSWORD, noPendingMessage()));
 
-		MessageDefinition<CredentialMessages> violation = passwordPolicy.check(input.getPassword());
+		Message violation = passwordPolicy.check(input.getPassword());
 		if (violation != null)
-			return CompletableFuture.completedFuture(StepResult.waiting(violation.create(messages).withPrompt(registerPrompt(messages).getPrompt())));
+			return CompletableFuture.completedFuture(StepResult.waiting(CredentialPrompts.NEW_PASSWORD, violation));
 
 		PasswordCandidate candidate = cryptographyService.hash(input.getPassword());
-		if (candidate == null) return CompletableFuture.completedFuture(StepResult.failed(null));
+		if (candidate == null) return CompletableFuture.completedFuture(StepResult.failed());
 
 		if (requireRepeat) {
 			storeRegisterState(state, new CredentialRegisterStateItem(
@@ -97,7 +96,7 @@ public abstract class AbstractCredentialSetupStep extends AbstractCredentialStat
 				candidate.getHashingMethod(),
 				PasswordChangeReason.REGISTER
 		).isEmpty()) {
-			return CompletableFuture.completedFuture(StepResult.failed(null));
+			return CompletableFuture.completedFuture(StepResult.failed());
 		}
 
 		return CompletableFuture.completedFuture(StepResult.complete(context));
@@ -110,9 +109,9 @@ public abstract class AbstractCredentialSetupStep extends AbstractCredentialStat
 			@Nullable CredentialAccount credential
 	);
 
-	protected abstract @NotNull PlayerMessage disabledMessage(@NotNull CredentialMessages messages);
+	protected abstract @NotNull Message disabledMessage();
 
-	protected abstract @NotNull PlayerMessage registerPrompt(@NotNull CredentialMessages messages);
+	protected abstract @NotNull Message registerPrompt();
 
-	protected abstract @NotNull PlayerMessage noPendingMessage(@NotNull CredentialMessages messages);
+	protected abstract @NotNull Message noPendingMessage();
 }

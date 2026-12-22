@@ -5,7 +5,7 @@ description: Let players register and log in with a password.
 
 Credential lets players register with a password and log in with it. It is the provider for players without a premium Minecraft account. Install it as described in [Installation](../../../installation/index.mdx) and enable it in `providers/providers.yml`.
 
-Its files are in `providers/Credential/`: `settings.yml`, `messages.yml` and `commands.yml`.
+Its files are in `providers/Credential/`: `settings.yml` and `commands.yml`, its texts in `languages/`, and `display.yml` for the titles shown after a login.
 
 ## What players do
 
@@ -32,7 +32,7 @@ Credential does not own its names the way Premium does, so under the default [us
 | `/identica credential register <username> <password>` | `identica.admin` | registers an account for a player who has not joined yet |
 | `/identica credential setpassword <username> <password>` | `identica.admin` | sets a new password for an existing account, whatever the case of the username |
 
-`register` gives the account the UUID reserved for its username, which is how accounts from another plugin keep their UUIDs; see [Coming from another plugin](../../../guides/upgrading/from-another-plugin/index.mdx). It only creates accounts: when an account holds the username already, in any case and through any provider, it answers with `commands.admin.accountExists` (placeholders `{target}`, `{username}`, `{uniqueId}`) and registers nothing; when the reserved UUID belongs to another account, it answers with `commands.admin.reservationTaken` (placeholders `{target}`, `{uniqueId}`, `{username}`).
+`register` gives the account the UUID reserved for its username, which is how accounts from another plugin keep their UUIDs; see [Coming from another plugin](../../../guides/upgrading/from-another-plugin/index.mdx). It only creates accounts: when an account holds the username already, in any case and through any provider, it answers with `admin.account-exists` (placeholders `{target}`, `{username}`, `{uniqueId}`) and registers nothing; when the reserved UUID belongs to another account, it answers with `admin.reservation-taken` (placeholders `{target}`, `{uniqueId}`, `{username}`).
 
 ## Features
 

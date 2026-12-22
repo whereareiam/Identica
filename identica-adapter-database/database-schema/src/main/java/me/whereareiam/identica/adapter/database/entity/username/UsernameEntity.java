@@ -32,8 +32,6 @@ import java.util.UUID;
 public class UsernameEntity {
 	/** Name of the table. */
 	public static final String TABLE = "identica_account_usernames";
-	/** Column of the username in lower case. */
-	public static final String USERNAME_KEY = "username_key";
 
 	@Id
 	@References(entity = AccountEntity.class, onDelete = ReferentialAction.CASCADE)

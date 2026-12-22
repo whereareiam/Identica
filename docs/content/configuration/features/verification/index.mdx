@@ -3,7 +3,7 @@ title: features/verification/
 description: Every setting of features/verification/ and its per-provider settings.
 ---
 
-`features/verification/` holds verification's `settings.yml`, `commands.yml` and `messages.yml`. [Verification](../../../admins/features/verification/index.mdx) explains how players use it.
+`features/verification/` holds verification's `settings.yml` and `commands.yml`. [Verification](../../../admins/features/verification/index.mdx) explains how players use it.
 
 ## settings.yml
 
@@ -176,6 +176,16 @@ Codes a player uses instead of the app when they lose it, shown once when the ap
 
 </Setting>
 
+<Setting
+  name="layout"
+  depth={4}
+  takes='`"SINGLE_COLUMN"` or `"TWO_COLUMN"`'
+  default='`"TWO_COLUMN"`'
+  affects="whether the codes are shown one or two to a line"
+>
+
+</Setting>
+
 ### defaults
 
 The policy of every provider that does not set its own. See [Per-provider policy](../../../admins/features/verification/provider-policy/index.mdx).
@@ -245,6 +255,6 @@ An explicit `methods: []` offers none. Each method has:
 
 </Setting>
 
-## commands.yml and messages.yml
+## Commands and texts
 
-The player commands, such as `/2fa enroll`, and `/identica admin 2fa reset` have the same fields as those in [`commands.yml`](../../commands/index.mdx#commands). Recovery codes are shown even when their message is emptied, because they cannot be shown again.
+The player commands, such as `/2fa enroll`, and `/identica admin 2fa reset` have the same fields as those in [`commands.yml`](../../commands/index.mdx#commands). The texts are in [`languages/en/verification.yml`](../../languages/index.mdx). Recovery codes are shown even when their text is emptied, because they cannot be shown again.

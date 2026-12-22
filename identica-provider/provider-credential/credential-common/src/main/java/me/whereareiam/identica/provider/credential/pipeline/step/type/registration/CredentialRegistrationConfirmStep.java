@@ -4,19 +4,18 @@ import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import me.whereareiam.identica.model.config.Engine;
-import me.whereareiam.identica.model.message.PlayerMessage;
-import me.whereareiam.identica.provider.credential.CredentialMessageDefinitions;
+import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
-import me.whereareiam.identica.provider.credential.config.CredentialMessages;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.pipeline.step.base.AbstractCredentialConfirmStep;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
 @Singleton
 public class CredentialRegistrationConfirmStep extends AbstractCredentialConfirmStep {
 	@Inject
 	public CredentialRegistrationConfirmStep(
-			Provider<CredentialMessages> messagesProvider,
+			CredentialMessages messages,
 			Provider<Engine> coreSettingsProvider,
 			CredentialAccountService credentialService,
 			CryptographyService cryptographyService
@@ -24,7 +23,7 @@ public class CredentialRegistrationConfirmStep extends AbstractCredentialConfirm
 		super(
 				"password-registration-confirm",
 				CredentialRegistrationStep.NAME,
-				messagesProvider,
+				messages,
 				coreSettingsProvider,
 				credentialService,
 				cryptographyService
@@ -37,17 +36,17 @@ public class CredentialRegistrationConfirmStep extends AbstractCredentialConfirm
 	}
 
 	@Override
-	protected @NotNull PlayerMessage registerPrompt(@NotNull CredentialMessages messages) {
-		return CredentialMessageDefinitions.NEW_PASSWORD.create(messages);
+	protected @NotNull Message registerPrompt() {
+		return messages.registration().prompt();
 	}
 
 	@Override
-	protected @NotNull PlayerMessage confirmPrompt(@NotNull CredentialMessages messages) {
-		return CredentialMessageDefinitions.REPEAT_PASSWORD.create(messages);
+	protected @NotNull Message confirmPrompt() {
+		return messages.registration().repeatPrompt();
 	}
 
 	@Override
-	protected @NotNull PlayerMessage mismatchMessage(@NotNull CredentialMessages messages) {
-		return CredentialMessageDefinitions.PASSWORDS_DIFFER.create(messages);
+	protected @NotNull Message mismatchMessage() {
+		return messages.registration().mismatch();
 	}
 }

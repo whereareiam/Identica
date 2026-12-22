@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import me.whereareiam.identica.feature.sentinel.SentinelDefinition;
 import me.whereareiam.identica.feature.sentinel.SentinelQuota;
-import me.whereareiam.identica.model.message.PlayerMessage;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,9 +19,9 @@ public class SentinelDecision {
 	private final boolean limited;
 	private final boolean deny;
 	private final long remainingSeconds;
-	private final @Nullable PlayerMessage message;
+	private final @Nullable Message message;
 	private final int remainingAttempts;
-	private final @Nullable PlayerMessage warningMessage;
+	private final @Nullable Message warningMessage;
 	private final @Nullable SentinelDefinition definition;
 	private final @Nullable SentinelQuota quota;
 
@@ -36,7 +36,7 @@ public class SentinelDecision {
 	public static @NotNull SentinelDecision limited(
 			@Nullable SentinelDefinition definition,
 			long remainingSeconds,
-			@Nullable PlayerMessage message
+			@Nullable Message message
 	) {
 		return new SentinelDecision(true, true, remainingSeconds, message, 0, null, definition, null);
 	}
@@ -53,7 +53,7 @@ public class SentinelDecision {
 	public static @NotNull SentinelDecision limited(
 			@Nullable SentinelDefinition definition,
 			long remainingSeconds,
-			@Nullable PlayerMessage message,
+			@Nullable Message message,
 			boolean deny
 	) {
 		return new SentinelDecision(true, deny, remainingSeconds, message, 0, null, definition, null);
@@ -80,7 +80,7 @@ public class SentinelDecision {
 	public static @NotNull SentinelDecision allowed(
 			@Nullable SentinelDefinition definition,
 			int remainingAttempts,
-			@Nullable PlayerMessage warningMessage
+			@Nullable Message warningMessage
 	) {
 		return new SentinelDecision(false, false, 0L, null, remainingAttempts, warningMessage, definition, null);
 	}
@@ -97,7 +97,7 @@ public class SentinelDecision {
 	public static @NotNull SentinelDecision exceeded(
 			@NotNull SentinelQuota quota,
 			long remainingSeconds,
-			@Nullable PlayerMessage message
+			@Nullable Message message
 	) {
 		return new SentinelDecision(true, true, remainingSeconds, message, 0, null, null, quota);
 	}

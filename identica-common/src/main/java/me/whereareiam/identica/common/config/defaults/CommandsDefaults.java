@@ -33,7 +33,9 @@ public class CommandsDefaults implements DefaultsProvider<Commands> {
 
 		Commands.Behavior.Help help = new Commands.Behavior.Help();
 		help.setSortAlphabetically(true);
+		help.setCommandsPerPage(7);
 		behavior.setHelp(help);
+		behavior.setPagination(new Commands.Behavior.Pagination());
 
 		Commands.Behavior.Clear clearSettings = new Commands.Behavior.Clear();
 		clearSettings.setConfirmTtl(Duration.ofSeconds(60));

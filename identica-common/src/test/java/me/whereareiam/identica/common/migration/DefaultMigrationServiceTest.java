@@ -2,16 +2,12 @@ package me.whereareiam.identica.common.migration;
 
 import com.google.inject.Provider;
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.common.messaging.DefaultMessageService;
-import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.model.config.Commands;
-import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.model.config.provider.Providers;
 import me.whereareiam.identica.model.identity.Account;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
-import me.whereareiam.identica.model.message.PlayerMessage;
 import me.whereareiam.identica.model.migration.MigrationContext;
 import me.whereareiam.identica.model.migration.MigrationJourney;
 import me.whereareiam.identica.model.migration.PendingMigration;
@@ -33,11 +29,14 @@ import me.whereareiam.identica.pipeline.journey.registry.type.MigrationJourneyRe
 import me.whereareiam.identica.pipeline.journey.step.Step;
 import me.whereareiam.identica.provider.ProviderManager;
 import me.whereareiam.identica.service.DeliveryService;
+import me.whereareiam.identica.text.GeneratedMigrationMessages;
+import me.whereareiam.identica.text.MigrationMessages;
 import me.whereareiam.identica.type.migration.MigrationCancelScope;
 import me.whereareiam.identica.type.migration.MigrationResultStatus;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.identica.type.pipeline.journey.StageType;
 import me.whereareiam.identica.type.provider.ProviderState;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -45,18 +44,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Default Migration Service")
 class DefaultMigrationServiceTest {
+	private static final MigrationMessages MESSAGES = new GeneratedMigrationMessages();
+
 	@Mock
 	private ProviderManager providerManager;
 	@Mock
@@ -95,13 +95,6 @@ class DefaultMigrationServiceTest {
 				.build();
 		when(accountPersistenceService.findByUsername("Player")).thenReturn(List.of(existing));
 
-		Messages messages = new Messages();
-		Messages.Commands commandsMessages = new Messages.Commands();
-		Messages.Commands.Migration migrationMessages = new Messages.Commands.Migration();
-		migrationMessages.setLocked("locked");
-		commandsMessages.setMigration(migrationMessages);
-		messages.setCommands(commandsMessages);
-
 		Commands commands = new Commands();
 		Commands.Behavior behavior = new Commands.Behavior();
 		Commands.Behavior.Migration migrationBehavior = new Commands.Behavior.Migration();
@@ -112,7 +105,7 @@ class DefaultMigrationServiceTest {
 		behavior.setSessions(new Commands.Behavior.Sessions());
 		commands.setBehavior(behavior);
 
-		DefaultMigrationService service = service(() -> providers(), () -> commands, () -> messages);
+		DefaultMigrationService service = service(() -> providers(), () -> commands);
 
 		UUID uniqueId = UUID.randomUUID();
 		MigrationResult result = service.start(MigrationStart.builder()
@@ -123,7 +116,7 @@ class DefaultMigrationServiceTest {
 				.build());
 
 		assertEquals(MigrationResultStatus.PRECHECK_DENIED, result.getStatus());
-		assertEquals("locked", result.getMessage().getText());
+		assertEquals(MESSAGES.locked(), result.getMessage());
 	}
 
 	@DisplayName("Stores account and connection identifiers in separate pending-migration fields")
@@ -164,7 +157,7 @@ class DefaultMigrationServiceTest {
 				.thenReturn(Optional.empty());
 		Commands commands = commands();
 		commands.getBehavior().getMigration().setConfirmTtl(Duration.ofMillis(1));
-		DefaultMigrationService service = service(this::providers, () -> commands, this::messages);
+		DefaultMigrationService service = service(this::providers, () -> commands);
 
 		UUID connectionUniqueId = UUID.randomUUID();
 		service.request(MigrationRequest.builder()
@@ -213,7 +206,7 @@ class DefaultMigrationServiceTest {
 		when(sessionService.close(any(UUID.class))).thenReturn(CompletableFuture.completedFuture(null));
 		when(identityService.findByConnectionUniqueId(any(UUID.class))).thenReturn(Optional.empty());
 
-		DefaultMigrationService service = service(() -> providers(), this::commands, Messages::new);
+		DefaultMigrationService service = service(() -> providers(), this::commands);
 
 		UUID connectionUniqueId = UUID.randomUUID();
 		UUID accountUniqueId = UUID.randomUUID();
@@ -228,7 +221,7 @@ class DefaultMigrationServiceTest {
 
 		MigrationResult confirmed = service.confirm(MigrationConfirm.builder()
 				.connectionUniqueId(connectionUniqueId)
-				.kickMessage(message("rejoin"))
+				.kickMessage(Message.of("test.rejoin"))
 				.build());
 
 		assertEquals(MigrationResultStatus.STARTED, confirmed.getStatus());
@@ -249,7 +242,7 @@ class DefaultMigrationServiceTest {
 		when(sessionService.close(any(UUID.class))).thenReturn(CompletableFuture.completedFuture(null));
 		when(identityService.findByConnectionUniqueId(any(UUID.class))).thenReturn(Optional.empty());
 
-		DefaultMigrationService service = service(() -> providers(), this::commands, Messages::new);
+		DefaultMigrationService service = service(() -> providers(), this::commands);
 
 		UUID connectionUniqueId = UUID.randomUUID();
 		UUID accountUniqueId = UUID.randomUUID();
@@ -263,7 +256,7 @@ class DefaultMigrationServiceTest {
 
 		MigrationResult confirmed = service.confirm(MigrationConfirm.builder()
 				.connectionUniqueId(connectionUniqueId)
-				.kickMessage(message("rejoin"))
+				.kickMessage(Message.of("test.rejoin"))
 				.build());
 
 		assertEquals(MigrationResultStatus.STARTED, confirmed.getStatus());
@@ -290,7 +283,7 @@ class DefaultMigrationServiceTest {
 
 		assertEquals(MigrationResultStatus.CANCELLED, result.getStatus());
 		verify(deliveryService).queue(argThat(request ->
-				accountUniqueId.equals(request.getTarget().getAccountUniqueId()) && "identica:migration/cancelled".equals(request.getPayload().getMessage().getId())
+				accountUniqueId.equals(request.getTarget().getAccountUniqueId()) && List.of(MESSAGES.cancelled()).equals(request.getPayload().getMessages())
 		));
 	}
 
@@ -340,7 +333,7 @@ class DefaultMigrationServiceTest {
 	void requestRejectsUnavailableTargetProvider() {
 		when(providerManager.getProviders()).thenReturn(List.of());
 
-		DefaultMigrationService service = service(() -> providers(providerEntry("premium", false)), this::commands, this::messages);
+		DefaultMigrationService service = service(() -> providers(providerEntry("premium", false)), this::commands);
 
 		MigrationResult result = service.request(MigrationRequest.builder()
 				.connectionUniqueId(UUID.randomUUID())
@@ -382,7 +375,7 @@ class DefaultMigrationServiceTest {
 		when(providerLinkPersistenceService.findByUniqueIdAndProviderId(any(UUID.class), any(String.class)))
 				.thenReturn(Optional.empty());
 
-		DefaultMigrationService service = service(() -> providers(providerEntry("premium", true)), this::commands, this::messages);
+		DefaultMigrationService service = service(() -> providers(providerEntry("premium", true)), this::commands);
 
 		UUID connectionUniqueId = UUID.randomUUID();
 		MigrationResult requested = service.request(MigrationRequest.builder()
@@ -396,7 +389,7 @@ class DefaultMigrationServiceTest {
 
 		MigrationResult confirmed = service.confirm(MigrationConfirm.builder()
 				.connectionUniqueId(connectionUniqueId)
-				.kickMessage(message("rejoin"))
+				.kickMessage(Message.of("test.rejoin"))
 				.build());
 
 		assertEquals(MigrationResultStatus.PROVIDER_UNAVAILABLE, confirmed.getStatus());
@@ -405,13 +398,12 @@ class DefaultMigrationServiceTest {
 	}
 
 	private DefaultMigrationService service() {
-		return service(this::providers, this::commands, this::messages);
+		return service(this::providers, this::commands);
 	}
 
 	private DefaultMigrationService service(
 			Provider<Providers> providersProvider,
-			Provider<Commands> commandsProvider,
-			Provider<Messages> messagesProvider
+			Provider<Commands> commandsProvider
 		) {
 			return new DefaultMigrationService(
 					providerManager,
@@ -422,10 +414,9 @@ class DefaultMigrationServiceTest {
 					sessionService,
 					identityService,
 					deliveryService,
-					new DefaultMessageService(() -> connection -> false, () -> null, mock(EventManager.class)),
 					providersProvider,
 					commandsProvider,
-					messagesProvider
+					MESSAGES
 			);
 	}
 
@@ -537,19 +528,5 @@ class DefaultMigrationServiceTest {
 		behavior.setSessions(new Commands.Behavior.Sessions());
 		commands.setBehavior(behavior);
 		return commands;
-	}
-
-	private Messages messages() {
-		Messages messages = new Messages();
-		Messages.Scenarios scenarios = new Messages.Scenarios();
-		Messages.Scenarios.Migration migration = new Messages.Scenarios.Migration();
-		migration.setCancelled(List.of("cancelled"));
-		scenarios.setMigration(migration);
-		messages.setScenarios(scenarios);
-		return messages;
-	}
-
-	private static PlayerMessage message(String text) {
-		return PlayerMessage.builder().text(text).build();
 	}
 }

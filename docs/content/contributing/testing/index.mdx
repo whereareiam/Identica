@@ -33,7 +33,7 @@ The journeys are split into suites. Each suite is a JUnit tag on the test classe
 | `upgrade` | `anvilUpgradeTest` | `upgrade` | starting from what an earlier version of Identica left |
 | `platform` | `anvilPlatformTest` | `platform` | proxies other than Velocity: joining through BungeeCord |
 
-`./gradlew :identica-testing:anvil` runs every suite. Pull requests run every suite but `upgrade`, each in a job of its own; releases run `upgrade` as well.
+`./gradlew :identica-testing:anvil` runs every suite. Pull requests run every suite but `upgrade`, each in a job of its own; releases run `upgrade` as well, and the `Upgrade journeys` workflow runs it on any branch when started by hand.
 
 Run one package, class or test of a suite with `--tests`:
 

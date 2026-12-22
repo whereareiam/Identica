@@ -1,7 +1,7 @@
 ---
 title: Сервисы
 description: Сервисы API Identica и как найти сервисы функций.
-sourceHash: a70bcf95d3fb5d02aafc8a364db98170d7f8f18c
+sourceHash: 6415f2f82f58335b0a1a2539a51eae03fb144fcd
 ---
 
 Все сервисы доступны через `IdenticaAPI`, полученный, как описано на странице [Начало работы](../index.mdx).
@@ -75,7 +75,43 @@ if (features.isEnabled(providerId, "verification")) {
 
 Если выбрана функция `verification`, найдите через `identica.findService(...)` сервис `VerificationService` — для привязки, проверки, выбора и сброса — или `VerificationRegistry` — для получения доступных методов. Оба типа находятся в `me.whereareiam.identica.feature.verification`.
 
-Шаг проверки провайдера — это `StatefulStep`. `/2fa confirm` передаёт введённый код в ожидающее прохождение как `VerificationCodeAttempt` в состоянии запуска; шаг забирает его из состояния и передаёт через `VerificationResolutionRequest.code(...)`. `resolveVerification` отправляет код, прежде чем разрешить требование. Код, который проверка не приняла, завершается статусом `REJECTED`, а причина находится в `getRejection()`: `INVALID` для неверного кода. При неверном коде шаг продолжает ждать с сообщением команды подтверждения о неверном коде, в остальных случаях — с её сообщением о том, что подтверждать нечего.
+Шаг проверки провайдера — это `StatefulStep`. Ответ на ожидающий вход приходит к нему как `VerificationAttempt` в состоянии запуска; шаг забирает его из состояния и передаёт через `VerificationResolutionRequest.interaction(...)` вместе с подключением и адресом, с которых выполняется вход. `resolveVerification` отправляет ответ, прежде чем разрешить требование:
+
+- `WAITING` и `REJECTED` оставляют вход ожидать. В `getMessage()` находится собственное сообщение метода или причина, по которой ответ не принят; если там `null`, шаг показывает свой запрос кода.
+- `DENIED` завершает вход с собственным сообщением метода, если оно есть.
+
+Ответ засчитывается только подключению, которому задан вопрос. Если аккаунт входит через другое подключение, для этого входа начинается отдельная проверка, а ответы первого подключения отклоняются.
+
+### Ответ на вход не из игры [#answering-a-login-from-outside-the-game]
+
+Метод, ответ которого приходит не из команды, а, например, с кнопки в мессенджере, передаёт его входу через `VerificationService.answerLogin`:
+
+```java
+verification.answerLogin(identity, new ButtonInteraction(accountUniqueId, allowed)).thenAccept(waited -> {
+    if (!waited) logger.info("The login is no longer waiting.");
+});
+```
+
+`ButtonInteraction` — собственный `VerificationInteraction` аддона, который проверяет его метод. Если проверка отвечает `DENIED`, вход завершается; при `VERIFIED` он продолжается. Игроку в обоих случаях показывается сообщение, поэтому вызывающему коду остаётся обработать только вход, который больше не ждёт. Вызывайте метод на прокси, на котором находится подключение.
+
+Коды восстановления методы предлагают через `VerificationRecoveryCodes`: `generate()` — когда игрок настраивает метод, `redeem(...)` — для введённого кода.
+
+## Пароли [#passwords]
+
+`AccountPasswords` заменяет пароль аккаунта, не спрашивая старый, — для аддонов, которые помогают игрокам восстановить аккаунт. Сначала убедитесь, кто об этом просит: Identica этого проверить не может.
+
+```java
+AccountPasswords passwords = identica.findService(AccountPasswords.class).orElseThrow();
+PasswordResetResult result = passwords.reset(accountUniqueId, typedPassword);
+if (result.getStatus() == PasswordResetResult.Status.REFUSED)
+    identity.send(result.getMessage());
+```
+
+`REFUSED` означает, что пароль нарушает одно из правил провайдера; какое именно, говорит `getMessage()`. `exists(accountUniqueId)` возвращает `false` для аккаунтов без пароля, например лицензионных. Провайдер с собственными паролями подключается, связав `ProviderPasswords`.
+
+## Адреса входа [#login-addresses]
+
+`AccountAddressService.familiarity(accountUniqueId, ip)` сообщает, входил ли аккаунт с этого адреса раньше: `KNOWN`, `NEW` или `UNKNOWN`, если `identity/addresses.yml` не записывает входы или игнорирует адрес. Identica записывает адрес, когда открывается сессия, поэтому спрашивайте до этого или в обработчике `SessionOpenedEvent` с `EventOrder.LOWEST`.
 
 ## Сессии [#sessions]
 

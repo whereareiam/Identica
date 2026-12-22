@@ -74,7 +74,43 @@ Addons that hold back chat or commands until a player has authenticated are cove
 
 When `verification` is selected, find `VerificationService` for enrollment, challenge, selection, and reset flows, or `VerificationRegistry` for method discovery, through `identica.findService(...)`. Both types belong to `me.whereareiam.identica.feature.verification`.
 
-A provider's verification step is a `StatefulStep`. `/2fa confirm` hands the typed code to the pending journey as a `VerificationCodeAttempt` in the run's state; the step takes it out of the state and passes it with `VerificationResolutionRequest.code(...)`. `resolveVerification` submits the code before it resolves the requirement. A code the challenge does not take ends as `REJECTED`, with the reason in `getRejection()`: `INVALID` for a wrong code. The step keeps waiting with the confirm command's invalid-code message for a wrong code and its no-pending message otherwise.
+A provider's verification step is a `StatefulStep`. An answer to the waiting login reaches it as a `VerificationAttempt` in the run's state; the step takes it out of the state and passes it with `VerificationResolutionRequest.interaction(...)`, along with the connection and address that log in. `resolveVerification` submits the answer before it resolves the requirement:
+
+- `WAITING` and `REJECTED` keep the login waiting. `getMessage()` holds the method's own message, or why the answer was not taken; when it is `null`, the step shows its own code prompt.
+- `DENIED` ends the login, with the method's own message when it has one.
+
+An answer counts only for the connection that was asked. When the account logs in on another connection, that login gets a challenge of its own, and answers from the first one are rejected.
+
+### Answering a login from outside the game
+
+A method whose answer does not come from a command, such as a button in a chat application, hands it to the login with `VerificationService.answerLogin`:
+
+```java
+verification.answerLogin(identity, new ButtonInteraction(accountUniqueId, allowed)).thenAccept(waited -> {
+    if (!waited) logger.info("The login is no longer waiting.");
+});
+```
+
+`ButtonInteraction` is the addon's own `VerificationInteraction`, which its method's challenge checks. A challenge that answers `DENIED` ends the login; `VERIFIED` lets it continue. The player is told either way, so the caller only handles a login that no longer waits. Call it on the proxy that holds the connection.
+
+Methods offer recovery codes through `VerificationRecoveryCodes`: `generate()` when the player sets the method up, and `redeem(...)` for a typed code.
+
+## Passwords
+
+`AccountPasswords` replaces an account's password without asking for the old one, for addons that let players recover an account. Make sure who is asking first; Identica cannot.
+
+```java
+AccountPasswords passwords = identica.findService(AccountPasswords.class).orElseThrow();
+PasswordResetResult result = passwords.reset(accountUniqueId, typedPassword);
+if (result.getStatus() == PasswordResetResult.Status.REFUSED)
+    identity.send(result.getMessage());
+```
+
+`REFUSED` means the password breaks one of the provider's rules, which `getMessage()` names. `exists(accountUniqueId)` is `false` for accounts without a password, such as premium ones. A provider with passwords of its own takes part by binding a `ProviderPasswords`.
+
+## Login addresses
+
+`AccountAddressService.familiarity(accountUniqueId, ip)` tells whether an account used an address before: `KNOWN`, `NEW`, or `UNKNOWN` when `identity/addresses.yml` does not record logins or ignores the address. Identica records a login's address when its session opens, so ask before that, or in a `SessionOpenedEvent` listener with `EventOrder.LOWEST`.
 
 ## Sessions
 

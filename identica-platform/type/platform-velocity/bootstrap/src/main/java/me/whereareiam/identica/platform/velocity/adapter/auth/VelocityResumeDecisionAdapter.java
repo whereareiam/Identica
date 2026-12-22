@@ -124,7 +124,6 @@ public class VelocityResumeDecisionAdapter implements PlatformResumeDecisionAdap
 				accountUniqueId,
 				player,
 				texts,
-				identity.getUsername(),
 				identity.getOrigin());
 		liveIdentity.setConnectionUsername(identity.getConnectionUsername());
 		if (decision == null || decision.getStatus() == ConnectionDecision.Status.NO_PENDING)

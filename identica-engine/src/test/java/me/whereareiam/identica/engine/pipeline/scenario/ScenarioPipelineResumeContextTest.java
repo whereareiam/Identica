@@ -119,6 +119,27 @@ class ScenarioPipelineResumeContextTest {
 		assertEquals(accountUniqueId, merged.getAccountUniqueId(), "resume should keep the account UUID");
 	}
 
+	@DisplayName("A journey a renamed player answers goes on with the username they logged in under")
+	@Test
+	void resumeKeepsTheUsernameOfTheLogin() {
+		UUID connectionId = UUID.randomUUID();
+		TestAuthenticationPipeline pipeline = new TestAuthenticationPipeline();
+		AuthContext base = AuthContext.builder()
+				.connectionUniqueId(connectionId)
+				.identity(new ConnectionIdentity(UUID.randomUUID(), "PlayerOne", "1.1.1.1"))
+				.build();
+		ConnectionIdentity live = new ConnectionIdentity(connectionId, "PlayerOne_credential", "1.1.1.1");
+		live.setConnectionUsername("PlayerOne");
+
+		ScenarioContext merged = pipeline.merge(base, ResumeRequest.builder()
+				.connectionUniqueId(connectionId)
+				.identity(live)
+				.build());
+
+		assertEquals("PlayerOne", merged.getUsername());
+		assertEquals("PlayerOne", merged.getIdentity().getConnectionUsername());
+	}
+
 	private static final class TestRegistrationPipeline extends RegistrationPipeline {
 		private TestRegistrationPipeline() {
 			super(

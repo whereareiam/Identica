@@ -101,7 +101,7 @@ public class LoginDecisionProcessor {
 		);
 
 		UUID accountUniqueId = identity.getAccountUniqueId();
-		Identity live = target.identity(accountUniqueId, identity.getUsername(), identity.getOrigin());
+		Identity live = target.identity(accountUniqueId, identity.getOrigin());
 		live.setConnectionUsername(identity.getConnectionUsername());
 		decisionApplier.apply(decision, live, target);
 
@@ -171,16 +171,15 @@ public class LoginDecisionProcessor {
 		void refuse(@NotNull Component message);
 
 		/**
-		 * Creates the live identity the decision is applied to and attached as.
+		 * Creates the live identity the decision is applied to and attached as. It goes by the username the platform
+		 * gave the player, which no longer changes once the player logs in.
 		 *
 		 * @param accountUniqueId account the player resolved to, if any
-		 * @param username        username the player continues with
 		 * @param origin          host and port the player connected to, if known
 		 * @return live identity of the player
 		 */
 		@NotNull Identity identity(
 				@Nullable UUID accountUniqueId,
-				@NotNull String username,
 				ConnectionIdentity.@Nullable Origin origin
 		);
 	}

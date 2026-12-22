@@ -493,7 +493,8 @@ public abstract class AbstractScenarioPipeline {
 			@NotNull ResumeRequest request
 	) {
 		if (base == null) return null;
-		String username = request.getUsername() != null ? request.getUsername() : base.getUsername();
+		// A journey works with the name the player logged in under; a live player may go by another one.
+		String username = request.getIdentity() != null ? request.getIdentity().getConnectionUsername() : base.getUsername();
 		if (username == null || username.isBlank())
 			return null;
 

@@ -18,17 +18,16 @@ public class VelocityCommandPlayer extends Identity {
 	private final TextService texts;
 
 	public VelocityCommandPlayer(@NotNull Player player, @NotNull TextService texts) {
-		this(null, player, texts, player.getUsername(), null);
+		this(null, player, texts, null);
 	}
 
 	public VelocityCommandPlayer(
 			@Nullable UUID accountUniqueId,
 			@NotNull Player player,
 			@NotNull TextService texts,
-			@NotNull String username,
 			@Nullable Origin origin
 	) {
-		super(player.getUniqueId(), accountUniqueId, username, resolveIp(player), origin);
+		super(player.getUniqueId(), accountUniqueId, player.getUsername(), resolveIp(player), origin);
 		this.player = player;
 		this.texts = texts;
 	}

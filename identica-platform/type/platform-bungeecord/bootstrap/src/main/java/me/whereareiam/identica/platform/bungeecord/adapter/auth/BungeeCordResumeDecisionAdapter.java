@@ -124,7 +124,6 @@ public class BungeeCordResumeDecisionAdapter implements PlatformResumeDecisionAd
 				player,
 				audiences.player(player),
 				texts,
-				identity.getUsername(),
 				identity.getOrigin());
 		liveIdentity.setConnectionUsername(identity.getConnectionUsername());
 		if (decision == null || decision.getStatus() == ConnectionDecision.Status.NO_PENDING)

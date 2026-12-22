@@ -15,6 +15,9 @@ public class MigrationRequest {
 	private @Nullable UUID connectionUniqueId;
 	private @Nullable UUID accountUniqueId;
 	private @Nullable String targetProviderId;
+	/**
+	 * Username the player logs in with, which finds the migration when they connect again.
+	 */
 	private @Nullable String username;
 	private @Nullable String ip;
 	private @Nullable MigrationInitiator initiator;

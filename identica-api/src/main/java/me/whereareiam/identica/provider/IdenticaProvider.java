@@ -6,6 +6,7 @@ import me.whereareiam.identica.conflict.ConflictOutcome;
 import me.whereareiam.identica.feature.FeatureRegistry;
 import me.whereareiam.identica.model.provider.ProviderDescriptor;
 import me.whereareiam.identica.model.provider.dependency.ProviderLibraries;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.identica.type.provider.ProviderGuarantee;
 import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
@@ -13,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -93,6 +95,17 @@ public abstract class IdenticaProvider {
 	 */
 	public @NotNull List<ConflictOutcome<?, ?, ?>> conflictOutcomes() {
 		return List.of();
+	}
+
+	/**
+	 * Tells where the provider's texts were before they had language files. Identica carries what an admin changed in
+	 * them into the language files of the provider's folder when it loads the provider for the first time since,
+	 * before any document of the provider is read. A provider that always had language files keeps this empty.
+	 *
+	 * @return the earlier texts, or empty when there are none
+	 */
+	public @NotNull Optional<EarlierTexts> earlierTexts() {
+		return Optional.empty();
 	}
 
 	/**

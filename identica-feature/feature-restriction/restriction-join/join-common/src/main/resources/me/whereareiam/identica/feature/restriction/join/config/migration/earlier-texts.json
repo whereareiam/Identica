@@ -1,0 +1,72 @@
+{
+	"documents": ["features/restriction/join/messages"],
+	"texts": [
+		{"file": "feature/join-restriction", "key": "denied", "from": ["features/restriction/join/messages:/denied"]},
+		{"file": "feature/join-restriction", "key": "enabled", "from": ["features/restriction/join/messages:/commands/enabled"]},
+		{"file": "feature/join-restriction", "key": "disabled", "from": ["features/restriction/join/messages:/commands/disabled"]},
+		{"file": "feature/join-restriction", "key": "enable-failed", "from": ["features/restriction/join/messages:/commands/enableFailed"], "rename": {"provider": "providerId"}},
+		{"file": "feature/join-restriction", "key": "statuses", "from": ["features/restriction/join/messages:/commands/status/list/body"]},
+		{"file": "feature/join-restriction", "key": "no-providers", "from": ["features/restriction/join/messages:/commands/status/list/empty"]},
+		{
+			"file": "feature/join-restriction",
+			"key": "provider-not-found",
+			"from": ["features/restriction/join/messages:/commands/providerNotFound", "features/restriction/join/messages:/commands/status/notFound"],
+			"rename": {"provider": "providerId"}
+		},
+		{"file": "feature/join-restriction", "key": "status", "from": ["features/restriction/join/messages:/commands/status/body"], "insert": {"active": "{active, select, true {true} other {false}}"}},
+		{
+			"file": "feature/join-restriction",
+			"key": "restricted",
+			"from": ["features/restriction/join/messages:/commands/status/list/entries/populated"],
+			"insert": {"status": "{active, select, true {%enabled%} other {%disabled%}}"},
+			"labels": {"enabled": "features/restriction/join/messages:/commands/status/labels/enabled", "disabled": "features/restriction/join/messages:/commands/status/labels/disabled"}
+		},
+		{
+			"file": "feature/join-restriction",
+			"key": "open",
+			"from": ["features/restriction/join/messages:/commands/status/list/entries/empty"],
+			"insert": {"status": "{active, select, true {%enabled%} other {%disabled%}}"},
+			"labels": {"enabled": "features/restriction/join/messages:/commands/status/labels/enabled", "disabled": "features/restriction/join/messages:/commands/status/labels/disabled"}
+		}
+	],
+	"defaults": {
+		"features/restriction/join/messages:/denied": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>{providerName} is temporarily unavailable.</white>",
+				"<white>Allowed joins currently require: <green>{allow}</green>.</white>",
+				"<white>If you think this is a mistake, contact a server administrator.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"features/restriction/join/messages:/commands/enabled": [
+			"{prefix}<white>Enabled provider restriction for <gold>{providerName}</gold> <gray>({providerId})</gray> with <green>{allow}</green> allowed.</white>"
+		],
+		"features/restriction/join/messages:/commands/disabled": ["{prefix}<white>Disabled provider restriction for <gold>{providerName}</gold> <gray>({providerId})</gray>.</white>"],
+		"features/restriction/join/messages:/commands/enableFailed": ["{prefix}<white>Could not enable provider restriction for <gray>{provider}</gray>.</white>"],
+		"features/restriction/join/messages:/commands/providerNotFound": ["{prefix}<white>Unknown provider <gray>{provider}</gray>.</white>"],
+		"features/restriction/join/messages:/commands/status/notFound": ["{prefix}<white>Unknown provider <gray>{provider}</gray>.</white>"],
+		"features/restriction/join/messages:/commands/status/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Provider restriction for <gold>{providerName}</gold> <gray>({providerId})</gray></white>",
+				" ",
+				"  <white>Runtime active:</white> <gray>{active}</gray>",
+				"  <white>Allow:</white> <gray>{allow}</gray>",
+				" "
+			]
+		],
+		"features/restriction/join/messages:/commands/status/labels/enabled": ["<green>Enabled</green>"],
+		"features/restriction/join/messages:/commands/status/labels/disabled": ["<red>Disabled</red>"],
+		"features/restriction/join/messages:/commands/status/list/body": [
+			[" ", " <green><bold>Identica</bold>", " ", "  <white>Provider restriction status:</white>", "{entries}", " "]
+		],
+		"features/restriction/join/messages:/commands/status/list/empty": ["{prefix}<white>No providers available.</white>"],
+		"features/restriction/join/messages:/commands/status/list/entries/populated": ["   <dark_gray>▪</dark_gray> <white>{providerName}:</white> {status}\n     <gray>[{allow}]</gray>"],
+		"features/restriction/join/messages:/commands/status/list/entries/empty": ["   <dark_gray>▪</dark_gray> <white>{providerName}:</white> {status}"]
+	}
+}

@@ -3,6 +3,7 @@ package me.whereareiam.identica.feature.restriction.join;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.multibindings.Multibinder;
 import com.google.inject.multibindings.ProvidesIntoSet;
 import com.google.inject.name.Named;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import me.whereareiam.identica.feature.restriction.join.pipeline.JoinPipelineExt
 import me.whereareiam.identica.feature.restriction.join.pipeline.prepare.group.policy.phase.ApplyJoinRestrictionPhase;
 import me.whereareiam.identica.feature.restriction.join.pipeline.scenario.type.authentication.group.identity.phase.EnforceAuthenticationJoinRestrictionPhase;
 import me.whereareiam.identica.feature.restriction.join.pipeline.scenario.type.registration.group.identity.phase.EnforceRegistrationJoinRestrictionPhase;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.strata.MigrationStream;
 import me.whereareiam.strata.adapter.configura.ConfigContext;
 
@@ -34,6 +36,9 @@ public class JoinRestrictionModule extends AbstractModule {
 		bind(JoinRestrictionSettings.class).toProvider(JoinRestrictionSettingsProvider.class);
 		bind(JoinRestrictionProvidersProvider.class).asEagerSingleton();
 		bind(JoinRestrictionCommandsProvider.class).asEagerSingleton();
+		Multibinder.newSetBinder(binder(), EarlierTexts.class)
+				.addBinding()
+				.toInstance(EarlierTexts.beside(JoinRestrictionConfigMigrations.class));
 		bind(JoinRestrictionMessages.class).to(GeneratedJoinRestrictionMessages.class);
 		bind(JoinRestrictionTypeResolver.class).asEagerSingleton();
 		bind(ApplyJoinRestrictionPhase.class).asEagerSingleton();

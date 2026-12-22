@@ -3,6 +3,7 @@ package me.whereareiam.identica.common.config.migration;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.configura.Configura;
+import me.whereareiam.identica.common.config.migration.text.TextMigrations;
 import me.whereareiam.strata.MigrationStream;
 import me.whereareiam.strata.adapter.configura.ConfigContext;
 import me.whereareiam.strata.adapter.configura.ConfiguraTarget;
@@ -36,8 +37,10 @@ import java.util.OptionalInt;
  * migration with real logic becomes a class of its own that is listed here; only a migration that changes nothing is
  * written inline.
  * <p>
- * The directories below {@code providers/} that belong to a provider are not covered. A provider that has to migrate
- * its documents declares its own migrations on its working directory.
+ * The texts these migrations and the features' move around are not read any more: {@link TextMigrations} carries
+ * them into language files once every document is in its last layout. The directories below {@code providers/} that
+ * belong to a provider are not covered; a provider declares its earlier texts itself, and Identica carries them over
+ * on the provider's working directory.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ConfigMigrations {
@@ -75,27 +78,29 @@ public final class ConfigMigrations {
 				.migration(UsernameConflictRulesMigration.VERSION, UsernameConflictRulesMigration.NAME, new UsernameConflictRulesMigration(extension))
 				.migration(SessionPolicyMigration.VERSION, SessionPolicyMigration.NAME, new SessionPolicyMigration(extension))
 				.migration(JourneyChoiceMigration.VERSION, JourneyChoiceMigration.NAME, new JourneyChoiceMigration(extension))
-				.migration(HelpTextsMigration.VERSION, HelpTextsMigration.NAME, new HelpTextsMigration(extension))
 				.build();
 	}
 
 	/**
 	 * Lists the core's migrations followed by those of every other owner, in the order they run: the core's first,
-	 * then the others by stream name.
+	 * then the others by stream name, and the texts of all of them last.
 	 *
 	 * @param core   the core's migrations, from {@link #on(Configura, Path)}
 	 * @param owners the migrations of the features and any other owner of documents in the directory
+	 * @param texts  the migrations of their texts, from {@link TextMigrations#on(Configura, Path, Collection)}
 	 * @return the streams to run through Strata, in one run, before any document is loaded
 	 */
 	public static @NotNull List<MigrationStream<ConfigContext>> inOrder(
 			@NotNull MigrationStream<ConfigContext> core,
-			@NotNull Collection<MigrationStream<ConfigContext>> owners
+			@NotNull Collection<MigrationStream<ConfigContext>> owners,
+			@NotNull MigrationStream<ConfigContext> texts
 	) {
 		List<MigrationStream<ConfigContext>> streams = new ArrayList<>();
 		streams.add(core);
 		owners.stream()
 				.sorted(Comparator.comparing(MigrationStream::getId))
 				.forEach(streams::add);
+		streams.add(texts);
 
 		return List.copyOf(streams);
 	}

@@ -9,6 +9,7 @@ import me.whereareiam.identica.feature.verification.model.config.VerificationSet
 import me.whereareiam.identica.model.config.Engine;
 import me.whereareiam.identica.model.config.provider.Providers;
 import me.whereareiam.identica.testing.environment.Identica;
+import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.identica.testing.environment.ProxyConfiguration;
 import me.whereareiam.identica.testing.journey.Administrator;
@@ -33,7 +34,7 @@ import java.util.function.Consumer;
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.AUTH;
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.PROXY;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * A proxy starts on what an installation of Identica 2.2.1 left, upgrades it, and its players keep their accounts:
@@ -51,6 +52,11 @@ class Release221UpgradeTest {
 
 	/** The line the customised 2.2.1 directory adds to each of its messages. */
 	private static final String CUSTOMISED = "[customised]";
+
+	/** What the operator wrote into Credential's login prompt, and what 2.2.1 had there. */
+	private static final String WELCOME = "Welcome back to the oldest server around.";
+	private static final String DEFAULT_WELCOME = "Welcome back to our server.";
+	private static final String CREDENTIAL_FOLDER = Provider.CREDENTIAL.getDirectory() + "/";
 
 	@Test
 	@Identica(providers = Provider.CREDENTIAL, configure = Release221Database.class)
@@ -81,14 +87,12 @@ class Release221UpgradeTest {
 	@Test
 	@Identica(providers = Provider.CREDENTIAL, configure = Release221Directory.class)
 	void startsOnACustomised221DirectoryWithItsSettings(ScenarioContext anvil) {
-		// The operator's settings reached their places: its timeouts and its texts, and its completion server.
+		// The operator's settings reached their places: its timeouts, and its completion server.
 		Engine engine = ProxyConfiguration.generated(anvil, "engine.yml", Engine.class);
 		assertEquals(Duration.ofMinutes(7), engine.getBehavior().getHandshakeInstructionTtl());
 		assertEquals(Duration.ofMinutes(9), engine.getBehavior().getBridgeTtl());
 		VerificationSettings verification = ProxyConfiguration.generated(anvil, "features/verification/settings.yml", VerificationSettings.class);
 		assertEquals(8, verification.getTotp().getDigits());
-		JsonNode missingServer = ProxyConfiguration.generated(anvil, "messages.yml").at("/scenarios/registration/routing/missingServer");
-		assertEquals(CUSTOMISED, missingServer.path(missingServer.size() - 1).asText());
 		// One session per account: the provider's ALLOW_MULTIPLE of 2.2.1 lets the newest login take over instead.
 		Providers providers = ProxyConfiguration.generated(anvil, "providers/providers.yml", Providers.class);
 		assertEquals(SessionConcurrencyPolicy.REPLACE_EXISTING, providers.getProviders().stream()
@@ -97,16 +101,19 @@ class Release221UpgradeTest {
 				.orElseThrow()
 				.getSession()
 				.getConcurrencyPolicy());
-		// Credential's messages of 2.2.1 still name a message this version no longer has; the rest of the file loads.
-		JsonNode credential = ProxyConfiguration.generated(anvil, "providers/Credential/messages.yml");
-		assertEquals(
-				"{prefix}<white>Your current password is <red>invalid</red>.</white>",
-				credential.at("/scenario/migration/verification/status/invalid").asText()
-		);
+		// The files that held the texts are kept as they were, out of the way of those Identica reads.
+		IdenticaFiles files = IdenticaFiles.of(anvil, PROXY);
+		for (String folder : List.of("", CREDENTIAL_FOLDER)) assertFalse(files.exists(folder + "messages.yml"));
+		JsonNode messages = ProxyConfiguration.generated(anvil, ".strata/backup/identica.texts/v2/messages.yml");
+		assertTrue(messages.path("prefix").asText().endsWith(CUSTOMISED));
+		assertTrue(files.read(CREDENTIAL_FOLDER + ".strata/backup/identica.provider.credential.texts/v2/messages.yml").contains(WELCOME));
 
+		// The player reads the operator's own login prompt, and the operator's prefix in front of a message.
 		Journey.offline(anvil, "Upgrader").join()
 				.on(AUTH)
-				.sees(m -> m.credential().login().prompt())
+				.seesText(WELCOME)
+				.login("Wrong-456")
+				.seesText(CUSTOMISED + "Invalid password.")
 				.login(PASSWORD)
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().authentication(m.player()))
@@ -183,6 +190,8 @@ class Release221UpgradeTest {
 				Path directory = Files.createTempDirectory("identica-2.2.1-config-");
 				directory.toFile().deleteOnExit();
 				EarlierConfiguration.copy(EarlierConfiguration.RELEASE_221_CUSTOMISED, directory);
+				Path credential = directory.resolve(CREDENTIAL_FOLDER + "messages.yml");
+				Files.writeString(credential, Files.readString(credential).replace(DEFAULT_WELCOME, WELCOME));
 				for (String file : EarlierConfiguration.files(EarlierConfiguration.RELEASE_221_CUSTOMISED)) {
 					proxy.omit(file);
 					proxy.seed(file, directory.resolve(file));

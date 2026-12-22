@@ -3,6 +3,7 @@ package me.whereareiam.identica.feature.sentinel;
 import com.google.inject.AbstractModule;
 import com.google.inject.Singleton;
 import com.google.inject.TypeLiteral;
+import com.google.inject.multibindings.Multibinder;
 import com.google.inject.multibindings.ProvidesIntoSet;
 import com.google.inject.name.Named;
 import me.whereareiam.configura.Configura;
@@ -16,6 +17,7 @@ import me.whereareiam.identica.feature.sentinel.pipeline.SentinelPipelineExtensi
 import me.whereareiam.identica.feature.sentinel.type.AccountsPerAddressSentinelQuota;
 import me.whereareiam.identica.feature.sentinel.type.ContestedConnectionSentinelDefinition;
 import me.whereareiam.identica.feature.sentinel.type.ResumeSpamSentinelDefinition;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.strata.MigrationStream;
 import me.whereareiam.strata.adapter.configura.ConfigContext;
 
@@ -24,6 +26,9 @@ import java.nio.file.Path;
 public class SentinelCommonConfiguration extends AbstractModule {
 	@Override
 	protected void configure() {
+		Multibinder.newSetBinder(binder(), EarlierTexts.class)
+				.addBinding()
+				.toInstance(EarlierTexts.beside(SentinelConfigMigrations.class));
 		bind(SentinelMessages.class).to(GeneratedSentinelMessages.class);
 		bind(SentinelSettings.class).toProvider(SentinelSettingsProvider.class);
 		bind(new TypeLiteral<Registry<SentinelDefinition>>() {}).toInstance(new SentinelRegistry<>());

@@ -3,9 +3,11 @@ package me.whereareiam.identica.common.provider;
 import com.google.inject.*;
 import com.google.inject.Module;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.configura.Configura;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
 import me.whereareiam.identica.common.config.ConfigInitializer;
+import me.whereareiam.identica.common.config.migration.text.TextMigrations;
 import me.whereareiam.identica.common.provider.classloader.ProviderRuntimeClassLoaderFactory;
 import me.whereareiam.identica.common.provider.factory.ProviderInstanceFactory;
 import me.whereareiam.identica.common.provider.injector.ProviderInjectorFactory;
@@ -22,6 +24,9 @@ import me.whereareiam.identica.event.provider.state.ProviderDisabledEvent;
 import me.whereareiam.identica.event.provider.state.ProviderEnabledEvent;
 import me.whereareiam.identica.event.provider.state.ProviderLoadedEvent;
 import me.whereareiam.identica.event.provider.state.ProviderUnloadedEvent;
+import me.whereareiam.identica.feature.FeatureProviderContext;
+import me.whereareiam.identica.feature.FeatureRegistry;
+import me.whereareiam.identica.feature.ProviderFeatureContribution;
 import me.whereareiam.identica.handshake.HandshakeStore;
 import me.whereareiam.identica.handshake.policy.HandshakePolicy;
 import me.whereareiam.identica.logging.Logger;
@@ -31,23 +36,22 @@ import me.whereareiam.identica.model.provider.dependency.ProviderLibraries;
 import me.whereareiam.identica.provider.IdenticaProvider;
 import me.whereareiam.identica.provider.ProviderPlatformBinding;
 import me.whereareiam.identica.provider.ProviderPlatformExtension;
-import me.whereareiam.identica.feature.FeatureRegistry;
-import me.whereareiam.identica.feature.FeatureProviderContext;
-import me.whereareiam.identica.feature.ProviderFeatureContribution;
-import me.whereareiam.identica.type.provider.ProviderGuarantee;
 import me.whereareiam.identica.provider.eligibility.ProviderEligibilityResolver;
 import me.whereareiam.identica.provider.migration.ProviderMigrationPrecheck;
 import me.whereareiam.identica.provider.resolver.ProviderResolver;
 import me.whereareiam.identica.provider.selection.ProviderClaimSource;
 import me.whereareiam.identica.provider.subject.SubjectResolver;
+import me.whereareiam.identica.text.EarlierTexts;
+import me.whereareiam.identica.type.provider.ProviderGuarantee;
 import me.whereareiam.identica.type.provider.ProviderState;
+import me.whereareiam.strata.Strata;
 
 import java.net.URLClassLoader;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -74,6 +78,7 @@ public class ProviderLifecycleController {
 	private final FeatureRegistry features;
 	private final ConflictService conflictService;
 	private final Provider<SchemaInstaller> schemaInstaller;
+	private final Provider<Configura> configura;
 	private final EventManager eventManager;
 	private final HandshakeStore handshakeStore;
 	private final Registry<Reloadable> reloadables;
@@ -156,6 +161,7 @@ public class ProviderLifecycleController {
 					.features(features)
 					.build());
 
+			probeProvider.earlierTexts().ifPresent(texts -> migrateTexts(descriptor, workingPath, texts));
 			Injector providerInjector = injectorFactory.create(
 					workingPath,
 					descriptor,
@@ -322,6 +328,11 @@ public class ProviderLifecycleController {
 		Set<Reloadable> owned = providerReloadables.remove(internal);
 		if (owned != null)
 			owned.forEach(reloadables::unregister);
+	}
+
+	// Before anything of the provider reads its folder.
+	private void migrateTexts(ProviderDescriptor descriptor, Path workingPath, EarlierTexts texts) {
+		new Strata(List.of(TextMigrations.onProvider(configura.get(), workingPath, descriptor.getId(), texts))).migrate();
 	}
 
 	private void installDatabaseSchemas(Injector injector) {

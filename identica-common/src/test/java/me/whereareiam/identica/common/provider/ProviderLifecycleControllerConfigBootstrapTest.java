@@ -9,9 +9,11 @@ import lombok.Setter;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.merge.defaults.DefaultsProvider;
+import me.whereareiam.configura.type.Format;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.feature.FeatureRegistry;
 import me.whereareiam.identica.Reloadable;
+import me.whereareiam.identica.common.config.migration.text.TextMigrations;
 import me.whereareiam.identica.common.provider.classloader.ProviderRuntimeClassLoaderFactory;
 import me.whereareiam.identica.common.provider.classloader.SharedLibraryClassLoaderFactory;
 import me.whereareiam.identica.common.provider.dependency.ProviderDependencyLoggingAdapter;
@@ -42,8 +44,10 @@ import me.whereareiam.identica.model.provider.selection.ProviderClaim;
 import me.whereareiam.identica.model.provider.selection.ProviderClaimRequest;
 import me.whereareiam.identica.provider.selection.ProviderClaimSource;
 import me.whereareiam.identica.provider.ProviderPlatformExtension;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.identica.type.event.EventOrder;
 import me.whereareiam.identica.type.provider.ProviderState;
+import me.whereareiam.strata.adapter.configura.StrataFeature;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -78,6 +82,22 @@ class ProviderLifecycleControllerConfigBootstrapTest {
 		assertTrue(Files.exists(tempDir.resolve("providers").resolve("Test Provider").resolve("settings.yml")));
 		assertTrue(Files.exists(tempDir.resolve("providers").resolve("Test Provider").resolve("messages.yml")));
 		assertTrue(Files.exists(tempDir.resolve("providers").resolve("Test Provider").resolve("commands.yml")));
+	}
+
+	@DisplayName("Loading a provider first carries its earlier texts into its language files")
+	@Test
+	void loadingAProviderCarriesItsEarlierTexts(@TempDir Path tempDir) throws Exception {
+		Injector injector = Guice.createInjector(new ProviderLifecycleTestModule(tempDir));
+		Path folder = tempDir.resolve("providers").resolve("Test Provider");
+		Files.createDirectories(folder);
+		Files.writeString(folder.resolve("messages.yml"), "prefix: \"Mine | \"\n");
+		InternalProvider provider = discoveredProvider();
+
+		injector.getInstance(ProviderLifecycleController.class).loadProvider(provider);
+
+		assertEquals(ProviderState.LOADED, provider.getState());
+		assertTrue(Files.readString(folder.resolve("languages/en/general.yml")).contains("Mine | "));
+		assertTrue(Files.exists(folder.resolve(".strata/backup/identica.provider.test-provider.texts/v2/messages.yml")));
 	}
 
 	@DisplayName("Provider configs are not created until provider load runs")
@@ -254,6 +274,7 @@ class ProviderLifecycleControllerConfigBootstrapTest {
 			bind(HandshakeStore.class).toInstance(new NoopHandshakeStore());
 			bind(new TypeLiteral<Registry<ProviderClaimSource>>() {}).toInstance(new ClaimSourceRegistry());
 			bind(SchemaInstaller.class).toInstance(schema -> {});
+			bind(Configura.class).toInstance(Config.builder().format(Format.YAML).feature(new StrataFeature()).build());
 			bind(ProviderResolverRegistry.class).asEagerSingleton();
 		}
 
@@ -313,6 +334,12 @@ class ProviderLifecycleControllerConfigBootstrapTest {
 		@Override
 		public @NotNull List<Module> modules() {
 			return List.of(new TestProviderModule());
+		}
+
+		// The table of core stands in for one of the provider's own.
+		@Override
+		public @NotNull Optional<EarlierTexts> earlierTexts() {
+			return Optional.of(EarlierTexts.beside(TextMigrations.class));
 		}
 	}
 

@@ -1,0 +1,40 @@
+{
+	"documents": ["features/sentinel/messages"],
+	"texts": [
+		{"file": "feature/sentinel", "key": "resume-spam", "from": ["features/sentinel/messages:/resumeSpam/denied"]},
+		{"file": "feature/sentinel", "key": "contested-connection", "from": ["features/sentinel/messages:/contestedConnection/denied"]}
+	],
+	"gone": ["messages:/engine/resumeSentineled"],
+	"defaults": {
+		"features/sentinel/messages:/resumeSpam/denied": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Too many resume attempts.</white>",
+				"<white>Please try again in <green>{seconds}s</green>.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"features/sentinel/messages:/contestedConnection/denied": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Too many attempts to log in under names in use.</white>",
+				"<white>Please try again in <green>{seconds}s</green>.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		],
+		"messages:/engine/resumeSentineled": [
+			[
+				"<green>ɪᴅᴇɴᴛɪᴄᴀ",
+				"",
+				"<white>Too many resume attempts.</white>",
+				"<white>Please try again in <green>{seconds}s</green>.</white>",
+				"",
+				"<dark_gray>discord.arcadeya.com"
+			]
+		]
+	}
+}

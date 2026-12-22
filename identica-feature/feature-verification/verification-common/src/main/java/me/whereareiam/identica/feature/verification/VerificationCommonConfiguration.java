@@ -23,6 +23,7 @@ import me.whereareiam.identica.feature.verification.enrollment.VerificationEnrol
 import me.whereareiam.identica.feature.verification.model.config.VerificationSettings;
 import me.whereareiam.identica.feature.verification.type.totp.TotpClock;
 import me.whereareiam.identica.feature.verification.type.totp.TotpVerificationMethod;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.strata.MigrationStream;
 import me.whereareiam.strata.adapter.configura.ConfigContext;
 
@@ -43,6 +44,9 @@ public class VerificationCommonConfiguration extends AbstractModule {
 		Multibinder.newSetBinder(binder(), VerificationMethod.class)
 				.addBinding()
 				.to(TotpVerificationMethod.class);
+		Multibinder.newSetBinder(binder(), EarlierTexts.class)
+				.addBinding()
+				.toInstance(EarlierTexts.beside(VerificationConfigMigrations.class));
 
 		Multibinder<Object> commands = Multibinder.newSetBinder(
 				binder(),

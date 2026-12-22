@@ -11,6 +11,7 @@ import me.whereareiam.identica.common.checkpoint.CheckpointConfiguration;
 import me.whereareiam.identica.common.config.ConfigBindings;
 import me.whereareiam.identica.common.config.ConfigurationLifecycle;
 import me.whereareiam.identica.common.config.migration.ConfigMigrations;
+import me.whereareiam.identica.common.config.migration.text.TextMigrations;
 import me.whereareiam.identica.common.config.resolver.FileSystemConfigurationTypeResolver;
 import me.whereareiam.identica.common.conflict.ConflictConfiguration;
 import me.whereareiam.identica.common.connection.ConnectionStateConfiguration;
@@ -30,6 +31,7 @@ import me.whereareiam.identica.config.ConfigurationTypeResolver;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.lifecycle.RuntimeLifecycle;
 import me.whereareiam.identica.logging.BannerContributor;
+import me.whereareiam.identica.text.EarlierTexts;
 import me.whereareiam.identica.util.EventUtil;
 import me.whereareiam.semantica.configura.SemanticaModule;
 import me.whereareiam.strata.MigrationStream;
@@ -62,6 +64,10 @@ public class CommonConfiguration extends AbstractModule {
 
 		// The configuration migrations of the other owners of documents, which the features add to
 		Multibinder.newSetBinder(binder(), new TypeLiteral<MigrationStream<ConfigContext>>() {});
+		// Where the texts of everyone in the data directory were, which the commands and the features add to
+		Multibinder.newSetBinder(binder(), EarlierTexts.class)
+				.addBinding()
+				.toInstance(EarlierTexts.beside(TextMigrations.class));
 
 		install(new ConfigBindings());
 		install(new RegistryConfiguration());
@@ -91,8 +97,17 @@ public class CommonConfiguration extends AbstractModule {
 
 	@Provides
 	@Singleton
-	@NotNull Strata provideStrata(Configura configura, @Named("dataPath") Path dataPath, Set<MigrationStream<ConfigContext>> owners) {
-		return new Strata(ConfigMigrations.inOrder(ConfigMigrations.on(configura, dataPath), owners));
+	@NotNull Strata provideStrata(
+			Configura configura,
+			@Named("dataPath") Path dataPath,
+			Set<MigrationStream<ConfigContext>> owners,
+			Set<EarlierTexts> texts
+	) {
+		return new Strata(ConfigMigrations.inOrder(
+				ConfigMigrations.on(configura, dataPath),
+				owners,
+				TextMigrations.on(configura, dataPath, texts)
+		));
 	}
 
 	@Provides

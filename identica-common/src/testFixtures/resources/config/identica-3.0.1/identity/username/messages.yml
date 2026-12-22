@@ -1,0 +1,39 @@
+pipeline:
+  prepare:
+    failed:
+      - "<green>ɪᴅᴇɴᴛɪᴄᴀ"
+      - ""
+      - "<white>Unable to prepare your username.</white>"
+      - "<white>Please contact a server administrator.</white>"
+      - ""
+      - "<dark_gray>discord.arcadeya.com"
+  identity:
+    synchronizationFailed:
+      - "<green>ɪᴅᴇɴᴛɪᴄᴀ"
+      - ""
+      - "<white>Unable to synchronize username.</white>"
+      - "<white>Please contact a server administrator.</white>"
+      - ""
+      - "<dark_gray>discord.arcadeya.com"
+  policy:
+    persistenceFailed:
+      - "<green>ɪᴅᴇɴᴛɪᴄᴀ"
+      - ""
+      - "<white>Unable to persist username changes.</white>"
+      - "<white>Please contact a server administrator.</white>"
+      - ""
+      - "<dark_gray>discord.arcadeya.com"
+    taken:
+      - "<green>ɪᴅᴇɴᴛɪᴄᴀ"
+      - ""
+      - "<white>The username <green>{username}</green> is already taken.</white>"
+      - "<white>Please join with another username.</white>"
+      - ""
+      - "<dark_gray>discord.arcadeya.com"
+    holderReplaced:
+      - "<green>ɪᴅᴇɴᴛɪᴄᴀ"
+      - ""
+      - "<white>The owner of the username <green>{username}</green> has joined.</white>"
+      - "<white>Join again to play as <green>{renamed}</green>.</white>"
+      - ""
+      - "<dark_gray>discord.arcadeya.com"

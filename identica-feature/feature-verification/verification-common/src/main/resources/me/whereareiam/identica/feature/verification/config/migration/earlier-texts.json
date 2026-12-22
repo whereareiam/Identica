@@ -1,0 +1,176 @@
+{
+	"documents": ["features/verification/messages"],
+	"texts": [
+		{"file": "login/session", "key": "player-only", "from": ["features/verification/messages:/commands/playerOnly"]},
+		{"file": "feature/verification", "key": "not-allowed", "from": ["features/verification/messages:/commands/notAllowed"]},
+		{"file": "feature/verification", "key": "status.body", "from": ["features/verification/messages:/commands/status/body"]},
+		{
+			"file": "feature/verification",
+			"key": "status.enrollment",
+			"from": ["features/verification/messages:/commands/status/enrollmentEntry/format"],
+			"rename": {"methodDisplayName": "method"},
+			"dates": ["enabledAt"]
+		},
+		{
+			"file": "feature/verification",
+			"key": "status.undated-enrollment",
+			"from": ["features/verification/messages:/commands/status/enrollmentEntry/emptyFormat"],
+			"rename": {"methodDisplayName": "method"}
+		},
+		{"file": "feature/verification", "key": "status.selection", "from": ["features/verification/messages:/commands/status/selectionEntry/format"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "status.no-enrollments", "from": ["features/verification/messages:/commands/status/emptyEnrollments"]},
+		{"file": "feature/verification", "key": "status.no-selections", "from": ["features/verification/messages:/commands/status/emptySelections"]},
+		{"file": "feature/verification", "key": "method.unknown", "from": ["features/verification/messages:/commands/enroll/unknownMethod"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "enrollment.already-enrolled", "from": ["features/verification/messages:/commands/enroll/alreadyEnrolled"], "rename": {"methodDisplayName": "method"}},
+		{
+			"file": "feature/verification",
+			"key": "no-pending",
+			"from": ["features/verification/messages:/commands/confirm/noPending", "features/verification/messages:/commands/cancel/noPending"]
+		},
+		{"file": "feature/verification", "key": "invalid-code", "from": ["features/verification/messages:/commands/confirm/invalidCode"]},
+		{"file": "feature/verification", "key": "selection.required", "from": ["features/verification/messages:/commands/confirm/protectedActionSelectionRequired"]},
+		{"file": "feature/verification", "key": "session-required", "from": ["features/verification/messages:/commands/confirm/protectedActionSessionRequired"]},
+		{"file": "feature/verification", "key": "method.unavailable", "from": ["features/verification/messages:/commands/confirm/methodUnavailable"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "enrollment.enabled", "from": ["features/verification/messages:/commands/confirm/enabled"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "selection.automatic", "from": ["features/verification/messages:/commands/confirm/autoSelected"], "rename": {"methodDisplayName": "method"}},
+		{
+			"file": "feature/verification",
+			"key": "recovery-codes.code",
+			"from": [
+				"features/verification/messages:/commands/confirm/recoveryCodes/singleColumnEntry/format",
+				"features/verification/messages:/commands/confirm/recoveryCodes/singleColumnEntry/emptyFormat",
+				"features/verification/messages:/commands/confirm/recoveryCodes/twoColumnEntry/emptyFormat"
+			],
+			"rename": {"left": "code"}
+		},
+		{"file": "feature/verification", "key": "recovery-codes.pair", "from": ["features/verification/messages:/commands/confirm/recoveryCodes/twoColumnEntry/format"]},
+		{"file": "feature/verification", "key": "selection.provider-unsupported", "from": ["features/verification/messages:/commands/use/providerUnsupported"]},
+		{"file": "feature/verification", "key": "selection.provider-disabled", "from": ["features/verification/messages:/commands/use/providerVerificationDisabled"]},
+		{
+			"file": "feature/verification",
+			"key": "method.not-enrolled",
+			"from": ["features/verification/messages:/commands/use/methodNotEnrolled", "features/verification/messages:/commands/disable/methodNotEnrolled"],
+			"rename": {"methodDisplayName": "method"}
+		},
+		{"file": "feature/verification", "key": "selection.method-disabled", "from": ["features/verification/messages:/commands/use/methodDisabledForProvider"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "selection.already-selected", "from": ["features/verification/messages:/commands/use/alreadySelected"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "selection.updated", "from": ["features/verification/messages:/commands/use/updated"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "method.confirm-disable", "from": ["features/verification/messages:/commands/disable/protectedPrompt"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "method.disabled", "from": ["features/verification/messages:/commands/disable/disabled"], "rename": {"methodDisplayName": "method"}},
+		{"file": "feature/verification", "key": "enrollment.cancelled", "from": ["features/verification/messages:/commands/cancel/cancelled"]},
+		{"file": "feature/verification", "key": "reset.completed", "from": ["features/verification/messages:/commands/admin/reset/completed"]},
+		{"file": "feature/verification", "key": "selection.provider-not-found", "from": ["features/verification/messages:/commands/use/providerNotFound"]},
+		{"file": "feature/verification", "key": "reset.target-not-found", "from": ["features/verification/messages:/commands/admin/reset/targetNotFound"], "arguments": ["target"]},
+		{
+			"file": "feature/verification",
+			"key": "recovery-codes.body",
+			"from": ["features/verification/messages:/commands/confirm/recoveryCodes/body"],
+			"rename": {"entries": "codes"},
+			"buttons": {
+				"confirm": {"click": "confirm", "file": "feature/verification", "key": "recovery-codes.confirm", "text": "<green>[CONFIRM]</green>"},
+				"cancel": {"click": "cancel", "file": "feature/verification", "key": "recovery-codes.cancel", "text": "<red>[CANCEL]</red>"}
+			}
+		},
+		{
+			"file": "feature/verification",
+			"key": "totp.setup",
+			"from": ["features/verification/messages:/methods/totp/pending"],
+			"buttons": {
+				"qrCode": {"click": "{uriEncoded}", "file": "feature/verification", "key": "totp.open-qr-code", "text": "<green>[OPEN QR CODE]</green>"}
+			}
+		}
+	],
+	"moved": {
+		"features/verification/messages:/commands/confirm/recoveryCodes/layout": "features/verification/settings:/totp/recoveryCodes/layout"
+	},
+	"gone": [
+		"features/verification/messages:/commands/status/selectionEntry/emptyFormat",
+		"features/verification/messages:/commands/confirm/recoveryCodes/empty",
+		"features/verification/messages:/commands/cancel/cancelledProtectedAction"
+	],
+	"defaults": {
+		"features/verification/messages:/methods/totp/pending": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				" ",
+				"  <white>Scan or enter this TOTP secret:</white>",
+				"   <gray>{secret}</gray>",
+				" ",
+				"  <click:open_url:'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={uriEncoded}'><green>[OPEN QR CODE]</green></click>",
+				" ",
+				"  <white>Use <yellow>/2fa enroll confirm</yellow> <gray>[Code]</gray> to continue.</white>",
+				" "
+			]
+		],
+		"features/verification/messages:/commands/playerOnly": ["{prefix}<white>This command can only be used by a player.</white>"],
+		"features/verification/messages:/commands/notAllowed": ["{prefix}<white>This verification action is not allowed.</white>"],
+		"features/verification/messages:/commands/status/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				"  <white>Here you can see all enrolled 2FA methods</white>",
+				"  <white>and to which providers they are assigned.</white>",
+				" ",
+				"  <white>Enrolled methods:</white>",
+				"{enrollments}",
+				" ",
+				"  <white>Provider selections:</white>",
+				"{selections}",
+				" "
+			]
+		],
+		"features/verification/messages:/commands/status/enrollmentEntry/format": ["  <dark_gray>▪</dark_gray> <aqua>{methodDisplayName}</aqua> <gray>[{enabledAt}]</gray>"],
+		"features/verification/messages:/commands/status/enrollmentEntry/emptyFormat": ["  <dark_gray>▪</dark_gray> <aqua>{methodDisplayName}</aqua>"],
+		"features/verification/messages:/commands/status/selectionEntry/format": ["  <dark_gray>▪</dark_gray> <white>{provider}</white>: <green>{methodDisplayName}</green>"],
+		"features/verification/messages:/commands/status/selectionEntry/emptyFormat": ["  <dark_gray>▪</dark_gray> <white>{provider}</white>"],
+		"features/verification/messages:/commands/status/emptyEnrollments": ["  <dark_gray>▪</dark_gray> <gray>No enrolled methods</gray>"],
+		"features/verification/messages:/commands/status/emptySelections": ["  <dark_gray>▪</dark_gray> <gray>No provider selections</gray>"],
+		"features/verification/messages:/commands/enroll/unknownMethod": ["{prefix}<white>Unknown verification method <gray>{methodDisplayName}</gray>.</white>"],
+		"features/verification/messages:/commands/enroll/alreadyEnrolled": ["{prefix}<white>Method <gray>{methodDisplayName}</gray> is already enrolled.</white>"],
+		"features/verification/messages:/commands/confirm/noPending": ["{prefix}<white>No pending verification action.</white>"],
+		"features/verification/messages:/commands/confirm/invalidCode": ["{prefix}<white>Invalid verification code.</white>"],
+		"features/verification/messages:/commands/confirm/protectedActionSelectionRequired": ["{prefix}<white>Select a verification method for your current provider before continuing.</white>"],
+		"features/verification/messages:/commands/confirm/protectedActionSessionRequired": ["{prefix}<white>You must have an <red>active session</red> to confirm this protected action.</white>"],
+		"features/verification/messages:/commands/confirm/methodUnavailable": ["{prefix}<white>Method <gray>{methodDisplayName}</gray> is not available for <gray>{provider}</gray>.</white>"],
+		"features/verification/messages:/commands/confirm/enabled": ["{prefix}<white>Verification method <green>{methodDisplayName}</green> enabled.</white>"],
+		"features/verification/messages:/commands/confirm/autoSelected": ["{prefix}<white>Verification method <green>{methodDisplayName}</green> was automatically selected for <gray>{provider}</gray>.</white>"],
+		"features/verification/messages:/commands/confirm/recoveryCodes/layout": ["TWO_COLUMN"],
+		"features/verification/messages:/commands/confirm/recoveryCodes/body": [
+			[
+				" ",
+				" <green><bold>Identica</bold>",
+				"  <white>Use these recovery codes if you lose access</white>",
+				"  <white>to your authenticator application.</white>",
+				" ",
+				"  <white>Store them in a safe place before continuing:</white>",
+				"{entries}",
+				" ",
+				"  <click:run_command:/2fa enroll confirm saved><green>[CONFIRM]</green></click>  <click:run_command:/2fa enroll cancel><red>[CANCEL]</red></click>",
+				" "
+			]
+		],
+		"features/verification/messages:/commands/confirm/recoveryCodes/singleColumnEntry/format": ["   <gray>{code}</gray>"],
+		"features/verification/messages:/commands/confirm/recoveryCodes/singleColumnEntry/emptyFormat": ["   <gray>{code}</gray>"],
+		"features/verification/messages:/commands/confirm/recoveryCodes/twoColumnEntry/format": ["   <gray>{left}</gray>  <gray>{right}</gray>"],
+		"features/verification/messages:/commands/confirm/recoveryCodes/twoColumnEntry/emptyFormat": ["   <gray>{left}</gray>"],
+		"features/verification/messages:/commands/confirm/recoveryCodes/empty": ["   <red>No recovery codes generated</red>"],
+		"features/verification/messages:/commands/use/providerNotFound": ["{prefix}<white>Unknown provider <gray>{provider}</gray>.</white>"],
+		"features/verification/messages:/commands/use/providerUnsupported": ["{prefix}<white>Provider <gray>{provider}</gray> does not support verification.</white>"],
+		"features/verification/messages:/commands/use/providerVerificationDisabled": ["{prefix}<white>Verification is disabled for <gray>{provider}</gray>.</white>"],
+		"features/verification/messages:/commands/use/methodNotEnrolled": ["{prefix}<white>Method <gray>{methodDisplayName}</gray> is not enrolled.</white>"],
+		"features/verification/messages:/commands/use/methodDisabledForProvider": ["{prefix}<white>Method <gray>{methodDisplayName}</gray> is not enabled for <gray>{provider}</gray>.</white>"],
+		"features/verification/messages:/commands/use/alreadySelected": ["{prefix}<white><green>{methodDisplayName}</green> is already selected for <gray>{provider}</gray>.</white>"],
+		"features/verification/messages:/commands/use/updated": ["{prefix}<white><green>{methodDisplayName}</green> selected for <gray>{provider}</gray>.</white>"],
+		"features/verification/messages:/commands/disable/methodNotEnrolled": ["{prefix}<white>Method <gray>{methodDisplayName}</gray> is not enrolled.</white>"],
+		"features/verification/messages:/commands/disable/protectedPrompt": [
+			"{prefix}<white>Confirm the code from your authenticator with <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to disable <gray>{methodDisplayName}</gray>.</white>"
+		],
+		"features/verification/messages:/commands/disable/disabled": ["{prefix}<white>Verification method <red>{methodDisplayName}</red> disabled.</white>"],
+		"features/verification/messages:/commands/cancel/noPending": ["{prefix}<white>No pending verification action.</white>"],
+		"features/verification/messages:/commands/cancel/cancelled": ["{prefix}<white>Pending verification enrollment cancelled.</white>"],
+		"features/verification/messages:/commands/cancel/cancelledProtectedAction": ["{prefix}<white>Pending protected action cancelled.</white>"],
+		"features/verification/messages:/commands/admin/reset/targetNotFound": ["{prefix}<white>No account found for <gray>{target}</gray>.</white>"],
+		"features/verification/messages:/commands/admin/reset/completed": ["{prefix}<white>Verification state reset for <gray>{target}</gray>.</white>"]
+	}
+}

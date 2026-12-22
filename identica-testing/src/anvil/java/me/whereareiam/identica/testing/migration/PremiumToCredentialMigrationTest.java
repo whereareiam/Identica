@@ -102,7 +102,7 @@ class PremiumToCredentialMigrationTest {
 				.sees(m -> m.premium().getCompletion().getRegistration().getBody())
 				.leave();
 
-		Journey impostor = Journey.offline(anvil, "Steve", anvil.definition().getEntrypoint()).attempt();
+		Journey impostor = Journey.offline(anvil, "Steve", anvil.definition().entrypoint()).attempt();
 		impostor.authenticationRequired();
 		impostor.attemptAgain().authenticationRequired();
 	}
@@ -121,7 +121,7 @@ class PremiumToCredentialMigrationTest {
 				.sees(m -> m.credential().getCommands().getCredential().getConfirm())
 				.leave();
 
-		Journey.offline(anvil, "Steve", anvil.definition().getEntrypoint()).attempt()
+		Journey.offline(anvil, "Steve", anvil.definition().entrypoint()).attempt()
 				.authenticationRequired();
 	}
 
@@ -140,7 +140,7 @@ class PremiumToCredentialMigrationTest {
 				.command("credential confirm")
 				.kickedWith(m -> m.credential().getCommands().getCredential().getConfirmed());
 
-		Journey.offline(anvil, "Steve", anvil.definition().getEntrypoint()).attempt()
+		Journey.offline(anvil, "Steve", anvil.definition().entrypoint()).attempt()
 				.authenticationRequired();
 
 		owner.rejoin()

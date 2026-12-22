@@ -32,7 +32,7 @@ class ProviderRenameTest {
 				.playsAs("Alice")
 				.leave();
 
-		SessionIdentity renamed = yggdrasil.rename(account.getUniqueId(), "Alicia");
+		SessionIdentity renamed = yggdrasil.rename(account.uniqueId(), "Alicia");
 
 		Journey.premium(anvil, renamed).join()
 				.on(LOBBY)
@@ -50,7 +50,7 @@ class ProviderRenameTest {
 				.leave();
 		Accounts.credential(anvil, Client.offline("Bob").through(Provider.CREDENTIAL.getEntrypoint()), PASSWORD);
 
-		SessionIdentity renamed = yggdrasil.rename(account.getUniqueId(), "Bob");
+		SessionIdentity renamed = yggdrasil.rename(account.uniqueId(), "Bob");
 
 		premium(anvil, renamed).named("Bob_premium").join()
 				.on(LOBBY)
@@ -66,7 +66,7 @@ class ProviderRenameTest {
 				.on(LOBBY)
 				.playsAs("Steve")
 				.leave();
-		SessionIdentity renamed = yggdrasil.rename(first.getUniqueId(), "Bob");
+		SessionIdentity renamed = yggdrasil.rename(first.uniqueId(), "Bob");
 		SessionIdentity second = yggdrasil.register("Steve");
 
 		// The new owner plays on another machine than the earlier one.

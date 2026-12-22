@@ -14,6 +14,8 @@ import me.whereareiam.anvil.capability.messages.Messages;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
+import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Platform;
 import me.whereareiam.identica.testing.environment.Provider;
 
@@ -97,7 +99,7 @@ public final class Journey {
 		this.arrivals = backends.entrySet().stream()
 				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> entry.getValue().watch()));
 		this.proxy = ConsoleLines.from(anvil.processes().proxy(proxy).console());
-		this.configured = new IdenticaMessages(Platform.dataDirectory(anvil, proxy));
+		this.configured = new IdenticaMessages(IdenticaFiles.of(anvil, proxy));
 	}
 
 	/**
@@ -113,7 +115,7 @@ public final class Journey {
 				.login(client.login())
 				.connection(client.connection())
 				.build());
-		String proxy = client.getProxy() != null ? client.getProxy() : anvil.definition().getEntrypoint();
+		String proxy = client.getProxy() != null ? client.getProxy() : anvil.definition().entrypoint();
 		return new Journey(anvil, player, client.getUsername(), client.getAddress(), proxy);
 	}
 
@@ -395,7 +397,7 @@ public final class Journey {
 	 * Returns the messages received since the previous expectation, without consuming them.
 	 */
 	public List<String> unread() {
-		return chat.unread();
+		return chat.unread().stream().map(Text::plain).toList();
 	}
 
 	/**
@@ -447,7 +449,7 @@ public final class Journey {
 	 * Expects the player's current backend to see the player under a username.
 	 */
 	public Journey playsAs(String username) {
-		assertEquals(username, profile().getUsername(), name + " must play as " + username);
+		assertEquals(username, profile().username(), name + " must play as " + username);
 		return this;
 	}
 
@@ -638,7 +640,7 @@ public final class Journey {
 	 */
 	private String receive(Predicate<String> matcher, List<MessageText> expected) {
 		try {
-			return chat.received(matcher, TIMEOUT);
+			return chat.received(matcher, TIMEOUT).plain();
 		} catch (IllegalStateException timeout) {
 			return fail(name + " did not see " + expected + "; new messages: " + unread(), timeout);
 		}

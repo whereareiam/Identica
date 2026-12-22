@@ -30,11 +30,11 @@ class PremiumAccountJoinTest {
 		Journey player = Journey.premium(anvil, account).join()
 				.on(LOBBY)
 				.sees(m -> m.premium().getCompletion().getRegistration().getBody());
-		UUID registered = player.profile().getUniqueId();
-		assertEquals(account.getUsername(), player.profile().getUsername());
+		UUID registered = player.profile().uniqueId();
+		assertEquals(account.username(), player.profile().username());
 
 		player.leave().rejoin().on(LOBBY).bypasses(AUTH);
-		assertEquals(registered, player.profile().getUniqueId());
+		assertEquals(registered, player.profile().uniqueId());
 	}
 
 	@Test

@@ -5,7 +5,7 @@ import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.identica.feature.restriction.join.config.JoinRestrictionMessages;
 import me.whereareiam.identica.model.config.Messages;
 import me.whereareiam.identica.testing.environment.IdenticaNetwork;
-import me.whereareiam.identica.testing.environment.Platform;
+import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Provider;
 
 import java.time.Duration;
@@ -32,7 +32,7 @@ public final class Administrator {
 
 	private Administrator(ScenarioContext anvil, String proxy) {
 		this.console = anvil.processes().proxy(proxy).console();
-		this.configured = new IdenticaMessages(Platform.dataDirectory(anvil, proxy));
+		this.configured = new IdenticaMessages(IdenticaFiles.of(anvil, proxy));
 		this.sinceCommand = ConsoleLines.fromStart(console);
 	}
 

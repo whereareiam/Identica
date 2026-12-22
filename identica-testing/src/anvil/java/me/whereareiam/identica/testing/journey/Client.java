@@ -39,7 +39,7 @@ public final class Client {
 	 * authenticates when the proxy asks for it, as a premium client does.
 	 */
 	public static Client premium(@NotNull SessionIdentity account) {
-		return new Client(account.getUsername(), account, null, null, null);
+		return new Client(account.username(), account, null, null, null);
 	}
 
 	/**

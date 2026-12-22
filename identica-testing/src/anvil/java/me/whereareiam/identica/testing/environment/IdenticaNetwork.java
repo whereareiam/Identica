@@ -176,7 +176,7 @@ public final class IdenticaNetwork {
 	 */
 	private static MinecraftProxy bungeeCord(MinecraftProxy.MinecraftProxyBuilder proxy) {
 		return proxy.platform(Platforms.BUNGEECORD)
-				.distribution(Distribution.remote("BungeeCord", "2085"))
+				.distribution(Distribution.remote("BungeeCord", "2119"))
 				// Journeys reconnect at once, which BungeeCord's default throttle of four seconds would refuse.
 				.setting("connection_throttle", "0")
 				.build();

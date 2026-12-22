@@ -159,7 +159,7 @@ class PremiumDetectionTest {
 				.sees(m -> m.credential().getScenario().getRegistration().getPrompt())
 				.leave();
 
-		yggdrasil.rename(previousOwner.getUniqueId(), "Steve_old");
+		yggdrasil.rename(previousOwner.uniqueId(), "Steve_old");
 		return yggdrasil.register("Steve", UUID.randomUUID());
 	}
 

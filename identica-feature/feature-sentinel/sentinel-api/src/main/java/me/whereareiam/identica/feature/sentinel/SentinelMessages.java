@@ -7,7 +7,7 @@ import me.whereareiam.semantica.declaration.Messages;
 /**
  * Why a sentinel refused a connection.
  */
-@Messages("sentinel")
+@Messages("feature.sentinel")
 public interface SentinelMessages {
 	/**
 	 * The connection resumed its login too often.
@@ -15,12 +15,12 @@ public interface SentinelMessages {
 	 * @param seconds how long the lockout lasts
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>Too many resume attempts.</white>",
 			"<white>Please try again in <green>{seconds}s</green>.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message resumeSpam(long seconds);
 
@@ -30,12 +30,12 @@ public interface SentinelMessages {
 	 * @param seconds how long the lockout lasts
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>Too many attempts to log in under names in use.</white>",
 			"<white>Please try again in <green>{seconds}s</green>.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message contestedConnection(long seconds);
 
@@ -46,12 +46,12 @@ public interface SentinelMessages {
 	 * @param seconds     how long until the address may register again, or {@code 0} when it never may
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>Too many accounts were registered from your address.</white>",
 			"<white>One address may register at most <green>{maxAccounts}</green> accounts.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message accountsPerAddress(int maxAccounts, long seconds);
 }

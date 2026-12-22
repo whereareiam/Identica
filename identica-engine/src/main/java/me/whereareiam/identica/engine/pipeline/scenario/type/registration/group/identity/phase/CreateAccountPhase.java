@@ -153,7 +153,7 @@ public class CreateAccountPhase implements PipelinePhase<IdentityState> {
 	}
 
 	private @NotNull Message accountCreationMissingMessage() {
-		return scenarioMessages.accountCreationMissing(PipelineType.REGISTRATION);
+		return scenarioMessages.account().creationMissing(PipelineType.REGISTRATION);
 	}
 
 	private void deleteReservation(@NotNull String username) {

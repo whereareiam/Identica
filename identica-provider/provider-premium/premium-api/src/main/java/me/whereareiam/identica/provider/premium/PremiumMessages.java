@@ -19,14 +19,14 @@ public interface PremiumMessages {
 	 * Disconnects the player, who rejoins so their premium login can be checked.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>Please rejoin to verify your premium account.",
 			"",
 			"<gray>If you don't have a premium account, you'll be",
 			"<gray>asked to choose a different provider next time.",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message rejoin();
 
@@ -34,14 +34,14 @@ public interface PremiumMessages {
 	 * Refuses a client that joined with the username of a linked premium account without being logged in to it.
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>This username belongs to a premium account.",
 			"",
 			"<gray>Log in with that Minecraft account,",
 			"<gray>or join with a different username.",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message ownedUsername();
 
@@ -67,26 +67,19 @@ public interface PremiumMessages {
 		/**
 		 * Asks for the code of the account's authenticator app.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Verification required for your account.</white>",
-				"  <white>Use <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to continue.</white>",
-				" "
-		})
+		@Default("{@feature.verification.login.code}")
 		Message code();
 
 		/**
 		 * The account needs a verified code before the login completes, but has no method to give one.
 		 */
-		@Default("{@messages.prefix}<white>A verification method is <red>required</red> before login.</white>")
+		@Default("{@feature.verification.login.required}")
 		Message required();
 
 		/**
 		 * The account's method cannot be used right now.
 		 */
-		@Default("{@messages.prefix}<white>Your selected verification method is <red>unavailable</red>.</white>")
+		@Default("{@feature.verification.login.unavailable}")
 		Message unavailable();
 	}
 
@@ -113,49 +106,49 @@ public interface PremiumMessages {
 		 * Disconnects the player, who confirmed the move and rejoins to complete it.
 		 */
 		@Default({
-				"{@messages.header}",
+				"{@general.header}",
 				"",
 				"<white>Please rejoin the server to proceed with</white>",
 				"<white>migration to the premium provider.</white>",
 				"",
-				"{@messages.footer}"
+				"{@general.footer}"
 		})
 		Message confirmed();
 
 		/**
 		 * The move needs a verified code first.
 		 */
-		@Default("{@messages.prefix}<white>Confirm your verification code with <yellow>/premium confirm</yellow> <gray>[Code]</gray> before starting premium migration.</white>")
+		@Default("{@general.prefix}<white>Confirm your verification code with <yellow>/premium confirm</yellow> <gray>[Code]</gray> before starting premium migration.</white>")
 		Message verificationRequired();
 
 		/**
 		 * The move was cancelled.
 		 */
-		@Default("{@messages.prefix}<white>Premium migration cancelled.</white>")
+		@Default("{@general.prefix}<white>Premium migration cancelled.</white>")
 		Message cancelled();
 
 		/**
 		 * The move waited too long.
 		 */
-		@Default("{@messages.prefix}<white>Premium migration request expired.</white>")
+		@Default("{@general.prefix}<white>Premium migration request expired.</white>")
 		Message expired();
 
 		/**
 		 * No move waits to be confirmed.
 		 */
-		@Default("{@messages.prefix}<white>No pending premium migration.</white>")
+		@Default("{@general.prefix}<white>No pending premium migration.</white>")
 		Message noPending();
 
 		/**
 		 * A move already waits.
 		 */
-		@Default("{@messages.prefix}<white>Premium migration already pending.</white>")
+		@Default("{@general.prefix}<white>Premium migration already pending.</white>")
 		Message pendingExists();
 
 		/**
 		 * The account already uses the provider.
 		 */
-		@Default("{@messages.prefix}<white>Premium is already your primary provider.</white>")
+		@Default("{@general.prefix}<white>Premium is already your primary provider.</white>")
 		Message alreadyPrimary();
 	}
 
@@ -181,7 +174,7 @@ public interface PremiumMessages {
 		/**
 		 * Title above {@link #recognition}, shown by {@code display.yml}.
 		 */
-		@Default("<gold><bold>Session Restored</bold></gold>")
+		@Default("{@login.completion.title.recognition}")
 		Message recognitionTitle();
 
 		/**
@@ -214,7 +207,7 @@ public interface PremiumMessages {
 		/**
 		 * Line below {@link #authenticationTitle}.
 		 */
-		@Default("<dark_gray>You were authenticated.</dark_gray>")
+		@Default("{@login.completion.subtitle.authentication}")
 		Message authenticationSubtitle();
 
 		/**
@@ -235,7 +228,7 @@ public interface PremiumMessages {
 		/**
 		 * Title above {@link #registration}, shown by {@code display.yml}.
 		 */
-		@Default("<gold><bold>Registered</bold></gold>")
+		@Default("{@login.completion.title.registration}")
 		Message registrationTitle();
 
 		/**
@@ -262,7 +255,7 @@ public interface PremiumMessages {
 		/**
 		 * Title above {@link #migration}, shown by {@code display.yml}.
 		 */
-		@Default("<gold><bold>Migrated</bold></gold>")
+		@Default("{@login.completion.title.migration}")
 		Message migrationTitle();
 
 		/**

@@ -20,9 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 /**
  * Every journey belongs to exactly one suite, so that running every suite runs every journey once. The suites
  * are the ones {@code identica-testing/build.gradle.kts} declares; {@code anvilTest} runs what no suite claims,
- * which is only this check.
+ * which is this check and the one of the default texts.
  */
 class JourneySuitesTest {
+	private static final Set<Class<?>> CHECKS = Set.of(JourneySuitesTest.class, DefaultTextsTest.class);
 	private static final String PACKAGE = "me.whereareiam.identica.testing";
 
 	@Test
@@ -46,7 +47,7 @@ class JourneySuitesTest {
 	}
 
 	private static Stream<Method> journeys() {
-		return ReflectionSupport.findAllClassesInPackage(PACKAGE, type -> type != JourneySuitesTest.class, name -> true).stream()
+		return ReflectionSupport.findAllClassesInPackage(PACKAGE, type -> !CHECKS.contains(type), name -> true).stream()
 				.flatMap(type -> Arrays.stream(type.getDeclaredMethods()))
 				.filter(method -> AnnotationSupport.isAnnotated(method, Testable.class));
 	}

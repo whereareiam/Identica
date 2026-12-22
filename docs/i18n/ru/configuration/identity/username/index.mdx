@@ -1,10 +1,10 @@
 ---
 title: identity/username/
 description: Все настройки identity/username/conflicts.yml.
-sourceHash: 259c2f0e73bff688e13894056c6c6cc9e208c48c
+sourceHash: 9942920c487b6530d26ecd533d1b4374fedc1487
 ---
 
-`identity/username/conflicts.yml` содержит правила, которые решают, что делать, когда два аккаунта хотят один ник, а [`languages/en/username.yml`](../../languages/index.mdx) — то, что при этом видят игроки. Когда возникает конфликт и что делают правила по умолчанию, описано в разделе [Ники и конфликты](../../../admins/guides/accounts/usernames/index.mdx).
+`identity/username/conflicts.yml` содержит правила, которые решают, что делать, когда два аккаунта хотят один ник, а [`languages/en/account/username.yml`](../../languages/index.mdx) — то, что при этом видят игроки. Когда возникает конфликт и что делают правила по умолчанию, описано в разделе [Ники и конфликты](../../../admins/guides/accounts/usernames/index.mdx).
 
 ## conflicts.yml
 
@@ -132,7 +132,7 @@ rules:
 
 | Исход | Действие |
 | --- | --- |
-| `refuse` | Заходящему игроку отказывают с текстом `username.taken`; держатель сохраняет ник. |
+| `refuse` | Заходящему игроку отказывают с текстом `account.username.taken`; держатель сохраняет ник. |
 | `rename-arriving` | Держатель сохраняет ник; аккаунт заходящего игрока получает новый. |
 | `rename-holder` | Аккаунт заходящего игрока получает ник; держатель получает новый. |
 
@@ -221,7 +221,7 @@ Identica использует настройки `rename-holder` в двух с�
 
 ## Тексты [#texts]
 
-Тексты находятся в `languages/en/username.yml`; когда показывается каждый из них, описано в разделе [Ники и конфликты](../../../admins/guides/accounts/usernames/index.mdx#messages).
+Тексты находятся в `languages/en/account/username.yml`; когда показывается каждый из них, описано в разделе [Ники и конфликты](../../../admins/guides/accounts/usernames/index.mdx#messages).
 
 ```yaml
 taken: "<red>{username} is taken, please join with another name.</red>"

@@ -8,7 +8,7 @@ import me.whereareiam.semantica.declaration.Messages;
 /**
  * What a restricted provider answers to joining players, and what its commands answer.
  */
-@Messages("join-restriction")
+@Messages("feature.join-restriction")
 public interface JoinRestrictionMessages {
 	/**
 	 * The provider lets the player not join right now.
@@ -18,13 +18,13 @@ public interface JoinRestrictionMessages {
 	 * @param allow        what a join has to show to be let through
 	 */
 	@Default({
-			"{@messages.header}",
+			"{@general.header}",
 			"",
 			"<white>{providerName} is temporarily unavailable.</white>",
 			"<white>Allowed joins currently require: <green>{allow}</green>.</white>",
 			"<white>If you think this is a mistake, contact a server administrator.</white>",
 			"",
-			"{@messages.footer}"
+			"{@general.footer}"
 	})
 	Message denied(String providerName, String providerId, Value allow);
 
@@ -37,25 +37,25 @@ public interface JoinRestrictionMessages {
 	/**
 	 * The restriction was turned on.
 	 */
-	@Default("{@messages.prefix}<white>Enabled provider restriction for <gold>{providerName}</gold> <gray>({providerId})</gray> with <green>{allow}</green> allowed.</white>")
+	@Default("{@general.prefix}<white>Enabled provider restriction for <gold>{providerName}</gold> <gray>({providerId})</gray> with <green>{allow}</green> allowed.</white>")
 	Message enabled(String providerName, String providerId, Value allow);
 
 	/**
 	 * The restriction was turned off.
 	 */
-	@Default("{@messages.prefix}<white>Disabled provider restriction for <gold>{providerName}</gold> <gray>({providerId})</gray>.</white>")
+	@Default("{@general.prefix}<white>Disabled provider restriction for <gold>{providerName}</gold> <gray>({providerId})</gray>.</white>")
 	Message disabled(String providerName, String providerId);
 
 	/**
 	 * The restriction could not be turned on.
 	 */
-	@Default("{@messages.prefix}<white>Could not enable provider restriction for <gray>{providerId}</gray>.</white>")
+	@Default("{@general.prefix}<white>Could not enable provider restriction for <gray>{providerId}</gray>.</white>")
 	Message enableFailed(String providerId);
 
 	/**
 	 * No loaded provider has the given ID.
 	 */
-	@Default("{@messages.prefix}<white>Unknown provider <gray>{providerId}</gray>.</white>")
+	@Default("{@general.prefix}<white>Unknown provider <gray>{providerId}</gray>.</white>")
 	Message providerNotFound(String providerId);
 
 	/**
@@ -106,6 +106,6 @@ public interface JoinRestrictionMessages {
 	/**
 	 * No provider is loaded.
 	 */
-	@Default("{@messages.prefix}<white>No providers available.</white>")
+	@Default("{@general.prefix}<white>No providers available.</white>")
 	Message noProviders();
 }

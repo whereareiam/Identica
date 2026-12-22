@@ -96,8 +96,8 @@ class DefaultTextServiceTest {
 	void showsAnAdminsTexts() throws IOException {
 		TestPlayer alice = texts.join("Alice");
 		alice.setClientLanguage(Locale.GERMAN);
-		write("languages/de/sessions.yml", "required: '{@messages.prefix}Bitte anmelden'\n");
-		write("display.yml", "sessions.required:\n  title:\n    title: '{@sessions.required}'\n    subtitle: Hallo\n");
+		write("languages/de/login/session.yml", "required: '{@general.prefix}Bitte anmelden'\n");
+		write("display.yml", "login.session.required:\n  title:\n    title: '{@login.session.required}'\n    subtitle: Hallo\n");
 		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
 
 		alice.send(messages.required());
@@ -111,7 +111,7 @@ class DefaultTextServiceTest {
 	void followsTheLanguageSettings() throws IOException {
 		TestPlayer alice = texts.join("Alice");
 		alice.setClientLanguage(Locale.GERMAN);
-		write("languages/de/sessions.yml", "required: Bitte anmelden\n");
+		write("languages/de/login/session.yml", "required: Bitte anmelden\n");
 		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
 
 		texts.getSettings().getLanguage().setClientLanguage(false);
@@ -126,8 +126,8 @@ class DefaultTextServiceTest {
 	@Test
 	void showsNothingForAnEmptiedText() throws IOException {
 		TestPlayer alice = texts.join("Alice");
-		write("languages/en/sessions.yml", "required: ''\nplayer-only: ''\n");
-		write("display.yml", "sessions.player-only:\n  title: true\n");
+		write("languages/en/login/session.yml", "required: ''\nplayer-only: ''\n");
+		write("display.yml", "login.session.player-only:\n  title: true\n");
 		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
 
 		alice.send(messages.required());
@@ -153,7 +153,7 @@ class DefaultTextServiceTest {
 		Path owner = folder.resolve("owner");
 		texts.getService().add("owner", DefaultTextServiceTest.class, owner).close();
 		assertTrue(Files.exists(folder.resolve("languages/en")));
-		assertEquals("sessions.required:\n  title: true\n", Files.readString(owner.resolve("display.yml")));
+		assertEquals("login.session.required:\n  title: true\n", Files.readString(owner.resolve("display.yml")));
 
 		write("owner/display.yml", "{}\n");
 		texts.getService().add("owner", DefaultTextServiceTest.class, owner);
@@ -178,10 +178,10 @@ class DefaultTextServiceTest {
 	@DisplayName("Reads a changed file only on a reload")
 	@Test
 	void readsAChangedFileOnlyOnAReload() throws IOException, InterruptedException {
-		write("languages/en/sessions.yml", "required: Before\n");
+		write("languages/en/login/session.yml", "required: Before\n");
 		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
 
-		write("languages/en/sessions.yml", "required: After\n");
+		write("languages/en/login/session.yml", "required: After\n");
 		Thread.sleep(WATCH_MILLIS);
 		assertEquals("Before", reason());
 

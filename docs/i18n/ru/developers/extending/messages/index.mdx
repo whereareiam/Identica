@@ -1,7 +1,7 @@
 ---
 title: Сообщения игрокам
 description: Как объявить тексты, которые ваш провайдер или функция показывает игрокам, запросить что-то у игрока и показывать любой текст не только в чате, например диалогом.
-sourceHash: 8e0ea3524634c5881748698ced9cca1c83f810af
+sourceHash: c98e132c92a2c5a5d3741867167e57353a7e6f18
 ---
 
 То, что Identica сообщает игроку, — это `Message`: ключ текста и его значения, но никогда не сам текст. Каждый читает его на своём языке, администратор меняет или переводит его в файле, а аддон может показать его по-другому, например диалогом, не зная, кто его отправил.
@@ -15,16 +15,16 @@ sourceHash: 8e0ea3524634c5881748698ced9cca1c83f810af
 ```java
 @Messages("example")
 public interface ExampleMessages {
-    @Default("{@messages.prefix}<white>That passphrase is <red>wrong</red>.</white>")
+    @Default("{@general.prefix}<white>That passphrase is <red>wrong</red>.</white>")
     Message invalid();
 
-    @Default("{@messages.prefix}<white>Try again in {seconds}s.</white>")
+    @Default("{@general.prefix}<white>Try again in {seconds}s.</white>")
     Message locked(long seconds);
 }
 ```
 
 - Имя в `@Messages` — первая часть каждого ключа; `invalid()` — это `example.invalid`. Не меняйте ключи после выпуска: на них опираются файлы и аддоны.
-- `@Default` содержит английский текст. `{@messages.prefix}`, `{@messages.header}` и `{@messages.footer}` — общие части самой Identica.
+- `@Default` содержит английский текст. `{@general.prefix}`, `{@general.header}` и `{@general.footer}` — общие части самой Identica.
 - Параметр метода — это значение текста с тем же именем.
 
 Обработчик аннотаций Semantica создаёт реализацию — `GeneratedExampleMessages`. Свяжите её там же, где модуль связывает остальные классы:

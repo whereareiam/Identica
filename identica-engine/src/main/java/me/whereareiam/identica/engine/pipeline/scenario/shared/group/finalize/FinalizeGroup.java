@@ -54,7 +54,7 @@ public class FinalizeGroup implements PipelineGroup<FinalizeState> {
 	}
 
 	private @NotNull Message finalizeMissingResultMessage(@NotNull PipelineState pipelineState) {
-		return messages.finalizeMissing(scenarioOf(pipelineState));
+		return messages.pipeline().finalizeMissing(scenarioOf(pipelineState));
 	}
 
 	private static @NotNull PipelineType scenarioOf(@NotNull PipelineState pipelineState) {

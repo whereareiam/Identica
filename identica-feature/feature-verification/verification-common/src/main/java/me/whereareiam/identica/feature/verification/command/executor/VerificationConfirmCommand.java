@@ -100,7 +100,7 @@ public class VerificationConfirmCommand extends ProtectedActionCommand<Void> {
 		switch (result.getStatus()) {
 			case INVALID_CODE -> identity.send(messages.invalidCode());
 			case CURRENT_SESSION_REQUIRED -> identity.send(messages.sessionRequired());
-			case SELECTION_REQUIRED -> identity.send(messages.selectionRequired());
+			case SELECTION_REQUIRED -> identity.send(messages.selection().required());
 			case VERIFIED -> disable(identity, accountUniqueId, pendingDisable.getMethodId());
 		}
 

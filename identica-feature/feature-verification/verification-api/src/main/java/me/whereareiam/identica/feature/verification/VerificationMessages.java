@@ -11,91 +11,31 @@ import java.time.Instant;
  * Verification's texts. A provider that asks for a code words the question itself and asks with
  * {@link VerificationPrompts#CODE}.
  */
-@Messages("verification")
+@Messages("feature.verification")
 public interface VerificationMessages {
 	/**
 	 * The action is not allowed.
 	 */
-	@Default("{@messages.prefix}<white>This verification action is not allowed.</white>")
+	@Default("{@general.prefix}<white>This verification action is not allowed.</white>")
 	Message notAllowed();
 
 	/**
 	 * Nothing waits for a code or a cancellation.
 	 */
-	@Default("{@messages.prefix}<white>No pending verification action.</white>")
+	@Default("{@general.prefix}<white>No pending verification action.</white>")
 	Message noPending();
 
 	/**
 	 * The code is wrong.
 	 */
-	@Default("{@messages.prefix}<white>Invalid verification code.</white>")
+	@Default("{@general.prefix}<white>Invalid verification code.</white>")
 	Message invalidCode();
-
-	/**
-	 * A protected action needs a method selected for the provider the player logged in with.
-	 */
-	@Default("{@messages.prefix}<white>Select a verification method for your current provider before continuing.</white>")
-	Message selectionRequired();
 
 	/**
 	 * A protected action needs a session.
 	 */
-	@Default("{@messages.prefix}<white>You must have an <red>active session</red> to confirm this protected action.</white>")
+	@Default("{@general.prefix}<white>You must have an <red>active session</red> to confirm this protected action.</white>")
 	Message sessionRequired();
-
-	/**
-	 * No method has the given name.
-	 */
-	@Default("{@messages.prefix}<white>Unknown verification method <gray>{method}</gray>.</white>")
-	Message unknownMethod(String method);
-
-	/**
-	 * The player already set the method up.
-	 */
-	@Default("{@messages.prefix}<white>Method <gray>{method}</gray> is already enrolled.</white>")
-	Message alreadyEnrolled(String method);
-
-	/**
-	 * The provider does not take the method.
-	 */
-	@Default("{@messages.prefix}<white>Method <gray>{method}</gray> is not available for <gray>{provider}</gray>.</white>")
-	Message methodUnavailable(String method, String provider);
-
-	/**
-	 * The player has not set the method up.
-	 */
-	@Default("{@messages.prefix}<white>Method <gray>{method}</gray> is not enrolled.</white>")
-	Message methodNotEnrolled(String method);
-
-	/**
-	 * The method was set up.
-	 */
-	@Default("{@messages.prefix}<white>Verification method <green>{method}</green> enabled.</white>")
-	Message enabled(String method);
-
-	/**
-	 * The method that was set up is now used for the provider as well.
-	 */
-	@Default("{@messages.prefix}<white>Verification method <green>{method}</green> was automatically selected for <gray>{provider}</gray>.</white>")
-	Message autoSelected(String method, String provider);
-
-	/**
-	 * Setting a method up was cancelled.
-	 */
-	@Default("{@messages.prefix}<white>Pending verification enrollment cancelled.</white>")
-	Message enrollmentCancelled();
-
-	/**
-	 * Asks for a code before a method is turned off.
-	 */
-	@Default("{@messages.prefix}<white>Confirm the code from your authenticator with <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to disable <gray>{method}</gray>.</white>")
-	Message confirmDisable(String method);
-
-	/**
-	 * The method was turned off.
-	 */
-	@Default("{@messages.prefix}<white>Verification method <red>{method}</red> disabled.</white>")
-	Message disabled(String method);
 
 	/**
 	 * The answers to choosing a method for a provider.
@@ -123,43 +63,70 @@ public interface VerificationMessages {
 	Reset reset();
 
 	/**
+	 * Returns the texts about enrolling a method.
+	 */
+	Enrollment enrollment();
+
+	/**
+	 * Returns the texts about the methods a player names.
+	 */
+	Method method();
+
+	/**
+	 * Returns the texts of a login that has to verify.
+	 */
+	Login login();
+
+	/**
 	 * The answers to choosing a method for a provider.
 	 */
 	interface Selection {
 		/**
+		 * The method that was set up is now used for the provider as well.
+		 */
+		@Default("{@general.prefix}<white>Verification method <green>{method}</green> was automatically selected for <gray>{provider}</gray>.</white>")
+		Message automatic(String method, String provider);
+
+		/**
+		 * A protected action needs a method selected for the provider the player logged in with.
+		 */
+		@Default("{@general.prefix}<white>Select a verification method for your current provider before continuing.</white>")
+		Message required();
+
+		/**
 		 * No provider has the given ID.
 		 */
-		@Default("{@messages.prefix}<white>Unknown provider <gray>{provider}</gray>.</white>")
+		@Default("{@general.prefix}<white>Unknown provider <gray>{provider}</gray>.</white>")
 		Message providerNotFound(String provider);
 
 		/**
 		 * The provider cannot verify.
 		 */
-		@Default("{@messages.prefix}<white>Provider <gray>{provider}</gray> does not support verification.</white>")
+		@Default("{@general.prefix}<white>Provider <gray>{provider}</gray> does not support verification.</white>")
 		Message providerUnsupported(String provider);
 
 		/**
 		 * Verification is turned off for the provider.
 		 */
-		@Default("{@messages.prefix}<white>Verification is disabled for <gray>{provider}</gray>.</white>")
+		@Default("{@general.prefix}<white>Verification is disabled for <gray>{provider}</gray>.</white>")
 		Message providerDisabled(String provider);
 
 		/**
 		 * The provider does not take the method.
 		 */
-		@Default("{@messages.prefix}<white>Method <gray>{method}</gray> is not enabled for <gray>{provider}</gray>.</white>")
+		@Default("{@general.prefix}<white>Method <gray>{method}</gray> is not enabled for <gray>{provider}</gray>.</white>")
 		Message methodDisabled(String method, String provider);
 
 		/**
 		 * The provider already uses the method.
 		 */
-		@Default("{@messages.prefix}<white><green>{method}</green> is already selected for <gray>{provider}</gray>.</white>")
+		@Default("{@general.prefix}<white><green>{method}</green> is already selected for <gray>{provider}</gray>.</white>")
 		Message alreadySelected(String method, String provider);
 
 		/**
 		 * The provider uses the method from now on.
 		 */
-		@Default("{@messages.prefix}<white><green>{method}</green> selected for <gray>{provider}</gray>.</white>")
+		@Default("{@general.prefix}<white><green>{method}</green> selected for <gray>{provider}</gray>.</white>")
 		Message updated(String method, String provider);
 	}
 
@@ -252,13 +219,13 @@ public interface VerificationMessages {
 		/**
 		 * Confirms that the codes are stored, when clicked.
 		 */
-		@Default("<green>[CONFIRM]</green>")
+		@Default("{@general.button.confirm}")
 		Message confirm();
 
 		/**
 		 * Cancels the enrollment, when clicked.
 		 */
-		@Default("<red>[CANCEL]</red>")
+		@Default("{@general.button.cancel}")
 		Message cancel();
 	}
 
@@ -297,13 +264,101 @@ public interface VerificationMessages {
 		/**
 		 * Neither a player nor an account has the given name or ID.
 		 */
-		@Default("{@messages.prefix}<white>No account found for <gray>{target}</gray>.</white>")
+		@Default("{@general.account-not-found}")
 		Message targetNotFound(String target);
 
 		/**
 		 * The account has no method set up any more.
 		 */
-		@Default("{@messages.prefix}<white>Verification state reset for <gray>{target}</gray>.</white>")
+		@Default("{@general.prefix}<white>Verification state reset for <gray>{target}</gray>.</white>")
 		Message completed(String target);
+	}
+
+	/**
+	 * Enrolling a method.
+	 */
+	interface Enrollment {
+		/**
+		 * The player already set the method up.
+		 */
+		@Default("{@general.prefix}<white>Method <gray>{method}</gray> is already enrolled.</white>")
+		Message alreadyEnrolled(String method);
+
+		/**
+		 * The method was set up.
+		 */
+		@Default("{@general.prefix}<white>Verification method <green>{method}</green> enabled.</white>")
+		Message enabled(String method);
+
+		/**
+		 * Setting a method up was cancelled.
+		 */
+		@Default("{@general.prefix}<white>Pending verification enrollment cancelled.</white>")
+		Message cancelled();
+	}
+
+	/**
+	 * A method a player names or turns off.
+	 */
+	interface Method {
+		/**
+		 * No method has the given name.
+		 */
+		@Default("{@general.prefix}<white>Unknown verification method <gray>{method}</gray>.</white>")
+		Message unknown(String method);
+
+		/**
+		 * The provider does not take the method.
+		 */
+		@Default("{@general.prefix}<white>Method <gray>{method}</gray> is not available for <gray>{provider}</gray>.</white>")
+		Message unavailable(String method, String provider);
+
+		/**
+		 * The player has not set the method up.
+		 */
+		@Default("{@general.prefix}<white>Method <gray>{method}</gray> is not enrolled.</white>")
+		Message notEnrolled(String method);
+
+		/**
+		 * Asks for a code before a method is turned off.
+		 */
+		@Default("{@general.prefix}<white>Confirm the code from your authenticator with <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to disable <gray>{method}</gray>.</white>")
+		Message confirmDisable(String method);
+
+		/**
+		 * The method was turned off.
+		 */
+		@Default("{@general.prefix}<white>Verification method <red>{method}</red> disabled.</white>")
+		Message disabled(String method);
+	}
+
+	/**
+	 * What a player who logs in is told about their verification. The providers' own texts refer to these.
+	 */
+	interface Login {
+		/**
+		 * The login waits for a code.
+		 */
+		@Default({
+				" ",
+				" <green><bold>Identica</bold></green>",
+				" ",
+				"  <white>Verification required for your account.</white>",
+				"  <white>Use <yellow>/2fa confirm</yellow> <gray>[Code]</gray> to continue.</white>",
+				" "
+		})
+		Message code();
+
+		/**
+		 * The login is refused, because the account has to verify and has no method.
+		 */
+		@Default("{@general.prefix}<white>A verification method is <red>required</red> before login.</white>")
+		Message required();
+
+		/**
+		 * The login is refused, because the method the player selected cannot be used.
+		 */
+		@Default("{@general.prefix}<white>Your selected verification method is <red>unavailable</red>.</white>")
+		Message unavailable();
 	}
 }

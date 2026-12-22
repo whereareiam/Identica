@@ -53,6 +53,6 @@ public class PolicyGroup implements PipelineGroup<PolicyState> {
 	}
 
 	private @NotNull Message policyGroupMissingResultMessage() {
-		return messages.policyMissing(PipelineType.AUTHENTICATION);
+		return messages.pipeline().policyMissing(PipelineType.AUTHENTICATION);
 	}
 }

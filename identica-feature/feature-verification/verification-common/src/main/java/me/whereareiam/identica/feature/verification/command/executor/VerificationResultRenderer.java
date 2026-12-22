@@ -42,9 +42,9 @@ public class VerificationResultRenderer {
 			case WAITING -> presentNextStep(identity, result);
 			case ACTIVATED -> presentActivation(identity, method, result.getAutoSelectedProviderId());
 			case NO_PENDING -> identity.send(messages.noPending());
-			case UNKNOWN_METHOD -> identity.send(messages.unknownMethod(method));
-			case ALREADY_ENROLLED -> identity.send(messages.alreadyEnrolled(method));
-			case METHOD_UNAVAILABLE -> identity.send(messages.methodUnavailable(method, provider(result.getProviderId())));
+			case UNKNOWN_METHOD -> identity.send(messages.method().unknown(method));
+			case ALREADY_ENROLLED -> identity.send(messages.enrollment().alreadyEnrolled(method));
+			case METHOD_UNAVAILABLE -> identity.send(messages.method().unavailable(method, provider(result.getProviderId())));
 			case NOT_ALLOWED -> identity.send(messages.notAllowed());
 			case INVALID -> identity.send(messages.invalidCode());
 		}
@@ -63,7 +63,7 @@ public class VerificationResultRenderer {
 			case PROVIDER_NOT_FOUND -> selection.providerNotFound(provider);
 			case PROVIDER_UNSUPPORTED -> selection.providerUnsupported(provider);
 			case PROVIDER_VERIFICATION_DISABLED -> selection.providerDisabled(provider);
-			case METHOD_NOT_ENROLLED -> messages.methodNotEnrolled(method);
+			case METHOD_NOT_ENROLLED -> messages.method().notEnrolled(method);
 			case METHOD_DISABLED_FOR_PROVIDER -> selection.methodDisabled(method, provider);
 			case NOT_ALLOWED -> messages.notAllowed();
 		});
@@ -75,13 +75,13 @@ public class VerificationResultRenderer {
 
 		String method = methodNames.of(result.getMethodId());
 		identity.send(switch (status) {
-			case DISABLED -> messages.disabled(method);
-			case METHOD_NOT_ENROLLED -> messages.methodNotEnrolled(method);
+			case DISABLED -> messages.method().disabled(method);
+			case METHOD_NOT_ENROLLED -> messages.method().notEnrolled(method);
 		});
 	}
 
 	public void presentDisablePrompt(@NotNull Identity identity, @NotNull String methodId) {
-		identity.send(messages.confirmDisable(methodNames.of(methodId)));
+		identity.send(messages.method().confirmDisable(methodNames.of(methodId)));
 	}
 
 	private void presentNextStep(@NotNull Identity identity, @NotNull VerificationEnrollmentResult<?> result) {
@@ -95,10 +95,10 @@ public class VerificationResultRenderer {
 	}
 
 	private void presentActivation(@NotNull Identity identity, @NotNull String method, @Nullable String selectedFor) {
-		identity.send(messages.enabled(method));
+		identity.send(messages.enrollment().enabled(method));
 		if (selectedFor == null || selectedFor.isBlank()) return;
 
-		identity.send(messages.autoSelected(method, selectedFor));
+		identity.send(messages.selection().automatic(method, selectedFor));
 	}
 
 	private void show(@NotNull Identity identity, @NotNull VerificationEnrollmentResult<?> result) {

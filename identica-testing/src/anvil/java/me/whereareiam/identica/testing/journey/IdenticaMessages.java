@@ -1,9 +1,9 @@
 package me.whereareiam.identica.testing.journey;
 
+import me.whereareiam.commandant.Commandant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.commandant.message.CommandantMessages;
-import me.whereareiam.commandant.message.GeneratedCommandantMessages;
 import me.whereareiam.identica.adapter.command.text.CommandMessages;
 import me.whereareiam.identica.adapter.command.text.GeneratedCommandMessages;
 import me.whereareiam.identica.example.provider.ExampleMessages;
@@ -123,7 +123,7 @@ public final class IdenticaMessages {
 	 * Returns what every command shares: the help, its pages and the errors, such as a wrong syntax.
 	 */
 	public CommandantMessages commandant() {
-		return new GeneratedCommandantMessages();
+		return Commandant.messages();
 	}
 
 	/**

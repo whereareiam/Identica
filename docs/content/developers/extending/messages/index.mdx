@@ -14,16 +14,16 @@ An owner of texts, such as a provider, declares them once in an interface:
 ```java
 @Messages("example")
 public interface ExampleMessages {
-    @Default("{@messages.prefix}<white>That passphrase is <red>wrong</red>.</white>")
+    @Default("{@general.prefix}<white>That passphrase is <red>wrong</red>.</white>")
     Message invalid();
 
-    @Default("{@messages.prefix}<white>Try again in {seconds}s.</white>")
+    @Default("{@general.prefix}<white>Try again in {seconds}s.</white>")
     Message locked(long seconds);
 }
 ```
 
 - The name in `@Messages` is the first part of every key; `invalid()` is `example.invalid`. Keep keys stable once released: files and addons rely on them.
-- `@Default` holds the English text. `{@messages.prefix}`, `{@messages.header}` and `{@messages.footer}` are Identica's own parts.
+- `@Default` holds the English text. `{@general.prefix}`, `{@general.header}` and `{@general.footer}` are Identica's own parts.
 - A parameter is a value of the text, named after the parameter.
 
 Semantica's annotation processor writes the implementation, `GeneratedExampleMessages`. Bind it where the module binds its other classes:

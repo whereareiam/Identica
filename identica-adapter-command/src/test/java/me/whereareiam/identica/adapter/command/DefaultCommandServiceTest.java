@@ -1,9 +1,9 @@
 package me.whereareiam.identica.adapter.command;
 
+import me.whereareiam.commandant.Commandant;
 import com.google.inject.Injector;
 import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.commandant.key.CommandantKeys;
-import me.whereareiam.commandant.message.GeneratedCommandantMessages;
 import me.whereareiam.identica.adapter.command.suggestion.CrossPlayerSuggestions;
 import me.whereareiam.identica.adapter.command.suggestion.ProviderIdSuggestions;
 import me.whereareiam.identica.adapter.command.testing.TestCommandManager;
@@ -293,7 +293,7 @@ class DefaultCommandServiceTest {
 
 		assertThrows(CompletionException.class, () -> manager.commandExecutor().executeCommand(actor, "identica verify").join());
 
-		verify(actor).send(new GeneratedCommandantMessages().exception().noPermission("identica.verify"));
+		verify(actor).send(Commandant.messages().exception().noPermission("identica.verify"));
 	}
 
 	private static CommandDefinition definition(String usage, String... aliases) {

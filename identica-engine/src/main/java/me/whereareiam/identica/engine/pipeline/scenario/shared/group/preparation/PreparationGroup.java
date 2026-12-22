@@ -70,7 +70,7 @@ public class PreparationGroup implements PipelineGroup<PreparationState> {
 	}
 
 	private @NotNull Message preparationMissingContextMessage(@NotNull PipelineState pipelineState) {
-		return messages.contextMissing(scenarioOf(pipelineState));
+		return messages.pipeline().contextMissing(scenarioOf(pipelineState));
 	}
 
 	private static @NotNull PipelineType scenarioOf(@NotNull PipelineState pipelineState) {

@@ -94,6 +94,6 @@ public class LinkProviderPhase implements PipelinePhase<IdentityState> {
 	}
 
 	private @NotNull Message providerLinkMissingMessage() {
-		return scenarioMessages.providerLinkMissing(PipelineType.REGISTRATION);
+		return scenarioMessages.provider().linkMissing(PipelineType.REGISTRATION);
 	}
 }

@@ -67,7 +67,7 @@ class VerificationEnrollmentCommandTest {
 
 		command.cancel(player);
 
-		assertEquals(List.of(messages.enrollmentCancelled()), player.getSent());
+		assertEquals(List.of(messages.enrollment().cancelled()), player.getSent());
 		verify(prompts).end(player.getConnectionUniqueId(), VerificationPrompts.ENROLLMENT_CODE);
 	}
 

@@ -78,7 +78,7 @@ public class ResolveAccountPhase implements PipelinePhase<IdentityState> {
 	}
 
 	private @NotNull Message accountMissingMessage() {
-		return messages.accountMissing(PipelineType.MIGRATION);
+		return messages.account().missing(PipelineType.MIGRATION);
 	}
 
 

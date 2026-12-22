@@ -1,7 +1,7 @@
 ---
 title: Написание прохождений
 description: Как объявить тестовую сеть, описать игрока и проверить, что сообщают игрок и прокси.
-sourceHash: 0b2e1c8943803229d9fe1f0106e0b385fd194db6
+sourceHash: efa6e8a868febd7f609bb1af5f0fbd0d0536ca7e
 ---
 
 ## Написание теста [#write-a-test]
@@ -131,7 +131,7 @@ void endingASessionDisconnectsThePlayer(ScenarioContext anvil) {
 private static final class NoDisconnectMessages implements Consumer<ProxyConfiguration> {
 	@Override
 	public void accept(ProxyConfiguration proxy) {
-		proxy.text("sessions.ended", "");
+		proxy.text("login/session", "ended", "");
 	}
 }
 ```

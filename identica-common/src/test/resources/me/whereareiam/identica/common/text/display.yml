@@ -1,2 +1,2 @@
-sessions.required:
+login.session.required:
   title: true

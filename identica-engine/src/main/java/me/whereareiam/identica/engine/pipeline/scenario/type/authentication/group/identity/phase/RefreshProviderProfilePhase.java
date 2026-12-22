@@ -80,7 +80,7 @@ public class RefreshProviderProfilePhase implements PipelinePhase<IdentityState>
 	}
 
 	private @NotNull Message identityProfileMissingMessage() {
-		return messages.profileMissing(PipelineType.AUTHENTICATION);
+		return messages.provider().profileMissing(PipelineType.AUTHENTICATION);
 	}
 
 	private boolean isBlank(@Nullable String value) {

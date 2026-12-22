@@ -6,14 +6,14 @@ description: Show a text as a title, in the action bar, as a boss bar or with a 
 Identica shows every text in the chat. `display.yml` lists the texts that are shown as more than that, by their key. The texts themselves are in [`languages/`](../languages/index.mdx).
 
 ```yaml
-sessions.required:
+login.session.required:
   chat: false
   actionbar: true
 
-username.taken:
+account.username.taken:
   title:
     title: "<red>Taken"
-    subtitle: "{@username.taken}"
+    subtitle: "{@account.username.taken}"
     times: { in: 10, stay: 60, out: 10 }
   sound: { name: block.note_block.pling, volume: 1, pitch: 1.2 }
 ```

@@ -42,6 +42,9 @@ dependencies {
 	anvilImplementation(libs.anvil.yggdrasil.mock)
 	anvilImplementation(libs.commandant)
 	anvilImplementation(libs.configura)
+	anvilImplementation(libs.semantica.common)
+	anvilImplementation(libs.semantica.source.file)
+	anvilImplementation(libs.semantica.syntax.icu)
 	anvilImplementation(libs.testcontainers.mariadb)
 	anvilImplementation(libs.testcontainers.postgresql)
 	anvilImplementation(libs.testcontainers.redis)
@@ -109,7 +112,7 @@ anvil {
 	}
 }
 
-// Left with what no suite claims, anvilTest checks that every journey belongs to exactly one suite.
+// Left with what no suite claims, anvilTest checks that every journey belongs to exactly one suite, and the default texts.
 tasks.named<AnvilTest>("anvilTest") {
 	systemProperty("identica.journeys.suites", journeySuites.joinToString(","))
 }

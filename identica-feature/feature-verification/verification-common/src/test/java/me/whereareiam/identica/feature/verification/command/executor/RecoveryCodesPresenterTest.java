@@ -132,7 +132,7 @@ class RecoveryCodesPresenterTest {
 	}
 
 	private void edit(String content) throws IOException {
-		Files.writeString(folder.resolve("languages/en/verification.yml"), content);
+		Files.writeString(folder.resolve("languages/en/feature/verification.yml"), content);
 		texts.getService().onReloaded(new IdenticaReloadedEvent());
 	}
 

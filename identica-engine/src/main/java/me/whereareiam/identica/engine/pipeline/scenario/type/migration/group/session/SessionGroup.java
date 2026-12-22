@@ -54,6 +54,6 @@ public class SessionGroup implements PipelineGroup<SessionState> {
 	}
 
 	private @NotNull Message sessionGroupMissingResultMessage() {
-		return messages.sessionMissing(PipelineType.MIGRATION);
+		return messages.session().missing(PipelineType.MIGRATION);
 	}
 }

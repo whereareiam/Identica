@@ -128,9 +128,9 @@ class TotpVerificationTest {
 		Enrolled alice = enrolled(anvil);
 
 		alice.journey().command("2fa disable totp")
-				.sees(m -> m.verification().confirmDisable(Authenticator.NAME))
+				.sees(m -> m.verification().method().confirmDisable(Authenticator.NAME))
 				.command("2fa confirm " + alice.app().nextCode())
-				.sees(m -> m.verification().disabled(Authenticator.NAME))
+				.sees(m -> m.verification().method().disabled(Authenticator.NAME))
 				.leave()
 				.rejoin()
 				.on(AUTH)
@@ -146,7 +146,7 @@ class TotpVerificationTest {
 		Enrolled alice = enrolled(anvil);
 
 		alice.journey().command("2fa disable totp")
-				.sees(m -> m.verification().confirmDisable(Authenticator.NAME))
+				.sees(m -> m.verification().method().confirmDisable(Authenticator.NAME))
 				.command("2fa confirm " + alice.app().wrongCode())
 				.sees(m -> m.verification().invalidCode())
 				.leave()
@@ -241,7 +241,7 @@ class TotpVerificationTest {
 		Enrolled alice = enrolled(anvil);
 
 		verificationPrompt(alice.journey().command("2fa disable totp")
-				.sees(m -> m.verification().confirmDisable(Authenticator.NAME))
+				.sees(m -> m.verification().method().confirmDisable(Authenticator.NAME))
 				.command("2fa confirm " + alice.app().usedCode())
 				.sees(m -> m.verification().invalidCode())
 				.leave())
@@ -256,9 +256,9 @@ class TotpVerificationTest {
 	void refusesTheCodeThatConfirmedAReEnrolledAuthenticator(ScenarioContext anvil) {
 		Enrolled alice = enrolled(anvil);
 		Journey journey = alice.journey().command("2fa disable totp")
-				.sees(m -> m.verification().confirmDisable(Authenticator.NAME))
+				.sees(m -> m.verification().method().confirmDisable(Authenticator.NAME))
 				.command("2fa confirm " + alice.app().nextCode())
-				.sees(m -> m.verification().disabled(Authenticator.NAME));
+				.sees(m -> m.verification().method().disabled(Authenticator.NAME));
 
 		Authenticator phone = Authenticator.of(journey.command("2fa enroll totp")
 				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
@@ -266,7 +266,7 @@ class TotpVerificationTest {
 		journey.command("2fa enroll confirm " + phone.code())
 				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
 				.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().enabled(Authenticator.NAME));
+				.sees(m -> m.verification().enrollment().enabled(Authenticator.NAME));
 
 		verificationPrompt(journey.leave())
 				.command("2fa confirm " + phone.usedCode())
@@ -358,7 +358,7 @@ class TotpVerificationTest {
 		alice.command("2fa enroll confirm " + app.code())
 				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
 				.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().enabled(Authenticator.NAME))
+				.sees(m -> m.verification().enrollment().enabled(Authenticator.NAME))
 				.command("2fa status")
 				.sees(m -> m.verification().status().body(m.anyValue("enrollments"), m.anyValue("selections")))
 				.without(m -> m.verification().status().noEnrollments());
@@ -377,7 +377,7 @@ class TotpVerificationTest {
 				.reads("secret"));
 
 		alice.command("2fa enroll cancel")
-				.sees(m -> m.verification().enrollmentCancelled())
+				.sees(m -> m.verification().enrollment().cancelled())
 				.command("2fa enroll confirm " + app.code())
 				.sees(m -> m.verification().noPending())
 				.command("2fa enroll cancel")
@@ -488,8 +488,8 @@ class TotpVerificationTest {
 		assertEquals(recoveryCodeCount, recoveryCodes.size(), "Alice must be shown every recovery code: " + recoveryCodes);
 
 		alice.command("2fa enroll confirm saved")
-				.sees(m -> m.verification().enabled(Authenticator.NAME))
-				.sees(m -> m.verification().autoSelected(Authenticator.NAME, Provider.CREDENTIAL.getId()));
+				.sees(m -> m.verification().enrollment().enabled(Authenticator.NAME))
+				.sees(m -> m.verification().selection().automatic(Authenticator.NAME, Provider.CREDENTIAL.getId()));
 		return new Enrolled(alice, app, recoveryCodes);
 	}
 

@@ -153,21 +153,22 @@ public final class ProxyConfiguration {
 	 * Changes one of Identica's English texts. The language file only holds the changed texts; the plugin has the
 	 * others.
 	 *
-	 * @param key key of the text, such as {@code sessions.ended}, whose first part names its file
+	 * @param file the language file, such as {@code login/session}
+	 * @param key key of the text inside the file, such as {@code ended}
 	 * @param text the text, or an empty one for none
 	 */
-	public void text(String key, String text) {
-		put(texts.computeIfAbsent(languageFile(key), ignored -> JsonNodeFactory.instance.objectNode()), key, text);
+	public void text(String file, String key, String text) {
+		put(texts.computeIfAbsent(languageFile(file), ignored -> JsonNodeFactory.instance.objectNode()), key, text);
 	}
 
 	/**
 	 * Changes one of a provider's English texts.
 	 *
-	 * @see #text(String, String)
+	 * @see #text(String, String, String)
 	 */
-	public void text(Provider provider, String key, String text) {
-		String file = provider.getDirectory() + "/" + languageFile(key);
-		put(texts.computeIfAbsent(file, ignored -> JsonNodeFactory.instance.objectNode()), key, text);
+	public void text(Provider provider, String file, String key, String text) {
+		String path = provider.getDirectory() + "/" + languageFile(file);
+		put(texts.computeIfAbsent(path, ignored -> JsonNodeFactory.instance.objectNode()), key, text);
 	}
 
 	/**
@@ -310,37 +311,37 @@ public final class ProxyConfiguration {
 	 * reads the file again when its configuration is reloaded.
 	 *
 	 * @param anvil running network
-	 * @param key key of the text, such as {@code provider-choice.choice}, whose first part names its file
+	 * @param file the language file, such as {@code login/provider-choice}
+	 * @param key key of the text inside the file, such as {@code choice}
 	 * @param text the text
 	 */
-	public static void editText(ScenarioContext anvil, String key, String text) {
-		editText(anvil, languageFile(key), key, text);
+	public static void editText(ScenarioContext anvil, String file, String key, String text) {
+		edit(anvil, languageFile(file), key, text);
 	}
 
 	/**
 	 * Changes one of a provider's English texts in the running proxy.
 	 *
-	 * @see #editText(ScenarioContext, String, String)
+	 * @see #editText(ScenarioContext, String, String, String)
 	 */
-	public static void editText(ScenarioContext anvil, Provider provider, String key, String text) {
-		editText(anvil, provider.getDirectory() + "/" + languageFile(key), key, text);
+	public static void editText(ScenarioContext anvil, Provider provider, String file, String key, String text) {
+		edit(anvil, provider.getDirectory() + "/" + languageFile(file), key, text);
 	}
 
-	private static void editText(ScenarioContext anvil, String path, String key, String text) {
+	private static void edit(ScenarioContext anvil, String path, String key, String text) {
 		ObjectNode texts = (ObjectNode) generated(anvil, path);
 		put(texts, key, text);
 		writeGenerated(anvil, path, write(texts));
 	}
 
-	private static String languageFile(String key) {
-		return "languages/en/" + key.substring(0, key.indexOf('.')) + ".yml";
+	private static String languageFile(String file) {
+		return "languages/en/" + file + ".yml";
 	}
 
 	private static void put(ObjectNode file, String key, String text) {
-		// The first part of the key names the file, so the file holds the rest.
 		String[] parts = key.split("\\.");
 		ObjectNode group = file;
-		for (int index = 1; index < parts.length - 1; index++)
+		for (int index = 0; index < parts.length - 1; index++)
 			group = group.withObjectProperty(parts[index]);
 		group.put(parts[parts.length - 1], text);
 	}

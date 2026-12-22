@@ -50,7 +50,7 @@ public class BuildSessionPhase extends AbstractBuildSessionPhase<MigrationContex
 
 	@Override
 	protected @NotNull Message sessionBuildMissingMessage(@NotNull ScenarioMessages messages) {
-		return messages.sessionBuildMissing(PipelineType.MIGRATION);
+		return messages.session().buildMissing(PipelineType.MIGRATION);
 	}
 
 }

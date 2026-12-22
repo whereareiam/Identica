@@ -35,10 +35,10 @@ Two clients can try to log in with the same username at the same moment, for exa
 
 - A player who returns with the same username from the same address continues their own login, on any proxy of the network.
 - A client that uses the username from another address starts a login of its own. It never sees, continues or changes the other connection's progress, so it is asked for the password even when the owner already typed it.
-- While one connection is logging in under a username, a second connection with that username from another address is refused with the text `username.held`. The username is free again once that login ends, the player leaves, or `pipelineTtl` passes. If the proxy of that login stops or crashes, the username is free after [`replication.heartbeatTimeout`](../../../configuration/replication/index.mdx#heartbeattimeout).
-- When both connections arrive at the same moment on two proxies, only one of them takes the username. The other is disconnected with `username.held` as soon as its login waits for the player.
+- While one connection is logging in under a username, a second connection with that username from another address is refused with the text `account.username.held`. The username is free again once that login ends, the player leaves, or `pipelineTtl` passes. If the proxy of that login stops or crashes, the username is free after [`replication.heartbeatTimeout`](../../../configuration/replication/index.mdx#heartbeattimeout).
+- When both connections arrive at the same moment on two proxies, only one of them takes the username. The other is disconnected with `account.username.held` as soon as its login waits for the player.
 - A connection whose identity a provider proves, such as a verified premium login, is not refused. It wins, and the connection that held the username is disconnected. Only such proof counts, never the hostname, the username or the address.
-- When a connection finishes logging in to an account, every other connection that is still logging in to that account or under its username, on any proxy, is disconnected with `sessions.concurrent-login`. Connections that are already logged in follow the [session policy](./sessions/index.mdx).
+- When a connection finishes logging in to an account, every other connection that is still logging in to that account or under its username, on any proxy, is disconnected with `login.session.concurrent-login`. Connections that are already logged in follow the [session policy](./sessions/index.mdx).
 
 On one proxy, the proxy itself already refuses a second player with a username that is online.
 

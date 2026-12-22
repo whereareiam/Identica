@@ -62,7 +62,7 @@ public class JourneyGroup implements PipelineGroup<JourneyState> {
 	}
 
 	private @NotNull Message journeyMissingResultMessage(@NotNull PipelineState pipelineState) {
-		return messages.journeyResultMissing(scenarioOf(pipelineState));
+		return messages.journey().resultMissing(scenarioOf(pipelineState));
 	}
 
 	private static @NotNull PipelineType scenarioOf(@NotNull PipelineState pipelineState) {

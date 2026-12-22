@@ -107,7 +107,7 @@ public class VerificationEnrollmentCommand extends ProtectedActionCommand<Void> 
 		if (accountUniqueId == null) return;
 
 		if (verificationService.cancelPendingEnrollment(accountUniqueId)) {
-			identity.send(messages.enrollmentCancelled());
+			identity.send(messages.enrollment().cancelled());
 			endEnrollmentPrompt(identity);
 			return;
 		}

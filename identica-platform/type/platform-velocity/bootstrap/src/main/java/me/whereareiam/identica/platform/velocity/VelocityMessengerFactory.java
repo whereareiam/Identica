@@ -11,6 +11,7 @@ import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.platform.LanguageOptions;
 import me.whereareiam.keystone.platform.velocity.VelocityKeystone;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -31,11 +32,13 @@ public class VelocityMessengerFactory implements MessengerFactory {
 	@Override
 	public @NotNull Messenger<Actor, Component> create(
 			@NotNull Semantica semantica,
+			@NotNull TagPolicy tags,
 			@NotNull Consumer<LanguageOptions> languages,
 			@NotNull Function<Actor, Recipient> recipients
 	) {
 		return VelocityKeystone.messenger(server, plugin, logger, recipients)
 				.semantica(semantica)
+				.policy(tags)
 				.languages(languages)
 				.build();
 	}

@@ -10,6 +10,7 @@ import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.platform.LanguageOptions;
 import me.whereareiam.keystone.platform.bungeecord.BungeeKeystone;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.platform.bungeecord.BungeeAudiences;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -29,11 +30,13 @@ public class BungeeCordMessengerFactory implements MessengerFactory {
 	@Override
 	public @NotNull Messenger<Actor, Component> create(
 			@NotNull Semantica semantica,
+			@NotNull TagPolicy tags,
 			@NotNull Consumer<LanguageOptions> languages,
 			@NotNull Function<Actor, Recipient> recipients
 	) {
 		return BungeeKeystone.messenger(plugin, audiences, recipients)
 				.semantica(semantica)
+				.policy(tags)
 				.languages(languages)
 				.build();
 	}

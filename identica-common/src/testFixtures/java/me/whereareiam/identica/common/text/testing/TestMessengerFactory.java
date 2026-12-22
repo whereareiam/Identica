@@ -13,6 +13,7 @@ import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.format.AdventureV4Format;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -37,10 +38,11 @@ public final class TestMessengerFactory implements MessengerFactory {
 	@Override
 	public @NotNull Messenger<Actor, Component> create(
 			@NotNull Semantica semantica,
+			@NotNull TagPolicy tags,
 			@NotNull Consumer<LanguageOptions> languages,
 			@NotNull Function<Actor, Recipient> recipients
 	) {
-		return new Builder(recipients).semantica(semantica).languages(languages).build();
+		return new Builder(recipients).semantica(semantica).policy(tags).languages(languages).build();
 	}
 
 	private final class Builder extends MessengerBuilder<Actor, Component, Builder> {

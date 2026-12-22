@@ -24,6 +24,7 @@ import me.whereareiam.keystone.platform.LanguageOptions;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.source.file.ClasspathSource;
 import me.whereareiam.semantica.source.file.FileSource;
 import me.whereareiam.semantica.syntax.icu.IcuSyntax;
@@ -55,6 +56,8 @@ public class DefaultTextService implements TextService, RuntimeLifecycle, EventL
 	private static final String COMMANDANT = "commandant";
 	private static final String LANGUAGES = "languages";
 	private static final String DISPLAY = "display.yml";
+	/** Every tag, those that act included: only an administrator writes the files, and values are never read as tags. */
+	private static final TagPolicy TAGS = TagPolicy.of(TagPolicy.Group.values());
 	private static final Recipient CONNECTING = new ConnectingRecipient();
 
 	private final Provider<Configura> configura;
@@ -82,7 +85,7 @@ public class DefaultTextService implements TextService, RuntimeLifecycle, EventL
 				.issues(issue -> Logger.warn("Texts: %s", issue))
 				.watch(false)
 				.build();
-		this.messenger = messengers.create(semantica, this::languages, actor -> new ActorRecipient(actor, worlds));
+		this.messenger = messengers.create(semantica, TAGS, this::languages, actor -> new ActorRecipient(actor, worlds));
 
 		eventManager.register(this);
 	}

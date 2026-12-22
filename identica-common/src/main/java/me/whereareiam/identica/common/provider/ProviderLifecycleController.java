@@ -38,6 +38,7 @@ import me.whereareiam.identica.provider.ProviderPlatformBinding;
 import me.whereareiam.identica.provider.ProviderPlatformExtension;
 import me.whereareiam.identica.provider.eligibility.ProviderEligibilityResolver;
 import me.whereareiam.identica.provider.migration.ProviderMigrationPrecheck;
+import me.whereareiam.identica.provider.password.ProviderPasswords;
 import me.whereareiam.identica.provider.resolver.ProviderResolver;
 import me.whereareiam.identica.provider.selection.ProviderClaimSource;
 import me.whereareiam.identica.provider.subject.SubjectResolver;
@@ -64,6 +65,7 @@ public class ProviderLifecycleController {
 	private static final TypeLiteral<Set<ProviderEligibilityResolver>> ELIGIBILITY_RESOLVERS = new TypeLiteral<>() {};
 	private static final TypeLiteral<Set<SubjectResolver>> SUBJECT_RESOLVERS = new TypeLiteral<>() {};
 	private static final TypeLiteral<Set<ProviderMigrationPrecheck>> MIGRATION_PRECHECKS = new TypeLiteral<>() {};
+	private static final TypeLiteral<Set<ProviderPasswords>> PASSWORDS = new TypeLiteral<>() {};
 	private static final TypeLiteral<Set<DatabaseSchema>> DATABASE_SCHEMAS = new TypeLiteral<>() {};
 	private static final TypeLiteral<Set<ProviderPlatformBinding>> PLATFORM_BINDINGS = new TypeLiteral<>() {};
 
@@ -300,6 +302,7 @@ public class ProviderLifecycleController {
 		internal.setEligibilityResolvers(copySet(resolveSet(injector, ELIGIBILITY_RESOLVERS)));
 		internal.setSubjectResolvers(copySet(resolveSet(injector, SUBJECT_RESOLVERS)));
 		internal.setMigrationPrechecks(copySet(resolveSet(injector, MIGRATION_PRECHECKS)));
+		internal.setPasswords(copySet(resolveSet(injector, PASSWORDS)));
 		Set<ProviderFeatureContribution> contributions = copySet(resolveSet(injector, FEATURE_CONTRIBUTIONS));
 		for (ProviderFeatureContribution contribution : contributions)
 			if (!internal.getDescriptor().supportsFeature(contribution.featureId()))

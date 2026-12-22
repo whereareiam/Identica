@@ -6,6 +6,7 @@ import com.google.inject.name.Names;
 import me.whereareiam.identica.model.config.CommandCatalog;
 import me.whereareiam.identica.provider.credential.account.AutoupgradeLifecycle;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
+import me.whereareiam.identica.provider.credential.account.CredentialPasswords;
 import me.whereareiam.identica.provider.credential.account.DefaultCredentialAccountService;
 import me.whereareiam.identica.provider.credential.command.*;
 import me.whereareiam.identica.provider.credential.config.CredentialCommands;
@@ -17,6 +18,7 @@ import me.whereareiam.identica.provider.credential.migration.CredentialMigration
 import me.whereareiam.identica.provider.credential.resolver.CredentialSubjectResolver;
 import me.whereareiam.identica.provider.credential.util.PasswordRules;
 import me.whereareiam.identica.provider.migration.ProviderMigrationPrecheck;
+import me.whereareiam.identica.provider.password.ProviderPasswords;
 import me.whereareiam.identica.provider.subject.SubjectResolver;
 
 public class CommonConfiguration extends AbstractModule {
@@ -54,6 +56,9 @@ public class CommonConfiguration extends AbstractModule {
 		Multibinder.newSetBinder(binder(), ProviderMigrationPrecheck.class)
 				.addBinding()
 				.to(CredentialMigrationPrecheck.class);
+		Multibinder.newSetBinder(binder(), ProviderPasswords.class)
+				.addBinding()
+				.to(CredentialPasswords.class);
 		Multibinder.newSetBinder(binder(), SubjectResolver.class)
 				.addBinding()
 				.to(CredentialSubjectResolver.class);

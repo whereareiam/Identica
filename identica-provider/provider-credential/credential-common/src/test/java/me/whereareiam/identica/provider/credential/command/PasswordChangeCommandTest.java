@@ -6,9 +6,9 @@ import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
+import me.whereareiam.identica.provider.credential.account.CredentialPasswords;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
-import me.whereareiam.identica.provider.credential.util.PasswordRules;
 import me.whereareiam.identica.util.UniqueIdGenerator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -55,7 +55,7 @@ class PasswordChangeCommandTest {
 				sessions,
 				accounts,
 				mock(CryptographyService.class),
-				mock(PasswordRules.class)
+				mock(CredentialPasswords.class)
 		);
 	}
 }

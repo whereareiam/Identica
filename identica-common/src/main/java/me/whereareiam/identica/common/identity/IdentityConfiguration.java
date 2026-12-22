@@ -5,6 +5,7 @@ import com.google.inject.multibindings.Multibinder;
 import me.whereareiam.identica.common.config.provider.AccountAddressesProvider;
 import me.whereareiam.identica.common.config.provider.UsernameConflictsProvider;
 import me.whereareiam.identica.common.conflict.ConflictDocument;
+import me.whereareiam.identica.common.identity.account.DefaultAccountPasswords;
 import me.whereareiam.identica.common.identity.account.DefaultAccountService;
 import me.whereareiam.identica.common.identity.account.DefaultRegistrationAccountService;
 import me.whereareiam.identica.common.identity.address.AccountAddressLifecycle;
@@ -14,6 +15,7 @@ import me.whereareiam.identica.common.identity.username.UsernameLifecycle;
 import me.whereareiam.identica.common.identity.username.UsernameOutcomeCheck;
 import me.whereareiam.identica.common.migration.DefaultMigrationService;
 import me.whereareiam.identica.identity.IdentityService;
+import me.whereareiam.identica.identity.account.AccountPasswords;
 import me.whereareiam.identica.identity.account.AccountService;
 import me.whereareiam.identica.identity.account.RegistrationAccountService;
 import me.whereareiam.identica.identity.address.AccountAddressService;
@@ -27,6 +29,7 @@ public class IdentityConfiguration extends AbstractModule {
 	@Override
 	protected void configure() {
 		bind(AccountService.class).to(DefaultAccountService.class).asEagerSingleton();
+		bind(AccountPasswords.class).to(DefaultAccountPasswords.class).asEagerSingleton();
 		bind(RegistrationAccountService.class).to(DefaultRegistrationAccountService.class).asEagerSingleton();
 		bind(MigrationService.class).to(DefaultMigrationService.class).asEagerSingleton();
 		bind(IdentityService.class).to(DefaultIdentityService.class).asEagerSingleton();

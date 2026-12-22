@@ -7,6 +7,7 @@ import me.whereareiam.identica.provider.IdenticaProvider;
 import me.whereareiam.identica.feature.ProviderFeatureContribution;
 import me.whereareiam.identica.provider.eligibility.ProviderEligibilityResolver;
 import me.whereareiam.identica.provider.migration.ProviderMigrationPrecheck;
+import me.whereareiam.identica.provider.password.ProviderPasswords;
 import me.whereareiam.identica.provider.subject.SubjectResolver;
 import me.whereareiam.identica.type.provider.ProviderState;
 import org.jetbrains.annotations.NotNull;
@@ -66,6 +67,11 @@ public class InternalProvider {
 	 * Migration prechecks registered for this provider.
 	 */
 	private @Nullable Set<ProviderMigrationPrecheck> migrationPrechecks;
+	/**
+	 * The provider's passwords, empty when its players have none.
+	 */
+	@Builder.Default
+	private @NotNull Set<ProviderPasswords> passwords = Set.of();
 	/**
 	 * Feature contributions registered for this provider.
 	 */

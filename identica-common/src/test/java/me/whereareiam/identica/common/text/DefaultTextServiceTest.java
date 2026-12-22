@@ -23,6 +23,8 @@ import static org.mockito.Mockito.mock;
 
 @DisplayName("Default Text Service")
 class DefaultTextServiceTest {
+	/** Longer than Semantica needs to notice a changed file where the system reports it at once, as Linux does. */
+	private static final long WATCH_MILLIS = 1000;
 	private static final String REQUIRED = "Identica | You must have an active session to use this command.";
 
 	private final SessionMessages messages = new GeneratedSessionMessages();
@@ -171,6 +173,24 @@ class DefaultTextServiceTest {
 		alice.send(messages.required());
 		assertEquals(shown, alice.getAudience().titles().size());
 		assertEquals(2, alice.getAudience().chat().size());
+	}
+
+	@DisplayName("Reads a changed file only on a reload")
+	@Test
+	void readsAChangedFileOnlyOnAReload() throws IOException, InterruptedException {
+		write("languages/en/sessions.yml", "required: Before\n");
+		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
+
+		write("languages/en/sessions.yml", "required: After\n");
+		Thread.sleep(WATCH_MILLIS);
+		assertEquals("Before", reason());
+
+		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
+		assertEquals("After", reason());
+	}
+
+	private String reason() {
+		return PlainTextComponentSerializer.plainText().serialize(texts.getService().reason(null, List.of(messages.required())));
 	}
 
 	private void write(String file, String content) throws IOException {

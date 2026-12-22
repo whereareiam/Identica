@@ -46,7 +46,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * Holds Identica's Semantica, the texts of core, of Commandant and of each owner, and the one messenger over it. A
  * reload reads the language and display files again; the language settings are read each time a text is sent, so the
  * messenger, the kinds of parts addons added to it and the texts that wait in it stay. The files are first read when
- * Identica starts, once the configuration migrations have run.
+ * Identica starts, once the configuration migrations have run, and are not watched: like every other file of Identica,
+ * a changed one takes effect with a reload, so an administrator never puts a half-edited file in front of players.
  */
 @Singleton
 public class DefaultTextService implements TextService, RuntimeLifecycle, EventListener {
@@ -79,6 +80,7 @@ public class DefaultTextService implements TextService, RuntimeLifecycle, EventL
 				.syntax(new IcuSyntax())
 				.defaultLocale(Locale.ENGLISH)
 				.issues(issue -> Logger.warn("Texts: %s", issue))
+				.watch(false)
 				.build();
 		this.messenger = messengers.create(semantica, this::languages, actor -> new ActorRecipient(actor, worlds));
 

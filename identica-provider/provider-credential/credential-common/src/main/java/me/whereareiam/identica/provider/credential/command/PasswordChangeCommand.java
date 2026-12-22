@@ -9,17 +9,16 @@ import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
 import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.model.SessionConnection;
+import me.whereareiam.identica.model.identity.PasswordResetResult;
 import me.whereareiam.identica.provider.credential.CredentialConstants;
 import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
+import me.whereareiam.identica.provider.credential.account.CredentialPasswords;
 import me.whereareiam.identica.provider.credential.config.CredentialSettings;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
-import me.whereareiam.identica.provider.credential.cryptography.PasswordCandidate;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
 import me.whereareiam.identica.provider.credential.type.PasswordChangeReason;
-import me.whereareiam.identica.provider.credential.util.PasswordRules;
 import me.whereareiam.identica.util.UniqueIdGenerator;
-import me.whereareiam.semantica.Message;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.NotNull;
@@ -34,7 +33,7 @@ public class PasswordChangeCommand {
 	private final SessionService sessionService;
 	private final CredentialAccountService credentialService;
 	private final CryptographyService cryptographyService;
-	private final PasswordRules passwordPolicy;
+	private final CredentialPasswords passwords;
 
 	@Definition("change-password")
 	@Command("changepassword <current> <new> [repeat]")
@@ -58,12 +57,6 @@ public class PasswordChangeCommand {
 			return;
 		}
 
-		Message violation = passwordPolicy.check(next);
-		if (violation != null) {
-			identity.send(violation);
-			return;
-		}
-
 		String providerSubject = null;
 		if (session.getProviderId() != null
 				&& session.getProviderId().equalsIgnoreCase(CredentialConstants.PROVIDER_ID)) {
@@ -84,15 +77,12 @@ public class PasswordChangeCommand {
 			return;
 		}
 
-		PasswordCandidate candidate = cryptographyService.hash(next);
-		if (candidate != null) {
-			credentialService.updatePassword(
-					credential,
-					candidate.getPasswordHash(),
-					candidate.getHashingMethod(),
-					PasswordChangeReason.CHANGE
-			);
+		PasswordResetResult result = passwords.replace(credential, next, PasswordChangeReason.CHANGE);
+		if (result.getStatus() != PasswordResetResult.Status.CHANGED) {
+			identity.send(result.getMessage() != null ? result.getMessage() : messages.login().notRegistered());
+			return;
 		}
+
 		identity.send(messages.passwordChange().changed());
 	}
 

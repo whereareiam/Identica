@@ -12,6 +12,7 @@ import me.whereareiam.identica.persistence.provider.ProviderProfilePersistenceSe
 import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.GeneratedCredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
+import me.whereareiam.identica.provider.credential.account.CredentialPasswords;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.cryptography.PasswordCandidate;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
@@ -95,6 +96,7 @@ class ManagementCommandTest {
 		when(uniqueIdGenerator.resolveConfiguredUniqueId(USERNAME, SUBJECT, null)).thenReturn(ACCOUNT);
 
 		command = new ManagementCommand(messages, credentialService, cryptographyService, passwordRules,
+				new CredentialPasswords(credentialService, cryptographyService, passwordRules),
 				accountService, providerLinks, providerProfiles, reservations, uniqueIdGenerator,
 				new CredentialSubjectResolver(accountService, providerLinks));
 	}
@@ -218,6 +220,8 @@ class ManagementCommandTest {
 				.build()));
 		CredentialAccount credential = mock(CredentialAccount.class);
 		when(credentialService.find(registered)).thenReturn(Optional.of(credential));
+
+		when(credentialService.updatePassword(credential, "hash", "method", PasswordChangeReason.ADMIN_SET)).thenReturn(true);
 
 		command.setPassword(sender, USERNAME, "Secret-123");
 

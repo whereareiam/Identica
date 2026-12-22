@@ -6,6 +6,7 @@ import me.whereareiam.commandant.annotation.Definition;
 import me.whereareiam.identica.identity.account.AccountService;
 import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.model.identity.Account;
+import me.whereareiam.identica.model.identity.PasswordResetResult;
 import me.whereareiam.identica.model.identity.provider.AccountProviderLink;
 import me.whereareiam.identica.model.identity.provider.AccountProviderProfile;
 import me.whereareiam.identica.model.identity.username.UsernameWriteResult;
@@ -15,6 +16,7 @@ import me.whereareiam.identica.persistence.provider.ProviderProfilePersistenceSe
 import me.whereareiam.identica.provider.credential.CredentialConstants;
 import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.credential.account.CredentialAccountService;
+import me.whereareiam.identica.provider.credential.account.CredentialPasswords;
 import me.whereareiam.identica.provider.credential.cryptography.CryptographyService;
 import me.whereareiam.identica.provider.credential.cryptography.PasswordCandidate;
 import me.whereareiam.identica.provider.credential.model.CredentialAccount;
@@ -37,6 +39,7 @@ public class ManagementCommand {
 	private final CredentialAccountService credentialService;
 	private final CryptographyService cryptographyService;
 	private final PasswordRules passwordPolicy;
+	private final CredentialPasswords passwords;
 	private final AccountService accountService;
 	private final ProviderLinkPersistenceService providerLinkPersistenceService;
 	private final ProviderProfilePersistenceService providerProfilePersistenceService;
@@ -121,21 +124,16 @@ public class ManagementCommand {
 			return;
 		}
 
-		Message violation = passwordPolicy.check(password);
-		if (violation != null) {
-			sender.send(violation);
+		PasswordResetResult result = passwords.replace(credential, password, PasswordChangeReason.ADMIN_SET);
+		if (result.getMessage() != null) {
+			sender.send(result.getMessage());
+			return;
+		}
+		if (result.getStatus() != PasswordResetResult.Status.CHANGED) {
+			sender.send(messages.admin().notFound());
 			return;
 		}
 
-		PasswordCandidate candidate = cryptographyService.hash(password);
-		if (candidate != null) {
-			credentialService.updatePassword(
-					credential,
-					candidate.getPasswordHash(),
-					candidate.getHashingMethod(),
-					PasswordChangeReason.ADMIN_SET
-			);
-		}
 		sender.send(messages.admin().passwordSet());
 	}
 

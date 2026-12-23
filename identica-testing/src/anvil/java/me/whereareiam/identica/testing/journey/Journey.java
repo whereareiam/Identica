@@ -15,6 +15,7 @@ import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.identica.testing.console.ConsoleLines;
 import me.whereareiam.identica.testing.environment.Platform;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.semantica.Message;

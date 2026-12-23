@@ -6,6 +6,7 @@ import me.whereareiam.identica.adapter.command.text.AccountCommandMessages;
 import me.whereareiam.identica.adapter.command.text.MigrationCommandMessages;
 import me.whereareiam.identica.adapter.command.text.SessionCommandMessages;
 import me.whereareiam.identica.adapter.command.text.UsernameCommandMessages;
+import me.whereareiam.identica.testing.console.ConsoleLines;
 import me.whereareiam.identica.testing.environment.IdenticaNetwork;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.semantica.Message;

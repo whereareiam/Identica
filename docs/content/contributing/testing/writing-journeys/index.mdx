@@ -137,6 +137,18 @@ private static final class NoDisconnectMessages implements Consumer<ProxyConfigu
 
 `proxy.engine()`, `proxy.routing()`, `proxy.commands()`, `proxy.settings()`, `proxy.providers()`, `proxy.credential()` (the Credential provider's settings), `proxy.sentinel()`, `proxy.recognition()`, `proxy.verification()` and `proxy.joinRestriction()` (those features' shared settings) return the models a test changes. `proxy.text(key, text)` changes one of Identica's English texts, and `proxy.text(provider, key, text)` one of a provider's, by the key the language files give it. `proxy.put(path, model)` adds another file, `proxy.omit(path)` leaves a file out, `proxy.corrupt(path, content)` writes one Identica cannot read, `proxy.seed(path, file)` places a file, such as a database an earlier version left, before the proxy first starts, and `ProxyConfiguration.generated(anvil, path, type)` reads a file as the running proxy left it. While the network runs, `ProxyConfiguration.editGenerated(anvil, path, type, change)` changes a file through its model, `ProxyConfiguration.editText(anvil, key, text)` changes a text, and `ProxyConfiguration.corruptGenerated(anvil, path, content)` replaces it with content Identica cannot read; `Administrator.at(anvil, PROXY).reloads()` and `.failsToReload()` then reload the configuration and expect the configured answer.
 
+A journey about a start that fails, such as one over a file Identica cannot read, declares it with `starts = false`; it then fails when Identica starts after all:
+
+```java
+@Test
+@Identica(starts = false, configure = UnreadableSettings.class)
+void refusesEveryLoginWhenAConfigurationFileCannotBeRead(ScenarioContext anvil) {
+	Journey.offline(anvil, "Alice").attempt().refusedWith(AUTHENTICATION_UNAVAILABLE);
+}
+```
+
+The network checks the start only once. A journey that restarts a proxy calls `IdenticaStart.succeeded(anvil, PROXY_A)` afterwards.
+
 A journey about a lockout or a validity window configures a short duration and lets it pass with `.waits(duration)`; it never waits to give the proxy time to act, because every other step already waits for that:
 
 ```java

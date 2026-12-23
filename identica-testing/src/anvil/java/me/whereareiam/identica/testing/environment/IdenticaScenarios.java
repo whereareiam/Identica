@@ -20,6 +20,8 @@ import java.util.stream.Collectors;
 public final class IdenticaScenarios implements AnvilScenarioFactory<Identica> {
 	@Override
 	public @NotNull AnvilScenario create(@NotNull Identica identica, @NotNull ScenarioResources resources) {
+		IdenticaStart.requireLibraries(identica.platform(), IdenticaNetwork.PROXY);
+
 		Set<Provider> enabled = EnumSet.noneOf(Provider.class);
 		enabled.addAll(Arrays.asList(identica.providers()));
 
@@ -31,8 +33,10 @@ public final class IdenticaScenarios implements AnvilScenarioFactory<Identica> {
 		for (Class<? extends Consumer<ProxyConfiguration>> change : identica.configure())
 			instantiate(change).accept(proxy);
 
-		return IdenticaNetwork.of(name(identica, enabled), identica.platform(), Map.of(IdenticaNetwork.PROXY, proxy),
+		AnvilScenario network = IdenticaNetwork.of(name(identica, enabled), identica.platform(), Map.of(IdenticaNetwork.PROXY, proxy),
 				yggdrasil.sessionServer(), Set.copyOf(Arrays.asList(identica.addons())));
+
+		return identica.starts() ? network : network.toBuilder().setupHook(IdenticaStart.FAILS).build();
 	}
 
 	static Consumer<ProxyConfiguration> instantiate(Class<? extends Consumer<ProxyConfiguration>> change) {

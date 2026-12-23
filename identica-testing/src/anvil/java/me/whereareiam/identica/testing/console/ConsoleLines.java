@@ -1,4 +1,4 @@
-package me.whereareiam.identica.testing.journey;
+package me.whereareiam.identica.testing.console;
 
 import me.whereareiam.anvil.api.model.process.console.ConsoleOutput;
 import me.whereareiam.anvil.api.process.ConsoleWatch;
@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * position. BungeeCord colours what it prints with ANSI escape codes, which split a coloured message into pieces;
  * Velocity prints plain text.
  */
-final class ConsoleLines {
+public final class ConsoleLines {
 	private static final Pattern ESCAPE = Pattern.compile("\u001B\\[[0-9;]*m");
 	private static final int BATCH = 500;
 
@@ -27,14 +27,14 @@ final class ConsoleLines {
 	/**
 	 * Follows the lines a console prints from now on.
 	 */
-	static ConsoleLines from(ProcessConsole console) {
+	public static ConsoleLines from(ProcessConsole console) {
 		return new ConsoleLines(console.watch());
 	}
 
 	/**
 	 * Follows a console from the oldest line it still keeps, such as what the proxy printed while it started.
 	 */
-	static ConsoleLines fromStart(ProcessConsole console) {
+	public static ConsoleLines fromStart(ProcessConsole console) {
 		return new ConsoleLines(console.watchFromStart());
 	}
 
@@ -43,7 +43,7 @@ final class ConsoleLines {
 	 *
 	 * @throws IllegalStateException when the console dropped lines this transcript had not read yet
 	 */
-	List<String> lines() {
+	public List<String> lines() {
 		while (true) {
 			ConsoleOutput output = watch.read(BATCH);
 			if (output.truncated())
@@ -59,7 +59,7 @@ final class ConsoleLines {
 	 *
 	 * @param position number of lines that came before, as {@link #lines()} counted them
 	 */
-	List<String> after(int position) {
+	public List<String> after(int position) {
 		List<String> all = lines();
 		return all.subList(Math.min(position, all.size()), all.size());
 	}
@@ -67,7 +67,7 @@ final class ConsoleLines {
 	/**
 	 * Returns a console line without its colours.
 	 */
-	static String plain(String line) {
+	public static String plain(String line) {
 		return ESCAPE.matcher(line).replaceAll("");
 	}
 }

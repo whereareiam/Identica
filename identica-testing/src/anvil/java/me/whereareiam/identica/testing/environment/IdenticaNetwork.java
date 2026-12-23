@@ -61,7 +61,8 @@ public final class IdenticaNetwork {
 
 	/**
 	 * Builds a network of proxies that share the {@code auth} and {@code lobby} servers, each of which also runs
-	 * the given addons. Players join through the first proxy unless they choose another one.
+	 * the given addons. Players join through the first proxy unless they choose another one. The network is ready once
+	 * Identica has started on every proxy, and fails with the proxy's own report when it has not.
 	 *
 	 * @param name scenario name
 	 * @param platform platform every proxy runs on
@@ -97,6 +98,7 @@ public final class IdenticaNetwork {
 	) {
 		AnvilScenario.AnvilScenarioBuilder scenario = AnvilScenario.builder()
 				.name(name)
+				.setupHook(IdenticaStart.SUCCEEDS)
 				.entrypoint(proxies.keySet().iterator().next());
 		proxies.keySet().stream()
 				.map(proxy -> stepServers.getOrDefault(proxy, AUTH))

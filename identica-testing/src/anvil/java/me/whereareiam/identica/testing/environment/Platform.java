@@ -3,7 +3,7 @@ package me.whereareiam.identica.testing.environment;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.model.process.MinecraftProxy;
-import me.whereareiam.anvil.api.scenario.ScenarioContext;
+import me.whereareiam.anvil.api.scenario.ScenarioAccess;
 import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.identica.type.platform.PlatformType;
 
@@ -33,7 +33,7 @@ public enum Platform {
 	 * @param anvil running network
 	 * @param proxy name of the proxy
 	 */
-	public static Platform of(ScenarioContext anvil, String proxy) {
+	public static Platform of(ScenarioAccess anvil, String proxy) {
 		String id = anvil.definition().proxies().stream()
 				.filter(declaration -> declaration.name().equals(proxy))
 				.map(MinecraftProxy::platform)

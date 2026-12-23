@@ -115,6 +115,7 @@ Do not replace these libraries with unrelated alternatives in the same area unle
 
 - Use Java 21-compatible code and APIs.
 - Follow the version catalog in `gradle/libs.versions.toml` when adding or changing dependencies.
+- What only `registry.whereareiam.me` has (`me.whereareiam*` and `me.lucko:jar-relocator`) stands in an `exclusiveContent` block in `settings.gradle.kts` and `build-logic/settings.gradle.kts`, so Gradle asks nobody else for it. Outside that block, Maven Central refusing a build machine stops the build before Gradle reaches the registry.
 - Prefer runtime-managed dependencies through Attache.
 - Do not add `implementation` dependencies unless there is no practical runtime-loading alternative.
 - Add dependencies in the narrowest owning module.

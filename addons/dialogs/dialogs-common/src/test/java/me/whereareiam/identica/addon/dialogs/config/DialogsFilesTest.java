@@ -48,7 +48,7 @@ class DialogsFilesTest {
 		assertEquals(new DialogAction("{@dialogs.leave}", ActionType.DISCONNECT, "{@dialogs.left}"), login.getExitAction());
 		assertEquals(List.of("{@dialogs.login.greeting}", "{@dialogs.login.instruction}", "{answer}"), login.getBody());
 		assertEquals("", login.getTitle());
-		assertEquals("{@dialogs.login.wrong-password}", login.getAnswers().get("credential.login.invalid"));
+		assertEquals("{@dialogs.login.refused.wrong-password}", login.getAnswers().get("credential.login.invalid"));
 		assertEquals("password", login.getInputs().getFirst().getKey());
 		assertEquals(64, login.getInputs().getFirst().getMaxLength());
 		assertEquals(AfterAction.NONE, login.getAfterAction());

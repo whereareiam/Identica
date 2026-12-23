@@ -7,11 +7,14 @@ import me.whereareiam.identica.event.scenario.ScenarioResolvedEvent;
 import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.prompt.Prompt;
+import me.whereareiam.identica.prompt.PromptPresenter;
 import me.whereareiam.identica.text.GeneratedSessionMessages;
 import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.identica.text.TextService;
 import me.whereareiam.keystone.Messenger;
 import me.whereareiam.keystone.Showing;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,14 +52,9 @@ class DefaultPromptServiceTest {
 	void connectedPlayer() {
 		when(identity.getUniqueId()).thenReturn(connection);
 		Messenger<Actor, Component> messenger = mock(Messenger.class);
-		when(messenger.send(any(Actor.class), any(Message.class))).thenAnswer(call -> {
-			String key = call.<Message>getArgument(1).getKey();
-			events.add("show " + key);
-			Showing showing = mock(Showing.class);
-			doAnswer(closed -> events.add("close " + key)).when(showing).close();
-
-			return showing;
-		});
+		when(messenger.send(any(Actor.class), any(Message.class))).thenAnswer(call -> shows(call.<Message>getArgument(1).getKey()));
+		when(messenger.send(any(Actor.class), any(Display.class))).thenAnswer(call ->
+				shows(call.<Display>getArgument(1).getValues().get("name").plain()));
 		TextService texts = mock(TextService.class);
 		when(texts.messenger()).thenReturn(messenger);
 		prompts = new DefaultPromptService(texts, () -> commands, mock(EventManager.class));
@@ -116,5 +114,50 @@ class DefaultPromptServiceTest {
 
 		assertEquals(Optional.of("l hunter2"), prompts.answer(PASSWORD, Map.of("password", "hunter2")));
 		assertTrue(prompts.answer(CODE, Map.of()).isEmpty());
+	}
+
+	@DisplayName("Shows a question as one display of the presenter registered last that has one")
+	@Test
+	void showsAWholeQuestionThroughAPresenter() {
+		PromptPresenter earlier = (player, prompt, asked) -> Optional.of(display("earlier"));
+		PromptPresenter later = (player, prompt, asked) -> prompt == PASSWORD ? Optional.of(display("later " + asked.size())) : Optional.empty();
+		prompts.presenters().register(earlier);
+		prompts.presenters().register(later);
+
+		prompts.open(identity, PASSWORD, List.of(messages.required(), messages.playerOnly()));
+		prompts.open(identity, CODE, List.of(messages.playerOnly()));
+		prompts.end(connection, CODE);
+
+		assertEquals(List.of("show later 2", "show earlier", "close later 2", "close earlier"), events);
+		assertEquals(List.of(later, earlier), List.copyOf(prompts.presenters().values()));
+	}
+
+	@DisplayName("Sends the texts of a question no presenter shows, and again once a presenter is gone")
+	@Test
+	void sendsTheTextsWithoutAPresenter() {
+		PromptPresenter none = (player, prompt, asked) -> Optional.empty();
+		PromptPresenter dialogs = (player, prompt, asked) -> Optional.of(display("dialog"));
+		prompts.presenters().register(none);
+		prompts.open(identity, PASSWORD, List.of(messages.required(), messages.playerOnly()));
+		prompts.presenters().register(dialogs);
+		prompts.presenters().unregister(dialogs);
+		prompts.open(identity, CODE, List.of(messages.required()));
+
+		assertEquals(List.of(
+				"show login.session.required", "show login.session.player-only", "show login.session.required",
+				"close login.session.required", "close login.session.player-only"
+		), events);
+	}
+
+	private static Display display(String name) {
+		return Display.chat(Content.of("{name}")).with("name", name);
+	}
+
+	private Showing shows(String name) {
+		events.add("show " + name);
+		Showing showing = mock(Showing.class);
+		doAnswer(closed -> events.add("close " + name)).when(showing).close();
+
+		return showing;
 	}
 }

@@ -107,6 +107,22 @@ Remove both when the addon is disabled. Keystone's documentation covers how a ki
 
 The messenger stays the same across reloads, so an addon adds its kind once.
 
+## Showing a whole question
+
+A kind of part shows one text. A question can have several, such as a wrong password and the attempts left, and a dialog has to show them together. A `PromptPresenter` gets the prompt with all its texts and returns one display for them:
+
+```java
+PromptPresenter presenter = (identity, prompt, messages) -> prompt.getId().equals("example:passphrase")
+        ? Optional.of(Display.of(new PassphrasePart(prompt, messages)))
+        : Optional.empty();
+
+prompts.presenters().register(presenter);
+```
+
+The presenter registered last is asked first. When none returns a display, each text is shown as the display files say. Identica sends the display through its messenger and closes it when the prompt ends, so your kind of part decides whether to wait for the client and what a client that cannot show it gets instead.
+
+A presenter only answers and shows nothing itself: it may also be asked to find out whether a question can be shown. Unregister it when the addon is disabled.
+
 ## Answering a prompt
 
 A part that collects the answer itself, such as a dialog, asks `PromptService` what is open and has the player run the command that answers it:

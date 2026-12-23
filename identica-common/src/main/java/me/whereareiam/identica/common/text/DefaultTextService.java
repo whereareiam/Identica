@@ -37,11 +37,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Holds Identica's Semantica, the texts of core, of Commandant and of each owner, and the one messenger over it. A
@@ -65,7 +66,8 @@ public class DefaultTextService implements TextService, RuntimeLifecycle, EventL
 	private final Provider<Settings> settings;
 	private final Semantica semantica;
 	private final Messenger<Actor, Component> messenger;
-	private final Map<String, Path> displays = new ConcurrentHashMap<>();
+	/** In the order they were added, which a reload keeps: the file added last wins a text several of them list. */
+	private final Map<String, Path> displays = Collections.synchronizedMap(new LinkedHashMap<>());
 
 	@Inject
 	public DefaultTextService(

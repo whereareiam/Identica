@@ -23,6 +23,8 @@ dependencies {
     testImplementation(projects.featureVerificationApi)
     testImplementation(projects.identicaAdapterDatabaseCommon)
     testImplementation(testFixtures(projects.identicaAdapterDatabaseCommon))
+    testImplementation(projects.identicaCommon)
+    testImplementation(testFixtures(projects.identicaCommon))
     testImplementation(libs.dialectica)
     testImplementation(libs.dialectica.adapter.jdbi)
     testImplementation(libs.jdbi.core)

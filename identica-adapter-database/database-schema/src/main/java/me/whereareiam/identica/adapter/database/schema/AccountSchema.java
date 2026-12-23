@@ -14,6 +14,7 @@ import me.whereareiam.identica.adapter.database.entity.account.AccountProviderLi
 import me.whereareiam.identica.adapter.database.entity.account.AccountProviderProfileEntity;
 import me.whereareiam.identica.adapter.database.entity.account.AccountReservationEntity;
 import me.whereareiam.identica.adapter.database.entity.address.AccountAddressEntity;
+import me.whereareiam.identica.adapter.database.entity.attempt.AttemptEntity;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameEntity;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameHistoryEntity;
 import me.whereareiam.identica.database.schema.AccountTable;
@@ -21,6 +22,7 @@ import me.whereareiam.identica.database.schema.DatabaseSchema;
 import me.whereareiam.identica.logging.Logger;
 import me.whereareiam.strata.Migration;
 import me.whereareiam.strata.adapter.database.DatabaseContext;
+import me.whereareiam.strata.adapter.database.dialectica.SchemaMigration;
 import org.jetbrains.annotations.NotNull;
 
 import java.sql.Connection;
@@ -38,7 +40,7 @@ import java.util.UUID;
 
 /**
  * The core tables: accounts, their provider links and profiles, username reservations, the username
- * state and history of an account, and the addresses accounts register and log in from.
+ * state and history of an account, the addresses accounts register and log in from, and the counted tries.
  *
  * <p>A database without {@code identica_accounts} is a new installation. Every other one starts at 0
  * and runs version 1, which brings the username tables of Identica 2.2.1 and of the development
@@ -46,7 +48,7 @@ import java.util.UUID;
  * what a database still lacks and can run again after it stopped halfway on a database whose DDL
  * commits on its own. Version 2 moves the username of each account, with its source, to its own
  * table, where its key keeps usernames unique without regard to case; it too can run again. Version 4
- * adds the table of addresses.
+ * adds the table of addresses, version 5 the table of tries.
  */
 public final class AccountSchema implements DatabaseSchema {
 	/** Username history of Identica 2.2.1, without a foreign key to the account. */
@@ -73,7 +75,8 @@ public final class AccountSchema implements DatabaseSchema {
 			new Migration<>(1, "username-layout", AccountSchema::moveUsernameLayout),
 			new Migration<>(2, "username-table", AccountSchema::moveUsernamesToTheirTable),
 			new Migration<>(3, "orphaned-profiles", AccountSchema::deleteOrphanedProfiles),
-			new Migration<>(4, "account-addresses", AccountSchema::createAddresses)
+			new Migration<>(4, "account-addresses", AccountSchema::createAddresses),
+			SchemaMigration.of(5, "attempts", new CreateTable(Dialectica.entity(AttemptEntity.class).table()))
 	);
 
 	@Override
@@ -90,7 +93,8 @@ public final class AccountSchema implements DatabaseSchema {
 				Dialectica.entity(AccountReservationEntity.class).table(),
 				Dialectica.entity(UsernameEntity.class).table(),
 				Dialectica.entity(UsernameHistoryEntity.class).table(),
-				Dialectica.entity(AccountAddressEntity.class).table()
+				Dialectica.entity(AccountAddressEntity.class).table(),
+				Dialectica.entity(AttemptEntity.class).table()
 		);
 	}
 

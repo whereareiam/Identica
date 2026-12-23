@@ -13,6 +13,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -49,6 +50,18 @@ class DefaultAccountAddressServiceTest {
 		assertTrue(recorded.isRegistration());
 		assertEquals(NOW, recorded.getFirstSeenAt());
 		assertEquals(NOW, recorded.getLastSeenAt());
+	}
+
+	@Test
+	@DisplayName("Names the group of an address, however addresses are stored and whether or not they are recorded")
+	void namesTheGroupOfAnAddress() {
+		document.setRecord(AddressRecording.NONE);
+		document.setStorage(AddressStorage.HASHED);
+
+		assertEquals(Optional.of("2001:db8:1:2::/64"), service.groupOf("2001:db8:1:2:aaaa::5"));
+		assertEquals(Optional.of("203.0.113.7/32"), service.groupOf("203.0.113.7"));
+		assertEquals(Optional.empty(), service.groupOf("localhost"));
+		assertEquals(Optional.empty(), service.groupOf(null));
 	}
 
 	@Test

@@ -10,11 +10,13 @@ import me.whereareiam.identica.model.identity.address.AccountAddress;
 import me.whereareiam.identica.persistence.address.AccountAddressPersistenceService;
 import me.whereareiam.identica.type.identity.address.AddressFamiliarity;
 import me.whereareiam.identica.type.identity.address.AddressRecording;
+import me.whereareiam.identica.util.NetworkUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.LongSupplier;
 
@@ -90,6 +92,11 @@ public class DefaultAccountAddressService implements AccountAddressService {
 			Logger.warn(e, "Failed to look up the addresses of %s", uniqueId);
 			return AddressFamiliarity.UNKNOWN;
 		}
+	}
+
+	@Override
+	public @NotNull Optional<String> groupOf(@Nullable String ip) {
+		return Optional.ofNullable(NetworkUtil.parseAddress(ip)).map(encoder()::group);
 	}
 
 	@Override

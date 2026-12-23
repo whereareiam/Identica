@@ -58,11 +58,18 @@ final class AddressEncoder {
 	 */
 	@Nullable Encoded encode(@NotNull InetAddress address) {
 		String plainAddress = NetworkUtil.formatAddress(address);
-		String plainNetwork = AddressRange.of(address, prefixLength(address)).toString();
+		String plainNetwork = group(address);
 		if (document.getStorage() == AddressStorage.PLAIN) return new Encoded(plainAddress, plainNetwork);
 		if (key == null) return null;
 
 		return new Encoded(hash(plainAddress), hash(plainNetwork));
+	}
+
+	/**
+	 * Returns the group of an address, written out however addresses are stored.
+	 */
+	@NotNull String group(@NotNull InetAddress address) {
+		return AddressRange.of(address, prefixLength(address)).toString();
 	}
 
 	boolean isIgnored(@NotNull InetAddress address) {

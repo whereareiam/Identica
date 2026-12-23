@@ -3,12 +3,12 @@ package me.whereareiam.identica.addon.social.verification.login;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.addon.social.connection.platform.Platforms;
 import me.whereareiam.identica.addon.social.database.LinkEntity;
-import me.whereareiam.identica.addon.social.guard.Attempts;
-import me.whereareiam.identica.addon.social.guard.Limit;
+import me.whereareiam.identica.addon.social.guard.Limits;
 import me.whereareiam.identica.addon.social.link.LinkStore;
 import me.whereareiam.identica.addon.social.link.Member;
 import me.whereareiam.identica.addon.social.text.CommandButtons;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
+import me.whereareiam.identica.attempt.Attempts;
 import me.whereareiam.identica.feature.verification.VerificationInteraction;
 import me.whereareiam.identica.feature.verification.VerificationPrompts;
 import me.whereareiam.identica.feature.verification.VerificationRecoveryCodes;
@@ -60,9 +60,8 @@ public final class LoginChallenge implements VerificationChallengeProcess<LoginC
 		String platform = platforms.nameOf(link.getPlatform());
 		String member = Member.of(link).key();
 		if (!platforms.isReachable(link.getPlatform())) return unasked(messages.confirmation().login().unreachable(platform, command));
-		if (attempts.isExhausted(Limit.LOGIN_QUESTION, member)) return unasked(messages.confirmation().login().tooMany(command));
+		if (!attempts.take(Limits.LOGIN_QUESTION, member).isAllowed()) return unasked(messages.confirmation().login().tooMany(command));
 
-		attempts.count(Limit.LOGIN_QUESTION, member);
 		String question = questions.ask(link, context.getConnectionUniqueId(), context.getAddress(), context.getExpiresAt());
 
 		return VerificationChallengeResult.waiting(new LoginChallengeState(question, link.getPlatform()), asking(messages.confirmation().login().message(platform, command)));

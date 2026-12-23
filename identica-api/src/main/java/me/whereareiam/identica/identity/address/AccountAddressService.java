@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -57,6 +58,15 @@ public interface AccountAddressService {
 	 * @return whether the address is known, new, or cannot be told
 	 */
 	@NotNull AddressFamiliarity familiarity(@NotNull UUID uniqueId, @Nullable String ip);
+
+	/**
+	 * Names the group an address belongs to, such as {@code 2001:db8:1:2::/64}, so that something counted by address
+	 * counts the addresses of one group as one. It is not a stored form: hash it before keeping it.
+	 *
+	 * @param ip the address
+	 * @return the group, or empty when the address is not an IP address
+	 */
+	@NotNull Optional<String> groupOf(@Nullable String ip);
 
 	/**
 	 * Finds when each account registered from the group of an address, oldest first; the grouping in

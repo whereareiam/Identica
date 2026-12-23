@@ -1,4 +1,4 @@
-package me.whereareiam.identica.addon.social.database;
+package me.whereareiam.identica.adapter.database.entity.attempt;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,8 +13,7 @@ import me.whereareiam.dialectica.entity.annotation.Table;
 import java.util.UUID;
 
 /**
- * One counted attempt, such as a wrong code. Attempts are in the database so that trying on another proxy or after a
- * restart does not start the count anew.
+ * One counted try, such as a wrong code.
  */
 @Getter
 @Setter
@@ -22,15 +21,17 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 @Table(AttemptEntity.TABLE)
-@Index(name = "identica_social_attempts_subject_idx", columns = {"subject", "at"})
-@Index(name = "identica_social_attempts_at_idx", columns = "at")
+@Index(name = "identica_attempts_subject_idx", columns = {"subject", "attemptedAt"})
+@Index(name = "identica_attempts_expires_at_idx", columns = "expiresAt")
 public class AttemptEntity {
-	public static final String TABLE = "identica_social_attempts";
+	/** Name of the table. */
+	public static final String TABLE = "identica_attempts";
 
 	@Id
 	private UUID attemptId;
-	/** What was tried by whom, such as {@code link-code:123456789}. */
-	@Length(128)
+	/** Hash of what was tried by whom. */
+	@Length(64)
 	private String subject;
-	private long at;
+	private long attemptedAt;
+	private long expiresAt;
 }

@@ -6,11 +6,12 @@ import me.whereareiam.identica.addon.social.action.ActionStatus;
 import me.whereareiam.identica.addon.social.connection.document.BotMessage;
 import me.whereareiam.identica.addon.social.connection.document.NetworkMessage;
 import me.whereareiam.identica.addon.social.database.LinkCodeEntity;
-import me.whereareiam.identica.addon.social.guard.Attempts;
-import me.whereareiam.identica.addon.social.guard.Limit;
+import me.whereareiam.identica.addon.social.guard.Limits;
+import me.whereareiam.identica.addon.social.link.LinkStore;
 import me.whereareiam.identica.addon.social.link.Member;
 import me.whereareiam.identica.addon.social.player.AccountNames;
-import me.whereareiam.identica.addon.social.link.LinkStore;
+import me.whereareiam.identica.attempt.Attempts;
+import me.whereareiam.identica.model.attempt.Attempt;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -37,14 +38,15 @@ public final class CodeRedemption implements Action {
 		if (user == null || user.isBlank() || message.getCode() == null) return ActionStatus.UNKNOWN_CODE.result();
 
 		Member member = new Member(platform, user);
-		if (attempts.isExhausted(Limit.LINK_CODE, member.key())) return ActionStatus.TOO_MANY_TRIES.result();
 		if (links.of(member).size() >= accountsPerMember.getAsInt()) return ActionStatus.TOO_MANY_ACCOUNTS.result();
 
+		Attempt attempt = attempts.take(Limits.LINK_CODE, member.key());
+		if (!attempt.isAllowed()) return ActionStatus.TOO_MANY_TRIES.result();
+
 		Optional<LinkCodeEntity> code = codes.findUnclaimed(platform, message.getCode());
-		if (code.isEmpty()) {
-			attempts.count(Limit.LINK_CODE, member.key());
-			return ActionStatus.UNKNOWN_CODE.result();
-		}
+		if (code.isEmpty()) return ActionStatus.UNKNOWN_CODE.result();
+
+		attempts.giveBack(attempt);
 
 		return claim(code.get(), user, readable(message.getUserName(), user));
 	}

@@ -17,10 +17,10 @@ public class LoginDialogDefaults implements DefaultsProvider<DialogDocument> {
 		DialogDocument form = DialogParts.form(dialog, texts.greeting(), texts.instruction(), DialogParts.password(), texts.submit());
 
 		Map<String, String> answers = new LinkedHashMap<>();
-		answers.put("credential.login.invalid", DialogParts.reference(texts.wrongPassword()));
-		answers.put("credential.migration.password-invalid", DialogParts.reference(texts.wrongPassword()));
-		answers.put("credential.login.attempts-remaining", DialogParts.reference(texts.attemptsRemaining(0)));
-		answers.put("credential.registration.already-registered", DialogParts.reference(texts.alreadyRegistered()));
+		answers.put("credential.login.invalid", DialogParts.reference(texts.refused().wrongPassword()));
+		answers.put("credential.migration.password-invalid", DialogParts.reference(texts.refused().wrongPassword()));
+		answers.put("credential.login.attempts-remaining", DialogParts.reference(texts.refused().attemptsRemaining(0)));
+		answers.put("credential.registration.already-registered", DialogParts.reference(texts.refused().alreadyRegistered()));
 		form.setAnswers(answers);
 
 		return form;

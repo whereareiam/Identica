@@ -70,22 +70,32 @@ public interface DialogsMessages {
 		Message submit();
 
 		/**
-		 * The password was wrong.
+		 * Why the player is asked again.
 		 */
-		@Default("<red>Wrong password. Try again.</red>")
-		Message wrongPassword();
+		Refused refused();
 
 		/**
-		 * Few attempts are left.
+		 * Why the player is asked again.
 		 */
-		@Default("<red>{remaining, plural, one {# try} other {# tries}} left.</red>")
-		Message attemptsRemaining(int remaining);
+		interface Refused {
+			/**
+			 * The password was wrong.
+			 */
+			@Default("<red>Wrong password. Try again.</red>")
+			Message wrongPassword();
 
-		/**
-		 * The player tried to register a name that has an account.
-		 */
-		@Default("<red>This name is already registered. Enter its password to log in.</red>")
-		Message alreadyRegistered();
+			/**
+			 * Few attempts are left.
+			 */
+			@Default("<red>{remaining, plural, one {# try} other {# tries}} left.</red>")
+			Message attemptsRemaining(int remaining);
+
+			/**
+			 * The player tried to register a name that has an account.
+			 */
+			@Default("<red>This name is already registered. Enter its password to log in.</red>")
+			Message alreadyRegistered();
+		}
 	}
 
 	/**
@@ -111,58 +121,88 @@ public interface DialogsMessages {
 		Message submit();
 
 		/**
-		 * The repeated password was another one.
+		 * Why the repeated password did not count.
 		 */
-		@Default("<red>The passwords did not match. Choose a password again.</red>")
-		Message mismatch();
+		Repeat repeat();
 
 		/**
-		 * The player repeated a password before choosing one.
+		 * Which rule the password breaks.
 		 */
-		@Default("<red>Choose a password first.</red>")
-		Message nothingToRepeat();
+		Password password();
 
 		/**
-		 * The password is too short.
+		 * Why the repeated password did not count.
 		 */
-		@Default("<red>This password is too short.</red>")
-		Message tooShort();
+		interface Repeat {
+			/**
+			 * The repeated password was another one.
+			 */
+			@Default("<red>The passwords did not match. Choose a password again.</red>")
+			Message mismatch();
+
+			/**
+			 * The player repeated a password before choosing one.
+			 */
+			@Default("<red>Choose a password first.</red>")
+			Message missing();
+		}
 
 		/**
-		 * The password is too long.
+		 * Which rule the password breaks.
 		 */
-		@Default("<red>This password is too long.</red>")
-		Message tooLong();
+		interface Password {
+			/**
+			 * The password is too short.
+			 */
+			@Default("<red>This password is too short.</red>")
+			Message tooShort();
 
-		/**
-		 * The password has spaces.
-		 */
-		@Default("<red>A password cannot contain spaces.</red>")
-		Message hasSpaces();
+			/**
+			 * The password is too long.
+			 */
+			@Default("<red>This password is too long.</red>")
+			Message tooLong();
 
-		/**
-		 * The password needs an uppercase letter.
-		 */
-		@Default("<red>Add an uppercase letter.</red>")
-		Message missingUpper();
+			/**
+			 * The password has spaces.
+			 */
+			@Default("<red>A password cannot contain spaces.</red>")
+			Message hasSpaces();
 
-		/**
-		 * The password needs a lowercase letter.
-		 */
-		@Default("<red>Add a lowercase letter.</red>")
-		Message missingLower();
+			/**
+			 * What the password needs.
+			 */
+			Missing missing();
 
-		/**
-		 * The password needs a number.
-		 */
-		@Default("<red>Add a number.</red>")
-		Message missingNumber();
+			/**
+			 * What the password needs.
+			 */
+			interface Missing {
+				/**
+				 * The password needs an uppercase letter.
+				 */
+				@Default("<red>Add an uppercase letter.</red>")
+				Message upper();
 
-		/**
-		 * The password needs a special character.
-		 */
-		@Default("<red>Add a special character.</red>")
-		Message missingSpecial();
+				/**
+				 * The password needs a lowercase letter.
+				 */
+				@Default("<red>Add a lowercase letter.</red>")
+				Message lower();
+
+				/**
+				 * The password needs a number.
+				 */
+				@Default("<red>Add a number.</red>")
+				Message number();
+
+				/**
+				 * The password needs a special character.
+				 */
+				@Default("<red>Add a special character.</red>")
+				Message special();
+			}
+		}
 	}
 
 	/**
@@ -217,15 +257,25 @@ public interface DialogsMessages {
 		Message submit();
 
 		/**
-		 * The code was wrong.
+		 * Why the player is asked again.
 		 */
-		@Default("<red>This code is not right. Try again.</red>")
-		Message wrongCode();
+		Refused refused();
 
 		/**
-		 * No code is expected.
+		 * Why the player is asked again.
 		 */
-		@Default("<red>There is no code to confirm right now.</red>")
-		Message nothingToConfirm();
+		interface Refused {
+			/**
+			 * The code was wrong.
+			 */
+			@Default("<red>This code is not right. Try again.</red>")
+			Message wrongCode();
+
+			/**
+			 * No code is expected.
+			 */
+			@Default("<red>There is no code to confirm right now.</red>")
+			Message nothingToConfirm();
+		}
 	}
 }

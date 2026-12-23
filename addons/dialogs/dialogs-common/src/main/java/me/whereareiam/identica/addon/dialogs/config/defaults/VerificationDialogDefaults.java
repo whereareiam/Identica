@@ -17,8 +17,8 @@ public class VerificationDialogDefaults implements DefaultsProvider<DialogDocume
 		DialogDocument form = DialogParts.form(dialog, texts.greeting(), texts.instruction(), DialogParts.text("code", texts.code(), 32), texts.submit());
 
 		Map<String, String> answers = new LinkedHashMap<>();
-		answers.put("feature.verification.invalid-code", DialogParts.reference(texts.wrongCode()));
-		answers.put("feature.verification.no-pending", DialogParts.reference(texts.nothingToConfirm()));
+		answers.put("feature.verification.invalid-code", DialogParts.reference(texts.refused().wrongCode()));
+		answers.put("feature.verification.no-pending", DialogParts.reference(texts.refused().nothingToConfirm()));
 		form.setAnswers(answers);
 
 		return form;

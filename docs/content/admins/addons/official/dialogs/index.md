@@ -147,7 +147,11 @@ reads the dialogs in the language of their client. See [languages/](../../../../
 login:
   greeting: "<white>Welcome back!</white>"
   instruction: "<gray>Enter your password to continue to the server.</gray>"
+  refused:
+    wrong-password: "<red>Wrong password. Try again.</red>"
 ```
+
+`refused`, and `repeat` and `password` under `registration`, hold what the dialog says when it asks again.
 
 After editing, run `/identica admin reload`. The new texts appear the next time a dialog is shown.
 
@@ -177,8 +181,8 @@ exitAction:
   type: DISCONNECT
   value: "{@dialogs.left}"
 answers:
-  credential.login.invalid: "{@dialogs.login.wrong-password}"
-  credential.registration.already-registered: "{@dialogs.login.already-registered}"
+  credential.login.invalid: "{@dialogs.login.refused.wrong-password}"
+  credential.registration.already-registered: "{@dialogs.login.refused.already-registered}"
 closeWithEscape: false
 afterAction: NONE
 ```

@@ -17,17 +17,17 @@ public class RegisterDialogDefaults implements DefaultsProvider<DialogDocument> 
 		DialogDocument form = DialogParts.form(dialog, texts.greeting(), texts.instruction(), DialogParts.password(), texts.submit());
 
 		Map<String, String> answers = new LinkedHashMap<>();
-		answers.put("credential.registration.mismatch", DialogParts.reference(texts.mismatch()));
-		answers.put("credential.migration.mismatch", DialogParts.reference(texts.mismatch()));
-		answers.put("credential.registration.no-pending", DialogParts.reference(texts.nothingToRepeat()));
-		answers.put("credential.migration.no-pending", DialogParts.reference(texts.nothingToRepeat()));
-		answers.put("credential.password.too-short", DialogParts.reference(texts.tooShort()));
-		answers.put("credential.password.too-long", DialogParts.reference(texts.tooLong()));
-		answers.put("credential.password.has-spaces", DialogParts.reference(texts.hasSpaces()));
-		answers.put("credential.password.missing-upper", DialogParts.reference(texts.missingUpper()));
-		answers.put("credential.password.missing-lower", DialogParts.reference(texts.missingLower()));
-		answers.put("credential.password.missing-number", DialogParts.reference(texts.missingNumber()));
-		answers.put("credential.password.missing-special", DialogParts.reference(texts.missingSpecial()));
+		answers.put("credential.registration.mismatch", DialogParts.reference(texts.repeat().mismatch()));
+		answers.put("credential.migration.mismatch", DialogParts.reference(texts.repeat().mismatch()));
+		answers.put("credential.registration.no-pending", DialogParts.reference(texts.repeat().missing()));
+		answers.put("credential.migration.no-pending", DialogParts.reference(texts.repeat().missing()));
+		answers.put("credential.password.too-short", DialogParts.reference(texts.password().tooShort()));
+		answers.put("credential.password.too-long", DialogParts.reference(texts.password().tooLong()));
+		answers.put("credential.password.has-spaces", DialogParts.reference(texts.password().hasSpaces()));
+		answers.put("credential.password.missing-upper", DialogParts.reference(texts.password().missing().upper()));
+		answers.put("credential.password.missing-lower", DialogParts.reference(texts.password().missing().lower()));
+		answers.put("credential.password.missing-number", DialogParts.reference(texts.password().missing().number()));
+		answers.put("credential.password.missing-special", DialogParts.reference(texts.password().missing().special()));
 		form.setAnswers(answers);
 
 		return form;

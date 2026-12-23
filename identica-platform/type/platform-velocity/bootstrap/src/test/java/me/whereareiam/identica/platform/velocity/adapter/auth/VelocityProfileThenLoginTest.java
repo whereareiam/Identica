@@ -6,7 +6,6 @@ import com.velocitypowered.api.proxy.InboundConnection;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.util.GameProfile;
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.common.prepare.DefaultPrepareStateStore;
 import me.whereareiam.identica.common.replication.DefaultReplicationSystem;
 import me.whereareiam.identica.identity.IdentityService;
@@ -87,7 +86,6 @@ class VelocityProfileThenLoginTest {
 				new ConnectionDecisionApplier(
 						new GeneratedScenarioMessages(),
 						mock(ConnectionDecisionDeliveryCoordinator.class),
-						mock(DecisionDelivery.class),
 						texts
 				)
 		), texts, mock(VelocityCheckpointAdapter.class));

@@ -3,7 +3,6 @@ package me.whereareiam.identica.platform.common.decision;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
@@ -22,43 +21,32 @@ import java.util.List;
 public class ConnectionDecisionApplier {
 	private final @NotNull ScenarioMessages messages;
 	private final @NotNull ConnectionDecisionDeliveryCoordinator deliveryCoordinator;
-	private final @NotNull DecisionDelivery delivery;
 	private final @NotNull TextService texts;
 
 	/**
-	 * Shows the player what a waiting decision asks for, or refuses the player with the reason of the decision.
+	 * Queues what a waiting decision asks for until the player can see it, or refuses the player with the reason of the
+	 * decision.
 	 *
-	 * @param decision decision of the connection's pipeline
-	 * @param identity the player
-	 * @param target   where the platform refuses the player
+	 * @param decision   decision of the connection's pipeline
+	 * @param identity   the player
+	 * @param target     where the platform refuses the player
+	 * @param connection connection the decision is for
 	 */
 	public void apply(
-			@Nullable ConnectionDecision decision,
-			@NotNull Identity identity,
-			@NotNull Target target
-	) {
-		if (decision == null || decision.getStatus() == null) return;
-
-		switch (decision.getStatus()) {
-			case WAIT -> delivery.deliver(identity, decision);
-			case DENY -> target.deny(reason(identity, decision));
-			case REQUIRE_RECONNECT -> target.requireReconnect(reason(identity, decision));
-			case ALLOW, NO_PENDING -> {
-			}
-		}
-	}
-
-	public boolean applyOrQueueWait(
 			@Nullable ConnectionDecision decision,
 			@NotNull Identity identity,
 			@NotNull Target target,
 			@NotNull ConnectionIdentity connection
 	) {
-		boolean deferred = deliveryCoordinator.queueWaitDecision(connection, decision);
-		if (!deferred)
-			apply(decision, identity, target);
+		if (decision == null || decision.getStatus() == null) return;
 
-		return deferred;
+		switch (decision.getStatus()) {
+			case WAIT -> deliveryCoordinator.queueWaitDecision(connection, decision);
+			case DENY -> target.deny(reason(identity, decision));
+			case REQUIRE_RECONNECT -> target.requireReconnect(reason(identity, decision));
+			case ALLOW, NO_PENDING -> {
+			}
+		}
 	}
 
 	private @NotNull Component reason(@NotNull Identity identity, @NotNull ConnectionDecision decision) {

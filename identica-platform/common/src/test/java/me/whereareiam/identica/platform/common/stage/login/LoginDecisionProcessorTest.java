@@ -1,7 +1,6 @@
 package me.whereareiam.identica.platform.common.stage.login;
 
 import me.whereareiam.identica.ConnectionCoordinator;
-import me.whereareiam.identica.DecisionDelivery;
 import me.whereareiam.identica.identity.IdentityService;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
@@ -34,6 +33,8 @@ import static me.whereareiam.identica.platform.common.ReasonTexts.reason;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -44,6 +45,7 @@ import static org.mockito.Mockito.when;
 class LoginDecisionProcessorTest {
 	private static final Message RESTRICTED = Message.of("test.restricted");
 	private static final Message DENIED = Message.of("test.denied");
+	private static final Message PASSWORD = Message.of("test.password");
 
 	private final TextService texts = ReasonTexts.service();
 	private final UUID connectionUniqueId = UUID.randomUUID();
@@ -60,6 +62,7 @@ class LoginDecisionProcessorTest {
 	private final IdentityService identityService = mock(IdentityService.class);
 	private final InMemoryPrepareStateStore store = new InMemoryPrepareStateStore();
 	private final RecordingTarget target = new RecordingTarget();
+	private final ConnectionDecisionDeliveryCoordinator questions = mock(ConnectionDecisionDeliveryCoordinator.class);
 	private final LoginDecisionProcessor processor = new LoginDecisionProcessor(
 			connectionCoordinator,
 			identityService,
@@ -67,8 +70,7 @@ class LoginDecisionProcessorTest {
 			new PreparedRefusal(store, new GeneratedConnectionMessages(), texts),
 			new ConnectionDecisionApplier(
 					new GeneratedScenarioMessages(),
-					mock(ConnectionDecisionDeliveryCoordinator.class),
-					mock(DecisionDelivery.class),
+					questions,
 					texts
 			)
 	);
@@ -150,6 +152,22 @@ class LoginDecisionProcessorTest {
 		assertEquals(reason(DENIED), target.denied.get());
 		assertNull(target.refused.get());
 		verify(identityService, never()).attach(any(), any(), any());
+	}
+
+	/**
+	 * The journey resumes once the player is on a server or held before it, and asks again. A question shown at login
+	 * as well would reach the player twice.
+	 */
+	@DisplayName("Queues the question of a waiting login instead of showing it, and attaches the player")
+	@Test
+	void waitingLoginQueuesItsQuestion() {
+		ConnectionDecision waiting = ConnectionDecision.waiting(null, List.of(PASSWORD));
+		when(connectionCoordinator.process(any())).thenReturn(CompletableFuture.completedFuture(waiting));
+
+		process();
+
+		verify(questions).queueWaitDecision(argThat(connection -> connectionUniqueId.equals(connection.getConnectionUniqueId())), eq(waiting));
+		verify(identityService).attach(connectionUniqueId, null, target.identity);
 	}
 
 	private void process() {

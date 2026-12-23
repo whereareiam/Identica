@@ -17,8 +17,8 @@ import me.whereareiam.identica.service.DeliveryService;
 import me.whereareiam.identica.type.messaging.DeliverySemantics;
 import me.whereareiam.identica.type.messaging.DeliverySource;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Singleton
@@ -29,19 +29,16 @@ public class ConnectionDecisionDeliveryCoordinator {
 
 	/**
 	 * Queues the prompt of a waiting decision for the connection, marked with the journey position it belongs to. The
-	 * prompt is delivered once the player's client joins a server's world.
+	 * prompt is delivered once the player's client joins a server's world or a checkpoint holds the player before one.
+	 * A journey that resumes before then asks again, so the prompt replaces one still queued for the connection.
 	 *
-	 * @param connection connection the decision is for
-	 * @param decision decision of the connection's pipeline
-	 * @return {@code true} when the prompt was queued
+	 * @param connection connection the decision is for, with its unique ID
+	 * @param decision   waiting decision of the connection's pipeline
 	 */
-	public boolean queueWaitDecision(@NotNull ConnectionIdentity connection, @Nullable ConnectionDecision decision) {
-		if (decision == null || decision.getStatus() != ConnectionDecision.Status.WAIT) return false;
-
-		if (decision.getMessages().isEmpty()) return false;
-
-		UUID connectionUniqueId = connection.getConnectionUniqueId();
-		if (connectionUniqueId == null) return false;
+	public void queueWaitDecision(@NotNull ConnectionIdentity connection, @NotNull ConnectionDecision decision) {
+		UUID connectionUniqueId = Objects.requireNonNull(connection.getConnectionUniqueId(), "connectionUniqueId");
+		dropQueuedPrompt(connectionUniqueId);
+		if (decision.getPrompt() == null && decision.getMessages().isEmpty()) return;
 
 		PipelineState state = pipelineStateStore.find(PipelineStateReference.from(connection)).orElse(null);
 		JourneyStateItem journey = state != null ? state.get(JourneyStateItem.KEY).orElse(null) : null;
@@ -66,7 +63,10 @@ public class ConnectionDecisionDeliveryCoordinator {
 				.createdAt(System.currentTimeMillis())
 				.updatedAt(System.currentTimeMillis())
 				.build());
+	}
 
-		return true;
+	private void dropQueuedPrompt(@NotNull UUID connectionUniqueId) {
+		for (DeliveryRequest request : deliveryService.pendingForConnection(connectionUniqueId))
+			if (request.getSource() == DeliverySource.INITIAL_PROMPT) deliveryService.acknowledge(request.getId(), "asked-again");
 	}
 }

@@ -1,6 +1,6 @@
 package me.whereareiam.identica.platform.common.decision;
 
-import me.whereareiam.identica.DecisionDelivery;
+import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
 import me.whereareiam.identica.platform.common.ReasonTexts;
@@ -29,20 +29,20 @@ class ConnectionDecisionApplierTest {
 
 	private final ScenarioMessages messages = new GeneratedScenarioMessages();
 	private final ConnectionDecisionDeliveryCoordinator coordinator = mock(ConnectionDecisionDeliveryCoordinator.class);
-	private final DecisionDelivery delivery = mock(DecisionDelivery.class);
 	private final TextService texts = ReasonTexts.service();
 	private final Identity alice = mock(Identity.class);
+	private final ConnectionIdentity connection = new ConnectionIdentity("Alice", "127.0.0.1");
 	private final TestTarget target = new TestTarget();
-	private final ConnectionDecisionApplier applier = new ConnectionDecisionApplier(messages, coordinator, delivery, texts);
+	private final ConnectionDecisionApplier applier = new ConnectionDecisionApplier(messages, coordinator, texts);
 
-	@DisplayName("Delivers a waiting decision to the player and refuses nothing")
+	@DisplayName("Queues a waiting decision for the connection and refuses nothing")
 	@Test
-	void waitDecisionIsDelivered() {
+	void waitDecisionIsQueued() {
 		ConnectionDecision decision = ConnectionDecision.waiting(null, List.of(WAITING));
 
-		applier.apply(decision, alice, target);
+		applier.apply(decision, alice, target, connection);
 
-		verify(delivery).deliver(alice, decision);
+		verify(coordinator).queueWaitDecision(connection, decision);
 		assertNull(target.denied.get());
 		assertNull(target.reconnect.get());
 	}
@@ -50,47 +50,34 @@ class ConnectionDecisionApplierTest {
 	@DisplayName("Denies through the target with every message, worded for the player")
 	@Test
 	void denyDecisionUsesTarget() {
-		applier.apply(ConnectionDecision.deny(List.of(FIRST, SECOND)), alice, target);
+		applier.apply(ConnectionDecision.deny(List.of(FIRST, SECOND)), alice, target, connection);
 
 		assertEquals(reason(FIRST, SECOND), target.denied.get());
 		assertNull(target.reconnect.get());
 		verify(texts).reason(alice, List.of(FIRST, SECOND));
-		verifyNoInteractions(delivery);
+		verifyNoInteractions(coordinator);
 	}
 
 	@DisplayName("Requires a reconnect through the target with every message, worded for the player")
 	@Test
 	void reconnectDecisionUsesTarget() {
-		applier.apply(ConnectionDecision.requireReconnect(List.of(FIRST, SECOND)), alice, target);
+		applier.apply(ConnectionDecision.requireReconnect(List.of(FIRST, SECOND)), alice, target, connection);
 
 		assertEquals(reason(FIRST, SECOND), target.reconnect.get());
 		assertNull(target.denied.get());
 		verify(texts).reason(alice, List.of(FIRST, SECOND));
-		verifyNoInteractions(delivery);
+		verifyNoInteractions(coordinator);
 	}
 
 	@DisplayName("Denies and requires a reconnect with the failed authentication when the decision has no message")
 	@Test
 	void refusalsWithoutMessagesNameTheFailedAuthentication() {
-		applier.apply(ConnectionDecision.deny(List.of()), alice, target);
-		applier.apply(ConnectionDecision.requireReconnect(List.of()), alice, target);
+		applier.apply(ConnectionDecision.deny(List.of()), alice, target, connection);
+		applier.apply(ConnectionDecision.requireReconnect(List.of()), alice, target, connection);
 
 		Component failed = reason(messages.failed(PipelineType.AUTHENTICATION));
 		assertEquals(failed, target.denied.get());
 		assertEquals(failed, target.reconnect.get());
-	}
-
-	@DisplayName("Shows a waiting decision later when it is queued, and at once when it is not")
-	@Test
-	void waitDecisionIsQueuedOrDelivered() {
-		ConnectionDecision decision = ConnectionDecision.waiting(null, List.of(WAITING));
-		when(coordinator.queueWaitDecision(alice, decision)).thenReturn(true, false);
-
-		assertTrue(applier.applyOrQueueWait(decision, alice, target, alice));
-		verifyNoInteractions(delivery);
-
-		assertFalse(applier.applyOrQueueWait(decision, alice, target, alice));
-		verify(delivery).deliver(alice, decision);
 	}
 
 	private static final class TestTarget implements ConnectionDecisionApplier.Target {

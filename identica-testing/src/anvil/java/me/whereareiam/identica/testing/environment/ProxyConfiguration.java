@@ -362,6 +362,29 @@ public final class ProxyConfiguration {
 	}
 
 	/**
+	 * Reads a file an addon generated on the running proxy, into one of the addon's models.
+	 *
+	 * @param anvil running network
+	 * @param addon addon whose file it is
+	 * @param path path inside the addon's data directory, such as {@code dialogs/login.yml}
+	 * @param type addon model to read the file as
+	 */
+	public static <T> T generated(ScenarioContext anvil, Addon addon, String path, Class<T> type) {
+		IdenticaFiles files = IdenticaFiles.of(anvil, anvil.definition().entrypoint(), addon);
+
+		return CONFIGURA.read(files.read(path).getBytes(StandardCharsets.UTF_8), type);
+	}
+
+	/**
+	 * Changes a file an addon generated on the proxy players join through.
+	 *
+	 * @see #editGenerated(ScenarioContext, String, Addon, String, Class, Consumer)
+	 */
+	public static <T> void editGenerated(ScenarioContext anvil, Addon addon, String path, Class<T> type, Consumer<T> change) {
+		editGenerated(anvil, anvil.definition().entrypoint(), addon, path, type, change);
+	}
+
+	/**
 	 * Changes a file an addon generated on a running proxy, as an administrator edits it. The addon reads the file
 	 * again when Identica's configuration is reloaded.
 	 *
@@ -384,6 +407,18 @@ public final class ProxyConfiguration {
 		T document = CONFIGURA.read(files.read(path).getBytes(StandardCharsets.UTF_8), type);
 		change.accept(document);
 		files.write(path, write(document));
+	}
+
+	/**
+	 * Writes a file an addon reads on the running proxy, such as a dialog of its own, as an administrator adds it.
+	 *
+	 * @param anvil running network
+	 * @param addon addon whose file it is
+	 * @param path path inside the addon's data directory, such as {@code dialogs/event.yml}
+	 * @param document addon model to write
+	 */
+	public static void putGenerated(ScenarioContext anvil, Addon addon, String path, Object document) {
+		IdenticaFiles.of(anvil, anvil.definition().entrypoint(), addon).write(path, write(document));
 	}
 
 	/**

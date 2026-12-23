@@ -2,7 +2,9 @@ package me.whereareiam.identica.testing.journey;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
+import me.whereareiam.identica.addon.dialogs.text.DialogsMessages;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
+import me.whereareiam.identica.common.text.testing.TestPlayer;
 import me.whereareiam.identica.common.text.testing.TestTexts;
 import me.whereareiam.identica.example.provider.ExampleMessages;
 import me.whereareiam.identica.provider.credential.CredentialMessages;
@@ -10,6 +12,8 @@ import me.whereareiam.identica.provider.premium.PremiumMessages;
 import me.whereareiam.identica.testing.environment.Addon;
 import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Provider;
+import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -28,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -41,6 +46,7 @@ final class ProxyTexts {
 	static final Date ANY_TIME = new Date(0);
 	private static final Date ANOTHER_TIME = new Date(Duration.ofDays(400).plusSeconds(3661).toMillis());
 
+	private static final Pattern VALUE = Pattern.compile("\\{[a-z_]+}");
 	private static final String LANGUAGES = "languages";
 	private static final Map<Provider, Class<?>> PROVIDERS = Map.of(
 			Provider.CREDENTIAL, CredentialMessages.class,
@@ -48,7 +54,10 @@ final class ProxyTexts {
 			Provider.EXAMPLE, ExampleMessages.class
 	);
 
-	private static final Map<Addon, Class<?>> ADDONS = Map.of(Addon.SOCIAL, SocialMessages.class);
+	private static final Map<Addon, Class<?>> ADDONS = Map.of(
+			Addon.DIALOGS, DialogsMessages.class,
+			Addon.SOCIAL, SocialMessages.class
+	);
 
 	/** The texts by the files they were read from, which most proxies have in common. */
 	private static final Map<Map<String, String>, TestTexts> READ = new ConcurrentHashMap<>();
@@ -81,6 +90,19 @@ final class ProxyTexts {
 		}
 
 		return new MessageText(lines);
+	}
+
+	/**
+	 * Words a text written in an addon's file, such as a dialog's, with the texts it refers to. A line that only holds
+	 * a value, such as {@code {message}}, is left out, since the journey does not know what the proxy fills in.
+	 */
+	MessageText content(List<String> written) {
+		TestTexts texts = READ.computeIfAbsent(files(), ProxyTexts::read);
+		TestPlayer reader = texts.join("Reader");
+		for (String line : written)
+			if (!VALUE.matcher(line).matches()) texts.getService().messenger().send(reader, Display.chat(Content.of(line)));
+
+		return new MessageText(reader.getAudience().chat());
 	}
 
 	private static List<String> word(TestTexts texts, Message message) {

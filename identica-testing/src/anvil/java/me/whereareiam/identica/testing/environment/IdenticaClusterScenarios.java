@@ -66,7 +66,7 @@ public final class IdenticaClusterScenarios implements AnvilScenarioFactory<Iden
 				.collect(Collectors.joining("-"))
 				.toLowerCase(Locale.ROOT);
 		return IdenticaNetwork.of(name, Platform.VELOCITY, proxies, stepServers, yggdrasil.sessionServer(),
-				Set.copyOf(Arrays.asList(cluster.addons())));
+				Set.copyOf(Arrays.asList(cluster.addons())), MinecraftVersion.V1_21_11);
 	}
 
 	/**

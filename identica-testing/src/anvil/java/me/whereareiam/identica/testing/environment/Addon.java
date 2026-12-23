@@ -22,6 +22,17 @@ public enum Addon {
 	SOCIAL(Map.of(
 			Platform.VELOCITY, new Installation("plugins/identica-social", List.of(plugin("social", "identica-social.jar"))),
 			Platform.BUNGEECORD, new Installation("plugins/Identica-Social", List.of(plugin("social", "identica-social.jar")))
+	)),
+	/**
+	 * The official dialogs addon. On Velocity it needs PacketEvents; BungeeCord shows dialogs itself and names the
+	 * addon's data folder after its plugin name.
+	 */
+	DIALOGS(Map.of(
+			Platform.VELOCITY, new Installation("plugins/identica-dialogs", List.of(
+					plugin("packetevents", "packetevents.jar"),
+					plugin("dialogs", "identica-dialogs.jar")
+			)),
+			Platform.BUNGEECORD, new Installation("plugins/Identica-Dialogs", List.of(plugin("dialogs", "identica-dialogs.jar")))
 	));
 
 	private final Map<Platform, Installation> installations;

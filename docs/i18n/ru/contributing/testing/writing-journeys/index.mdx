@@ -1,7 +1,7 @@
 ---
 title: Написание прохождений
 description: Как объявить тестовую сеть, описать игрока и проверить, что сообщают игрок и прокси.
-sourceHash: b4d261ee1b7e54eeee183fe740ed317df29da633
+sourceHash: 20cda3d4a70ab1046ba50c6c46caa43715f91a8e
 ---
 
 ## Написание теста [#write-a-test]
@@ -178,3 +178,24 @@ void holdsBackChat(ScenarioContext anvil) {
 			.seesText("Log in before you chat.");
 }
 ```
+
+## Аддон Dialogs [#the-dialogs-addon]
+
+`@Identica(addons = Addon.DIALOGS)` устанавливает официальный аддон Dialogs из `addons/dialogs`, а на Velocity вместе с ним PacketEvents; на BungeeCord аддон показывает диалоги через собственный API BungeeCord. Сценарий отвечает на его диалоги так же, как игрок: `.seesDialog(id)` ждёт диалог, файл которого в папке `dialogs/` аддона называется `id`, сравнивая заголовок и текст, а `.presses(button, inputs)` заполняет поля и нажимает кнопку, названную через этот файл. `.dialogShowsAnswer(m -> m.credential().login().invalid())` ждёт, что диалог покажет собственный текст для сообщения, здесь — для неверного пароля, а `.hasNoDialog()` — что открытого диалога нет:
+
+```java
+@Test
+@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
+void logsInThroughTheDialog(ScenarioContext anvil) {
+	Journey.offline(anvil, "Alice").join()
+			.on(AUTH)
+			.seesDialog("register")
+			.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD));
+}
+```
+
+`.seesNoDialog()` ожидает, что с предыдущей проверки диалогов ни один диалог не был показан, например для шага, который правило оставляет в чате.
+
+`ProxyConfiguration.editGenerated(anvil, Addon.DIALOGS, path, type, change)` меняет файл, созданный аддоном на запущенном прокси, через его собственные модели, например `RulesDocument` для `rules.yml` или `DialogDocument` для диалога; `generated` читает такой файл, а `putGenerated` добавляет новый, например собственный диалог. После `Administrator.reloads()` аддон читает их заново.
+
+Тестовые серверы работают на Minecraft 1.21.11, и клиент любого сценария той же версии, поэтому у каждого клиента есть диалоги. `@Identica(minecraft = MinecraftVersion.V1_21_1)` запускает серверы и клиентов на 1.21.1, то есть на клиенте без диалогов.

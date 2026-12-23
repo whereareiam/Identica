@@ -26,7 +26,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.PROXY;
  * The dialogs addon asks a player on the loading screen on Velocity, before they enter any server: Identica holds
  * them on the proxy until they are in, and then sends them straight to where their journey completes.
  */
-@Tag("account")
+@Tag("dialogs")
 class LoadingScreenTest {
 	private static final String PASSWORD = "Secret-123";
 	/**

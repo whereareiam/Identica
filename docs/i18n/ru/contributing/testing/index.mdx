@@ -1,7 +1,7 @@
 ---
 title: Живые тесты
 description: Запуск и написание прохождений игрока для собранного плагина на настоящем прокси.
-sourceHash: 2f3de0a59935d7bc375f8037120bf69a26d14f73
+sourceHash: bbebf20ddf0a63cb00a54f7c4d20eaf53d842c9c
 ---
 
 Модуль `identica-testing` запускает собранный плагин и провайдеры на настоящем прокси Velocity или BungeeCord с бэкенд-серверами Paper и проводит через них симулированных игроков с помощью [Anvil](https://github.com/whereareiam/anvil). Модульные тесты остаются в своих модулях, а эти тесты проверяют то, что видит игрок при входе на сервер.
@@ -27,12 +27,13 @@ sourceHash: 2f3de0a59935d7bc375f8037120bf69a26d14f73
 | Набор | Задача | Пакеты | Что проверяет |
 | --- | --- | --- | --- |
 | `join` | `anvilJoinTest` | `join`, `entrypoint`, `routing`, `restriction` | вход игрока: регистрация, вход в аккаунт, определение премиум-аккаунта, хосты и цели маршрутизации |
-| `account` | `anvilAccountTest` | `credential`, `verification`, `recognition`, `security`, `dialogs` | уже созданный аккаунт: смена пароля, двухфакторная проверка, узнанные сессии, защита от злоупотреблений |
+| `account` | `anvilAccountTest` | `credential`, `verification`, `recognition`, `security` | уже созданный аккаунт: смена пароля, двухфакторная проверка, узнанные сессии, защита от злоупотреблений |
 | `identity` | `anvilIdentityTest` | `username`, `identity` | ники и их конфликты, уникальные идентификаторы, резервирования |
 | `operations` | `anvilOperationsTest` | `administration`, `migration`, `startup`, `database`, `example` | перезагрузка, миграции, запуск, бэкенды баз данных, примеры |
 | `cluster` | `anvilClusterTest` | `cluster` | два прокси с общей базой данных; нужен Docker |
 | `upgrade` | `anvilUpgradeTest` | `upgrade` | запуск на том, что оставила более ранняя версия Identica |
 | `platform` | `anvilPlatformTest` | `platform` | прокси, отличные от Velocity: вход через BungeeCord |
+| `dialogs` | `anvilDialogsTest` | `dialogs` | аддон Dialogs: ответы в диалогах на экране загрузки и в мире сервера, на обоих прокси |
 
 `./gradlew :identica-testing:anvil` запускает все наборы. Pull request'ы запускают все наборы, кроме `upgrade`, каждый в отдельном job; релизы запускают и `upgrade`, а workflow `Upgrade journeys`, который запускают вручную, выполняет его на любой ветке.
 

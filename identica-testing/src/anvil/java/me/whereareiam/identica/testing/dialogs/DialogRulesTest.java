@@ -26,7 +26,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.PROXY;
  * players get the dialogs the first matching rule names, a step whose rule names none stays in chat, and a changed
  * dialog shows its new text.
  */
-@Tag("account")
+@Tag("dialogs")
 class DialogRulesTest {
 	private static final String PASSWORD = "Secret-123";
 	private static final String RULES = "rules.yml";

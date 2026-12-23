@@ -18,7 +18,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
  * A premium player moves their account to Credential and sets its password in the dialogs addon's registration
  * dialogs, which the shipped rules show for Credential's migration steps as well.
  */
-@Tag("account")
+@Tag("dialogs")
 class MigrationDialogTest {
 	private static final String PASSWORD = "Secret-123";
 

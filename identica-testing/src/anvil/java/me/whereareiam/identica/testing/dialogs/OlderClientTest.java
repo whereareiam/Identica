@@ -17,7 +17,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
  * addon: the addon sends their client nothing it cannot show, and they register and log in through Identica's chat
  * prompts.
  */
-@Tag("account")
+@Tag("dialogs")
 class OlderClientTest {
 	private static final String PASSWORD = "Secret-123";
 

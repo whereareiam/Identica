@@ -47,6 +47,9 @@ dependencies {
     testFixturesImplementation(libs.guice)
     testFixturesImplementation(libs.mockito.core)
     testFixturesImplementation(libs.annotations)
+
+    // Trusts a server certificate before the first test runs.
+    testImplementation(libs.junit.platform)
 }
 
 extensions.configure<AttacheExtension>("attache") {

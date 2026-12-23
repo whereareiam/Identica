@@ -8,6 +8,7 @@ import me.whereareiam.identica.model.config.persistence.H2Persistence;
 import me.whereareiam.identica.model.config.persistence.Persistence;
 import me.whereareiam.identica.model.config.persistence.SqlitePersistence;
 import me.whereareiam.identica.model.config.persistence.external.ExternalPersistence;
+import me.whereareiam.identica.type.DatabaseEncryption;
 import me.whereareiam.identica.type.DatabaseType;
 import org.jdbi.v3.core.ConnectionException;
 
@@ -44,6 +45,7 @@ public final class DataSourceFactory {
 			if (persistence instanceof ExternalPersistence external) {
 				hikariConfigObj.setUsername(external.getUsername());
 				hikariConfigObj.setPassword(external.getPassword());
+				configureEncryption(hikariConfigObj, external);
 			}
 			if (persistence.getType() == DatabaseType.SQLITE) configureSqlite(hikariConfigObj);
 
@@ -77,6 +79,36 @@ public final class DataSourceFactory {
 		config.setConnectionInitSql("PRAGMA foreign_keys = ON");
 		config.addDataSourceProperty("transaction_mode", "IMMEDIATE");
 		config.addDataSourceProperty("busy_timeout", SQLITE_BUSY_TIMEOUT_MILLIS);
+	}
+
+	/**
+	 * Tells the driver how to encrypt. It is always told, because drivers differ in what they do otherwise: PostgreSQL's
+	 * encrypts when the server offers it, and MariaDB's does or does not, depending on its version. An option written
+	 * after the database name is part of the URL, which the drivers prefer over these properties.
+	 * <p>
+	 * MySQL accepts a password on a connection that is not encrypted only when it is encrypted by itself, with a key the
+	 * driver asks the server for and refuses to ask for unless it is allowed to.
+	 */
+	private static void configureEncryption(HikariConfig config, ExternalPersistence persistence) {
+		DatabaseEncryption encryption = persistence.getEncryption();
+		if (persistence.getType() == DatabaseType.MYSQL) {
+			config.addDataSourceProperty("sslMode", switch (encryption) {
+				case NONE -> "disable";
+				case UNVERIFIED -> "trust";
+				case VERIFIED -> "verify-full";
+			});
+			if (encryption == DatabaseEncryption.NONE) config.addDataSourceProperty("allowPublicKeyRetrieval", "true");
+			return;
+		}
+
+		config.addDataSourceProperty("sslmode", switch (encryption) {
+			case NONE -> "disable";
+			case UNVERIFIED -> "require";
+			case VERIFIED -> "verify-full";
+		});
+		// Without it the driver trusts the certificates of a file in the user's home, not those Java trusts.
+		if (encryption == DatabaseEncryption.VERIFIED)
+			config.addDataSourceProperty("sslfactory", "org.postgresql.ssl.DefaultJavaSSLFactory");
 	}
 
 	private static void handleInitializationError(Exception e, Persistence persistence) {

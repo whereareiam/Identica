@@ -33,6 +33,13 @@ public class LoginVerification {
 	private final DecisionDelivery delivery;
 
 	/**
+	 * Tells whether a challenge of this purpose guards a login, rather than an action of a player who is logged in.
+	 */
+	static boolean isLogin(@Nullable String purpose) {
+		return AUTHENTICATION.equalsIgnoreCase(purpose);
+	}
+
+	/**
 	 * Hands an answer to the pipeline, which asks in the connection's turn whether the login waits for one.
 	 *
 	 * @param identity the waiting player

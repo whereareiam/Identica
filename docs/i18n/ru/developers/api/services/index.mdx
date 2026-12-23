@@ -1,7 +1,7 @@
 ---
 title: Сервисы
 description: Сервисы API Identica и как найти сервисы функций.
-sourceHash: 6415f2f82f58335b0a1a2539a51eae03fb144fcd
+sourceHash: 941f07708315e278ec066babcdde0cfabcc4aa6f
 ---
 
 Все сервисы доступны через `IdenticaAPI`, полученный, как описано на странице [Начало работы](../index.mdx).
@@ -112,6 +112,29 @@ if (result.getStatus() == PasswordResetResult.Status.REFUSED)
 ## Адреса входа [#login-addresses]
 
 `AccountAddressService.familiarity(accountUniqueId, ip)` сообщает, входил ли аккаунт с этого адреса раньше: `KNOWN`, `NEW` или `UNKNOWN`, если `identity/addresses.yml` не записывает входы или игнорирует адрес. Identica записывает адрес, когда открывается сессия, поэтому спрашивайте до этого или в обработчике `SessionOpenedEvent` с `EventOrder.LOWEST`.
+
+`groupOf(ip)` возвращает группу адресов, которые считаются одним, например IPv6 `/64`, если что-то нужно считать по адресам.
+
+## Ограничение попыток [#limiting-tries]
+
+`Attempts` ограничивает, как часто можно что-то пробовать, например вводить код. Попытки считаются в базе данных, поэтому ограничение действует на всех прокси и после перезапуска. Берите попытку до проверки введённого: тогда одновременные попытки на нескольких прокси никогда не превысят предел.
+
+```java
+private static final AttemptLimit GIFT_CODES = AttemptLimit.of("example-gift-code", 5, Duration.ofMinutes(10));
+
+private void redeem(Identity identity, String code) {
+    Attempt attempt = attempts.take(GIFT_CODES, identity.getAccountUniqueId().toString());
+    if (!attempt.isAllowed()) {
+        identity.send(messages.waitSeconds(attempt.getRetryAfter().toSeconds()));
+        return;
+    }
+    if (!gifts.redeem(code)) return;
+
+    attempts.clear(GIFT_CODES, identity.getAccountUniqueId().toString());
+}
+```
+
+`giveBack(attempt)` возвращает попытку, которая не должна считаться, а `retryAfter(limit, who)` сообщает, нужно ли подождать, не расходуя попытку. Начинайте имя ограничения с id своего аддона: ограничения с одинаковым именем считаются вместе. То, для кого считается попытка, хранится только в виде хеша.
 
 ## Сессии [#sessions]
 

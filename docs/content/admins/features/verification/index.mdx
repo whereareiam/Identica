@@ -32,4 +32,17 @@ By default, verification is offered to every provider's players but not required
 
 Each authenticator code is accepted once per account, whether it confirms a login or a protected action; the code that confirmed the setup counts as used too. Once a code is accepted, codes of its time window and of earlier windows are refused, through every proxy that shares the database, and the player types the next code. A refused code gets the same answer as a wrong one. Recovery codes are single-use as well.
 
+## Wrong codes are limited [#wrong-codes]
+
+After five wrong codes within ten minutes, no code is accepted until the first of them is ten minutes old. The player reads how many seconds that takes. Recovery codes and codes that were already used count as well; the right code starts the count anew.
+
+Logins and protected actions are counted apart:
+
+- **Protected actions** share one count per account. Another command, reconnecting or changing the proxy gives no new tries. The player stays connected.
+- **Logins** are counted per account and address. The fifth wrong code disconnects the player, and a new login from that address ends with the same message instead of asking for a code.
+
+Wrong codes in the game therefore never keep anyone from logging in, and someone who guesses at the login from elsewhere does not lock out the owner. Two players behind one address do not affect each other either, because each account has its own count.
+
+The counts are kept in the database, so they hold for every proxy that shares it, with or without Redis, and survive a restart. Change them with [`wrongCodes`](../../../configuration/features/verification/index.mdx#wrongcodes).
+
 See [Verification settings](../../../configuration/features/verification/index.mdx) for every setting.

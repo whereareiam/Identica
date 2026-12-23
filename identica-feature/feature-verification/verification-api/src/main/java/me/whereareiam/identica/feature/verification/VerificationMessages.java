@@ -32,6 +32,12 @@ public interface VerificationMessages {
 	Message invalidCode();
 
 	/**
+	 * Too many codes for protected actions were wrong.
+	 */
+	@Default("{@general.prefix}<white>Too many wrong codes. Try again in <red>{seconds}s</red>.</white>")
+	Message tooManyWrongCodes(long seconds);
+
+	/**
 	 * A protected action needs a session.
 	 */
 	@Default("{@general.prefix}<white>You must have an <red>active session</red> to confirm this protected action.</white>")
@@ -360,5 +366,18 @@ public interface VerificationMessages {
 		 */
 		@Default("{@general.prefix}<white>Your selected verification method is <red>unavailable</red>.</white>")
 		Message unavailable();
+
+		/**
+		 * The login is refused, because too many codes entered from the player's address were wrong.
+		 */
+		@Default({
+				"{@general.header}",
+				"",
+				"<white>Too many wrong codes.</white>",
+				"<white>Try again in <red>{seconds}s</red>.</white>",
+				"",
+				"{@general.footer}"
+		})
+		Message tooManyWrongCodes(long seconds);
 	}
 }

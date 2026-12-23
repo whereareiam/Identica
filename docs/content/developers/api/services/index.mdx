@@ -112,6 +112,29 @@ if (result.getStatus() == PasswordResetResult.Status.REFUSED)
 
 `AccountAddressService.familiarity(accountUniqueId, ip)` tells whether an account used an address before: `KNOWN`, `NEW`, or `UNKNOWN` when `identity/addresses.yml` does not record logins or ignores the address. Identica records a login's address when its session opens, so ask before that, or in a `SessionOpenedEvent` listener with `EventOrder.LOWEST`.
 
+`groupOf(ip)` names the group of addresses that count as one, such as an IPv6 `/64`, for something that is counted per address.
+
+## Limiting tries [#limiting-tries]
+
+`Attempts` limits how often something is tried, such as entering a code. It counts in the database, so the limit holds on every proxy and after a restart. Take a try before you check what was entered: tries made at the same moment on several proxies then never exceed the limit.
+
+```java
+private static final AttemptLimit GIFT_CODES = AttemptLimit.of("example-gift-code", 5, Duration.ofMinutes(10));
+
+private void redeem(Identity identity, String code) {
+    Attempt attempt = attempts.take(GIFT_CODES, identity.getAccountUniqueId().toString());
+    if (!attempt.isAllowed()) {
+        identity.send(messages.waitSeconds(attempt.getRetryAfter().toSeconds()));
+        return;
+    }
+    if (!gifts.redeem(code)) return;
+
+    attempts.clear(GIFT_CODES, identity.getAccountUniqueId().toString());
+}
+```
+
+`giveBack(attempt)` uncounts a try that turned out not to matter, and `retryAfter(limit, who)` tells whether someone has to wait without taking a try. Start the name of a limit with the id of your addon, because limits with the same name share their count. Whom a try counts for is stored only as a hash.
+
 ## Sessions
 
 ```java

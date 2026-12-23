@@ -15,6 +15,11 @@ public class VerificationDefaults implements DefaultsProvider<VerificationSettin
 		verification.setEnrollmentTtl(Duration.ofMinutes(10));
 		verification.setAutoSelectCurrentProvider(true);
 
+		VerificationSettings.WrongCodes wrongCodes = new VerificationSettings.WrongCodes();
+		wrongCodes.setMaxAttempts(5);
+		wrongCodes.setPeriod(Duration.ofMinutes(10));
+		verification.setWrongCodes(wrongCodes);
+
 		VerificationSettings.Totp totp = new VerificationSettings.Totp();
 		totp.setDisplayName("Authenticator App");
 		totp.setIssuer("Identica");

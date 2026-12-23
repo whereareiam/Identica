@@ -21,9 +21,11 @@ import me.whereareiam.identica.feature.verification.model.resolution.Verificatio
 import me.whereareiam.identica.feature.verification.process.VerificationChallengeProcess;
 import me.whereareiam.identica.feature.verification.state.VerificationChallengeState;
 import me.whereareiam.identica.feature.verification.type.status.VerificationChallengeStatus;
+import me.whereareiam.identica.model.attempt.Attempt;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -36,6 +38,7 @@ public class VerificationChallengeLifecycle {
 	private final VerificationRegistry methodRegistry;
 	private final Provider<VerificationSettings> verificationProvider;
 	private final EventManager eventManager;
+	private final WrongCodeLimit wrongCodes;
 
 	public boolean hasActiveChallenge(@NotNull UUID uniqueId, @Nullable String providerId, @Nullable String purpose) {
 		return challengeStore.findActive(uniqueId, providerId, purpose).isPresent();
@@ -78,13 +81,13 @@ public class VerificationChallengeLifecycle {
 	}
 
 	/**
-	 * Starts a method's challenge for a request that has to be verified.
+	 * Starts a method's challenge for a request that has to be verified, unless too many wrong codes were entered.
 	 *
 	 * @param request what has to be verified
 	 * @param enrollments the account's enrollments of the method
 	 * @param method the selected method
 	 * @param required whether the policy requires the method
-	 * @return the started challenge
+	 * @return the started challenge, or a {@link VerificationChallengeStatus#LIMITED limited} one
 	 */
 	public @NotNull VerificationChallengeResult<?> startChallenge(
 			@NotNull VerificationResolutionRequest request,
@@ -92,7 +95,24 @@ public class VerificationChallengeLifecycle {
 			@NotNull VerificationMethod method,
 			boolean required
 	) {
+		Duration retryAfter = wrongCodes.retryAfter(request);
+		if (!retryAfter.isZero()) {
+			VerificationChallengeResult<?> limited = VerificationChallengeResult.limited(retryAfter);
+			limited.setMethodId(method.descriptor().getId());
+			limited.setProviderId(request.getProviderId());
+			limited.setRequired(required);
+
+			return limited;
+		}
+
 		return start(request, enrollments, method, method.challenge(), required);
+	}
+
+	/**
+	 * Tells whether a waiting challenge takes no answer for now, because too many were wrong.
+	 */
+	public boolean isLimited(@NotNull PendingVerificationChallenge record) {
+		return !wrongCodes.retryAfter(record).isZero();
 	}
 
 	/**
@@ -120,7 +140,7 @@ public class VerificationChallengeLifecycle {
 				.build();
 
 		VerificationChallengeResult<S> result = process.start(context);
-		if (result.getState() != null) challengeStore.put(pending(context, result, now));
+		if (result.getState() != null) challengeStore.put(VerificationChallengeMapper.pending(context, result, stateCodec.encode(result.getState()), now));
 
 		result.setChallengeId(context.getChallengeId());
 		result.setMethodId(context.getMethodId());
@@ -131,64 +151,21 @@ public class VerificationChallengeLifecycle {
 		return result;
 	}
 
-	private <S extends VerificationChallengeState> @NotNull PendingVerificationChallenge pending(
-			@NotNull VerificationChallengeContext<S> context,
-			@NotNull VerificationChallengeResult<S> result,
-			long createdAt
-	) {
-		return PendingVerificationChallenge.builder()
-				.challengeId(context.getChallengeId())
-				.uniqueId(context.getSubjectUniqueId())
-				.methodId(context.getMethodId())
-				.providerId(context.getProviderId())
-				.purpose(context.getPurpose())
-				.required(context.isRequired())
-				.connectionUniqueId(context.getConnectionUniqueId())
-				.address(context.getAddress())
-				.display(result.getDisplay())
-				.stateType(result.getState().getClass().getName())
-				.statePayload(stateCodec.encode(result.getState()))
-				.createdAt(createdAt)
-				.expiresAt(context.getExpiresAt())
-				.build();
-	}
-
-	private static <S extends VerificationChallengeState> @NotNull VerificationChallengeContext<S> context(
-			@NotNull PendingVerificationChallenge record,
-			@NotNull List<VerificationEnrollment> enrollments,
-			@Nullable S state
-	) {
-		return VerificationChallengeContext.<S>builder()
-				.challengeId(record.getChallengeId())
-				.subjectUniqueId(record.getUniqueId())
-				.methodId(record.getMethodId())
-				.enrollments(enrollments)
-				.providerId(record.getProviderId())
-				.purpose(record.getPurpose())
-				.required(record.isRequired())
-				.connectionUniqueId(record.getConnectionUniqueId())
-				.address(record.getAddress())
-				.expiresAt(record.getExpiresAt())
-				.state(state)
-				.build();
-	}
-
 	private @NotNull VerificationChallengeResult<?> submit(
 			@NotNull PendingVerificationChallenge record,
 			@NotNull VerificationInteraction interaction
 	) {
 		VerificationMethod method = methodRegistry.find(record.getMethodId()).orElse(null);
 		if (method == null)
-			return VerificationChallengeResult.of(
-						VerificationChallengeStatus.METHOD_UNAVAILABLE,
-						record.getChallengeId(),
-						record.getMethodId(),
-					record.getProviderId(),
-					record.isRequired()
-			);
+			return VerificationChallengeMapper.unavailable(record);
+
+		Attempt attempt = wrongCodes.take(record);
+		if (!attempt.isAllowed()) return limited(record, attempt.getRetryAfter());
 
 		VerificationChallengeResult<?> result = submitTyped(record, method.challenge(), interaction);
+		if (result.getStatus() != VerificationChallengeStatus.INVALID) wrongCodes.giveBack(attempt);
 		if (result.getStatus() == VerificationChallengeStatus.VERIFIED) {
+			wrongCodes.clear(record);
 			challengeStore.markVerified(record);
 			eventManager.call(new VerificationChallengeSucceededEvent(
 					record.getUniqueId(),
@@ -212,6 +189,9 @@ public class VerificationChallengeLifecycle {
 			return result;
 		}
 
+		Duration retryAfter = result.getStatus() == VerificationChallengeStatus.INVALID ? wrongCodes.retryAfter(record) : Duration.ZERO;
+		if (!retryAfter.isZero()) return limited(record, retryAfter);
+
 		if (result.getState() != null) {
 			VerificationChallengeState state = result.getState();
 			record.setStateType(state.getClass().getName());
@@ -219,6 +199,15 @@ public class VerificationChallengeLifecycle {
 			challengeStore.put(record);
 		}
 		return result;
+	}
+
+	/**
+	 * Takes no answer for now. A login ends with it, while the challenge of an action waits until it expires.
+	 */
+	private @NotNull VerificationChallengeResult<?> limited(@NotNull PendingVerificationChallenge record, @NotNull Duration retryAfter) {
+		if (LoginVerification.isLogin(record.getPurpose())) challengeStore.clear(record);
+
+		return VerificationChallengeMapper.limited(record, retryAfter);
 	}
 
 	private <S extends VerificationChallengeState> @NotNull VerificationChallengeResult<S> submitTyped(
@@ -232,14 +221,8 @@ public class VerificationChallengeLifecycle {
 				.toList();
 
 		if (state == null || enrollments.isEmpty())
-			return VerificationChallengeResult.of(
-						VerificationChallengeStatus.METHOD_UNAVAILABLE,
-						record.getChallengeId(),
-						record.getMethodId(),
-					record.getProviderId(),
-					record.isRequired()
-			);
+			return VerificationChallengeMapper.unavailable(record);
 
-		return process.submit(context(record, enrollments, state), state, interaction);
+		return process.submit(VerificationChallengeMapper.context(record, enrollments, state), state, interaction);
 	}
 }

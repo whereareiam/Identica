@@ -28,6 +28,7 @@ import me.whereareiam.identica.provider.ProviderManager;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -109,7 +110,7 @@ public class VerificationRequirementResolver {
 				providerId,
 				request.getPurpose()
 		).orElse(null);
-		if (existing != null && isAskedOn(existing, request))
+		if (existing != null && isAskedOn(existing, request) && !challengeLifecycle.isLimited(existing))
 			return VerificationResolutionResult.builder()
 					.status(VerificationResolutionStatus.WAITING)
 					.challengeId(existing.getChallengeId())
@@ -126,7 +127,8 @@ public class VerificationRequirementResolver {
 				.methodId(challenge.getMethodId())
 				.required(challenge.isRequired())
 				.recoveryCodeUsed(challenge.isRecoveryCodeUsed())
-				.display(challenge.getDisplay())
+				.display(challenge.getRetryAfter() != null ? limited(challenge.getRetryAfter()) : challenge.getDisplay())
+				.retryAfter(challenge.getRetryAfter())
 				.build();
 	}
 
@@ -154,8 +156,9 @@ public class VerificationRequirementResolver {
 		);
 		if (result.getStatus() == VerificationChallengeStatus.VERIFIED) return null;
 
-		boolean refused = result.getStatus() == VerificationChallengeStatus.DENIED;
-		VerificationProcessDisplay display = result.getDisplay();
+		boolean limited = result.getRetryAfter() != null;
+		boolean refused = limited || result.getStatus() == VerificationChallengeStatus.DENIED;
+		VerificationProcessDisplay display = limited ? limited(result.getRetryAfter()) : result.getDisplay();
 
 		return VerificationResolutionResult.builder()
 				.status(refused ? VerificationResolutionStatus.DENIED : VerificationResolutionStatus.REJECTED)
@@ -164,6 +167,7 @@ public class VerificationRequirementResolver {
 				.required(result.isRequired())
 				.rejection(refused ? null : result.getStatus())
 				.display(display != null || refused ? display : rejection(result.getStatus()))
+				.retryAfter(result.getRetryAfter())
 				.build();
 	}
 
@@ -173,6 +177,13 @@ public class VerificationRequirementResolver {
 	 */
 	private static boolean isAskedOn(@NotNull PendingVerificationChallenge challenge, @NotNull VerificationResolutionRequest request) {
 		return Objects.equals(challenge.getConnectionUniqueId(), request.getConnectionUniqueId());
+	}
+
+	/**
+	 * Tells the player that too many codes were wrong, as the login ends.
+	 */
+	private @NotNull VerificationProcessDisplay limited(@NotNull Duration retryAfter) {
+		return VerificationProcessDisplay.of(messages.login().tooManyWrongCodes(retryAfter.toSeconds()));
 	}
 
 	/**

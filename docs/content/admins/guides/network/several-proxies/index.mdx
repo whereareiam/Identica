@@ -9,7 +9,7 @@ Several proxies can serve one network with Identica: a player registers through 
 
 | Shared through | What | Without it |
 | --- | --- | --- |
-| a database server | accounts, provider links, passwords, usernames, UUID reservations, verification methods | each proxy has accounts of its own |
+| a database server | accounts, provider links, passwords, usernames, UUID reservations, verification methods, counts of wrong codes | each proxy has accounts of its own |
 | Redis | sessions, logins in progress, username holds, restrictions, sentinel lockouts, recognition | each proxy only knows its own players; this state is lost when the proxy restarts |
 
 Every proxy of the network needs the same database. Redis is what makes a network behave as one: without it, two proxies do not know that an account is already online through the other one.

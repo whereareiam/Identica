@@ -5,6 +5,7 @@ import me.whereareiam.identica.feature.verification.challenge.LoginVerification;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeLifecycle;
 import me.whereareiam.identica.feature.verification.challenge.VerificationChallengeStore;
 import me.whereareiam.identica.feature.verification.challenge.VerificationStateCodec;
+import me.whereareiam.identica.feature.verification.challenge.WrongCodeLimit;
 import me.whereareiam.identica.feature.verification.config.defaults.VerificationDefaults;
 import me.whereareiam.identica.feature.verification.database.VerificationPersistenceService;
 import me.whereareiam.identica.feature.verification.enrollment.VerificationEnrollmentActivator;
@@ -78,7 +79,8 @@ class DefaultVerificationServiceEnrollmentFlowTest {
 					stateCodec,
 					registry,
 					() -> verification,
-					eventManager
+					eventManager,
+					mock(WrongCodeLimit.class)
 			);
 			VerificationEnrollmentActivator enrollmentActivator = new VerificationEnrollmentActivator(
 					persistenceService,

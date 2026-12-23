@@ -7,6 +7,8 @@ import me.whereareiam.identica.feature.verification.type.status.VerificationChal
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
+
 /**
  * Result returned by a challenge process.
  *
@@ -27,6 +29,10 @@ public class VerificationChallengeResult<S extends VerificationChallengeState> {
 	private boolean recoveryCodeUsed;
 	private @Nullable S state;
 	private @Nullable VerificationProcessDisplay display;
+	/**
+	 * How long until another answer is taken, set when too many were wrong and {@code null} otherwise.
+	 */
+	private @Nullable Duration retryAfter;
 
 	/**
 	 * Creates a challenge result.
@@ -54,6 +60,20 @@ public class VerificationChallengeResult<S extends VerificationChallengeState> {
 				.required(required)
 				.recoveryCodeUsed(false)
 				.state(null)
+				.build();
+	}
+
+	/**
+	 * Creates the result of a challenge that takes no answer for a while, because too many were wrong.
+	 *
+	 * @param retryAfter how long until another answer is taken
+	 * @param <S> challenge state type
+	 * @return limited challenge result
+	 */
+	public static <S extends VerificationChallengeState> @NotNull VerificationChallengeResult<S> limited(@NotNull Duration retryAfter) {
+		return VerificationChallengeResult.<S>builder()
+				.status(VerificationChallengeStatus.LIMITED)
+				.retryAfter(retryAfter)
 				.build();
 	}
 

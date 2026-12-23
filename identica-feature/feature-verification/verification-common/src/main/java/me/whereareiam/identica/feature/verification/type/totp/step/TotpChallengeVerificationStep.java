@@ -52,10 +52,7 @@ public class TotpChallengeVerificationStep implements VerificationProcessStep<Ve
 	) {
 		TotpChallengeState state = context.getState();
 		if (state == null) {
-			state = TotpChallengeState.builder()
-					.stepId(id())
-					.attempts(0)
-					.build();
+			state = TotpChallengeState.builder().stepId(id()).build();
 		}
 		return VerificationProcessResult.waiting(state);
 	}
@@ -67,7 +64,7 @@ public class TotpChallengeVerificationStep implements VerificationProcessStep<Ve
 	) {
 		TotpChallengeState state = context.getState();
 		if (state == null)
-			state = TotpChallengeState.builder().stepId(id()).attempts(0).build();
+			state = TotpChallengeState.builder().stepId(id()).build();
 
 		String code = null;
 		if (interaction instanceof CodeVerificationInteraction codeInteraction)
@@ -77,11 +74,10 @@ public class TotpChallengeVerificationStep implements VerificationProcessStep<Ve
 
 		if (code == null || code.isBlank()) {
 			Logger.debug(
-					"TOTP challenge rejected blank input uniqueId=%s provider=%s purpose=%s attempts=%s",
+					"TOTP challenge rejected blank input uniqueId=%s provider=%s purpose=%s",
 					context.getSubjectUniqueId(),
 					context.getProviderId(),
-					context.getPurpose(),
-					state.getAttempts()
+					context.getPurpose()
 			);
 			return VerificationProcessResult.waiting(state);
 		}
@@ -89,11 +85,10 @@ public class TotpChallengeVerificationStep implements VerificationProcessStep<Ve
 		VerificationEnrollment enrollment = context.getEnrollments().isEmpty() ? null : context.getEnrollments().getFirst();
 		if (enrollment != null && accept(context, enrollment, code)) {
 			Logger.debug(
-					"TOTP challenge verified uniqueId=%s provider=%s purpose=%s attempts=%s",
+					"TOTP challenge verified uniqueId=%s provider=%s purpose=%s",
 					context.getSubjectUniqueId(),
 					context.getProviderId(),
-					context.getPurpose(),
-					state.getAttempts()
+					context.getPurpose()
 			);
 			return VerificationProcessResult.verified(state);
 		}
@@ -103,22 +98,19 @@ public class TotpChallengeVerificationStep implements VerificationProcessStep<Ve
 			state.setRecoveryCodeUsed(true);
 		if (recoveryCodeUsed) {
 			Logger.debug(
-					"TOTP challenge verified with recovery code uniqueId=%s provider=%s purpose=%s attempts=%s",
+					"TOTP challenge verified with recovery code uniqueId=%s provider=%s purpose=%s",
 					context.getSubjectUniqueId(),
 					context.getProviderId(),
-					context.getPurpose(),
-					state.getAttempts()
+					context.getPurpose()
 			);
 			return VerificationProcessResult.verified(state);
 		}
 
-		state.setAttempts(state.getAttempts() + 1);
 		Logger.debug(
-				"TOTP challenge invalid code uniqueId=%s provider=%s purpose=%s attempts=%s codeLength=%s",
+				"TOTP challenge invalid code uniqueId=%s provider=%s purpose=%s codeLength=%s",
 				context.getSubjectUniqueId(),
 				context.getProviderId(),
 				context.getPurpose(),
-				state.getAttempts(),
 				code.length()
 		);
 		return VerificationProcessResult.<TotpChallengeState>builder()

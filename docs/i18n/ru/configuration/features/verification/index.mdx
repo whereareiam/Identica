@@ -1,7 +1,7 @@
 ---
 title: features/verification/
 description: Все настройки features/verification/ и настройки для отдельных провайдеров.
-sourceHash: 37b3deb0d28f86c6d88845a4ed8267a8b8e99a81
+sourceHash: 25f1c7463a8b7ba9e642598033a379955381c10d
 ---
 
 `features/verification/` содержит файлы верификации: `settings.yml` и `commands.yml`. Как ею пользуются игроки, описано в разделе [Верификация](../../../admins/features/verification/index.mdx).
@@ -37,6 +37,34 @@ sourceHash: 37b3deb0d28f86c6d88845a4ed8267a8b8e99a81
 >
 
 С `false` игроки выбирают его сами командой `/2fa use`.
+
+</Setting>
+
+### wrongCodes
+
+Сколько неверных кодов допускается, прежде чем игроку придётся подождать. Что считается вместе, описано в разделе [Число неверных кодов ограничено](../../../admins/features/verification/index.mdx#wrong-codes).
+
+<Setting
+  name="maxAttempts"
+  depth={4}
+  takes="целое число"
+  default="`5`"
+  affects="сколько кодов за время `period` могут быть неверными"
+>
+
+`0` выключает ограничение, и коды можно подбирать бесконечно. Значение меньше трёх помешает и тем, кто просто опечатался.
+
+</Setting>
+
+<Setting
+  name="period"
+  depth={4}
+  takes="положительную длительность"
+  default='`"10m"`'
+  affects="как долго считается неверный код"
+>
+
+Дольше этого времени игрок не ждёт.
 
 </Setting>
 

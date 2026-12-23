@@ -2,6 +2,8 @@ package me.whereareiam.identica.feature.verification.challenge;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import me.whereareiam.identica.common.attempt.DefaultAttempts;
+import me.whereareiam.identica.common.attempt.testing.AttemptMemory;
 import me.whereareiam.identica.event.EventManager;
 import me.whereareiam.identica.feature.verification.VerificationMethod;
 import me.whereareiam.identica.feature.verification.VerificationRegistry;
@@ -20,6 +22,7 @@ import me.whereareiam.identica.feature.verification.model.resolution.Verificatio
 import me.whereareiam.identica.feature.verification.process.VerificationChallengeProcess;
 import me.whereareiam.identica.feature.verification.state.VerificationChallengeState;
 import me.whereareiam.identica.feature.verification.type.status.VerificationChallengeStatus;
+import me.whereareiam.identica.identity.address.AccountAddressService;
 import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -51,7 +54,8 @@ class VerificationChallengeLifecycleTest {
 	private final VerificationRegistry methods = mock(VerificationRegistry.class);
 	private final VerificationSettings settings = new VerificationDefaults().supply(new VerificationSettings());
 	private final VerificationChallengeLifecycle lifecycle = new VerificationChallengeLifecycle(
-			persistence, challenges, states, methods, () -> settings, mock(EventManager.class));
+			persistence, challenges, states, methods, () -> settings, mock(EventManager.class),
+			new WrongCodeLimit(new DefaultAttempts(new AttemptMemory()), mock(AccountAddressService.class), () -> settings));
 
 	private final VerificationMethod method = mock(VerificationMethod.class);
 	@SuppressWarnings("unchecked")

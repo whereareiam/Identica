@@ -11,6 +11,5 @@ import me.whereareiam.identica.feature.verification.state.VerificationChallengeS
 @Builder(toBuilder = true)
 public class TotpChallengeState implements VerificationChallengeState {
 	private String stepId;
-	private int attempts;
 	private boolean recoveryCodeUsed;
 }

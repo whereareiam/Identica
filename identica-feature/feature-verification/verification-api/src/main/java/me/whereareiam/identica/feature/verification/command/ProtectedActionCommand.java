@@ -14,6 +14,7 @@ import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
 import java.util.UUID;
 
 /**
@@ -61,6 +62,8 @@ public abstract class ProtectedActionCommand<T> extends SessionBoundCommand {
 				|| resolution.getStatus() == VerificationResolutionStatus.SATISFIED)
 			return StepUpPreparation.ready();
 
+		if (resolution.getRetryAfter() != null) return StepUpPreparation.limited(resolution.getRetryAfter());
+
 		return StepUpPreparation.selectionRequired();
 	}
 
@@ -85,6 +88,8 @@ public abstract class ProtectedActionCommand<T> extends SessionBoundCommand {
 		if (attempt.getStatus() == VerificationChallengeStatus.METHOD_NOT_SELECTED)
 			return StepUpResult.selectionRequired();
 
+		if (attempt.getRetryAfter() != null) return StepUpResult.limited(attempt.getRetryAfter());
+
 		if (attempt.getStatus() != VerificationChallengeStatus.VERIFIED)
 			return StepUpResult.invalidCode();
 
@@ -96,15 +101,32 @@ public abstract class ProtectedActionCommand<T> extends SessionBoundCommand {
 		/** Session, selection, and verification outcomes exposed to command handlers. */
 		public enum Status {
 			INVALID_CODE,
+			LIMITED,
 			CURRENT_SESSION_REQUIRED,
 			SELECTION_REQUIRED,
 			VERIFIED
 		}
 
-		private final Status status;
+		private final @NotNull Status status;
+		private final @NotNull Duration retryAfter;
 
 		private StepUpResult(@NotNull Status status) {
+			this(status, Duration.ZERO);
+		}
+
+		private StepUpResult(@NotNull Status status, @NotNull Duration retryAfter) {
 			this.status = status;
+			this.retryAfter = retryAfter;
+		}
+
+		/**
+		 * Returns the outcome of too many wrong codes.
+		 *
+		 * @param retryAfter how long until another code is taken
+		 * @return a result that takes no code for now
+		 */
+		public static @NotNull StepUpResult limited(@NotNull Duration retryAfter) {
+			return new StepUpResult(Status.LIMITED, retryAfter);
 		}
 
 		/** @return a result indicating that the submitted code was not verified */
@@ -141,6 +163,7 @@ public abstract class ProtectedActionCommand<T> extends SessionBoundCommand {
 		public @Nullable Message refusal(@NotNull VerificationMessages messages) {
 			return switch (status) {
 				case INVALID_CODE -> messages.invalidCode();
+				case LIMITED -> messages.tooManyWrongCodes(retryAfter.toSeconds());
 				case CURRENT_SESSION_REQUIRED -> messages.sessionRequired();
 				case SELECTION_REQUIRED -> messages.selection().required();
 				case VERIFIED -> null;
@@ -153,14 +176,31 @@ public abstract class ProtectedActionCommand<T> extends SessionBoundCommand {
 		/** Session, selection, and verification outcomes exposed to command handlers. */
 		public enum Status {
 			CURRENT_SESSION_REQUIRED,
+			LIMITED,
 			SELECTION_REQUIRED,
 			READY
 		}
 
-		private final Status status;
+		private final @NotNull Status status;
+		private final @NotNull Duration retryAfter;
 
 		private StepUpPreparation(@NotNull Status status) {
+			this(status, Duration.ZERO);
+		}
+
+		private StepUpPreparation(@NotNull Status status, @NotNull Duration retryAfter) {
 			this.status = status;
+			this.retryAfter = retryAfter;
+		}
+
+		/**
+		 * Returns the outcome of too many wrong codes.
+		 *
+		 * @param retryAfter how long until another code is taken
+		 * @return a result that takes no code for now
+		 */
+		public static @NotNull StepUpPreparation limited(@NotNull Duration retryAfter) {
+			return new StepUpPreparation(Status.LIMITED, retryAfter);
 		}
 
 		/** @return a preparation requiring an authenticated session */
@@ -191,6 +231,7 @@ public abstract class ProtectedActionCommand<T> extends SessionBoundCommand {
 		 */
 		public @Nullable Message refusal(@NotNull VerificationMessages messages) {
 			return switch (status) {
+				case LIMITED -> messages.tooManyWrongCodes(retryAfter.toSeconds());
 				case CURRENT_SESSION_REQUIRED -> messages.sessionRequired();
 				case SELECTION_REQUIRED -> messages.selection().required();
 				case READY -> null;

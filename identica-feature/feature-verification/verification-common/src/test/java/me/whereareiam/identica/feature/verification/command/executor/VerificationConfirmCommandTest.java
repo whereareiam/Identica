@@ -19,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -92,6 +93,22 @@ class VerificationConfirmCommandTest {
 		verify(challenges).clearPendingDisable(accountUniqueId);
 		verify(renderer).presentDisableResult(identity, disabled);
 		verify(verification, never()).answerLogin(any(), any());
+	}
+
+	@DisplayName("Keeps the method when too many codes were wrong, and says how long to wait")
+	@Test
+	void keepsTheMethodWhileLimited() {
+		when(challenges.findPendingDisable(accountUniqueId))
+				.thenReturn(Optional.of(new VerificationDisablePendingState("totp", 1234L)));
+		when(sessions.findByUniqueId(accountUniqueId))
+				.thenReturn(CompletableFuture.completedFuture(Optional.of(Session.builder().uniqueId(accountUniqueId).providerId("credential").build())));
+		doReturn(VerificationChallengeResult.limited(Duration.ofSeconds(90)))
+				.when(verification).submitChallenge(eq(accountUniqueId), eq("credential"), eq("disable-method"), any());
+
+		confirm("123456");
+
+		verify(identity).send(messages.tooManyWrongCodes(90));
+		verify(verification, never()).disableMethod(any(), any());
 	}
 
 	private void answers(boolean waited) {

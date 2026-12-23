@@ -15,6 +15,10 @@ public enum VerificationChallengeStatus {
 	 * the login it guards ends.
 	 */
 	DENIED,
+	/**
+	 * Too many answers were wrong, so none is taken for a while; the result says for how long.
+	 */
+	LIMITED,
 	EXPIRED,
 	METHOD_NOT_SELECTED,
 	METHOD_UNAVAILABLE,

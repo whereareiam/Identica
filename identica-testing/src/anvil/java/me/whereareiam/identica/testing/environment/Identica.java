@@ -73,6 +73,13 @@ public @interface Identica {
 	Addon[] addons() default {};
 
 	/**
+	 * Whether Identica starts on the proxy. Every other journey fails before its first step when Identica did not
+	 * start; one about a start that fails, such as over an unreadable file, turns this off and then fails when
+	 * Identica did start.
+	 */
+	boolean starts() default true;
+
+	/**
 	 * Changes to the proxy's configuration files that the other attributes do not cover, applied in order. Each
 	 * class needs a constructor without parameters.
 	 *

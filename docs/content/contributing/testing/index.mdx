@@ -56,7 +56,11 @@ Identica downloads its libraries before it starts, and without them it refuses e
 
 On GitHub, `build-cache.yml` runs a journey for every proxy and database the suites use after each push to `dev` and saves both, and the journey jobs restore them. `.github/actions/journey-cache` lists the files that decide what is saved. Maven Central at times refuses GitHub's machines, so a suite that starts a proxy under another name, on another platform or on another database needs one of its journeys in `build-cache.yml`.
 
-When every journey of a run fails because players are refused with `multiplayer.disconnect.authservers_down`, Identica did not start; the proxy's `anvil-console.log` tells why. `Download failed` there means that the Maven repositories did not deliver a library.
+### When Identica does not start
+
+Before the first step of a journey, the network checks that Identica started on every proxy. If it did not, the test fails at once with `Identica did not start on <proxy>` and the warnings and exceptions the proxy printed, instead of with a player who was refused.
+
+Every journey on a proxy of one name and platform needs the same libraries. When they cannot be loaded, for example because a Maven repository refused the download, the remaining journeys on such a proxy fail with that first reason and start no servers. After any other failed start, such as one over a file or a database of the journey, the suite goes on.
 
 ## Next steps
 

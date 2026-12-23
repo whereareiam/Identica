@@ -23,6 +23,8 @@ dependencies {
 	anvilImplementation(projects.identicaAdapterCommand)
 	anvilImplementation(projects.exampleProvider)
 	anvilImplementation(projects.identicaCommon)
+	// What Identica prints about its startup, by which a network tells whether it started.
+	anvilImplementation(projects.identicaPlatform.common)
 	// The configuration directories and databases earlier versions of Identica left, which upgrade journeys start from,
 	// and Identica's text service, which words the messages a journey expects.
 	anvilImplementation(testFixtures(projects.identicaCommon))

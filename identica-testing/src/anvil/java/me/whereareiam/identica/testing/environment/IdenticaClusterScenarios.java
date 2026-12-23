@@ -38,6 +38,7 @@ public final class IdenticaClusterScenarios implements AnvilScenarioFactory<Iden
 	@Override
 	public @NotNull AnvilScenario create(@NotNull IdenticaCluster cluster, @NotNull ScenarioResources resources) {
 		assumeTrue(DockerClientFactory.instance().isDockerAvailable(), "An Identica cluster needs Docker for its database and Redis");
+		IdenticaStart.requireLibraries(Platform.VELOCITY, IdenticaNetwork.PROXY_A, IdenticaNetwork.PROXY_B);
 
 		YggdrasilMock yggdrasil = resources.own(YggdrasilMock.start());
 		PostgreSQLContainer database = resources.own(started(DatabaseContainers.postgres("postgres:17-alpine")));

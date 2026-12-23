@@ -2,6 +2,7 @@ package me.whereareiam.identica.testing.cluster;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.identica.testing.environment.IdenticaCluster;
+import me.whereareiam.identica.testing.environment.IdenticaStart;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.identica.testing.environment.ProxyConfiguration;
 import me.whereareiam.identica.testing.journey.Administrator;
@@ -24,6 +25,7 @@ class JoinRestrictionRestartTest {
 		Administrator.at(anvil, PROXY_A).restrictsJoins(Provider.CREDENTIAL);
 
 		anvil.processes().restart(PROXY_A);
+		IdenticaStart.succeeded(anvil, PROXY_A);
 
 		Journey.offline(anvil, "Bob", PROXY_A).attempt()
 				.refusedAtLoginWith(m -> m.joinRestriction().denied(Provider.CREDENTIAL.getDisplayName(), Provider.CREDENTIAL.getId(), Value.text("linked")));

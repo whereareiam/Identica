@@ -17,7 +17,7 @@ class StartupFailureTest {
 	private static final String AUTHENTICATION_UNAVAILABLE = "multiplayer.disconnect.authservers_down";
 
 	@Test
-	@Identica(configure = UnreadableSettings.class)
+	@Identica(starts = false, configure = UnreadableSettings.class)
 	void refusesEveryLoginWhenAConfigurationFileCannotBeRead(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").attempt().refusedWith(AUTHENTICATION_UNAVAILABLE);
 		Journey.offline(anvil, "Bob").attempt().refusedWith(AUTHENTICATION_UNAVAILABLE);

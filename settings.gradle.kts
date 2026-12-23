@@ -227,3 +227,21 @@ project(":provider-premium-platform-bungeecord").projectDir =
 
 include(":addons")
 project(":addons").projectDir = file("addons")
+
+include(":addon-social")
+project(":addon-social").projectDir = file("addons/social")
+
+include(":social-common")
+project(":social-common").projectDir = file("addons/social/social-common")
+
+include(":social-platform")
+project(":social-platform").projectDir = file("addons/social/social-platform")
+
+include(":social-platform-velocity")
+project(":social-platform-velocity").projectDir = file("addons/social/social-platform/type/platform-velocity")
+
+include(":social-platform-bungeecord")
+project(":social-platform-bungeecord").projectDir = file("addons/social/social-platform/type/platform-bungeecord")
+
+include(":social-platform-bundle")
+project(":social-platform-bundle").projectDir = file("addons/social/social-platform/bundle")

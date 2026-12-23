@@ -1,0 +1,25 @@
+# How texts are shown besides the chat, by key. The texts themselves are in languages/. Times are in ticks.
+social.link.code.message:
+  title:
+    title: "{@social.link.code.title}"
+    subtitle: "{@social.link.code.subtitle}"
+    times:
+      in: 5
+      stay: 1200
+      out: 10
+social.link.question.message:
+  title:
+    title: "{@social.link.question.title}"
+    subtitle: "{@social.link.question.subtitle}"
+    times:
+      in: 5
+      stay: 1200
+      out: 10
+social.confirmation.login.message:
+  title:
+    title: "{@social.confirmation.login.title}"
+    subtitle: "{@social.confirmation.login.subtitle}"
+    times:
+      in: 5
+      stay: 1200
+      out: 10

@@ -5,4 +5,6 @@ plugins {
 tasks.register("addonModules") {
     group = "build"
     description = "Builds all official Identica addons."
+
+    dependsOn(":addon-social:socialModules")
 }

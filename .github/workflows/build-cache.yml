@@ -37,8 +37,10 @@ jobs:
           ./gradlew --no-daemon testClasses testFixturesClasses assembleDistribution anvilClasses
           :example-provider:shadowJar :example-addon:jar
 
-      # One journey starts the proxy and the servers every suite uses, so Anvil saves them for the journey jobs.
+      # One journey starts the proxy and the servers every suite uses, so Anvil saves them for the journey jobs. A
+      # push that changes nothing this journey depends on would get its result from the Gradle cache, start no server
+      # and leave nothing to save; --rerun prevents it.
       - name: Prepare the servers of the journeys
         run: >-
           ./gradlew --no-daemon :identica-testing:anvilIdentityTest
-          --tests 'me.whereareiam.identica.testing.identity.UniqueIdAssignmentTest'
+          --tests 'me.whereareiam.identica.testing.identity.UniqueIdAssignmentTest' --rerun

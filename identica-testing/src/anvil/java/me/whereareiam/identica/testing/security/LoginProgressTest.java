@@ -34,7 +34,7 @@ class LoginProgressTest {
 				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -54,7 +54,7 @@ class LoginProgressTest {
 				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -67,7 +67,7 @@ class LoginProgressTest {
 
 		registrationPrompt(Journey.of(anvil, Client.offline("Bob").from(ELSEWHERE)).join())
 				.command("passconfirm Wrong-456")
-				.doesNotSee(m -> m.credential().completion().registration(m.player()))
+				.doesNotSee(m -> m.credential().completion().registration().message(m.player()))
 				.leave();
 
 		owner.rejoin()
@@ -75,7 +75,7 @@ class LoginProgressTest {
 				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	/**
@@ -93,7 +93,7 @@ class LoginProgressTest {
 
 		owner.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	/**

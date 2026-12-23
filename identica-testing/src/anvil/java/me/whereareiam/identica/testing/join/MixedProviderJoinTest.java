@@ -28,7 +28,7 @@ class MixedProviderJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -44,7 +44,7 @@ class MixedProviderJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -61,7 +61,7 @@ class MixedProviderJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test

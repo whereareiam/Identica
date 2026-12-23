@@ -47,6 +47,6 @@ class AdministeredMigrationTest {
 				.sees(m -> m.migration().cancelled())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 }

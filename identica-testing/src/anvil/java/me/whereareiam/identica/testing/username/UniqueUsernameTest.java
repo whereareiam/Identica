@@ -97,7 +97,7 @@ class UniqueUsernameTest {
 
 		Journey owner = Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.playsAs("Steve")
 				.leave();
 
@@ -109,12 +109,12 @@ class UniqueUsernameTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()))
+				.sees(m -> m.credential().completion().authentication().message(m.player()))
 				.playsAs("steve_credential")
 				.leave();
 		owner.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()))
+				.sees(m -> m.premium().completion().authentication().message(m.player()))
 				.playsAs("Steve");
 	}
 

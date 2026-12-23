@@ -31,7 +31,7 @@ class DialogsAddonTest {
 				.seesDialog("credential/repeat-password")
 				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.hasNoDialog();
 
 		alice.rejoin()
@@ -78,7 +78,7 @@ class DialogsAddonTest {
 				.seesDialog("credential/repeat-password")
 				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -97,7 +97,7 @@ class DialogsAddonTest {
 				.seesNoDialog()
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	/**
@@ -140,7 +140,7 @@ class DialogsAddonTest {
 				.seesDialog("credential/repeat-password")
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.hasNoDialog();
 	}
 

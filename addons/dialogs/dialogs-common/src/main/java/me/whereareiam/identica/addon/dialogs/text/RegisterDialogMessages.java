@@ -126,28 +126,38 @@ public interface RegisterDialogMessages {
 			Message hasSpaces();
 
 			/**
-			 * It needs an uppercase letter.
+			 * It lacks a kind of character.
 			 */
-			@Default("<red>Add an uppercase letter.</red>")
-			Message missingUpper();
+			Missing missing();
 
 			/**
-			 * It needs a lowercase letter.
+			 * It lacks a kind of character.
 			 */
-			@Default("<red>Add a lowercase letter.</red>")
-			Message missingLower();
+			interface Missing {
+				/**
+				 * It needs an uppercase letter.
+				 */
+				@Default("<red>Add an uppercase letter.</red>")
+				Message upper();
 
-			/**
-			 * It needs a number.
-			 */
-			@Default("<red>Add a number.</red>")
-			Message missingNumber();
+				/**
+				 * It needs a lowercase letter.
+				 */
+				@Default("<red>Add a lowercase letter.</red>")
+				Message lower();
 
-			/**
-			 * It needs a special character.
-			 */
-			@Default("<red>Add a special character.</red>")
-			Message missingSpecial();
+				/**
+				 * It needs a number.
+				 */
+				@Default("<red>Add a number.</red>")
+				Message number();
+
+				/**
+				 * It needs a special character.
+				 */
+				@Default("<red>Add a special character.</red>")
+				Message special();
+			}
 		}
 	}
 }

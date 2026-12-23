@@ -43,19 +43,19 @@ public class PasswordRules {
 
 		int minUpper = passwordSettings.getMinUpper();
 		if (minUpper > 0 && countUpper(value) < minUpper)
-			return messages.password().missingUpper();
+			return messages.password().missing().upper();
 
 		int minLower = passwordSettings.getMinLower();
 		if (minLower > 0 && countLower(value) < minLower)
-			return messages.password().missingLower();
+			return messages.password().missing().lower();
 
 		int minNumber = passwordSettings.getMinNumber();
 		if (minNumber > 0 && countDigits(value) < minNumber)
-			return messages.password().missingNumber();
+			return messages.password().missing().number();
 
 		int minSpecial = passwordSettings.getMinSpecial();
 		if (minSpecial > 0 && countSpecial(value) < minSpecial)
-			return messages.password().missingSpecial();
+			return messages.password().missing().special();
 
 		return null;
 	}

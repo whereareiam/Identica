@@ -373,28 +373,38 @@ public interface CredentialMessages {
 		Message hasSpaces();
 
 		/**
-		 * It has too few uppercase letters.
+		 * What it has too few of.
 		 */
-		@Default("{@general.prefix}<white>Credential needs an <red>uppercase</red> letter.</white>")
-		Message missingUpper();
+		Missing missing();
 
 		/**
-		 * It has too few lowercase letters.
+		 * What it has too few of.
 		 */
-		@Default("{@general.prefix}<white>Credential needs a <red>lowercase</red> letter.</white>")
-		Message missingLower();
+		interface Missing {
+			/**
+			 * It has too few uppercase letters.
+			 */
+			@Default("{@general.prefix}<white>Credential needs an <red>uppercase</red> letter.</white>")
+			Message upper();
 
-		/**
-		 * It has too few numbers.
-		 */
-		@Default("{@general.prefix}<white>Credential needs a <red>number</red>.</white>")
-		Message missingNumber();
+			/**
+			 * It has too few lowercase letters.
+			 */
+			@Default("{@general.prefix}<white>Credential needs a <red>lowercase</red> letter.</white>")
+			Message lower();
 
-		/**
-		 * It has too few special characters.
-		 */
-		@Default("{@general.prefix}<white>Credential needs a <red>special</red> character.</white>")
-		Message missingSpecial();
+			/**
+			 * It has too few numbers.
+			 */
+			@Default("{@general.prefix}<white>Credential needs a <red>number</red>.</white>")
+			Message number();
+
+			/**
+			 * It has too few special characters.
+			 */
+			@Default("{@general.prefix}<white>Credential needs a <red>special</red> character.</white>")
+			Message special();
+		}
 	}
 
 	/**
@@ -433,111 +443,151 @@ public interface CredentialMessages {
 		/**
 		 * A returning player was recognised.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Welcome back, <green>{player}</green>.</white>",
-				"  <white>Your existing <gold>session</gold> was reused.</white>",
-				" ",
-				"  <gray>Enjoy your stay.</gray>",
-				" "
-		})
-		Message recognition(String player);
-
-		/**
-		 * Title above {@link #recognition}, shown by {@code display.yml}.
-		 */
-		@Default("{@login.completion.title.recognition}")
-		Message recognitionTitle();
-
-		/**
-		 * Line below {@link #recognitionTitle}.
-		 */
-		@Default("<dark_gray>Your session was reused.</dark_gray>")
-		Message recognitionSubtitle();
+		Recognition recognition();
 
 		/**
 		 * The player logged in.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Welcome back, <green>{player}</green>.</white>",
-				"  <white>You were authenticated <gold>via password</gold>.</white>",
-				" ",
-				"  <gray>Enjoy your stay.</gray>",
-				" "
-		})
-		Message authentication(String player);
-
-		/**
-		 * Title above {@link #authentication}, shown by {@code display.yml}.
-		 */
-		@Default("<gold><bold>Signed In</bold></gold>")
-		Message authenticationTitle();
-
-		/**
-		 * Line below {@link #authenticationTitle}.
-		 */
-		@Default("{@login.completion.subtitle.authentication}")
-		Message authenticationSubtitle();
+		Authentication authentication();
 
 		/**
 		 * The player registered.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Welcome, <green>{player}</green>.</white>",
-				"  <white>You just registered <gold>via credential provider</gold>.</white>",
-				"  <white>Please take a moment to read the server rules.</white>",
-				" ",
-				"  <gray>We hope you enjoy your stay.</gray>",
-				" "
-		})
-		Message registration(String player);
-
-		/**
-		 * Title above {@link #registration}, shown by {@code display.yml}.
-		 */
-		@Default("{@login.completion.title.registration}")
-		Message registrationTitle();
-
-		/**
-		 * Line below {@link #registrationTitle}.
-		 */
-		@Default("<dark_gray>You were registered.</dark_gray>")
-		Message registrationSubtitle();
+		Registration registration();
 
 		/**
 		 * The account moved to Credential.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Credential provider migration <green>completed</green>.</white>",
-				"  <white>Your account now authenticates <gold>via credential provider</gold>.</white>",
-				" ",
-				"  <gray>Use credential login from now on.</gray>",
-				" "
-		})
-		Message migration();
+		Migration migration();
 
 		/**
-		 * Title above {@link #migration}, shown by {@code display.yml}.
+		 * A returning player was recognised.
 		 */
-		@Default("{@login.completion.title.migration}")
-		Message migrationTitle();
+		interface Recognition {
+			/**
+			 * The chat text.
+			 */
+			@Default({
+					" ",
+					" <green><bold>Identica</bold></green>",
+					" ",
+					"  <white>Welcome back, <green>{player}</green>.</white>",
+					"  <white>Your existing <gold>session</gold> was reused.</white>",
+					" ",
+					"  <gray>Enjoy your stay.</gray>",
+					" "
+			})
+			Message message(String player);
+
+			/**
+			 * Title above {@link #message}, shown by {@code display.yml}.
+			 */
+			@Default("{@login.completion.title.recognition}")
+			Message title();
+
+			/**
+			 * Line below {@link #title}.
+			 */
+			@Default("<dark_gray>Your session was reused.</dark_gray>")
+			Message subtitle();
+		}
 
 		/**
-		 * Line below {@link #migrationTitle}.
+		 * The player logged in.
 		 */
-		@Default("<dark_gray>Credential migration completed.</dark_gray>")
-		Message migrationSubtitle();
+		interface Authentication {
+			/**
+			 * The chat text.
+			 */
+			@Default({
+					" ",
+					" <green><bold>Identica</bold></green>",
+					" ",
+					"  <white>Welcome back, <green>{player}</green>.</white>",
+					"  <white>You were authenticated <gold>via password</gold>.</white>",
+					" ",
+					"  <gray>Enjoy your stay.</gray>",
+					" "
+			})
+			Message message(String player);
+
+			/**
+			 * Title above {@link #message}, shown by {@code display.yml}.
+			 */
+			@Default("<gold><bold>Signed In</bold></gold>")
+			Message title();
+
+			/**
+			 * Line below {@link #title}.
+			 */
+			@Default("{@login.completion.subtitle.authentication}")
+			Message subtitle();
+		}
+
+		/**
+		 * The player registered.
+		 */
+		interface Registration {
+			/**
+			 * The chat text.
+			 */
+			@Default({
+					" ",
+					" <green><bold>Identica</bold></green>",
+					" ",
+					"  <white>Welcome, <green>{player}</green>.</white>",
+					"  <white>You just registered <gold>via credential provider</gold>.</white>",
+					"  <white>Please take a moment to read the server rules.</white>",
+					" ",
+					"  <gray>We hope you enjoy your stay.</gray>",
+					" "
+			})
+			Message message(String player);
+
+			/**
+			 * Title above {@link #message}, shown by {@code display.yml}.
+			 */
+			@Default("{@login.completion.title.registration}")
+			Message title();
+
+			/**
+			 * Line below {@link #title}.
+			 */
+			@Default("<dark_gray>You were registered.</dark_gray>")
+			Message subtitle();
+		}
+
+		/**
+		 * The account moved to Credential.
+		 */
+		interface Migration {
+			/**
+			 * The chat text.
+			 */
+			@Default({
+					" ",
+					" <green><bold>Identica</bold></green>",
+					" ",
+					"  <white>Credential provider migration <green>completed</green>.</white>",
+					"  <white>Your account now authenticates <gold>via credential provider</gold>.</white>",
+					" ",
+					"  <gray>Use credential login from now on.</gray>",
+					" "
+			})
+			Message message();
+
+			/**
+			 * Title above {@link #message}, shown by {@code display.yml}.
+			 */
+			@Default("{@login.completion.title.migration}")
+			Message title();
+
+			/**
+			 * Line below {@link #title}.
+			 */
+			@Default("<dark_gray>Credential migration completed.</dark_gray>")
+			Message subtitle();
+		}
 	}
 
 	/**

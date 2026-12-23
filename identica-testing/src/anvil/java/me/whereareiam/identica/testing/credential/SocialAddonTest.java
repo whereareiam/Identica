@@ -170,7 +170,7 @@ class SocialAddonTest {
 			NetworkMessage question = bot.receives("login.question");
 			assertEquals("Alice", question.getAccount().getName());
 			assertEquals("OK", bot.answers(question, true).getStatus());
-			login.on(LOBBY).sees(m -> m.credential().completion().authentication(m.player()));
+			login.on(LOBBY).sees(m -> m.credential().completion().authentication().message(m.player()));
 			assertEquals("NOT_WAITING", bot.answers(question, true).getStatus());
 
 			alice.returnsToTheQuestion().sees(m -> m.social().confirmation().login().message("Discord", "/2fa confirm"));
@@ -192,7 +192,7 @@ class SocialAddonTest {
 				.remainsOn(AUTH)
 				.command("2fa confirm " + recoveryCode)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -226,7 +226,7 @@ class SocialAddonTest {
 					.sees(m -> m.social().password().changed())
 					.login("Changed-456")
 					.on(LOBBY)
-					.sees(m -> m.credential().completion().authentication(m.player()));
+					.sees(m -> m.credential().completion().authentication().message(m.player()));
 		}
 	}
 }

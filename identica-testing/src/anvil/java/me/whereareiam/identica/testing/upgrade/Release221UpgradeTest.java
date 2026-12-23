@@ -72,7 +72,7 @@ class Release221UpgradeTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()))
+				.sees(m -> m.credential().completion().authentication().message(m.player()))
 				.leave();
 
 		// Usernames are compared without regard to case: in another case it is the same player and the same account.
@@ -81,7 +81,7 @@ class Release221UpgradeTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -116,7 +116,7 @@ class Release221UpgradeTest {
 				.seesText(CUSTOMISED + "Invalid password.")
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()))
+				.sees(m -> m.credential().completion().authentication().message(m.player()))
 				.leave();
 
 		// The registration scenario selects the only provider on its own, as the operator set in 2.2.1.

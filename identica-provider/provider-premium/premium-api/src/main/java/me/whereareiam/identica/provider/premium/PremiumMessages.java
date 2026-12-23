@@ -159,109 +159,149 @@ public interface PremiumMessages {
 		/**
 		 * A returning player was recognised.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Welcome back, <green>{player}</green>.</white>",
-				"  <white>Your existing <gold>premium session</gold> was reused.</white>",
-				" ",
-				"  <gray>No new verification was required.</gray>",
-				" "
-		})
-		Message recognition(String player);
-
-		/**
-		 * Title above {@link #recognition}, shown by {@code display.yml}.
-		 */
-		@Default("{@login.completion.title.recognition}")
-		Message recognitionTitle();
-
-		/**
-		 * Line below {@link #recognitionTitle}.
-		 */
-		@Default("<dark_gray>Your premium session was reused.</dark_gray>")
-		Message recognitionSubtitle();
+		Recognition recognition();
 
 		/**
 		 * The player logged in.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Welcome back, <green>{player}</green>.</white>",
-				"  <white>You were authenticated <gold>via premium provider</gold>.</white>",
-				" ",
-				"  <gray>Enjoy your session.</gray>",
-				" "
-		})
-		Message authentication(String player);
-
-		/**
-		 * Title above {@link #authentication}, shown by {@code display.yml}.
-		 */
-		@Default("<gold><bold>Verified</bold></gold>")
-		Message authenticationTitle();
-
-		/**
-		 * Line below {@link #authenticationTitle}.
-		 */
-		@Default("{@login.completion.subtitle.authentication}")
-		Message authenticationSubtitle();
+		Authentication authentication();
 
 		/**
 		 * The player registered.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Welcome, <green>{player}</green>.</white>",
-				"  <white>Your account was registered <gold>via premium provider</gold>.</white>",
-				" ",
-				"  <gray>Your premium account will be used for future logins.</gray>",
-				" "
-		})
-		Message registration(String player);
-
-		/**
-		 * Title above {@link #registration}, shown by {@code display.yml}.
-		 */
-		@Default("{@login.completion.title.registration}")
-		Message registrationTitle();
-
-		/**
-		 * Line below {@link #registrationTitle}.
-		 */
-		@Default("<dark_gray>Your premium account is ready.</dark_gray>")
-		Message registrationSubtitle();
+		Registration registration();
 
 		/**
 		 * The account moved to Premium.
 		 */
-		@Default({
-				" ",
-				" <green><bold>Identica</bold></green>",
-				" ",
-				"  <white>Premium provider migration <green>completed</green>.</white>",
-				"  <white>Your account now authenticates <gold>via premium provider</gold>.</white>",
-				" ",
-				"  <gray>Rejoin with your licensed Minecraft account from now on.</gray>",
-				" "
-		})
-		Message migration();
+		Migration migration();
 
 		/**
-		 * Title above {@link #migration}, shown by {@code display.yml}.
+		 * A returning player was recognised.
 		 */
-		@Default("{@login.completion.title.migration}")
-		Message migrationTitle();
+		interface Recognition {
+			/**
+			 * The chat text.
+			 */
+			@Default({
+					" ",
+					" <green><bold>Identica</bold></green>",
+					" ",
+					"  <white>Welcome back, <green>{player}</green>.</white>",
+					"  <white>Your existing <gold>premium session</gold> was reused.</white>",
+					" ",
+					"  <gray>No new verification was required.</gray>",
+					" "
+			})
+			Message message(String player);
+
+			/**
+			 * Title above {@link #message}, shown by {@code display.yml}.
+			 */
+			@Default("{@login.completion.title.recognition}")
+			Message title();
+
+			/**
+			 * Line below {@link #title}.
+			 */
+			@Default("<dark_gray>Your premium session was reused.</dark_gray>")
+			Message subtitle();
+		}
 
 		/**
-		 * Line below {@link #migrationTitle}.
+		 * The player logged in.
 		 */
-		@Default("<dark_gray>Premium migration completed.</dark_gray>")
-		Message migrationSubtitle();
+		interface Authentication {
+			/**
+			 * The chat text.
+			 */
+			@Default({
+					" ",
+					" <green><bold>Identica</bold></green>",
+					" ",
+					"  <white>Welcome back, <green>{player}</green>.</white>",
+					"  <white>You were authenticated <gold>via premium provider</gold>.</white>",
+					" ",
+					"  <gray>Enjoy your session.</gray>",
+					" "
+			})
+			Message message(String player);
+
+			/**
+			 * Title above {@link #message}, shown by {@code display.yml}.
+			 */
+			@Default("<gold><bold>Verified</bold></gold>")
+			Message title();
+
+			/**
+			 * Line below {@link #title}.
+			 */
+			@Default("{@login.completion.subtitle.authentication}")
+			Message subtitle();
+		}
+
+		/**
+		 * The player registered.
+		 */
+		interface Registration {
+			/**
+			 * The chat text.
+			 */
+			@Default({
+					" ",
+					" <green><bold>Identica</bold></green>",
+					" ",
+					"  <white>Welcome, <green>{player}</green>.</white>",
+					"  <white>Your account was registered <gold>via premium provider</gold>.</white>",
+					" ",
+					"  <gray>Your premium account will be used for future logins.</gray>",
+					" "
+			})
+			Message message(String player);
+
+			/**
+			 * Title above {@link #message}, shown by {@code display.yml}.
+			 */
+			@Default("{@login.completion.title.registration}")
+			Message title();
+
+			/**
+			 * Line below {@link #title}.
+			 */
+			@Default("<dark_gray>Your premium account is ready.</dark_gray>")
+			Message subtitle();
+		}
+
+		/**
+		 * The account moved to Premium.
+		 */
+		interface Migration {
+			/**
+			 * The chat text.
+			 */
+			@Default({
+					" ",
+					" <green><bold>Identica</bold></green>",
+					" ",
+					"  <white>Premium provider migration <green>completed</green>.</white>",
+					"  <white>Your account now authenticates <gold>via premium provider</gold>.</white>",
+					" ",
+					"  <gray>Rejoin with your licensed Minecraft account from now on.</gray>",
+					" "
+			})
+			Message message();
+
+			/**
+			 * Title above {@link #message}, shown by {@code display.yml}.
+			 */
+			@Default("{@login.completion.title.migration}")
+			Message title();
+
+			/**
+			 * Line below {@link #title}.
+			 */
+			@Default("<dark_gray>Premium migration completed.</dark_gray>")
+			Message subtitle();
+		}
 	}
 }

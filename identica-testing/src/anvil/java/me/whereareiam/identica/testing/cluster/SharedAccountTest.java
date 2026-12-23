@@ -38,7 +38,7 @@ class SharedAccountTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -61,7 +61,7 @@ class SharedAccountTest {
 				.on(LOBBY)
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.remainsOn(LOBBY)
 				.leave();
 
@@ -69,8 +69,8 @@ class SharedAccountTest {
 				.on(LOBBY)
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().completion().authentication(m.player()))
-				.doesNotSee(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().authentication().message(m.player()))
+				.doesNotSee(m -> m.credential().completion().registration().message(m.player()))
 				.remainsOn(LOBBY);
 	}
 

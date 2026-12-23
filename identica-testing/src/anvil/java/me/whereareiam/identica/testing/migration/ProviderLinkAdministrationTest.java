@@ -47,7 +47,7 @@ class ProviderLinkAdministrationTest {
 
 		steve.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()));
+				.sees(m -> m.premium().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -66,7 +66,7 @@ class ProviderLinkAdministrationTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	private static Journey movedToPremium(ScenarioContext anvil, YggdrasilMock yggdrasil) {
@@ -85,6 +85,6 @@ class ProviderLinkAdministrationTest {
 				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().migration());
+				.sees(m -> m.premium().completion().migration().message());
 	}
 }

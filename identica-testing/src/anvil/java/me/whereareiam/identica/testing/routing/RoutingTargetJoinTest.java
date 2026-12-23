@@ -28,7 +28,7 @@ class RoutingTargetJoinTest {
 				.on(LOBBY)
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.remainsOn(LOBBY);
 	}
 
@@ -41,7 +41,7 @@ class RoutingTargetJoinTest {
 				.on(LOBBY)
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
-				.sees(m -> m.credential().completion().authentication(m.player()))
+				.sees(m -> m.credential().completion().authentication().message(m.player()))
 				.remainsOn(LOBBY);
 	}
 
@@ -52,7 +52,7 @@ class RoutingTargetJoinTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.remainsOn(LOBBY);
 	}
 
@@ -77,7 +77,7 @@ class RoutingTargetJoinTest {
 				.on(AUTH)
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.remainsOn(AUTH);
 	}
 
@@ -89,7 +89,7 @@ class RoutingTargetJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(AUTH)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -99,7 +99,7 @@ class RoutingTargetJoinTest {
 				.on(LOBBY)
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.remainsOn(LOBBY);
 	}
 }

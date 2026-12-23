@@ -35,7 +35,7 @@ class ProviderEntrypointJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -46,7 +46,7 @@ class ProviderEntrypointJoinTest {
 		Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
 				.doesNotSee(m -> m.providerChoice().choice(m.anyValue("options")))
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -61,7 +61,7 @@ class ProviderEntrypointJoinTest {
 		Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
 				.doesNotSee(m -> m.providerChoice().choice(m.anyValue("options")))
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -85,7 +85,7 @@ class ProviderEntrypointJoinTest {
 
 		Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -96,7 +96,7 @@ class ProviderEntrypointJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -109,7 +109,7 @@ class ProviderEntrypointJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.leave();
 
 		Journey.premium(anvil, account).join()
@@ -117,7 +117,7 @@ class ProviderEntrypointJoinTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -135,12 +135,12 @@ class ProviderEntrypointJoinTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.leave();
 
 		Journey.of(anvil, Client.premium(account).through(Provider.CREDENTIAL.getEntrypoint())).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()));
+				.sees(m -> m.premium().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -161,7 +161,7 @@ class ProviderEntrypointJoinTest {
 
 		Journey.of(anvil, Client.premium(account).through(Provider.PREMIUM.getEntrypoint())).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 	}
 
 	@Test

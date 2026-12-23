@@ -38,6 +38,6 @@ class CheckpointLoginTest {
 
 		alice.on(LOBBY)
 				.sees(m -> m.credential().login().invalid())
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 }

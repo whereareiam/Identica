@@ -33,7 +33,7 @@ class LoginWithoutResumeTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -51,7 +51,7 @@ class LoginWithoutResumeTest {
 				.doesNotSee(m -> m.credential().registration().repeatPrompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	/**
@@ -69,7 +69,7 @@ class LoginWithoutResumeTest {
 				.kickedWith(m -> m.premium().rejoin())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 	}
 
 	static final class NoResume implements Consumer<ProxyConfiguration> {

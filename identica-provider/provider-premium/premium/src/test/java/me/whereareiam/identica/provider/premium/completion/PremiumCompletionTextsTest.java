@@ -49,10 +49,10 @@ class PremiumCompletionTextsTest {
 
 	static Stream<Arguments> completions() {
 		return Stream.of(
-				arguments(COMPLETION.recognition("Alice"), "Your existing premium session was reused.", "Session Restored", "Your premium session was reused."),
-				arguments(COMPLETION.authentication("Alice"), "Welcome back, Alice.", "Verified", "You were authenticated."),
-				arguments(COMPLETION.registration("Alice"), "Welcome, Alice.", "Registered", "Your premium account is ready."),
-				arguments(COMPLETION.migration(), "Premium provider migration completed.", "Migrated", "Premium migration completed.")
+				arguments(COMPLETION.recognition().message("Alice"), "Your existing premium session was reused.", "Session Restored", "Your premium session was reused."),
+				arguments(COMPLETION.authentication().message("Alice"), "Welcome back, Alice.", "Verified", "You were authenticated."),
+				arguments(COMPLETION.registration().message("Alice"), "Welcome, Alice.", "Registered", "Your premium account is ready."),
+				arguments(COMPLETION.migration().message(), "Premium provider migration completed.", "Migrated", "Premium migration completed.")
 		);
 	}
 
@@ -73,7 +73,7 @@ class PremiumCompletionTextsTest {
 	@DisplayName("A completed migration is announced without the welcome of a login")
 	@Test
 	void announcesAMigrationWithoutAWelcome() {
-		alice.send(COMPLETION.migration());
+		alice.send(COMPLETION.migration().message());
 
 		assertFalse(alice.getAudience().chat().getFirst().contains("Welcome back"));
 	}

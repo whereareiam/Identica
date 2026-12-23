@@ -36,7 +36,7 @@ class ExampleAddonTest {
 				.seesText(CHAT_HELD_BACK)
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.chat("hello after registering")
 				.seesText("hello after registering")
 				.doesNotSeeText(CHAT_HELD_BACK);
@@ -53,7 +53,7 @@ class ExampleAddonTest {
 				.remainsOn(AUTH)
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test

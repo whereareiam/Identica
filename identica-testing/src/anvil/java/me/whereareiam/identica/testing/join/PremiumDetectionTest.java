@@ -41,7 +41,7 @@ class PremiumDetectionTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.leave()
 				.rejoin()
 				.on(AUTH)
@@ -55,7 +55,7 @@ class PremiumDetectionTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.leave()
 				.rejoin()
 				.on(LOBBY);
@@ -107,7 +107,7 @@ class PremiumDetectionTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 	}
 
 	@Test

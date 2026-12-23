@@ -37,7 +37,7 @@ class BungeeCordDialogsTest {
 				.seesDialog("credential/repeat-password")
 				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.hasNoDialog();
 
 		alice.rejoin()
@@ -71,7 +71,7 @@ class BungeeCordDialogsTest {
 				.hasNoDialog()
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	/**

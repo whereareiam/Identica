@@ -26,7 +26,7 @@ class PremiumVerificationTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey steve = Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 
 		Authenticator app = Authenticator.of(steve.command("2fa enroll totp")
 				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
@@ -43,6 +43,6 @@ class PremiumVerificationTest {
 				.remainsOn(AUTH)
 				.command("2fa confirm " + app.nextCode())
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()));
+				.sees(m -> m.premium().completion().authentication().message(m.player()));
 	}
 }

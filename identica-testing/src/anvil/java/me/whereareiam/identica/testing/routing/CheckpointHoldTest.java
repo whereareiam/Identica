@@ -42,7 +42,7 @@ class CheckpointHoldTest {
 		console.answersFor("Alice", "passconfirm " + PASSWORD);
 
 		alice.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.neverJoins(AUTH);
 	}
 
@@ -83,6 +83,6 @@ class CheckpointHoldTest {
 		console.answersFor("Alice", "passconfirm " + PASSWORD);
 
 		alice.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 }

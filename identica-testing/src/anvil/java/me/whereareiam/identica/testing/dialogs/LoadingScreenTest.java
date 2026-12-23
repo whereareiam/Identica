@@ -49,7 +49,7 @@ class LoadingScreenTest {
 				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.doesNotSee(m -> m.credential().registration().prompt())
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.hasNoDialog()
 				.neverJoins(AUTH);
 
@@ -88,7 +88,7 @@ class LoadingScreenTest {
 				.seesDialog("credential/repeat-password")
 				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.neverJoins(AUTH);
 	}
 

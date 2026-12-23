@@ -34,7 +34,7 @@ class RecognitionAddressTest {
 	void recognisesAPlayerReturningFromTheSameAddress(ScenarioContext anvil) {
 		Accounts.credential(anvil, Client.offline("Alice").from(HOME), PASSWORD).rejoin()
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().recognition(m.player()));
+				.sees(m -> m.credential().completion().recognition().message(m.player()));
 	}
 
 	@Test
@@ -47,7 +47,7 @@ class RecognitionAddressTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -73,7 +73,7 @@ class RecognitionAddressTest {
 	void recognisesAPlayerFromAnAddressOffTheUntrustedList(ScenarioContext anvil) {
 		Accounts.credential(anvil, Client.offline("Alice").from(HOME), PASSWORD).rejoin()
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().recognition(m.player()));
+				.sees(m -> m.credential().completion().recognition().message(m.player()));
 	}
 
 	/**

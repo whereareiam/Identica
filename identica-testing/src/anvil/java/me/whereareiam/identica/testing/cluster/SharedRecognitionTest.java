@@ -35,7 +35,7 @@ class SharedRecognitionTest {
 
 		Journey.of(anvil, Client.offline("Alice").from(HOME).at(PROXY_B)).join()
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().recognition(m.player()));
+				.sees(m -> m.credential().completion().recognition().message(m.player()));
 	}
 
 	/**
@@ -48,7 +48,7 @@ class SharedRecognitionTest {
 		Accounts.credential(anvil, Client.offline("Alice").from(HOME).at(PROXY_A), PASSWORD);
 		Journey homeOnB = Journey.of(anvil, Client.offline("Alice").from(HOME).at(PROXY_B)).join()
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().recognition(m.player()))
+				.sees(m -> m.credential().completion().recognition().message(m.player()))
 				.leave();
 
 		Journey.of(anvil, Client.offline("Alice").from(ELSEWHERE).at(PROXY_A)).join()

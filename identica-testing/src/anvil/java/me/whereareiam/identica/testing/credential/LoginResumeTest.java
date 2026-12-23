@@ -27,7 +27,7 @@ class LoginResumeTest {
 				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	private static Journey halfRegistered(ScenarioContext anvil) {

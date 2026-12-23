@@ -34,18 +34,18 @@ class ProviderMigrationTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.command("premium")
 				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
 				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().migration())
+				.sees(m -> m.premium().completion().migration().message())
 				.leave()
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()));
+				.sees(m -> m.premium().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -60,14 +60,14 @@ class ProviderMigrationTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.command("premium")
 				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
 				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().migration())
+				.sees(m -> m.premium().completion().migration().message())
 				.command("credential")
 				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
@@ -77,7 +77,7 @@ class ProviderMigrationTest {
 				.sees(m -> m.credential().migration().passwordPrompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().migration())
+				.sees(m -> m.credential().completion().migration().message())
 				.doesNotSee(m -> m.migration().cancelled())
 				.leave()
 				.rejoin()
@@ -85,7 +85,7 @@ class ProviderMigrationTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	/**
@@ -118,6 +118,6 @@ class ProviderMigrationTest {
 				.sees(m -> m.migration().cancelled())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 }

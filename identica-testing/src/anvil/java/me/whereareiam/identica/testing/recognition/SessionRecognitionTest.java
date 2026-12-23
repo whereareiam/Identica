@@ -35,7 +35,7 @@ class SessionRecognitionTest {
 				.on(LOBBY)
 				.bypasses(AUTH)
 				.doesNotSee(m -> m.credential().login().prompt())
-				.sees(m -> m.credential().completion().recognition(m.player()));
+				.sees(m -> m.credential().completion().recognition().message(m.player()));
 	}
 
 	@Test
@@ -49,7 +49,7 @@ class SessionRecognitionTest {
 				.rejoin()
 				.on(LOBBY)
 				.bypasses(AUTH)
-				.sees(m -> m.premium().completion().recognition(m.player()));
+				.sees(m -> m.premium().completion().recognition().message(m.player()));
 	}
 
 	@Test
@@ -61,7 +61,7 @@ class SessionRecognitionTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test

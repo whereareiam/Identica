@@ -79,14 +79,13 @@ public class VerificationConfirmCommand extends ProtectedActionCommand<Void> {
 		VerificationDisablePendingState pendingDisable = challengeStore.findPendingDisable(accountUniqueId).orElse(null);
 		if (pendingDisable == null) return false;
 
-		StepUpResult result = confirmStepUp(accountUniqueId, input, "disable-method");
-		switch (result.getStatus()) {
-			case INVALID_CODE -> identity.send(messages.invalidCode());
-			case CURRENT_SESSION_REQUIRED -> identity.send(messages.sessionRequired());
-			case SELECTION_REQUIRED -> identity.send(messages.selection().required());
-			case VERIFIED -> disable(identity, accountUniqueId, pendingDisable.getMethodId());
+		Message refusal = confirmStepUp(accountUniqueId, input, "disable-method").refusal(messages);
+		if (refusal != null) {
+			identity.send(refusal);
+			return true;
 		}
 
+		disable(identity, accountUniqueId, pendingDisable.getMethodId());
 		return true;
 	}
 

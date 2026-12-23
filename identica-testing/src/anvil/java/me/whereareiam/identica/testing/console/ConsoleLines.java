@@ -1,8 +1,8 @@
 package me.whereareiam.identica.testing.console;
 
-import me.whereareiam.anvil.api.model.process.console.ConsoleOutput;
 import me.whereareiam.anvil.api.process.ConsoleWatch;
 import me.whereareiam.anvil.api.process.ProcessConsole;
+import me.whereareiam.anvil.api.process.console.model.ConsoleOutput;
 
 import java.util.ArrayList;
 import java.util.List;

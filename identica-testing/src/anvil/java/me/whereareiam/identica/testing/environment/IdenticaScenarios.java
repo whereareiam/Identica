@@ -1,6 +1,6 @@
 package me.whereareiam.identica.testing.environment;
 
-import me.whereareiam.anvil.api.model.scenario.AnvilScenario;
+import me.whereareiam.anvil.api.scenario.model.AnvilScenario;
 import me.whereareiam.anvil.environment.yggdrasil.YggdrasilMock;
 import me.whereareiam.anvil.integration.junit.AnvilScenarioFactory;
 import me.whereareiam.anvil.integration.junit.ScenarioResources;

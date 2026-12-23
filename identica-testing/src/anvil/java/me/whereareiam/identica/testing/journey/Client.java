@@ -3,10 +3,10 @@ package me.whereareiam.identica.testing.journey;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.player.PlayerConnection;
-import me.whereareiam.anvil.api.model.player.PlayerLogin;
-import me.whereareiam.anvil.api.model.player.SessionIdentity;
-import me.whereareiam.anvil.api.type.AuthenticationMode;
+import me.whereareiam.anvil.api.player.model.PlayerConnection;
+import me.whereareiam.anvil.api.player.model.PlayerLogin;
+import me.whereareiam.anvil.api.player.model.SessionIdentity;
+import me.whereareiam.anvil.api.player.type.AuthenticationMode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 

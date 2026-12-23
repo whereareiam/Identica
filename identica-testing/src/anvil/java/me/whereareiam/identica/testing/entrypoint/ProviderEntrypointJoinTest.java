@@ -1,6 +1,6 @@
 package me.whereareiam.identica.testing.entrypoint;
 
-import me.whereareiam.anvil.api.model.player.SessionIdentity;
+import me.whereareiam.anvil.api.player.model.SessionIdentity;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
 import me.whereareiam.anvil.environment.yggdrasil.YggdrasilMock;
 import me.whereareiam.identica.testing.environment.Identica;

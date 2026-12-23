@@ -1,9 +1,20 @@
 version: 2
+registries:
+  # Dependabot reaches only the hosts on GitHub's list and those declared here. None of these needs a login.
+  whereareiam:
+    type: maven-repository
+    url: https://registry.whereareiam.me/maven/packages
+  faststats:
+    type: maven-repository
+    url: https://repo.faststats.dev/releases
 updates:
   # Minor and patch updates arrive together in one pull request, which merges itself once the checks pass;
   # every major update gets a pull request of its own and waits for review.
   - package-ecosystem: "gradle"
     directory: "/"
+    registries:
+      - whereareiam
+      - faststats
     schedule:
       interval: "weekly"
     commit-message:

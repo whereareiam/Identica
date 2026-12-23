@@ -4,7 +4,7 @@ version: 4.0.0
 
 # Update 4.0.0 - Texts in Language Files
 
-Every text of Identica is now in a language file, so it can be translated and players can read it in the language of their client. Which provider a player logs in with is chosen in a new way, and accounts registered from one address can be limited.
+Every text of Identica is now in a language file, so it can be translated and players can read it in the language of their client. Which provider a player logs in with is chosen in a new way, and accounts registered from one address can be limited. Players can link their account to Discord or another chat platform with the new Social addon.
 
 ## Upgrading
 

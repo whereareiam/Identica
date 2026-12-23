@@ -23,6 +23,7 @@ import me.whereareiam.identica.type.provider.ProviderState;
 import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -112,6 +113,20 @@ class VerificationRequirementResolverTest {
 	}
 
 	@Test
+	void endsTheLoginWhenTooManyCodesWereWrong() {
+		credentialSupportsRequiredVerification();
+		doReturn(VerificationChallengeResult.limited(Duration.ofSeconds(90)))
+				.when(lifecycle).submitChallengeInteraction(any(UUID.class), any(), any(), any());
+
+		VerificationResolutionResult result = resolver.resolveVerification(request("000000"));
+
+		assertEquals(VerificationResolutionStatus.DENIED, result.getStatus());
+		assertEquals(List.of(messages.login().tooManyWrongCodes(90)), result.getDisplay().getMessages());
+		assertEquals(Duration.ofSeconds(90), result.getRetryAfter());
+		assertNull(result.getRejection());
+	}
+
+	@Test
 	void repeatsTheChallengesOwnMessageWhileTheSameConnectionWaits() {
 		credentialSupportsRequiredVerification();
 		selectedMethod(mock(VerificationMethod.class));
@@ -122,7 +137,7 @@ class VerificationRequirementResolverTest {
 
 		assertEquals(VerificationResolutionStatus.WAITING, result.getStatus());
 		assertSame(display, result.getDisplay());
-		verifyNoInteractions(lifecycle);
+		verify(lifecycle, never()).startChallenge(any(), any(), any(), anyBoolean());
 	}
 
 	@Test

@@ -91,6 +91,29 @@ class SocialAddonTest {
 		}
 	}
 
+	/**
+	 * Whoever guesses codes on Alice's account gets no new tries by taking another command.
+	 */
+	@Test
+	@Identica(providers = Provider.CREDENTIAL, addons = Addon.SOCIAL, configure = Authenticator.ShortPeriod.class)
+	void countsTheWrongCodesOfEveryCommandTogether(ScenarioContext anvil) {
+		try (SocialBot bot = SocialBot.connectedTo(anvil, PROXY)) {
+			SocialPlayer alice = SocialPlayer.linked(Journey.offline(anvil, "Alice"), bot);
+			Authenticator app = alice.usesAnAuthenticator().app();
+
+			Journey journey = alice.asksToUnlink();
+			for (int i = 0; i < 4; i++)
+				journey.command("link remove confirm " + app.wrongCode()).sees(m -> m.verification().invalidCode());
+			journey.command("2fa disable totp")
+					.sees(m -> m.verification().method().confirmDisable(Authenticator.NAME))
+					.command("2fa confirm " + app.wrongCode())
+					.sees(m -> m.verification().tooManyWrongCodes(0).with("seconds", m.any("seconds")))
+					.command("link remove confirm " + app.nextCode())
+					.sees(m -> m.verification().tooManyWrongCodes(0).with("seconds", m.any("seconds")));
+			assertEquals("Alice", bot.asks("account.show", null).getAccounts().getFirst().getName());
+		}
+	}
+
 	@Test
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.SOCIAL)
 	void takesACodeOnlyOnce(ScenarioContext anvil) {

@@ -6,6 +6,8 @@ import me.whereareiam.identica.feature.verification.type.status.VerificationReso
 import me.whereareiam.identica.feature.verification.model.process.VerificationProcessDisplay;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Duration;
+
 /**
  * Result returned when resolving the provider verification requirement.
  */
@@ -33,6 +35,11 @@ public class VerificationResolutionResult {
 	 * wrong code, another status when there was no challenge to take the interaction.
 	 */
 	private @Nullable VerificationChallengeStatus rejection;
+	/**
+	 * How long until another answer is taken, set when the status is
+	 * {@link VerificationResolutionStatus#DENIED DENIED} because too many were wrong, and {@code null} otherwise.
+	 */
+	private @Nullable Duration retryAfter;
 
 	/**
 	 * Creates a resolution result.

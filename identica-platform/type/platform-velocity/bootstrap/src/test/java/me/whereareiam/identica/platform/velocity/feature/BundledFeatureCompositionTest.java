@@ -18,6 +18,7 @@ import me.whereareiam.dialectica.dialect.h2.H2Dialect;
 import me.whereareiam.identica.ConnectionCoordinator;
 import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.Reloadable;
+import me.whereareiam.identica.attempt.Attempts;
 import me.whereareiam.identica.command.CommandService;
 import me.whereareiam.identica.common.config.ConfigBindings;
 import me.whereareiam.identica.common.config.ConfigInitializer;
@@ -298,6 +299,7 @@ class BundledFeatureCompositionTest {
 			bind(IdentityService.class).toInstance(mock(IdentityService.class));
 			bind(ConflictService.class).toInstance(mock(ConflictService.class));
 			bind(AccountPersistenceService.class).toInstance(mock(AccountPersistenceService.class));
+			bind(Attempts.class).toInstance(mock(Attempts.class));
 			bind(AccountAddressService.class).toInstance(mock(AccountAddressService.class));
 			bind(ProviderLinkPersistenceService.class).toInstance(mock(ProviderLinkPersistenceService.class));
 			bind(ProviderProfilePersistenceService.class).toInstance(mock(ProviderProfilePersistenceService.class));

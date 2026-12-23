@@ -10,11 +10,9 @@ import me.whereareiam.identica.feature.verification.challenge.VerificationChalle
 import me.whereareiam.identica.feature.verification.command.ProtectedActionCommand;
 import me.whereareiam.identica.feature.verification.command.suggestion.VerificationMethodSuggestions;
 import me.whereareiam.identica.feature.verification.model.VerificationDisablePendingState;
-import me.whereareiam.identica.feature.verification.model.resolution.VerificationResolutionRequest;
 import me.whereareiam.identica.identity.actor.Actor;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.identity.session.SessionService;
-import me.whereareiam.identica.model.Session;
 import me.whereareiam.identica.text.SessionMessages;
 import me.whereareiam.semantica.Message;
 import org.incendo.cloud.annotations.Argument;
@@ -84,8 +82,7 @@ public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
 	) {
 		Identity identity = requireIdentity(sender, sessionMessages.playerOnly());
 		if (identity == null) return;
-		Session session = requireCurrentSession(identity);
-		if (session == null) return;
+		if (requireCurrentSession(identity) == null) return;
 		UUID accountUniqueId = requireAccountUniqueId(identity);
 		if (accountUniqueId == null) return;
 
@@ -96,13 +93,13 @@ public class VerificationSelectionCommand extends ProtectedActionCommand<Void> {
 			return;
 		}
 
-		challengeStore.putPendingDisable(accountUniqueId, new VerificationDisablePendingState(methodId, System.currentTimeMillis()));
-		verificationService.resolveVerification(VerificationResolutionRequest.builder()
-				.uniqueId(accountUniqueId)
-				.providerId(session.getProviderId() != null ? session.getProviderId() : "")
-				.purpose("disable-method")
-				.build());
+		Message refusal = prepareStepUp(accountUniqueId, "disable-method").refusal(messages);
+		if (refusal != null) {
+			identity.send(refusal);
+			return;
+		}
 
+		challengeStore.putPendingDisable(accountUniqueId, new VerificationDisablePendingState(methodId, System.currentTimeMillis()));
 		resultRenderer.presentDisablePrompt(identity, methodId);
 	}
 }

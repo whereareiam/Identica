@@ -18,6 +18,10 @@ public class VerificationSettings {
 	private @NotNull Duration enrollmentTtl;
 	private boolean autoSelectCurrentProvider;
 	/**
+	 * How many wrong codes are taken before no more are for a while.
+	 */
+	private @NotNull WrongCodes wrongCodes;
+	/**
 	 * Recovery codes of every method that offers them.
 	 */
 	private @NotNull RecoveryCodes recoveryCodes;
@@ -59,6 +63,17 @@ public class VerificationSettings {
 
 			return period.getSeconds();
 		}
+	}
+
+	/** Limits wrong codes, recovery codes included. Protected actions and logins are counted apart. */
+	@Getter
+	@Setter
+	@ToString
+	public static class WrongCodes {
+		/** How many wrong codes are taken within the period; zero takes any number. */
+		private int maxAttempts;
+		/** How long a wrong code counts. */
+		private @NotNull Duration period;
 	}
 
 	/** Settings for generating and formatting recovery-code batches. */

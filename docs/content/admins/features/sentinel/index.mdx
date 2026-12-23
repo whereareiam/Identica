@@ -13,7 +13,7 @@ Sentinels watch for repeated attempts and lock out the connection behind them fo
 
 The contested-connection sentinel counts per address, whatever username each connection uses, so it stops someone trying names that are being logged in. See [Two connections with one username](../../guides/logins/index.mdx#two-connections-with-one-username).
 
-Credential's brute-force protection belongs to the Credential provider and is set in its settings; see [Brute-force protection](../../providers/official/credential/brute-force/index.mdx).
+Credential's brute-force protection belongs to the Credential provider and is set in its settings; see [Brute-force protection](../../providers/official/credential/brute-force/index.mdx). Wrong two-factor codes are limited by verification itself, whether or not the sentinel is on; see [Wrong codes are limited](../verification/index.mdx#wrong-codes).
 
 The sentinel can also [limit how many accounts are registered from one address](#limiting-accounts-per-address). That limit is off by default.
 

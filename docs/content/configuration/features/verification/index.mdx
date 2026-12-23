@@ -39,6 +39,34 @@ With `false`, players choose it themselves with `/2fa use`.
 
 </Setting>
 
+### wrongCodes
+
+How many wrong codes are accepted before the player has to wait. See [Wrong codes are limited](../../../admins/features/verification/index.mdx#wrong-codes) for what is counted together.
+
+<Setting
+  name="maxAttempts"
+  depth={4}
+  takes="an integer"
+  default="`5`"
+  affects="how many codes may be wrong within `period`"
+>
+
+`0` turns the limit off, so codes can be guessed without end. Fewer than three also stops players who mistype.
+
+</Setting>
+
+<Setting
+  name="period"
+  depth={4}
+  takes="a positive duration"
+  default='`"10m"`'
+  affects="how long a wrong code counts"
+>
+
+This is also the longest a player waits.
+
+</Setting>
+
 ### totp
 
 The built-in authenticator app method. See [Authenticator apps](../../../admins/features/verification/authenticator-apps/index.mdx).

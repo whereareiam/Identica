@@ -46,6 +46,19 @@ class DialogsAddonTest {
 	}
 
 	/**
+	 * A dialog shown twice would drop what Alice already typed into the first one.
+	 */
+	@Test
+	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
+	void showsTheFirstDialogOnce(ScenarioContext anvil) {
+		InGameDialogs.use(anvil);
+		Journey.offline(anvil, "Alice").join()
+				.on(AUTH)
+				.seesDialog("register")
+				.seesNoDialog();
+	}
+
+	/**
 	 * Alice repeats her password wrongly: the registration dialog comes back with its text for differing passwords,
 	 * and she registers with a new password and its repetition.
 	 */

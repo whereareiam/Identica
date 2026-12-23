@@ -2,19 +2,24 @@ package me.whereareiam.identica.platform.common.decision;
 
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.model.auth.ConnectionDecision;
+import me.whereareiam.identica.model.delivery.DeliveryPayload;
 import me.whereareiam.identica.model.delivery.DeliveryRequest;
+import me.whereareiam.identica.model.delivery.DeliveryTarget;
 import me.whereareiam.identica.model.pipeline.journey.JourneyStateItem;
 import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.identica.pipeline.state.PipelineState;
 import me.whereareiam.identica.pipeline.state.PipelineStateReference;
 import me.whereareiam.identica.pipeline.state.PipelineStateStore;
 import me.whereareiam.identica.service.DeliveryService;
+import me.whereareiam.identica.type.messaging.DeliverySemantics;
+import me.whereareiam.identica.type.messaging.DeliverySource;
 import me.whereareiam.identica.type.pipeline.PipelineType;
 import me.whereareiam.semantica.Message;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 import java.util.List;
 import java.util.Optional;
@@ -47,7 +52,7 @@ class ConnectionDecisionDeliveryCoordinatorTest {
 	void queuesMessagesAndPrompt() {
 		Prompt prompt = Prompt.builder().id("test:password").command("login").build();
 
-		assertTrue(coordinator.queueWaitDecision(alice, ConnectionDecision.waiting(prompt, List.of(PASSWORD, HINT))));
+		coordinator.queueWaitDecision(alice, ConnectionDecision.waiting(prompt, List.of(PASSWORD, HINT)));
 
 		ArgumentCaptor<DeliveryRequest> captor = ArgumentCaptor.forClass(DeliveryRequest.class);
 		verify(deliveries).queue(captor.capture());
@@ -60,13 +65,47 @@ class ConnectionDecisionDeliveryCoordinatorTest {
 		assertEquals(2, request.getMarker().getStepIndex());
 	}
 
-	@DisplayName("Queues neither a decision that does not wait nor one that tells nothing")
+	/**
+	 * A login asks before the player can see it, and the journey asks again when it resumes: the player is asked once.
+	 */
+	@DisplayName("Replaces the prompt still queued for the connection and keeps its other deliveries")
+	@Test
+	void replacesTheQueuedPrompt() {
+		DeliveryRequest asked = queued(DeliverySource.INITIAL_PROMPT);
+		DeliveryRequest completion = queued(DeliverySource.COMPLETION);
+		when(deliveries.pendingForConnection(alice.getConnectionUniqueId())).thenReturn(List.of(asked, completion));
+
+		coordinator.queueWaitDecision(alice, ConnectionDecision.waiting(null, List.of(PASSWORD)));
+
+		InOrder order = inOrder(deliveries);
+		order.verify(deliveries).acknowledge(eq(asked.getId()), any());
+		order.verify(deliveries).queue(any());
+		verify(deliveries, never()).acknowledge(eq(completion.getId()), any());
+	}
+
+	@DisplayName("Queues a prompt without messages, which an extension may still show")
+	@Test
+	void queuesAPromptWithoutMessages() {
+		coordinator.queueWaitDecision(alice, ConnectionDecision.waiting(Prompt.builder().id("test:password").command("login").build(), List.of()));
+
+		verify(deliveries).queue(any());
+	}
+
+	@DisplayName("Queues nothing for a decision that neither tells nor asks for anything")
 	@Test
 	void queuesNothingToTell() {
-		assertFalse(coordinator.queueWaitDecision(alice, null));
-		assertFalse(coordinator.queueWaitDecision(alice, ConnectionDecision.deny(PASSWORD)));
-		assertFalse(coordinator.queueWaitDecision(alice, ConnectionDecision.waiting(null, List.of())));
+		coordinator.queueWaitDecision(alice, ConnectionDecision.waiting(null, List.of()));
 
-		verifyNoInteractions(deliveries);
+		verify(deliveries, never()).queue(any());
+	}
+
+	private static DeliveryRequest queued(DeliverySource source) {
+		return DeliveryRequest.builder()
+				.id(UUID.randomUUID())
+				.source(source)
+				.target(DeliveryTarget.builder().build())
+				.payload(DeliveryPayload.builder().build())
+				.semantics(DeliverySemantics.ONCE)
+				.build();
 	}
 }

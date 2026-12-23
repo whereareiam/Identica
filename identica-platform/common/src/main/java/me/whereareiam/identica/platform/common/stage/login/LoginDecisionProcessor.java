@@ -103,7 +103,7 @@ public class LoginDecisionProcessor {
 		UUID accountUniqueId = identity.getAccountUniqueId();
 		Identity live = target.identity(accountUniqueId, identity.getOrigin());
 		live.setConnectionUsername(identity.getConnectionUsername());
-		decisionApplier.apply(decision, live, target);
+		decisionApplier.apply(decision, live, target, identity);
 
 		ConnectionDecision.Status status = decision != null ? decision.getStatus() : null;
 		if (status == ConnectionDecision.Status.ALLOW || status == ConnectionDecision.Status.WAIT)

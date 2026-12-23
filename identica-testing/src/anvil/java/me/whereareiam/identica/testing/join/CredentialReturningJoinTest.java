@@ -39,6 +39,20 @@ class CredentialReturningJoinTest {
 	}
 
 	/**
+	 * The login waits for the password before Alice reaches a server, and her journey resumes there: she is asked once.
+	 */
+	@Test
+	@Identica(providers = Provider.CREDENTIAL)
+	void asksForThePasswordOnce(ScenarioContext anvil) {
+		Accounts.credentialByAdmin(anvil, "Alice", PASSWORD);
+
+		Journey.offline(anvil, "Alice").join()
+				.on(AUTH)
+				.sees(m -> m.credential().login().prompt())
+				.doesNotSee(m -> m.credential().login().prompt());
+	}
+
+	/**
 	 * Alice types her password as soon as the proxy accepts her, while the run that shows the prompt may still hold
 	 * her journey. The password waits for that run instead of finding nothing pending.
 	 */

@@ -129,7 +129,7 @@ public class BungeeCordResumeDecisionAdapter implements PlatformResumeDecisionAd
 		if (decision == null || decision.getStatus() == ConnectionDecision.Status.NO_PENDING)
 			return decision;
 
-		decisionApplier.applyOrQueueWait(
+		decisionApplier.apply(
 				decision,
 				liveIdentity,
 				resumeTarget(player),

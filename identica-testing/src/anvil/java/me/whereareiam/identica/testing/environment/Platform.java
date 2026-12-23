@@ -2,9 +2,9 @@ package me.whereareiam.identica.testing.environment;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.anvil.api.model.process.MinecraftProxy;
+import me.whereareiam.anvil.api.process.model.MinecraftProxy;
+import me.whereareiam.anvil.api.process.type.Platforms;
 import me.whereareiam.anvil.api.scenario.ScenarioAccess;
-import me.whereareiam.anvil.api.type.Platforms;
 import me.whereareiam.identica.type.platform.PlatformType;
 
 /**

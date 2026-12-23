@@ -1,12 +1,12 @@
 package me.whereareiam.identica.testing.journey;
 
-import me.whereareiam.anvil.api.model.player.PlayerOptions;
-import me.whereareiam.anvil.api.model.player.PlayerProfile;
-import me.whereareiam.anvil.api.model.player.SessionIdentity;
 import me.whereareiam.anvil.api.player.SimulatedPlayer;
+import me.whereareiam.anvil.api.player.config.PlayerOptions;
+import me.whereareiam.anvil.api.player.model.PlayerProfile;
+import me.whereareiam.anvil.api.player.model.SessionIdentity;
+import me.whereareiam.anvil.api.player.type.DisconnectCause;
 import me.whereareiam.anvil.api.process.RunningProcess;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.anvil.api.type.DisconnectCause;
 import me.whereareiam.anvil.capability.commands.Commands;
 import me.whereareiam.anvil.capability.commands.type.CommandCheck;
 import me.whereareiam.anvil.capability.messages.MessageWatch;
@@ -14,7 +14,7 @@ import me.whereareiam.anvil.capability.messages.Messages;
 import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
-import me.whereareiam.anvil.player.api.model.text.Text;
+import me.whereareiam.anvil.player.api.text.model.Text;
 import me.whereareiam.identica.testing.console.ConsoleLines;
 import me.whereareiam.identica.testing.environment.Platform;
 import me.whereareiam.identica.testing.environment.Provider;

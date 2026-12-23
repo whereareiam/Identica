@@ -3,7 +3,7 @@ package me.whereareiam.identica.testing.environment;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.process.type.RunningProxy;
 import me.whereareiam.anvil.api.scenario.ScenarioAccess;
-import me.whereareiam.anvil.api.scenario.ScenarioHook;
+import me.whereareiam.anvil.api.scenario.extension.ScenarioHook;
 import me.whereareiam.identica.platform.common.StartupReport;
 import me.whereareiam.identica.testing.console.ConsoleLines;
 import org.jetbrains.annotations.NotNull;

@@ -20,7 +20,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
  * A player who protects their account with an authenticator app types its code into the dialogs addon's
  * {@code verification} dialog, after Credential's password or straight after joining with a premium account.
  */
-@Tag("account")
+@Tag("dialogs")
 class VerificationDialogTest {
 	private static final String PASSWORD = "Secret-123";
 

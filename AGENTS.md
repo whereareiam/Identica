@@ -151,7 +151,7 @@ Do not replace these libraries with unrelated alternatives in the same area unle
 
 `identica-testing` starts the packaged plugin on a real Velocity proxy with Paper backends and drives simulated players through it.
 
-- journeys are split into suites, each a JUnit tag on the class and an `anvil<Suite>Test` task: `join` (join, entrypoint, routing, restriction), `account` (credential, verification, recognition, security, dialogs), `identity` (username, identity), `operations` (administration, migration, startup, database, example), `cluster` and `upgrade`; `journeySuites` in the module's build lists them
+- journeys are split into suites, each a JUnit tag on the class and an `anvil<Suite>Test` task: `join` (join, entrypoint, routing, restriction), `account` (credential, verification, recognition, security), `identity` (username, identity), `operations` (administration, migration, startup, database, example), `dialogs` (the dialogs addon), `cluster` and `upgrade`; `journeySuites` in the module's build lists them
 - a new journey class carries the tag of its package's suite; `@IdenticaCluster` carries `cluster` itself; `anvilTest` runs only `JourneySuitesTest`, which fails when a journey is in no suite or in several
 - run them with `./gradlew :identica-testing:anvil` (every suite) or one suite, such as `./gradlew :identica-testing:anvilJoinTest --tests 'me.whereareiam.identica.testing.routing.*'`; `test` and `pluginJars` do not start them
 - they need an installed Java 21 and network access on first use; a test takes about 5 seconds and several run at once, each on its own network (`-Pidentica.journeys.parallelism=1` runs them one after another)

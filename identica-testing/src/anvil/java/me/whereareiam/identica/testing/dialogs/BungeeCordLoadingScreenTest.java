@@ -19,7 +19,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
  * the first server BungeeCord connects them to, BungeeCord's own dialog API shows them the dialogs there, and the
  * clicks of their buttons reach the addon.
  */
-@Tag("account")
+@Tag("dialogs")
 class BungeeCordLoadingScreenTest {
 	private static final String PASSWORD = "Secret-123";
 

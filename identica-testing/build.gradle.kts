@@ -101,9 +101,9 @@ val journeyParallelism = providers.gradleProperty("identica.journeys.parallelism
 /**
  * Suites the journeys are split into, each a JUnit tag: getting a player in, what happens to an account once
  * it exists, usernames and unique ids, what administrators do, two proxies sharing a database, starting
- * from what an earlier version of Identica left, and proxies other than Velocity.
+ * from what an earlier version of Identica left, proxies other than Velocity, and the dialogs addon.
  */
-val journeySuites = listOf("join", "account", "identity", "operations", "cluster", "upgrade", "platform")
+val journeySuites = listOf("join", "account", "identity", "operations", "cluster", "upgrade", "platform", "dialogs")
 
 anvil {
 	acceptEula()

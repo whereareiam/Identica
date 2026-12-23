@@ -16,7 +16,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
 /**
  * A player answers Credential's prompts through the dialogs addon's shipped dialogs instead of typing commands.
  */
-@Tag("account")
+@Tag("dialogs")
 class DialogsAddonTest {
 	private static final String PASSWORD = "Secret-123";
 

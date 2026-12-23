@@ -28,7 +28,7 @@ on:
           upgrade, which starts a proxy on what an earlier version of Identica left.
         required: false
         type: string
-        default: '["join", "account", "identity", "operations", "cluster", "platform"]'
+        default: '["join", "account", "identity", "operations", "cluster", "platform", "dialogs"]'
     outputs:
       version:
         description: Artifact version that was verified.

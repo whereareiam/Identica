@@ -18,7 +18,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
  * A player answers Credential's prompts through the dialogs addon on a BungeeCord proxy, which shows dialogs through
  * its own API instead of PacketEvents.
  */
-@Tag("account")
+@Tag("dialogs")
 class BungeeCordDialogsTest {
 	private static final String PASSWORD = "Secret-123";
 

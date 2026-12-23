@@ -1,0 +1,42 @@
+---
+title: Dialogs addon
+description: Ask your plugin's or provider's questions in dialogs, and show the configured dialogs directly.
+---
+
+The [dialogs addon](../../../admins/addons/official/dialogs/index.md) asks Identica's questions in Minecraft dialogs. It adds a kind of part, `dialog`, to Identica's [messenger](../../extending/messages/index.mdx) and presents every prompt its rules name with it. A provider's prompt needs no code for that: an administrator names its ID in a rule. Your plugin can also pick the dialog itself.
+
+Depend on `me.whereareiam.identica.addon:dialogs-api` with `compileOnly`, and on the addon as a plugin dependency, so it starts first.
+
+## Ask a question in a dialog of your choice
+
+Register a presenter for your prompt that returns `DialogPart.question` with one of the addon's dialog files. The presenter registered last is asked first, so yours comes before the addon's rules:
+
+```java
+PromptPresenter passphrase = (identity, prompt, messages) -> prompt.getId().equals("example:passphrase")
+        ? Optional.of(DialogPart.question("passphrase", prompt, messages))
+        : Optional.empty();
+
+identica.getPromptService().presenters().register(passphrase);
+```
+
+A player whose client cannot show dialogs, or who switched to chat, gets the question's texts in chat. Unregister the presenter when your plugin is disabled.
+
+The dialog file decides what the player sees. An `ANSWER` button answers your prompt with the inputs whose keys are the names of its fields, through your prompt's command, so the dialog needs to know neither the command nor how an administrator renamed it. `{message}` shows your question's texts and `{answer}` the dialog's own text for each of them, by its key. The dialog's texts can use the values of your messages.
+
+To show a text that asks nothing, send a display with `DialogPart.of(dialog, message)`, or let an administrator name the dialog in `display.yml`.
+
+## Show a configured dialog directly
+
+`Dialogs` shows a dialog from the addon's `dialogs/` folder to a player, outside any question, such as server rules after a login. The player keeps it until you close it, another dialog replaces it or they leave:
+
+```java
+Dialogs.whenReady(dialogs -> {
+    dialogs.show(player.getUniqueId(), "rules", Map.of("player", player.getUsername()));
+    // later
+    dialogs.clear(player.getUniqueId());
+});
+```
+
+The unique id is that of the player's connection on the proxy. `show` does nothing for a player who switched to chat, and the dialog appears once the player's client is in a server's world. A dialog shown this way asks nothing, so an `ANSWER` button on it does nothing; use a `COMMAND` button.
+
+`dialog(id)` reads a configured dialog and `rules()` the rules in the order the addon tries them.

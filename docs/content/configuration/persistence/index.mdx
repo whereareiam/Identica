@@ -120,6 +120,18 @@ Each type has fields of its own. After changing `type`, start the proxy once so 
     >
 
     </Setting>
+
+    <Setting
+      name="encryption"
+      depth={4}
+      takes='`"NONE"`, `"UNVERIFIED"`, or `"VERIFIED"`'
+      default='`"NONE"`'
+      affects="whether the connection to the server is encrypted"
+    >
+
+    `"UNVERIFIED"` accepts any certificate; `"VERIFIED"` checks it. With `"NONE"`, a server that accepts only encrypted connections refuses Identica, which stops the startup. See [Encrypting the connection](../../admins/guides/network/database/index.mdx#encrypting-the-connection).
+
+    </Setting>
   </ContentTab>
   <ContentTab value="PostgreSQL">
     <Setting
@@ -169,6 +181,18 @@ Each type has fields of its own. After changing `type`, start the proxy once so 
       default='`""`'
       affects="the password of that user"
     >
+
+    </Setting>
+
+    <Setting
+      name="encryption"
+      depth={4}
+      takes='`"NONE"`, `"UNVERIFIED"`, or `"VERIFIED"`'
+      default='`"NONE"`'
+      affects="whether the connection to the server is encrypted"
+    >
+
+    `"UNVERIFIED"` accepts any certificate; `"VERIFIED"` checks it. With `"NONE"`, a server that accepts only encrypted connections refuses Identica, which stops the startup. See [Encrypting the connection](../../admins/guides/network/database/index.mdx#encrypting-the-connection).
 
     </Setting>
   </ContentTab>

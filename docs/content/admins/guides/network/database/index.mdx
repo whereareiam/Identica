@@ -35,6 +35,22 @@ The database is opened on startup, so changes to `persistence.yml` take effect o
 
 If the database cannot be reached, or a MySQL server is older than 8.0.19, the startup fails before any table is created or changed. Like any failed startup, this refuses every player until the cause is fixed and the proxy restarted.
 
+## Encrypting the connection
+
+`encryption` in `persistence.yml` says how Identica connects to a MySQL, MariaDB or PostgreSQL server:
+
+| `encryption` | Connection | Use it when |
+| --- | --- | --- |
+| `NONE` (default) | not encrypted | the server runs on the same machine or in a private network |
+| `UNVERIFIED` | encrypted, with any certificate | the server insists on encryption, but its certificate cannot be checked |
+| `VERIFIED` | encrypted, with a certificate that is checked | the connection crosses a network you do not control |
+
+`UNVERIFIED` keeps others from reading along, but does not notice when another server pretends to be yours.
+
+`VERIFIED` accepts a certificate that the proxy's Java trusts and that is issued for the name in `host`. Java trusts the public certificate authorities by itself. If your server uses a certificate of your own, or of your hosting provider, add its authority to a Java trust store and name that store in the proxy's start command with `-Djavax.net.ssl.trustStore` and `-Djavax.net.ssl.trustStorePassword`; Java then trusts the certificates of that store instead of the public ones, for everything the proxy does. A MariaDB server of version 11.4 or newer needs none of this: it can prove its own certificate with the password of the user.
+
+If a server accepts only encrypted connections while `encryption` is `NONE`, the startup fails, and the console says to check this setting.
+
 ## Tables and upgrades
 
 Identica creates its tables on the first start and upgrades them on later starts, after an update of Identica, a feature or a provider. It remembers how far each set of tables has come in the `strata_history` table; leave that table as it is.

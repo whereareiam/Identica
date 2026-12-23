@@ -6,7 +6,6 @@ import me.whereareiam.identica.adapter.command.text.AccountCommandMessages;
 import me.whereareiam.identica.adapter.command.text.MigrationCommandMessages;
 import me.whereareiam.identica.adapter.command.text.SessionCommandMessages;
 import me.whereareiam.identica.adapter.command.text.UsernameCommandMessages;
-import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.IdenticaNetwork;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.semantica.Message;
@@ -36,7 +35,7 @@ public final class Administrator {
 
 	private Administrator(ScenarioContext anvil, String proxy) {
 		this.console = anvil.processes().proxy(proxy).console();
-		this.texts = new ProxyTexts(IdenticaFiles.of(anvil, proxy));
+		this.texts = ProxyTexts.of(anvil, proxy);
 		this.sinceCommand = ConsoleLines.fromStart(console);
 	}
 

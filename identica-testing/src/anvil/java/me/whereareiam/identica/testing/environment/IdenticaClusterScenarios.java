@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -57,12 +58,14 @@ public final class IdenticaClusterScenarios implements AnvilScenarioFactory<Iden
 
 		String name = Stream.of("identica-cluster", redis == null ? "database" : "replicated",
 						cluster.ownStepServers() ? "own-step-servers" : "",
+						Arrays.stream(cluster.addons()).map(addon -> addon.name() + "-addon").sorted().collect(Collectors.joining("+")),
 						IdenticaScenarios.routing(cluster.step(), cluster.complete()),
 						Arrays.stream(cluster.configure()).map(Class::getSimpleName).collect(Collectors.joining("+")))
 				.filter(part -> !part.isEmpty())
 				.collect(Collectors.joining("-"))
 				.toLowerCase(Locale.ROOT);
-		return IdenticaNetwork.of(name, Platform.VELOCITY, proxies, stepServers, yggdrasil.sessionServer(), false);
+		return IdenticaNetwork.of(name, Platform.VELOCITY, proxies, stepServers, yggdrasil.sessionServer(),
+				Set.copyOf(Arrays.asList(cluster.addons())));
 	}
 
 	/**

@@ -1,11 +1,13 @@
 package me.whereareiam.identica.testing.journey;
 
-import me.whereareiam.commandant.Commandant;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.commandant.Commandant;
 import me.whereareiam.commandant.message.CommandantMessages;
 import me.whereareiam.identica.adapter.command.text.CommandMessages;
 import me.whereareiam.identica.adapter.command.text.GeneratedCommandMessages;
+import me.whereareiam.identica.addon.social.text.GeneratedSocialMessages;
+import me.whereareiam.identica.addon.social.text.SocialMessages;
 import me.whereareiam.identica.example.provider.ExampleMessages;
 import me.whereareiam.identica.example.provider.GeneratedExampleMessages;
 import me.whereareiam.identica.feature.restriction.join.GeneratedJoinRestrictionMessages;
@@ -160,5 +162,12 @@ public final class IdenticaMessages {
 
 	public JoinRestrictionMessages joinRestriction() {
 		return new GeneratedJoinRestrictionMessages();
+	}
+
+	/**
+	 * Returns the social addon's messages; the network needs {@code Addon.SOCIAL}.
+	 */
+	public SocialMessages social() {
+		return new GeneratedSocialMessages();
 	}
 }

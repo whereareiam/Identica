@@ -1,10 +1,13 @@
 package me.whereareiam.identica.testing.journey;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.anvil.api.scenario.ScenarioContext;
+import me.whereareiam.identica.addon.social.text.SocialMessages;
 import me.whereareiam.identica.common.text.testing.TestTexts;
 import me.whereareiam.identica.example.provider.ExampleMessages;
 import me.whereareiam.identica.provider.credential.CredentialMessages;
 import me.whereareiam.identica.provider.premium.PremiumMessages;
+import me.whereareiam.identica.testing.environment.Addon;
 import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.semantica.Message;
@@ -19,7 +22,9 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -43,10 +48,24 @@ final class ProxyTexts {
 			Provider.EXAMPLE, ExampleMessages.class
 	);
 
+	private static final Map<Addon, Class<?>> ADDONS = Map.of(Addon.SOCIAL, SocialMessages.class);
+
 	/** The texts by the files they were read from, which most proxies have in common. */
 	private static final Map<Map<String, String>, TestTexts> READ = new ConcurrentHashMap<>();
 
 	private final IdenticaFiles proxy;
+	private final Map<Addon, IdenticaFiles> addons;
+
+	/**
+	 * Returns the texts of a proxy of a running network, with those of the addons it runs.
+	 */
+	static ProxyTexts of(ScenarioContext anvil, String proxy) {
+		Map<Addon, IdenticaFiles> addons = new EnumMap<>(Addon.class);
+		for (Addon addon : ADDONS.keySet())
+			addons.put(addon, IdenticaFiles.of(anvil, proxy, addon));
+
+		return new ProxyTexts(IdenticaFiles.of(anvil, proxy), addons);
+	}
 
 	/**
 	 * Words a message as the proxy does. A line that shows {@link #ANY_TIME} is left out.
@@ -72,24 +91,29 @@ final class ProxyTexts {
 	}
 
 	/**
-	 * Returns the language files of the proxy and of its providers, by path inside the data directory.
+	 * Returns the language files of the proxy, its providers and its addons, by the path they are copied to.
 	 */
 	private Map<String, String> files() {
 		Map<String, String> files = new TreeMap<>();
-		collect(LANGUAGES, files);
+		collect(proxy, LANGUAGES, "", files);
 		for (Provider provider : PROVIDERS.keySet())
-			collect(provider.getDirectory() + "/" + LANGUAGES, files);
+			collect(proxy, provider.getDirectory() + "/" + LANGUAGES, "", files);
+		addons.forEach((addon, addonFiles) -> collect(addonFiles, LANGUAGES, copyOf(addon), files));
 		if (files.isEmpty()) throw new IllegalStateException("The proxy generated no language files");
 
 		return files;
 	}
 
-	private void collect(String directory, Map<String, String> files) {
-		for (String name : proxy.list(directory)) {
+	private static void collect(IdenticaFiles source, String directory, String copy, Map<String, String> files) {
+		for (String name : source.list(directory)) {
 			String path = directory + "/" + name;
-			if (name.endsWith(".yml")) files.put(path, proxy.read(path));
-			else collect(path, files);
+			if (name.endsWith(".yml")) files.put(copy + path, source.read(path));
+			else collect(source, path, copy, files);
 		}
+	}
+
+	private static String copyOf(Addon addon) {
+		return "addons/" + addon.name().toLowerCase(Locale.ROOT) + "/";
 	}
 
 	private static TestTexts read(Map<String, String> files) {
@@ -106,6 +130,10 @@ final class ProxyTexts {
 				PROVIDERS.forEach((provider, messages) -> {
 					Path directory = copy.resolve(provider.getDirectory());
 					if (Files.isDirectory(directory)) texts.getService().add(provider.getId(), messages, directory);
+				});
+				ADDONS.forEach((addon, messages) -> {
+					Path directory = copy.resolve(copyOf(addon));
+					if (Files.isDirectory(directory)) texts.getService().add(addon.name().toLowerCase(Locale.ROOT), messages, directory);
 				});
 
 				return texts;

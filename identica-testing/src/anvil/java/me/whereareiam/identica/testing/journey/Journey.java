@@ -15,7 +15,6 @@ import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.player.api.model.text.Text;
-import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Platform;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.semantica.Message;
@@ -102,7 +101,7 @@ public final class Journey {
 				.collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, entry -> entry.getValue().watch()));
 		this.proxy = ConsoleLines.from(anvil.processes().proxy(proxy).console());
 		this.identica = new IdenticaMessages(() -> playedAs);
-		this.texts = new ProxyTexts(IdenticaFiles.of(anvil, proxy));
+		this.texts = ProxyTexts.of(anvil, proxy);
 	}
 
 	/**

@@ -362,6 +362,31 @@ public final class ProxyConfiguration {
 	}
 
 	/**
+	 * Changes a file an addon generated on a running proxy, as an administrator edits it. The addon reads the file
+	 * again when Identica's configuration is reloaded.
+	 *
+	 * @param anvil running network
+	 * @param proxy name of the proxy
+	 * @param addon addon whose file it is
+	 * @param path path inside the addon's data directory, such as {@code settings.yml}
+	 * @param type addon model to read the file as
+	 * @param change change to the model before it is written back
+	 */
+	public static <T> void editGenerated(
+			ScenarioContext anvil,
+			String proxy,
+			Addon addon,
+			String path,
+			Class<T> type,
+			Consumer<T> change
+	) {
+		IdenticaFiles files = IdenticaFiles.of(anvil, proxy, addon);
+		T document = CONFIGURA.read(files.read(path).getBytes(StandardCharsets.UTF_8), type);
+		change.accept(document);
+		files.write(path, write(document));
+	}
+
+	/**
 	 * Replaces a file of the running proxy with content Identica cannot read, as an administrator's typo does.
 	 *
 	 * @param anvil running network

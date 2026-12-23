@@ -26,6 +26,7 @@ import me.whereareiam.identica.feature.BuiltinFeatures;
 import com.google.inject.Module;
 import java.util.ArrayList;
 import java.util.List;
+import me.whereareiam.identica.platform.common.StartupReport;
 import me.whereareiam.identica.platform.velocity.logging.VelocityLoggingHelper;
 import me.whereareiam.identica.type.PluginType;
 import org.jetbrains.annotations.Nullable;
@@ -67,20 +68,18 @@ public class VelocityIdentica {
 		try {
 			initialize();
 		} catch (RuntimeException | Error failure) {
-			logger.error("Identica failed to start. Every connection is refused until the proxy is restarted with the problem fixed.");
+			logger.error(StartupReport.FAILED);
 			throw failure;
 		}
 		startupGuard.open();
+		logger.info(StartupReport.STARTED);
 	}
 
 	private void initialize() {
 		PluginType.setPluginType(PluginType.VELOCITY);
 		VelocityLoggingHelper.setLogger(logger);
 
-		VelocityLibraryManager libraryManager = new VelocityLibraryManager(proxyServer, pluginContainer, logger, dataPath, ".libraries");
-		libraryManager.setVerbosityMode(VerbosityMode.SUMMARY);
-		libraryManager.loadDescriptors();
-		libraryManager.loadGroups("velocity");
+		VelocityLibraryManager libraryManager = loadLibraries();
 
 		featureRuntime = BuiltinFeatures.runtime(dataPath);
 		List<Module> modules = new ArrayList<>(List.of(
@@ -111,6 +110,20 @@ public class VelocityIdentica {
 			eventManager.call(new IdenticaShutdownEvent());
 			throw failure;
 		}
+	}
+
+	private VelocityLibraryManager loadLibraries() {
+		VelocityLibraryManager libraryManager = new VelocityLibraryManager(proxyServer, pluginContainer, logger, dataPath, ".libraries");
+		libraryManager.setVerbosityMode(VerbosityMode.SUMMARY);
+		try {
+			libraryManager.loadDescriptors();
+			libraryManager.loadGroups("velocity");
+		} catch (RuntimeException | Error failure) {
+			logger.error(StartupReport.LIBRARIES_FAILED);
+			throw failure;
+		}
+
+		return libraryManager;
 	}
 
 	@Subscribe

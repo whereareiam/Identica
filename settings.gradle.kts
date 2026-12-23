@@ -4,11 +4,17 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 pluginManagement {
     includeBuild("build-logic")
 
+    // Gradle asks the repositories in order and gives up when one of them fails, as Maven Central does for GitHub's
+    // machines with "429 Too Many Requests". So nobody else is asked for what only our registry has.
     repositories {
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter { includeGroupAndSubgroups("me.whereareiam") }
+        }
+
         mavenLocal()
         gradlePluginPortal()
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
     }
 }
 
@@ -16,9 +22,16 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
 
     repositories {
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://registry.whereareiam.me/maven/packages"))
+            filter {
+                includeGroupAndSubgroups("me.whereareiam")
+                includeModule("me.lucko", "jar-relocator")
+            }
+        }
+
         mavenLocal()
         mavenCentral()
-        maven("https://registry.whereareiam.me/maven/packages")
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://oss.sonatype.org/content/repositories/snapshots/")
         maven("https://repo.faststats.dev/releases")

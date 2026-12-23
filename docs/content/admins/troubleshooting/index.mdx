@@ -15,7 +15,7 @@ Start with the proxy console: Identica names what went wrong there. For more det
     Identica's startup failed. Until it starts, Identica refuses every connection with the game's own message for unavailable authentication servers, so nobody reaches a backend without logging in. The console names the cause. Common ones:
 
     - a configuration file that cannot be read, or a value Identica does not accept, such as an unknown `type` in `persistence.yml` or an unknown `concurrencyPolicy`
-    - a database that cannot be reached, or a MySQL server older than 8.0.19; see [Database](../guides/network/database/index.mdx)
+    - a database that cannot be reached, or a MySQL server older than 8.0.19, or a database server that accepts only encrypted connections; see [Database](../guides/network/database/index.mdx)
     - Redis that cannot be reached while replication is on; see [Running several proxies](../guides/network/several-proxies/index.mdx)
     - a library download that failed
     - a data directory written by a newer release of Identica

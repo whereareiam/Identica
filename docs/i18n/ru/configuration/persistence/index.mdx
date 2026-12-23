@@ -1,7 +1,7 @@
 ---
 title: persistence.yml
 description: Все настройки persistence.yml.
-sourceHash: f87ff56095767bb8f2ab231b1fd535692ad990eb
+sourceHash: 6ef3039199348aaae8bfbcbc6796eb521fee8602
 ---
 
 `persistence.yml` выбирает базу данных, в которой хранятся аккаунты, и настраивает подключение к ней. Руководство [База данных](../../admins/guides/network/database/index.mdx) объясняет выбор базы, обновления и общую базу данных для нескольких прокси.
@@ -121,6 +121,18 @@ sourceHash: f87ff56095767bb8f2ab231b1fd535692ad990eb
     >
 
     </Setting>
+
+    <Setting
+      name="encryption"
+      depth={4}
+      takes='`"NONE"`, `"UNVERIFIED"` или `"VERIFIED"`'
+      default='`"NONE"`'
+      affects="то, шифруется ли подключение к серверу"
+    >
+
+    `"UNVERIFIED"` принимает любой сертификат, `"VERIFIED"` проверяет его. При `"NONE"` сервер, который принимает только зашифрованные подключения, отклоняет Identica, и запуск останавливается. См. [Шифрование подключения](../../admins/guides/network/database/index.mdx#encrypting-the-connection).
+
+    </Setting>
   </ContentTab>
   <ContentTab value="PostgreSQL">
     <Setting
@@ -170,6 +182,18 @@ sourceHash: f87ff56095767bb8f2ab231b1fd535692ad990eb
       default='`""`'
       affects="пароль этого пользователя"
     >
+
+    </Setting>
+
+    <Setting
+      name="encryption"
+      depth={4}
+      takes='`"NONE"`, `"UNVERIFIED"` или `"VERIFIED"`'
+      default='`"NONE"`'
+      affects="то, шифруется ли подключение к серверу"
+    >
+
+    `"UNVERIFIED"` принимает любой сертификат, `"VERIFIED"` проверяет его. При `"NONE"` сервер, который принимает только зашифрованные подключения, отклоняет Identica, и запуск останавливается. См. [Шифрование подключения](../../admins/guides/network/database/index.mdx#encrypting-the-connection).
 
     </Setting>
   </ContentTab>

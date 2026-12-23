@@ -1,7 +1,7 @@
 ---
 title: replication.yml
 description: Все настройки replication.yml.
-sourceHash: 6aa947438ab684c0325b628fb163c317b4203c4d
+sourceHash: 806de7171f1c35a335774ea1887c4f6ddb4dfb0d
 ---
 
 `replication.yml` подключает Identica к Redis, через который прокси делят сессии, входы в процессе и другое текущее состояние. Руководство [Несколько прокси](../../admins/guides/network/several-proxies/index.mdx) объясняет, что именно делится и как это настроить.
@@ -71,7 +71,7 @@ sourceHash: 6aa947438ab684c0325b628fb163c317b4203c4d
 </Setting>
 
 <Setting
-  name="credential"
+  name="password"
   takes="строку"
   default='`""`'
   affects="пароль Redis"
@@ -124,6 +124,9 @@ sourceHash: 6aa947438ab684c0325b628fb163c317b4203c4d
 | --- | --- | --- |
 | `reservations` | `"identica:reservation"` | резервирования аккаунтов, общие для прокси |
 | `instructions` | `"identica:handshake-instructions"` | решения провайдеров запросить у подключающегося игрока собственный вход |
+| `delivery.requests` | `"identica:delivery:requests"` | сообщения, ожидающие, пока игрок попадёт на сервер |
+| `delivery.connectionIndex` | `"identica:delivery:index:connection"` | ожидающие сообщения каждого подключения |
+| `delivery.accountIndex` | `"identica:delivery:index:account"` | ожидающие сообщения каждого аккаунта |
 | `pipelineState` | `"identica:pipeline-state"` | входы в процессе |
 | `attempts` | `"identica:provider-attempts"` | провайдеры, уже опробованные для ника и адреса |
 | `sessions.records` | `"identica:sessions:records"` | сессии |
@@ -143,7 +146,7 @@ heartbeatTimeout: "30s"
 redis:
   host: "redis.internal"
   port: 6379
-  credential: ""
+  password: ""
   ssl: false
   timeout: 5000
 ```
@@ -157,7 +160,7 @@ redis:
   "redis": {
     "host": "redis.internal",
     "port": 6379,
-    "credential": "",
+    "password": "",
     "ssl": false,
     "timeout": 5000
   }

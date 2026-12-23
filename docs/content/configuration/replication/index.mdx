@@ -70,7 +70,7 @@ A value below `"3s"` is refused at startup.
 </Setting>
 
 <Setting
-  name="credential"
+  name="password"
   takes="a string"
   default='`""`'
   affects="the Redis password"
@@ -123,6 +123,9 @@ The names under which proxies keep shared state in Redis. Every proxy of a netwo
 | --- | --- | --- |
 | `reservations` | `"identica:reservation"` | account reservations shared between proxies |
 | `instructions` | `"identica:handshake-instructions"` | providers' decisions to ask a connecting player for their own login |
+| `delivery.requests` | `"identica:delivery:requests"` | messages waiting for a player to reach a server |
+| `delivery.connectionIndex` | `"identica:delivery:index:connection"` | the waiting messages of each connection |
+| `delivery.accountIndex` | `"identica:delivery:index:account"` | the waiting messages of each account |
 | `pipelineState` | `"identica:pipeline-state"` | logins in progress |
 | `attempts` | `"identica:provider-attempts"` | providers already tried for a username and address |
 | `sessions.records` | `"identica:sessions:records"` | sessions |
@@ -142,7 +145,7 @@ heartbeatTimeout: "30s"
 redis:
   host: "redis.internal"
   port: 6379
-  credential: ""
+  password: ""
   ssl: false
   timeout: 5000
 ```
@@ -156,7 +159,7 @@ redis:
   "redis": {
     "host": "redis.internal",
     "port": 6379,
-    "credential": "",
+    "password": "",
     "ssl": false,
     "timeout": 5000
   }

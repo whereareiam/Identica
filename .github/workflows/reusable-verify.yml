@@ -124,8 +124,11 @@ jobs:
 
       - uses: whereareiam/devops/primitive/setup/gradle@v3
 
-      # The servers and prepared workspaces the build cache job on dev left, instead of downloading them again.
-      - uses: whereareiam/anvil-actions/setup@v1
+      # The servers and libraries the build cache job on dev left, instead of downloading them again. Saving them is
+      # that job's work: a suite starts only the proxies of its own journeys.
+      - uses: ./.github/actions/journey-cache
+        with:
+          cache: read-only
 
       - name: Run the ${{ matrix.suite }} journeys
         env:

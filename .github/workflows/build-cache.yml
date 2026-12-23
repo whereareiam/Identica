@@ -29,7 +29,7 @@ jobs:
 
       - uses: whereareiam/devops/primitive/setup/gradle@v3
 
-      - uses: whereareiam/anvil-actions/setup@v1
+      - uses: ./.github/actions/journey-cache
 
       # Every cacheable task the checks run before their tests.
       - name: Compile the project, its tests and journeys
@@ -37,10 +37,19 @@ jobs:
           ./gradlew --no-daemon testClasses testFixturesClasses assembleDistribution anvilClasses
           :example-provider:shadowJar :example-addon:jar
 
-      # One journey starts the proxy and the servers every suite uses, so Anvil saves them for the journey jobs. A
-      # push that changes nothing this journey depends on would get its result from the Gradle cache, start no server
-      # and leave nothing to save; --rerun prevents it.
+      # Anvil keeps Identica's libraries for each proxy by its name and platform, and Identica downloads a database's
+      # driver only on a proxy that uses this database. So these journeys start every proxy the suites use, a Velocity
+      # proxy, the two of a cluster and a BungeeCord proxy, and the Velocity proxy once on every database. A push that
+      # changes nothing they depend on would get their results from the Gradle cache, start no server and leave nothing
+      # to save; --rerun prevents it.
       - name: Prepare the servers of the journeys
         run: >-
-          ./gradlew --no-daemon :identica-testing:anvilIdentityTest
-          --tests 'me.whereareiam.identica.testing.identity.UniqueIdAssignmentTest' --rerun
+          ./gradlew --no-daemon
+          :identica-testing:anvilIdentityTest --rerun
+          --tests 'me.whereareiam.identica.testing.identity.UniqueIdAssignmentTest'
+          :identica-testing:anvilOperationsTest --rerun
+          --tests 'me.whereareiam.identica.testing.database.DatabaseBackendTest'
+          :identica-testing:anvilClusterTest --rerun
+          --tests 'me.whereareiam.identica.testing.cluster.ReplicatedPasswordTest'
+          :identica-testing:anvilPlatformTest --rerun
+          --tests 'me.whereareiam.identica.testing.platform.BungeeCordJoinTest.registersWithCredential'

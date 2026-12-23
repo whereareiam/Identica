@@ -1,0 +1,26 @@
+name: Set up the journey cache
+description: >-
+  Restore what the journeys download: the servers and proxies, their prepared workspaces and the libraries Identica
+  loads on every proxy. The build cache job on dev saves it for the others.
+
+inputs:
+  cache:
+    description: Cache policy of anvil-actions/setup. A job that starts only some of the proxies uses read-only.
+    required: false
+    default: auto
+
+runs:
+  using: composite
+  steps:
+    - uses: whereareiam/anvil-actions/setup@v1
+      with:
+        cache: ${{ inputs.cache }}
+        # The files that decide what is saved: the version catalog names Identica's libraries, the journeys' network
+        # the servers and the folders they keep, and the build cache job the journeys that fill them. GitHub never
+        # rewrites a cache, so what a change adds is only saved under a new key.
+        key-files: |
+          **/*.gradle.kts
+          **/gradle.properties
+          **/gradle/*.versions.toml
+          identica-testing/src/anvil/java/**/environment/*.java
+          .github/workflows/build-cache.yml

@@ -4,15 +4,16 @@ import me.whereareiam.identica.adapter.database.testing.schema.TestDatabase;
 import me.whereareiam.identica.addon.social.config.SocialSettings;
 import me.whereareiam.identica.addon.social.config.defaults.SocialSettingsDefaults;
 import me.whereareiam.identica.addon.social.connection.document.NetworkMessage;
-import me.whereareiam.identica.addon.social.database.AttemptEntity;
 import me.whereareiam.identica.addon.social.database.LinkEntity;
 import me.whereareiam.identica.addon.social.database.PasswordResetEntity;
 import me.whereareiam.identica.addon.social.database.SocialDatabase;
-import me.whereareiam.identica.addon.social.guard.Attempts;
 import me.whereareiam.identica.addon.social.text.CommandButtons;
 import me.whereareiam.identica.addon.social.text.GeneratedSocialMessages;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
 import me.whereareiam.identica.addon.social.verification.setup.ConfirmationState;
+import me.whereareiam.identica.attempt.Attempts;
+import me.whereareiam.identica.common.attempt.testing.AttemptMemory;
+import me.whereareiam.identica.common.attempt.DefaultAttempts;
 import me.whereareiam.identica.feature.verification.VerificationRecoveryCodes;
 import me.whereareiam.identica.identity.account.AccountPasswords;
 import me.whereareiam.identica.identity.actor.Identity;
@@ -149,7 +150,7 @@ class PasswordResetTest {
 	private SocialDatabase open(TestDatabase database) {
 		SocialDatabase social = SocialDatabase.open(database);
 		account = social.account();
-		Attempts attempts = new Attempts(social.access(AttemptEntity.class), () -> Instant.ofEpochMilli(now.get()));
+		Attempts attempts = new DefaultAttempts(new AttemptMemory(), now::get);
 		codes = new PasswordCodes(social.access(PasswordResetEntity.class), passwords, confirmation, attempts, () -> settings,
 				() -> Instant.ofEpochMilli(now.get()));
 		reset = new PasswordReset(codes, passwords, confirmation, recoveryCodes, attempts, messages, commands);

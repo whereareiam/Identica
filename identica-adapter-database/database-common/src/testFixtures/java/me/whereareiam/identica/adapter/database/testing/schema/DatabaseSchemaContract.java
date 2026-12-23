@@ -34,6 +34,7 @@ public abstract class DatabaseSchemaContract {
 	private static final String USERNAMES = "identica_account_usernames";
 	private static final String ACCOUNTS = "identica_accounts";
 	private static final String ADDRESSES = "identica_account_addresses";
+	private static final String ATTEMPTS = "identica_attempts";
 
 	/**
 	 * Returns the schema under test.
@@ -71,12 +72,12 @@ public abstract class DatabaseSchemaContract {
 	 * Returns the names of every table a new installation has, given those of the last development
 	 * build, when a migration adds or drops a table. The core schema, which every schema requires,
 	 * merged the username state of development builds into the usernames table and added the
-	 * addresses table.
+	 * tables of addresses and tries.
 	 */
 	protected Set<String> upgradedTableNames(Set<String> developmentBuild) {
 		Set<String> tables = new TreeSet<>(developmentBuild);
 		if (tables.remove(LEGACY_USERNAME_STATE)) tables.add(USERNAMES);
-		if (tables.contains(ACCOUNTS)) tables.add(ADDRESSES);
+		if (tables.contains(ACCOUNTS)) tables.addAll(Set.of(ADDRESSES, ATTEMPTS));
 
 		return tables;
 	}

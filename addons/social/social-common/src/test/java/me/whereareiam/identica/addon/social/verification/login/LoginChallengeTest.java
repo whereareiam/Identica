@@ -3,14 +3,16 @@ package me.whereareiam.identica.addon.social.verification.login;
 import me.whereareiam.identica.addon.social.connection.NetworkNews;
 import me.whereareiam.identica.addon.social.connection.platform.Platforms;
 import me.whereareiam.identica.addon.social.database.LinkEntity;
-import me.whereareiam.identica.addon.social.guard.Attempts;
-import me.whereareiam.identica.addon.social.guard.Limit;
+import me.whereareiam.identica.addon.social.guard.Limits;
 import me.whereareiam.identica.addon.social.link.LinkStore;
 import me.whereareiam.identica.addon.social.link.Member;
 import me.whereareiam.identica.addon.social.player.AccountNames;
 import me.whereareiam.identica.addon.social.text.CommandButtons;
 import me.whereareiam.identica.addon.social.text.GeneratedSocialMessages;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
+import me.whereareiam.identica.attempt.Attempts;
+import me.whereareiam.identica.common.attempt.testing.AttemptMemory;
+import me.whereareiam.identica.common.attempt.DefaultAttempts;
 import me.whereareiam.identica.feature.verification.VerificationRecoveryCodes;
 import me.whereareiam.identica.feature.verification.model.challenge.VerificationChallengeContext;
 import me.whereareiam.identica.feature.verification.model.challenge.VerificationChallengeResult;
@@ -46,7 +48,7 @@ class LoginChallengeTest {
 	private final AtomicLong now = new AtomicLong(1_000);
 	private final LinkStore links = mock(LinkStore.class);
 	private final NetworkNews news = mock(NetworkNews.class);
-	private final Attempts attempts = mock(Attempts.class);
+	private final Attempts attempts = new DefaultAttempts(new AttemptMemory());
 	private final VerificationRecoveryCodes recoveryCodes = mock(VerificationRecoveryCodes.class);
 	private final SocialMessages messages = new GeneratedSocialMessages();
 	private final CommandButtons commands = mock(CommandButtons.class);
@@ -135,7 +137,7 @@ class LoginChallengeTest {
 	@DisplayName("Does not flood the member with questions")
 	@Test
 	void stopsAsking() {
-		when(attempts.isExhausted(Limit.LOGIN_QUESTION, "discord:1")).thenReturn(true);
+		for (int i = 0; i < Limits.LOGIN_QUESTION.getAmount(); i++) attempts.take(Limits.LOGIN_QUESTION, "discord:1");
 
 		assertNull(start().getState().getQuestion());
 		verify(news, never()).loginQuestion(any(), any(), anyLong());

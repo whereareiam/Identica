@@ -8,11 +8,11 @@ import me.whereareiam.identica.addon.social.connection.document.NetworkMessage;
 import me.whereareiam.identica.addon.social.database.LinkEntity;
 import me.whereareiam.identica.addon.social.database.PasswordResetEntity;
 import me.whereareiam.identica.addon.social.database.PasswordResetEntityColumns;
-import me.whereareiam.identica.addon.social.guard.Attempts;
-import me.whereareiam.identica.addon.social.guard.Limit;
+import me.whereareiam.identica.addon.social.guard.Limits;
 import me.whereareiam.identica.addon.social.guard.OneTimeCode;
 import me.whereareiam.identica.addon.social.link.Member;
 import me.whereareiam.identica.addon.social.verification.setup.ConfirmationState;
+import me.whereareiam.identica.attempt.Attempts;
 import me.whereareiam.identica.identity.account.AccountPasswords;
 import org.jetbrains.annotations.NotNull;
 
@@ -51,9 +51,8 @@ public final class PasswordCodes {
 	 */
 	public @NotNull NetworkMessage.NetworkMessageBuilder issue(@NotNull LinkEntity link) {
 		if (!isAvailable(link.getUniqueId())) return ActionStatus.NOT_AVAILABLE.result();
-		if (attempts.isExhausted(Limit.RESET_REQUEST, Member.of(link).key())) return ActionStatus.TOO_MANY_TRIES.result();
+		if (!attempts.take(Limits.RESET_REQUEST, Member.of(link).key()).isAllowed()) return ActionStatus.TOO_MANY_TRIES.result();
 
-		attempts.count(Limit.RESET_REQUEST, Member.of(link).key());
 		String code = OneTimeCode.create();
 		long expiresAt = clock.millis() + settings.get().lifetime().toMillis();
 		resets.upsert(new PasswordResetEntity(link.getUniqueId(), OneTimeCode.hash(code), expiresAt, false));

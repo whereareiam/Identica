@@ -47,7 +47,8 @@ class AccountSchemaTest extends DatabaseSchemaContract {
 	private static final String USERNAMES = "identica_account_usernames";
 	private static final String STATE = "identica_account_username_state";
 	private static final String ADDRESSES = "identica_account_addresses";
-	private static final List<String> HISTORY = List.of("1 username-layout", "2 username-table", "3 orphaned-profiles", "4 account-addresses");
+	private static final String ATTEMPTS = "identica_attempts";
+	private static final List<String> HISTORY = List.of("1 username-layout", "2 username-table", "3 orphaned-profiles", "4 account-addresses", "5 attempts");
 
 	private static final String UPGRADER = "dfe90880-73a1-3a0e-a7e7-8cda1bb6cb69";
 	private static final String ALICE = "10920508-d5d8-3eed-93d2-92f193afe7d7";
@@ -84,7 +85,8 @@ class AccountSchemaTest extends DatabaseSchemaContract {
 				"identica_account_reservations",
 				USERNAMES,
 				"identica_account_username_history",
-				ADDRESSES
+				ADDRESSES,
+				ATTEMPTS
 		);
 	}
 
@@ -104,8 +106,8 @@ class AccountSchemaTest extends DatabaseSchemaContract {
 	}
 
 	/**
-	 * Every account of a development build gets a username, and the states merge into them. No addresses were kept
-	 * before.
+	 * Every account of a development build gets a username, and the states merge into them. No addresses and
+	 * tries were kept before.
 	 */
 	@Override
 	protected Map<String, Long> upgradedRows(Map<String, Long> developmentBuild) {
@@ -113,6 +115,7 @@ class AccountSchemaTest extends DatabaseSchemaContract {
 		rows.remove(STATE);
 		rows.put(USERNAMES, developmentBuild.get("identica_accounts"));
 		rows.put(ADDRESSES, 0L);
+		rows.put(ATTEMPTS, 0L);
 
 		return rows;
 	}
@@ -155,7 +158,23 @@ class AccountSchemaTest extends DatabaseSchemaContract {
 				.withoutColumn("identica_accounts", "username")
 				.withoutTable(STATE)
 				.withTable(USERNAMES, new SchemaSnapshot.Table(columns, state.primaryKey(), indexes, state.foreignKeys()))
-				.withTable(ADDRESSES, addresses(database, developmentBuild, varchar));
+				.withTable(ADDRESSES, addresses(database, developmentBuild, varchar))
+				.withTable(ATTEMPTS, attempts(developmentBuild, varchar));
+	}
+
+	/**
+	 * The table of tries, which no earlier installation had either: its times are written like the username state's.
+	 */
+	private static SchemaSnapshot.Table attempts(SchemaSnapshot developmentBuild, String varchar) {
+		String timestamp = developmentBuild.column(STATE, "updated_at");
+		List<String> columns = List.of(
+				developmentBuild.column(STATE, "unique_id").replaceFirst("^unique_id", "attempt_id"),
+				"subject " + varchar + " not null",
+				timestamp.replaceFirst("^updated_at", "attempted_at"),
+				timestamp.replaceFirst("^updated_at", "expires_at")
+		);
+
+		return new SchemaSnapshot.Table(columns, List.of("attempt_id"), Set.of("unique attempt_id", "subject, attempted_at", "expires_at"), Set.of());
 	}
 
 	/**

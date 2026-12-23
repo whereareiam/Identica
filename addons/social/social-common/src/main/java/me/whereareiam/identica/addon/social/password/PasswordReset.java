@@ -2,15 +2,16 @@ package me.whereareiam.identica.addon.social.password;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.addon.social.database.PasswordResetEntity;
-import me.whereareiam.identica.addon.social.guard.Attempts;
-import me.whereareiam.identica.addon.social.guard.Limit;
+import me.whereareiam.identica.addon.social.guard.Limits;
 import me.whereareiam.identica.addon.social.text.CommandButtons;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
 import me.whereareiam.identica.addon.social.verification.LinkedMethod;
 import me.whereareiam.identica.addon.social.verification.setup.ConfirmationState;
+import me.whereareiam.identica.attempt.Attempts;
 import me.whereareiam.identica.feature.verification.VerificationRecoveryCodes;
 import me.whereareiam.identica.identity.account.AccountPasswords;
 import me.whereareiam.identica.identity.actor.Identity;
+import me.whereareiam.identica.model.attempt.Attempt;
 import me.whereareiam.identica.model.identity.PasswordResetResult;
 import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
@@ -51,22 +52,20 @@ public final class PasswordReset {
 	) {
 		// Counted by address: counted by account, anyone could keep its owner from resetting by joining with its name.
 		String who = player.getIp() != null ? player.getIp() : account.toString();
-		if (attempts.isExhausted(Limit.RESET_CODE, who)) return messages.password().tooManyTries();
+		Attempt attempt = attempts.take(Limits.RESET_CODE, who);
+		if (!attempt.isAllowed()) return messages.password().tooManyTries();
 
 		PasswordResetEntity reset = codes.find(account, code).orElse(null);
-		if (reset == null) {
-			attempts.count(Limit.RESET_CODE, who);
-			return messages.password().invalidCode();
-		}
+		if (reset == null) return messages.password().invalidCode();
 
-		if (!reset.isRecovered() && confirmation.isOn(account)) {
-			if (recoveryCode == null) return messages.password().recoveryCodeRequired(commands.line("social-reset-password"));
-			if (!recoveryCodes.redeem(account, LinkedMethod.ID, recoveryCode)) {
-				attempts.count(Limit.RESET_CODE, who);
-				return messages.password().invalidRecoveryCode();
-			}
-			codes.recovered(reset);
-		}
+		boolean needsRecoveryCode = !reset.isRecovered() && confirmation.isOn(account);
+		if (needsRecoveryCode && recoveryCode != null && !recoveryCodes.redeem(account, LinkedMethod.ID, recoveryCode))
+			return messages.password().invalidRecoveryCode();
+
+		// Only wrong codes count.
+		attempts.giveBack(attempt);
+		if (needsRecoveryCode && recoveryCode == null) return messages.password().recoveryCodeRequired(commands.line("social-reset-password"));
+		if (needsRecoveryCode) codes.recovered(reset);
 
 		return replace(account, password);
 	}

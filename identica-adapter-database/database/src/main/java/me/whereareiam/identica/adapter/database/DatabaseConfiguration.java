@@ -14,6 +14,7 @@ import me.whereareiam.identica.adapter.database.entity.account.AccountProviderLi
 import me.whereareiam.identica.adapter.database.entity.account.AccountProviderProfileEntity;
 import me.whereareiam.identica.adapter.database.entity.account.AccountReservationEntity;
 import me.whereareiam.identica.adapter.database.entity.address.AccountAddressEntity;
+import me.whereareiam.identica.adapter.database.entity.attempt.AttemptEntity;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameEntity;
 import me.whereareiam.identica.adapter.database.entity.username.UsernameHistoryEntity;
 import me.whereareiam.identica.adapter.database.provider.DefaultProviderLinkPersistenceService;
@@ -27,6 +28,7 @@ import me.whereareiam.identica.adapter.database.username.DefaultAccountUsernameD
 import me.whereareiam.identica.adapter.database.username.DefaultAccountUsernamePersistenceService;
 import me.whereareiam.identica.persistence.AccountPersistenceService;
 import me.whereareiam.identica.persistence.AccountReservationPersistenceService;
+import me.whereareiam.identica.persistence.AttemptPersistenceService;
 import me.whereareiam.identica.persistence.address.AccountAddressPersistenceService;
 import me.whereareiam.identica.database.DatabaseService;
 import me.whereareiam.identica.persistence.provider.ProviderLinkPersistenceService;
@@ -52,6 +54,7 @@ public class DatabaseConfiguration extends AbstractModule {
 		bind(AccountUsernamePersistenceService.class).to(DefaultAccountUsernamePersistenceService.class).asEagerSingleton();
 		bind(AccountUsernameDuplicatePersistenceService.class).to(DefaultAccountUsernameDuplicatePersistenceService.class).asEagerSingleton();
 		bind(AccountAddressPersistenceService.class).to(DefaultAccountAddressPersistenceService.class).asEagerSingleton();
+		bind(AttemptPersistenceService.class).to(DefaultAttemptPersistenceService.class).asEagerSingleton();
 	}
 
 	@Provides
@@ -105,6 +108,12 @@ public class DatabaseConfiguration extends AbstractModule {
 	@Singleton
 	public EntityAccess<AccountAddressEntity> provideAccountAddresses(Jdbi jdbi) {
 		return EntityAccess.of(jdbi, Dialectica.entity(AccountAddressEntity.class));
+	}
+
+	@Provides
+	@Singleton
+	public EntityAccess<AttemptEntity> provideAttempts(Jdbi jdbi) {
+		return EntityAccess.of(jdbi, Dialectica.entity(AttemptEntity.class));
 	}
 
 	@Provides

@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
+import me.whereareiam.identica.common.attempt.AttemptConfiguration;
 import me.whereareiam.identica.common.checkpoint.CheckpointConfiguration;
 import me.whereareiam.identica.common.config.ConfigBindings;
 import me.whereareiam.identica.common.config.ConfigurationLifecycle;
@@ -80,6 +81,7 @@ public class CommonConfiguration extends AbstractModule {
 		install(new SessionConfiguration());
 		install(new RoutingConfiguration());
 		install(new CheckpointConfiguration());
+		install(new AttemptConfiguration());
 		install(new ConflictConfiguration());
 		install(new ProviderConfiguration());
 		install(new ListenerConfiguration());

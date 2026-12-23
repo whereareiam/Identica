@@ -48,6 +48,9 @@ dependencies {
     testFixturesImplementation(libs.mockito.core)
     testFixturesImplementation(libs.annotations)
 
+    // Counts tries on the real databases, from several proxies at once.
+    testImplementation(projects.identicaCommon)
+
     // Trusts a server certificate before the first test runs.
     testImplementation(libs.junit.platform)
 }

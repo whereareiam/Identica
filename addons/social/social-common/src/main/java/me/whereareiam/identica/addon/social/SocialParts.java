@@ -7,10 +7,8 @@ import me.whereareiam.identica.addon.social.config.SocialFiles;
 import me.whereareiam.identica.addon.social.config.SocialSettings;
 import me.whereareiam.identica.addon.social.connection.NetworkNews;
 import me.whereareiam.identica.addon.social.connection.platform.Platforms;
-import me.whereareiam.identica.addon.social.database.AttemptEntity;
 import me.whereareiam.identica.addon.social.database.LinkEntity;
 import me.whereareiam.identica.addon.social.database.SocialSchema;
-import me.whereareiam.identica.addon.social.guard.Attempts;
 import me.whereareiam.identica.addon.social.link.LinkStore;
 import me.whereareiam.identica.addon.social.player.AccountNames;
 import me.whereareiam.identica.addon.social.player.OnlinePlayers;
@@ -18,6 +16,7 @@ import me.whereareiam.identica.addon.social.text.CommandButtons;
 import me.whereareiam.identica.addon.social.text.GeneratedSocialMessages;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
 import me.whereareiam.identica.addon.social.verification.setup.ConfirmationState;
+import me.whereareiam.identica.attempt.Attempts;
 import me.whereareiam.identica.database.DatabaseService;
 import me.whereareiam.identica.database.schema.SchemaInstaller;
 import me.whereareiam.identica.feature.verification.VerificationService;
@@ -57,7 +56,7 @@ final class SocialParts {
 		players = new OnlinePlayers(identica.getIdentityService(), identica.getPendingScenarioService());
 		names = new AccountNames(identica.getAccountService());
 		links = new LinkStore(access(LinkEntity.class));
-		attempts = new Attempts(access(AttemptEntity.class), clock);
+		attempts = service(Attempts.class);
 		confirmation = new ConfirmationState(service(VerificationService.class));
 
 		platforms = new Platforms(() -> service(Replication.class).getServerId(), clock, logger);

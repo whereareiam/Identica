@@ -24,8 +24,7 @@ public final class SocialSchema implements DatabaseSchema {
 		return Schema.of(
 				Dialectica.entity(LinkEntity.class).table(),
 				Dialectica.entity(LinkCodeEntity.class).table(),
-				Dialectica.entity(PasswordResetEntity.class).table(),
-				Dialectica.entity(AttemptEntity.class).table()
+				Dialectica.entity(PasswordResetEntity.class).table()
 		);
 	}
 

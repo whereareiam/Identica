@@ -98,7 +98,7 @@ release:
           - '^v?\d+\.\d+\.\d+-rc\d+$'
       - phase: alpha
         patterns:
-          - '^dev-[0-9a-f]+$'
+          - '^\d+\.\d+\.\d+-dev\.\d+\+[0-9a-f]+$'
     default_phase: release
 
 artifacts:

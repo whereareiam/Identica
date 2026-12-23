@@ -7,6 +7,7 @@ import me.whereareiam.identica.addon.dialogs.model.Dialog;
 import me.whereareiam.identica.addon.dialogs.model.DialogPart;
 import me.whereareiam.identica.addon.dialogs.platform.DialogDisplay;
 import me.whereareiam.identica.addon.dialogs.platform.DialogText;
+import me.whereareiam.identica.logging.Logger;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
@@ -35,6 +36,7 @@ public final class OpenDialogs {
 	@NotNull Opened open(@NotNull UUID connectionUniqueId, @NotNull Dialog dialog, @NotNull DialogPart part, @NotNull DialogText text) {
 		Opened opened = new Opened(dialog, part, text);
 		open.put(connectionUniqueId, opened);
+		Logger.debug("Dialog shown connection=%s dialog=%s", connectionUniqueId, dialog.getId());
 		display.show(connectionUniqueId, dialog, text);
 
 		return opened;
@@ -47,7 +49,10 @@ public final class OpenDialogs {
 	 * @param opened             the dialog to close
 	 */
 	void close(@NotNull UUID connectionUniqueId, @NotNull Opened opened) {
-		if (open.remove(connectionUniqueId, opened)) display.clear(connectionUniqueId);
+		if (!open.remove(connectionUniqueId, opened)) return;
+
+		Logger.debug("Dialog closed connection=%s dialog=%s", connectionUniqueId, opened.getDialog().getId());
+		display.clear(connectionUniqueId);
 	}
 
 	@NotNull Optional<Opened> find(@NotNull UUID connectionUniqueId) {
@@ -61,7 +66,10 @@ public final class OpenDialogs {
 	 */
 	public void showAgain(@NotNull UUID connectionUniqueId) {
 		Opened opened = open.get(connectionUniqueId);
-		if (opened != null) display.show(connectionUniqueId, opened.getDialog(), opened.getText());
+		if (opened == null) return;
+
+		Logger.debug("Dialog shown again connection=%s dialog=%s", connectionUniqueId, opened.getDialog().getId());
+		display.show(connectionUniqueId, opened.getDialog(), opened.getText());
 	}
 
 	void forget(@NotNull UUID connectionUniqueId) {

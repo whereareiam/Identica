@@ -3,6 +3,7 @@ package me.whereareiam.identica.common.text;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.command.CommandService;
 import me.whereareiam.identica.event.EventListener;
 import me.whereareiam.identica.event.EventManager;
@@ -11,9 +12,11 @@ import me.whereareiam.identica.event.identity.IdentityDetachedEvent;
 import me.whereareiam.identica.event.scenario.ScenarioResolvedEvent;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.prompt.Prompt;
+import me.whereareiam.identica.prompt.PromptPresenter;
 import me.whereareiam.identica.prompt.PromptService;
 import me.whereareiam.identica.text.TextService;
 import me.whereareiam.keystone.Showing;
+import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DefaultPromptService implements PromptService, EventListener {
 	private final TextService texts;
 	private final Provider<CommandService> commands;
+	private final PromptPresenters presenters = new PromptPresenters();
 	private final Map<UUID, Open> open = new ConcurrentHashMap<>();
 
 	@Inject
@@ -49,9 +53,8 @@ public class DefaultPromptService implements PromptService, EventListener {
 	public void open(@NotNull Identity identity, @NotNull Prompt prompt, @NotNull List<Message> messages) {
 		Open asked = new Open(prompt, new Showings());
 		Open previous = open.put(identity.getUniqueId(), asked);
-		// The prompt is open before its texts are sent, so a dialog finds the fields it shows.
-		for (Message message : messages)
-			asked.showings().add(texts.messenger().send(identity, message));
+		// The prompt is open before it is shown, so a dialog finds the fields it shows.
+		show(identity, asked, messages);
 
 		// What the previous prompt showed goes only now, so a dialog shown again replaces itself.
 		if (previous != null) previous.showings().close();
@@ -80,6 +83,11 @@ public class DefaultPromptService implements PromptService, EventListener {
 		});
 	}
 
+	@Override
+	public @NotNull Registry<PromptPresenter> presenters() {
+		return presenters;
+	}
+
 	@IdenticEvent
 	public void onScenarioResolved(@NotNull ScenarioResolvedEvent event) {
 		end(event.getConnectionUniqueId());
@@ -88,6 +96,17 @@ public class DefaultPromptService implements PromptService, EventListener {
 	@IdenticEvent
 	public void onIdentityDetached(@NotNull IdentityDetachedEvent event) {
 		end(event.getUniqueId());
+	}
+
+	private void show(Identity identity, Open asked, List<Message> messages) {
+		Display display = presenters.present(identity, asked.prompt(), messages).orElse(null);
+		if (display != null) {
+			asked.showings().add(texts.messenger().send(identity, display));
+			return;
+		}
+
+		for (Message message : messages)
+			asked.showings().add(texts.messenger().send(identity, message));
 	}
 
 	private void end(UUID connectionUniqueId) {

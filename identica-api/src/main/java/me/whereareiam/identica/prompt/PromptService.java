@@ -1,5 +1,6 @@
 package me.whereareiam.identica.prompt;
 
+import me.whereareiam.identica.Registry;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.semantica.Message;
@@ -28,7 +29,8 @@ import java.util.UUID;
 public interface PromptService {
 	/**
 	 * Asks a player for something. The prompt replaces the open one, whose texts are taken down once the new ones are
-	 * shown.
+	 * shown. The first of the {@link #presenters()} that has a display for the question shows it; without one, each
+	 * text is shown as the display files say.
 	 *
 	 * @param identity the player
 	 * @param prompt   what the player is asked for
@@ -62,4 +64,12 @@ public interface PromptService {
 	 * @return the command line, or empty when the prompt's command is not registered
 	 */
 	@NotNull Optional<String> answer(@NotNull Prompt prompt, @NotNull Map<String, String> values);
+
+	/**
+	 * Returns what shows questions another way than their texts, such as in dialogs. The presenter registered last is
+	 * asked first. Taking one away leaves what it showed until the prompt ends.
+	 *
+	 * @return the presenters
+	 */
+	@NotNull Registry<PromptPresenter> presenters();
 }

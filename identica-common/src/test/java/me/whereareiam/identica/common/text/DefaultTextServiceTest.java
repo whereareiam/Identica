@@ -189,6 +189,21 @@ class DefaultTextServiceTest {
 		assertEquals(2, alice.getAudience().chat().size());
 	}
 
+	@DisplayName("Lets the display file added last win a text also after a reload")
+	@Test
+	void keepsTheOrderOfDisplayFilesOnAReload() throws IOException {
+		TestPlayer alice = texts.join("Alice");
+		for (String owner : List.of("first", "second", "third", "last")) {
+			write(owner + "/display.yml", "login.session.required:\n  title: " + owner + "\n");
+			texts.getService().add(owner, DefaultTextServiceTest.class, folder.resolve(owner));
+		}
+
+		texts.getService().onReloaded(mock(IdenticaReloadedEvent.class));
+		alice.send(messages.required());
+
+		assertTrue(alice.getAudience().titles().contains("last"), alice.getAudience().titles()::toString);
+	}
+
 	@DisplayName("Reads a changed file only on a reload")
 	@Test
 	void readsAChangedFileOnlyOnAReload() throws IOException, InterruptedException {

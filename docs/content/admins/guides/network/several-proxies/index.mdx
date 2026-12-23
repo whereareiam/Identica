@@ -28,7 +28,7 @@ host: "db.internal"
 port: 5432
 database: "identica"
 username: "identica"
-credential: "secret"
+password: "secret"
 ```
 
 See [Database](../database/index.mdx). Proxies that share a database upgrade it once: the first proxy to start does it while the others wait.
@@ -44,7 +44,7 @@ serverId: "proxy-1"
 redis:
   host: "redis.internal"
   port: 6379
-  credential: ""
+  password: ""
   ssl: false
   timeout: 5000
 ```

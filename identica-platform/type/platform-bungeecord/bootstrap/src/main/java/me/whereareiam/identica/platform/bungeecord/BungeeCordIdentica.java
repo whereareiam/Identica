@@ -17,6 +17,7 @@ import me.whereareiam.identica.feature.BuiltinFeatures;
 import com.google.inject.Module;
 import java.util.ArrayList;
 import java.util.List;
+import me.whereareiam.identica.platform.common.StartupReport;
 import me.whereareiam.identica.platform.bungeecord.logging.BungeeCordLoggingHelper;
 import me.whereareiam.identica.type.PluginType;
 import net.kyori.adventure.platform.bungeecord.BungeeAudiences;
@@ -34,20 +35,18 @@ public class BungeeCordIdentica extends Plugin {
 		try {
 			initialize();
 		} catch (RuntimeException | Error failure) {
-			getLogger().severe("Identica failed to start. Every connection is refused until the proxy is restarted with the problem fixed.");
+			getLogger().severe(StartupReport.FAILED);
 			throw failure;
 		}
 		startupGuard.open();
+		getLogger().info(StartupReport.STARTED);
 	}
 
 	private void initialize() {
 		PluginType.setPluginType(PluginType.BUNGEECORD);
 		BungeeCordLoggingHelper.setLogger(getLogger());
 
-		BungeeCordLibraryManager libraryManager = new BungeeCordLibraryManager(this, ".libraries");
-		libraryManager.setVerbosityMode(VerbosityMode.SUMMARY);
-		libraryManager.loadDescriptors();
-		libraryManager.loadGroups("bungeecord");
+		BungeeCordLibraryManager libraryManager = loadLibraries();
 
 		audiences = BungeeAudiences.builder(this).build();
 		featureRuntime = BuiltinFeatures.runtime(getDataFolder().toPath());
@@ -77,6 +76,20 @@ public class BungeeCordIdentica extends Plugin {
 			eventManager.call(new IdenticaShutdownEvent());
 			throw failure;
 		}
+	}
+
+	private BungeeCordLibraryManager loadLibraries() {
+		BungeeCordLibraryManager libraryManager = new BungeeCordLibraryManager(this, ".libraries");
+		libraryManager.setVerbosityMode(VerbosityMode.SUMMARY);
+		try {
+			libraryManager.loadDescriptors();
+			libraryManager.loadGroups("bungeecord");
+		} catch (RuntimeException | Error failure) {
+			getLogger().severe(StartupReport.LIBRARIES_FAILED);
+			throw failure;
+		}
+
+		return libraryManager;
 	}
 
 	@Override

@@ -100,7 +100,8 @@ jobs:
           release-body: ${{ needs.resolve.outputs.body }}
           output-file: release-notes-bbcode.txt
 
-      # The proxy jars on their own are for Modrinth; the release ships both proxies in the platforms archive.
+      # The proxy jars on their own are for Modrinth; the release ships both proxies in the platforms archive and
+      # the addon's bundle.
       - uses: whereareiam/devops/primitive/release/files/attach@v3
         with:
           tag: ${{ needs.resolve.outputs.tag }}
@@ -108,6 +109,8 @@ jobs:
           exclude: |
             Identica-BUNGEECORD-${{ needs.verify.outputs.version }}.jar
             Identica-VELOCITY-${{ needs.verify.outputs.version }}.jar
+            Identica-Dialogs-BUNGEECORD-${{ needs.verify.outputs.version }}.jar
+            Identica-Dialogs-VELOCITY-${{ needs.verify.outputs.version }}.jar
           files: |
             release-notes-bbcode.txt
 

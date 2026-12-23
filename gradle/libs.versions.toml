@@ -11,7 +11,7 @@ anvil = "3.0.0-dev.168+473c938"
 lombok = "1.18.42"
 
 # general
-attache = "2.0.0"
+attache = "2.0.1-dev.2+51ee1c0"
 configura = "3.0.0-dev.11+7f2f326"
 commandant = "2.0.0-dev.27+684427c"
 keystone = "2.0.0-dev.41+98f9feb"

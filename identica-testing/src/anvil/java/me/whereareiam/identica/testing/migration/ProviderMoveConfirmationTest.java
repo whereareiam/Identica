@@ -61,7 +61,7 @@ class ProviderMoveConfirmationTest {
 				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().migration())
+				.sees(m -> m.premium().completion().migration().message())
 				.command("credential")
 				.sees(m -> m.credential().move().confirm())
 				.command("credential cancel")
@@ -72,7 +72,7 @@ class ProviderMoveConfirmationTest {
 				.leave()
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()));
+				.sees(m -> m.premium().completion().authentication().message(m.player()));
 	}
 
 	private static Journey registeredWithCredential(ScenarioContext anvil, YggdrasilMock yggdrasil) {
@@ -85,6 +85,6 @@ class ProviderMoveConfirmationTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 }

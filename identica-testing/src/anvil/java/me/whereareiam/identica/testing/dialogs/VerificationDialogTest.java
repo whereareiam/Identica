@@ -55,7 +55,7 @@ class VerificationDialogTest {
 				.dialogShowsError("code.invalid-code")
 				.presses("submit", Map.of("code", app.nextCode()))
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()))
+				.sees(m -> m.credential().completion().authentication().message(m.player()))
 				.hasNoDialog();
 	}
 
@@ -66,7 +66,7 @@ class VerificationDialogTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey steve = Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 		Authenticator app = Authenticator.enroll(steve, Provider.PREMIUM).app();
 
 		steve.leave()

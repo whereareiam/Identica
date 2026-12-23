@@ -34,7 +34,7 @@ class ForcedHostJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -57,7 +57,7 @@ class ForcedHostJoinTest {
 				.on(AUTH)
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.remainsOn(AUTH);
 	}
 
@@ -68,7 +68,7 @@ class ForcedHostJoinTest {
 				.on(AUTH)
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.remainsOn(AUTH);
 	}
 

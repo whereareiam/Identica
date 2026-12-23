@@ -31,7 +31,7 @@ class BungeeCordSocialTest {
 			Journey login = alice.returnsToTheQuestion();
 			NetworkMessage question = bot.receives("login.question");
 			assertEquals("OK", bot.answers(question, true).getStatus());
-			login.on(LOBBY).sees(m -> m.credential().completion().authentication(m.player()));
+			login.on(LOBBY).sees(m -> m.credential().completion().authentication().message(m.player()));
 		}
 	}
 }

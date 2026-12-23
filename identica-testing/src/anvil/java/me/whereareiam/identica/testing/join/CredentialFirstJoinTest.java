@@ -43,7 +43,7 @@ class CredentialFirstJoinTest {
 				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	/**
@@ -64,7 +64,7 @@ class CredentialFirstJoinTest {
 				.sees(m -> m.credential().registration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -89,7 +89,7 @@ class CredentialFirstJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	private void registersAfterChoosingTheProvider(ScenarioContext anvil) {
@@ -101,6 +101,6 @@ class CredentialFirstJoinTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 }

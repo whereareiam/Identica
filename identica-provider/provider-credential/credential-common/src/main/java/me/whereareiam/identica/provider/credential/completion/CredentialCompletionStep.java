@@ -32,11 +32,11 @@ public class CredentialCompletionStep extends AbstractMessageCompletionStep {
 	protected @NotNull Message message(@NotNull CompletionContext context) {
 		CredentialMessages.Completion completion = messages.completion();
 		String player = context.getIdentity().getUsername();
-		if (context.getPipelineType() == PipelineType.MIGRATION) return completion.migration();
-		if (context.getPipelineType() == PipelineType.REGISTRATION) return completion.registration(player);
-		if (isRecognized(context)) return completion.recognition(player);
+		if (context.getPipelineType() == PipelineType.MIGRATION) return completion.migration().message();
+		if (context.getPipelineType() == PipelineType.REGISTRATION) return completion.registration().message(player);
+		if (isRecognized(context)) return completion.recognition().message(player);
 
-		return completion.authentication(player);
+		return completion.authentication().message(player);
 	}
 
 	private boolean isRecognized(@NotNull CompletionContext context) {

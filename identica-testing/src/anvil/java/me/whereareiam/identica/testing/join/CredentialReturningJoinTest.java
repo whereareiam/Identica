@@ -65,7 +65,7 @@ class CredentialReturningJoinTest {
 				.login(PASSWORD)
 				.doesNotSee(m -> m.credential().login().noPending())
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -79,7 +79,7 @@ class CredentialReturningJoinTest {
 				.remainsOn(AUTH)
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -128,7 +128,7 @@ class CredentialReturningJoinTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -151,7 +151,7 @@ class CredentialReturningJoinTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	private void logsIn(ScenarioContext anvil) {
@@ -160,7 +160,7 @@ class CredentialReturningJoinTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	/**

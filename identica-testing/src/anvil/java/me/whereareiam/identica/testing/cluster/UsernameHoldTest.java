@@ -43,7 +43,7 @@ class UsernameHoldTest {
 
 		owner.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -56,7 +56,7 @@ class UsernameHoldTest {
 
 		owner.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -70,7 +70,7 @@ class UsernameHoldTest {
 
 		owner.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -84,7 +84,7 @@ class UsernameHoldTest {
 				.sees(m -> m.credential().verification().code())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	/**
@@ -104,7 +104,7 @@ class UsernameHoldTest {
 
 		second.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 
 		first.kickedWith(m -> m.sessions().concurrentLogin());
 		second.remainsOn(LOBBY);

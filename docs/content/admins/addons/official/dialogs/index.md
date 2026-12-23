@@ -100,7 +100,7 @@ Moving an account from Premium to Credential asks with the same prompts as regis
 | Prompt | Asks for | Texts that ask again |
 |---|---|---|
 | `credential:password` | the password of an existing account | `credential.login.invalid` (wrong password), `credential.migration.password-invalid` (the same while moving an account), `credential.login.attempts-remaining` (few attempts are left), `credential.registration.already-registered` (the player tried to register a name that already has an account) |
-| `credential:new-password` | a new password | `credential.registration.mismatch` (the repetition did not match), `credential.registration.no-pending` (the player repeated a password before choosing one), both also as `credential.migration.…` while moving an account, and `credential.password.too-short`, `too-long`, `has-spaces`, `missing-upper`, `missing-lower`, `missing-number` and `missing-special` (the password breaks a rule of Credential's settings) |
+| `credential:new-password` | a new password | `credential.registration.mismatch` (the repetition did not match), `credential.registration.no-pending` (the player repeated a password before choosing one), both also as `credential.migration.…` while moving an account, and `credential.password.too-short`, `too-long`, `has-spaces`, `missing.upper`, `missing.lower`, `missing.number` and `missing.special` (the password breaks a rule of Credential's settings) |
 | `credential:repeat-password` | the new password once more | |
 | `verification:code` | a two-factor code | `feature.verification.invalid-code` (wrong code), `feature.verification.no-pending` (no code was expected) |
 | `verification:enrollment-code` | the first code of an app the player is adding | `feature.verification.invalid-code` (wrong code) |

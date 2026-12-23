@@ -34,7 +34,7 @@ class PremiumToCredentialMigrationTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.command("credential")
 				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
@@ -46,7 +46,7 @@ class PremiumToCredentialMigrationTest {
 				.sees(m -> m.credential().migration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().migration())
+				.sees(m -> m.credential().completion().migration().message())
 				.doesNotSee(m -> m.migration().cancelled())
 				.leave()
 				.rejoin()
@@ -54,14 +54,14 @@ class PremiumToCredentialMigrationTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()))
+				.sees(m -> m.credential().completion().authentication().message(m.player()))
 				.command("premium")
 				.sees(m -> m.premium().move().confirm())
 				.command("premium confirm")
 				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().migration());
+				.sees(m -> m.premium().completion().migration().message());
 	}
 
 	/**
@@ -90,7 +90,7 @@ class PremiumToCredentialMigrationTest {
 				.sees(m -> m.credential().migration().repeatPrompt())
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().migration());
+				.sees(m -> m.credential().completion().migration().message());
 	}
 
 	@Test
@@ -99,7 +99,7 @@ class PremiumToCredentialMigrationTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.leave();
 
 		Journey impostor = Journey.offline(anvil, "Steve", anvil.definition().entrypoint()).attempt();
@@ -116,7 +116,7 @@ class PremiumToCredentialMigrationTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.command("credential")
 				.sees(m -> m.credential().move().confirm())
 				.leave();
@@ -134,7 +134,7 @@ class PremiumToCredentialMigrationTest {
 		SessionIdentity account = yggdrasil.register("Steve");
 		Journey owner = Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.command("credential")
 				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
@@ -155,7 +155,7 @@ class PremiumToCredentialMigrationTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.command("credential")
 				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
@@ -163,7 +163,7 @@ class PremiumToCredentialMigrationTest {
 				.waits(WINDOW.plusSeconds(1))
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()))
+				.sees(m -> m.premium().completion().authentication().message(m.player()))
 				.doesNotSee(m -> m.credential().migration().prompt());
 	}
 

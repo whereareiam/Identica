@@ -30,7 +30,7 @@ class MigrationDialogTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.command("credential")
 				.sees(m -> m.credential().move().confirm())
 				.command("credential confirm")
@@ -42,7 +42,7 @@ class MigrationDialogTest {
 				.seesDialog("credential/repeat-password")
 				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().migration())
+				.sees(m -> m.credential().completion().migration().message())
 				.hasNoDialog();
 	}
 }

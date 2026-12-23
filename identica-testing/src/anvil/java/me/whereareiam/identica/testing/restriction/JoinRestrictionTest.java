@@ -40,7 +40,7 @@ class JoinRestrictionTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -51,7 +51,7 @@ class JoinRestrictionTest {
 
 		alice.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().recognition(m.player()));
+				.sees(m -> m.credential().completion().recognition().message(m.player()));
 	}
 
 	@Test
@@ -97,7 +97,7 @@ class JoinRestrictionTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -115,7 +115,7 @@ class JoinRestrictionTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test

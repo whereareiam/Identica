@@ -44,7 +44,7 @@ class FirstJoinConflictTest {
 
 		Journey.of(anvil, premiumClient(account)).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.playsAs("Steve");
 
 		holder.named("Steve_credential").rejoin()

@@ -29,7 +29,7 @@ class PremiumAccountJoinTest {
 
 		Journey player = Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 		UUID registered = player.profile().uniqueId();
 		assertEquals(account.username(), player.profile().username());
 
@@ -44,7 +44,7 @@ class PremiumAccountJoinTest {
 
 		Journey.premium(anvil, account).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.leave()
 				.rejoin()
 				.on(LOBBY)
@@ -65,7 +65,7 @@ class PremiumAccountJoinTest {
 
 		player.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.leave()
 				.rejoin()
 				.on(LOBBY)
@@ -87,6 +87,6 @@ class PremiumAccountJoinTest {
 
 		player.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()));
+				.sees(m -> m.premium().completion().registration().message(m.player()));
 	}
 }

@@ -55,7 +55,7 @@ public final class Accounts {
 
 		return player.register(password)
 				.on(IdenticaNetwork.LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.leave();
 	}
 }

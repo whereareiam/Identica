@@ -36,7 +36,7 @@ class ProvenTakeoverTest {
 
 		Journey owner = Journey.premium(anvil, account).named("Steve_premium").join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.playsAs("Steve_premium");
 
 		holder.kickedWith(m -> m.sessions().concurrentLogin());

@@ -31,7 +31,7 @@ class PremiumCompletionStepTest {
 
 		step.execute(context(PipelineType.AUTHENTICATION));
 
-		assertEquals(List.of(messages.completion().recognition("PlayerOne")), player.getSent());
+		assertEquals(List.of(messages.completion().recognition().message("PlayerOne")), player.getSent());
 	}
 
 	@DisplayName("Keeps the migration completion message even when recognition was applied")
@@ -41,7 +41,7 @@ class PremiumCompletionStepTest {
 
 		step.execute(context(PipelineType.MIGRATION));
 
-		assertEquals(List.of(messages.completion().migration()), player.getSent());
+		assertEquals(List.of(messages.completion().migration().message()), player.getSent());
 	}
 
 	@DisplayName("Uses the registration completion message when one is configured")
@@ -51,7 +51,7 @@ class PremiumCompletionStepTest {
 
 		step.execute(context(PipelineType.REGISTRATION));
 
-		assertEquals(List.of(messages.completion().registration("PlayerOne")), player.getSent());
+		assertEquals(List.of(messages.completion().registration().message("PlayerOne")), player.getSent());
 	}
 
 	@DisplayName("Keeps the registration completion message even when recognition was applied")
@@ -61,7 +61,7 @@ class PremiumCompletionStepTest {
 
 		step.execute(context(PipelineType.REGISTRATION));
 
-		assertEquals(List.of(messages.completion().registration("PlayerOne")), player.getSent());
+		assertEquals(List.of(messages.completion().registration().message("PlayerOne")), player.getSent());
 	}
 
 	@DisplayName("Uses the authentication completion message while recognition is not installed")
@@ -71,7 +71,7 @@ class PremiumCompletionStepTest {
 
 		step.execute(context(PipelineType.AUTHENTICATION));
 
-		assertEquals(List.of(messages.completion().authentication("PlayerOne")), player.getSent());
+		assertEquals(List.of(messages.completion().authentication().message("PlayerOne")), player.getSent());
 	}
 
 	private static FeatureRegistry features(boolean installed) {

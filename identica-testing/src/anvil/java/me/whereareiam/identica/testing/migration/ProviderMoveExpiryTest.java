@@ -57,7 +57,7 @@ class ProviderMoveExpiryTest {
 				.kickedWith(m -> m.premium().move().confirmed())
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().migration())
+				.sees(m -> m.premium().completion().migration().message())
 				.command("credential")
 				.sees(m -> m.credential().move().confirm())
 				.waits(CONFIRM_TTL)
@@ -67,7 +67,7 @@ class ProviderMoveExpiryTest {
 				.leave()
 				.rejoin()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()));
+				.sees(m -> m.premium().completion().authentication().message(m.player()));
 	}
 
 	private static Journey registeredWithCredential(ScenarioContext anvil, YggdrasilMock yggdrasil) {
@@ -80,7 +80,7 @@ class ProviderMoveExpiryTest {
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	static final class ShortConfirmation implements Consumer<ProxyConfiguration> {

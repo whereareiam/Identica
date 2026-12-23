@@ -41,7 +41,7 @@ class BungeeCordLoadingScreenTest {
 				.onLoadingScreen()
 				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.hasNoDialog()
 				.neverJoins(AUTH);
 

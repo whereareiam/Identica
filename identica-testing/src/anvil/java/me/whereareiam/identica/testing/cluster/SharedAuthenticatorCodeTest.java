@@ -68,7 +68,7 @@ class SharedAuthenticatorCodeTest {
 		verificationPrompt(Journey.offline(anvil, "Alice", PROXY_B).join())
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()))
+				.sees(m -> m.credential().completion().authentication().message(m.player()))
 				.leave();
 
 		verificationPrompt(alice.journey().rejoin())
@@ -77,7 +77,7 @@ class SharedAuthenticatorCodeTest {
 				.remainsOn(AUTH)
 				.command("2fa confirm " + alice.app().nextCode())
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	/**
@@ -136,7 +136,7 @@ class SharedAuthenticatorCodeTest {
 		return journey.seesAnyOfOrIsKickedWith(
 				List.of(m -> m.sessions().concurrentChange(), m -> m.sessions().concurrentLogin()),
 				m -> m.verification().invalidCode(),
-				m -> m.credential().completion().authentication(m.player()),
+				m -> m.credential().completion().authentication().message(m.player()),
 				m -> m.verification().noPending()
 		);
 	}

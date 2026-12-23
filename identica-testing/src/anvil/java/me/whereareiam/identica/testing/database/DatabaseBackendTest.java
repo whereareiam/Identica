@@ -60,7 +60,7 @@ class DatabaseBackendTest {
 				.sees(m -> m.credential().login().prompt())
 				.login(PASSWORD)
 				.on(LOBBY)
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 
 		assertEquals(type, ProxyConfiguration.generated(anvil, "persistence.yml", model).getType(),
 				"The proxy must keep the database it was given");

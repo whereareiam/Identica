@@ -49,10 +49,10 @@ class CredentialCompletionTextsTest {
 
 	static Stream<Arguments> completions() {
 		return Stream.of(
-				arguments(COMPLETION.recognition("Alice"), "Your existing session was reused.", "Session Restored", "Your session was reused."),
-				arguments(COMPLETION.authentication("Alice"), "Welcome back, Alice.", "Signed In", "You were authenticated."),
-				arguments(COMPLETION.registration("Alice"), "Welcome, Alice.", "Registered", "You were registered."),
-				arguments(COMPLETION.migration(), "Credential provider migration completed.", "Migrated", "Credential migration completed.")
+				arguments(COMPLETION.recognition().message("Alice"), "Your existing session was reused.", "Session Restored", "Your session was reused."),
+				arguments(COMPLETION.authentication().message("Alice"), "Welcome back, Alice.", "Signed In", "You were authenticated."),
+				arguments(COMPLETION.registration().message("Alice"), "Welcome, Alice.", "Registered", "You were registered."),
+				arguments(COMPLETION.migration().message(), "Credential provider migration completed.", "Migrated", "Credential migration completed.")
 		);
 	}
 
@@ -73,7 +73,7 @@ class CredentialCompletionTextsTest {
 	@DisplayName("A completed migration is announced without the welcome of a login")
 	@Test
 	void announcesAMigrationWithoutAWelcome() {
-		alice.send(COMPLETION.migration());
+		alice.send(COMPLETION.migration().message());
 
 		assertFalse(alice.getAudience().chat().getFirst().contains("Welcome back"));
 	}

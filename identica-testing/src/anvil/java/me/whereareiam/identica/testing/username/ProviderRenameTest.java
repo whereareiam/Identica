@@ -36,7 +36,7 @@ class ProviderRenameTest {
 
 		Journey.premium(anvil, renamed).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()))
+				.sees(m -> m.premium().completion().authentication().message(m.player()))
 				.playsAs("Alicia");
 	}
 
@@ -54,7 +54,7 @@ class ProviderRenameTest {
 
 		premium(anvil, renamed).named("Bob_premium").join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()))
+				.sees(m -> m.premium().completion().authentication().message(m.player()))
 				.playsAs("Bob_premium");
 	}
 
@@ -72,13 +72,13 @@ class ProviderRenameTest {
 		// The new owner plays on another machine than the earlier one.
 		Journey.of(anvil, Client.premium(second).from("127.0.0.2")).join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().registration(m.player()))
+				.sees(m -> m.premium().completion().registration().message(m.player()))
 				.playsAs("Steve")
 				.leave();
 
 		Journey.premium(anvil, renamed).named("Bob").join()
 				.on(LOBBY)
-				.sees(m -> m.premium().completion().authentication(m.player()))
+				.sees(m -> m.premium().completion().authentication().message(m.player()))
 				.playsAs("Bob");
 	}
 

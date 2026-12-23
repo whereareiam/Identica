@@ -46,7 +46,7 @@ class BungeeCordCheckpointTest {
 		console.answersFor("Alice", "passconfirm " + PASSWORD);
 
 		alice.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()))
+				.sees(m -> m.credential().completion().registration().message(m.player()))
 				.neverJoins(AUTH);
 	}
 
@@ -63,7 +63,7 @@ class BungeeCordCheckpointTest {
 
 		alice.on(LOBBY)
 				.sees(m -> m.credential().login().invalid())
-				.sees(m -> m.credential().completion().authentication(m.player()));
+				.sees(m -> m.credential().completion().authentication().message(m.player()));
 	}
 
 	@Test
@@ -91,7 +91,7 @@ class BungeeCordCheckpointTest {
 
 		alice.on(LOBBY)
 				.on(AUTH)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 
 	@Test
@@ -118,6 +118,6 @@ class BungeeCordCheckpointTest {
 		console.answersFor("Alice", "passconfirm " + PASSWORD);
 
 		alice.on(LOBBY)
-				.sees(m -> m.credential().completion().registration(m.player()));
+				.sees(m -> m.credential().completion().registration().message(m.player()));
 	}
 }

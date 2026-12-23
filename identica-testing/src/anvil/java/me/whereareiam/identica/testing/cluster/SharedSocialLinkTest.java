@@ -48,7 +48,7 @@ class SharedSocialLinkTest {
 					.login(SocialPlayer.PASSWORD);
 			NetworkMessage question = bot.receives("login.question");
 			assertEquals("OK", bot.answers(question, true).getStatus());
-			throughB.on(LOBBY).sees(m -> m.credential().completion().authentication(m.player()));
+			throughB.on(LOBBY).sees(m -> m.credential().completion().authentication().message(m.player()));
 
 			List<String> kicked = bot.asksEveryProxy("account.kick", account).stream().map(NetworkMessage::getStatus).sorted().toList();
 			assertEquals(List.of("NOT_ONLINE", "OK"), kicked);

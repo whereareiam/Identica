@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: Identica version
-      description: The version in the jar name, for example `3.0.0` or `dev-1a2b3c4`.
+      description: The version in the jar name, for example `3.0.0` or `4.0.0-dev.204+1a2b3c4`.
     validations:
       required: true
 

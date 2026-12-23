@@ -74,13 +74,13 @@ For development builds, use a development version with the same repository.
 Identica publishes two kinds of API versions:
 
 - Release versions such as `1.0.0`
-- Development versions such as `dev-91e1b65`
+- Development versions such as `4.0.0-dev.204+91e1b65`
 
 In practice:
 
 - release versions are published from tagged releases
 - development versions are published from the `dev` branch
-- development versions use the format `dev-<short-commit-sha>`
+- development versions are named after the release they lead to: `4.0.0-dev.204+91e1b65` is the 204th commit since the last release on the way to `4.0.0`, at commit `91e1b65`; a later build has a higher number
 
 If you are writing a normal addon plugin, prefer release versions.
 Use development versions only when you intentionally depend on unreleased API changes.

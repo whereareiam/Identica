@@ -58,7 +58,7 @@ A join the proxy may refuse starts with `attempt()`, or `attemptAgain()` for a p
 A player a checkpoint holds on the loading screen logs in but enters no server's world until the journey has finished. `joinsHeld()` joins such a player and expects the proxy to hold them, `isHeld()` checks again that their client entered no world, `staysHeld(duration)` keeps checking for longer, such as past the proxy's read timeout, and `neverJoins(backend)` checks that the player never reaches that backend. The example addon's checkpoints hold players who announce `IdenticaNetwork.HOLD_HOST` on the loading screen and players who announce `IdenticaNetwork.ASK_HOST` on the step's server, and `Administrator.answersFor(username, command)` answers for them from the console:
 
 ```java
-@Identica(providers = Provider.CREDENTIAL, addon = true)
+@Identica(providers = Provider.CREDENTIAL, addons = Addon.EXAMPLE)
 void holdsAPlayerUntilTheyHaveRegistered(ScenarioContext anvil) {
 	Journey alice = Journey.of(anvil, Client.offline("Alice").through(HOLD_HOST)).joinsHeld();
 	Administrator console = Administrator.at(anvil, PROXY);
@@ -149,13 +149,13 @@ alice.waits(LOCKOUT)
 
 ## The examples
 
-Every test proxy installs the example provider from `examples/provider` next to the official ones, disabled unless the test enables it with `providers = Provider.EXAMPLE`. `@Identica(addon = true)` also installs the example addon from `examples/addon`, a separate plugin that holds back chat and commands on Velocity until a player has authenticated, and holds players who join through `IdenticaNetwork.HOLD_HOST` or `IdenticaNetwork.ASK_HOST` at its checkpoints on Velocity and BungeeCord. The tests under `example` keep both working against the current API.
+Every test proxy installs the example provider from `examples/provider` next to the official ones, disabled unless the test enables it with `providers = Provider.EXAMPLE`. `@Identica(addons = Addon.EXAMPLE)` also installs the example addon from `examples/addon`, a separate plugin that holds back chat and commands on Velocity until a player has authenticated, and holds players who join through `IdenticaNetwork.HOLD_HOST` or `IdenticaNetwork.ASK_HOST` at its checkpoints on Velocity and BungeeCord. The tests under `example` keep both working against the current API.
 
 Text that belongs to no configuration file, such as an addon's own message or a chat line, is matched as plain text. `.chat(message)` sends a chat message, `.seesText(text)` waits for a message containing the text, and `.doesNotSeeText(text)` expects none to arrive. `Administrator.seesOnConsole(texts...)` expects a console line containing every text since the administrator's previous command, such as what an addon logs when it reacts to a reload:
 
 ```java
 @Test
-@Identica(providers = Provider.EXAMPLE, addon = true)
+@Identica(providers = Provider.EXAMPLE, addons = Addon.EXAMPLE)
 void holdsBackChat(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)

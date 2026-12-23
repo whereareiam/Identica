@@ -31,6 +31,17 @@ public final class IdenticaFiles {
 	}
 
 	/**
+	 * Returns an addon's files of a proxy of a running network.
+	 *
+	 * @param anvil running network
+	 * @param proxy name of the proxy
+	 * @param addon addon whose files they are
+	 */
+	public static IdenticaFiles of(ScenarioContext anvil, String proxy, Addon addon) {
+		return new IdenticaFiles(anvil.processes().proxy(proxy).files(), addon.on(Platform.of(anvil, proxy)).dataDirectory());
+	}
+
+	/**
 	 * Returns whether the proxy has a file at a path.
 	 */
 	public boolean exists(String path) {

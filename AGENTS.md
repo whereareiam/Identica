@@ -36,7 +36,7 @@ When changing behavior:
 - `identica-integration/*`
   External integrations, such as usage statistics and error reports sent to bStats and FastStats through Statistica.
 - `addons/*`
-  Official addons: plugins of their own that ship with Identica's releases and use only its public API. Each addon is a family that groups its own modules.
+  Official addons: plugins of their own that ship with Identica's releases and use only its public API. Each addon is a family that groups its own modules; `addons/social` links accounts to chat platforms through a bot for each, with `social-common` (everything it does, and in its test fixtures a bot that speaks the protocol) and `social-platform/{type/platform-velocity,type/platform-bungeecord,bundle}` (its entry points, in one jar).
 - `examples/*`
   The example addon (a separate Velocity plugin on the public API, whose checkpoints the same jar also registers on BungeeCord) and the example provider (a provider jar) that the developer documentation walks through. Not shipped; `identica-testing` runs both on a real proxy, so keep them working when the API changes.
 - `identica-testing`
@@ -159,6 +159,7 @@ Do not replace these libraries with unrelated alternatives in the same area unle
 - declare the network with `@Identica`, describe the player with `Journey`, and name player-facing messages through Identica's messages (`.sees(m -> m.credential()...)`) instead of copying their text
 - a player who announces a hostname or connects from another loopback address joins with `Journey.of(anvil, Client.offline("Alice").through(host).from("127.0.0.2"))`; every other player connects from `127.0.0.1`
 - a failed test keeps its network under `identica-testing/build/anvil/`; read the `anvil-console.log` files there, where Identica's debug logging is enabled
+- run addons on the test proxies with `@Identica(addons = ...)` or `@IdenticaCluster(addons = ...)`: `Addon.EXAMPLE`, or `Addon.SOCIAL`, whose journeys connect a `SocialBot`; `ProxyConfiguration.editGenerated(anvil, proxy, addon, ...)` changes an addon's files
 - change a test proxy's files through `@Identica(configure = ...)` (both proxies of a cluster through `@IdenticaCluster(configure = ...)`), a `Consumer<ProxyConfiguration>` working on Identica's models; `omit` and `corrupt` cover new installations and unreadable files; `ProxyConfiguration.editGenerated` and `corruptGenerated` change the files of a running proxy before `Administrator` reloads it
 - `@IdenticaCluster` starts two proxies on a shared PostgreSQL and, unless turned off, one Redis; a journey names its proxy (`Journey.offline(anvil, "Alice", PROXY_B)`) and `Administrator` runs console commands on one; these tests need Docker and are skipped without it
 - journeys that start from what an earlier version of Identica left are tagged `@Tag("upgrade")` and form the `upgrade` suite; `./gradlew :identica-testing:anvilUpgradeTest` runs them, as do the manually started `Upgrade journeys` workflow and the release workflow; `ProxyConfiguration.seed(path, file)` places such a file, like the SQLite database built from the `identica-2.2.1` layouts that `EarlierInstallation` creates, before the proxy first starts
@@ -205,7 +206,7 @@ A merged pull request lands in the release draft as `* <title> ([#<number>](<url
 
 Areas for admins and players:
 
-`Authentication`, `Commands`, `Configuration`, `Credential`, `Database`, `Messages`, `Migration`, `Platform`, `Premium`, `Recognition`, `Replication`, `Restriction`, `Routing`, `Sentinel`, `Sessions`, `Statistics`
+`Authentication`, `Commands`, `Configuration`, `Credential`, `Database`, `Messages`, `Migration`, `Platform`, `Premium`, `Recognition`, `Replication`, `Restriction`, `Routing`, `Sentinel`, `Sessions`, `Social`, `Statistics`
 
 - reuse an existing area whenever one fits; a new admin command is `Commands`, a new setting in a feature's file belongs to that feature's area
 - add a new area only for something admins recognise by that name, such as a new feature, provider, or config file, and add it to this list in the same pull request

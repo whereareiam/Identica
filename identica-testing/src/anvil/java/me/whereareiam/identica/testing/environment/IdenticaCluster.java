@@ -54,6 +54,11 @@ public @interface IdenticaCluster {
 	String complete() default IdenticaNetwork.LOBBY;
 
 	/**
+	 * Addons both proxies run next to Identica.
+	 */
+	Addon[] addons() default {};
+
+	/**
 	 * Changes to both proxies' configuration files, applied in order to each proxy, as
 	 * {@link Identica#configure()} does for a single proxy. Each class needs a constructor without parameters.
 	 */

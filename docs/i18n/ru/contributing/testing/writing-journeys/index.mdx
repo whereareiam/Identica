@@ -1,7 +1,7 @@
 ---
 title: Написание прохождений
 description: Как объявить тестовую сеть, описать игрока и проверить, что сообщают игрок и прокси.
-sourceHash: efa6e8a868febd7f609bb1af5f0fbd0d0536ca7e
+sourceHash: 56e61f51817093b0f725afd6f0fb66a114504b62
 ---
 
 ## Написание теста [#write-a-test]
@@ -59,7 +59,7 @@ Journey routed = Journey.of(anvil, Client.offline("Bob").through(Provider.CREDEN
 Игрок, которого контрольная точка удерживает на экране загрузки, входит, но не попадает в мир ни одного сервера, пока путь не завершится. `joinsHeld()` подключает такого игрока и ожидает, что прокси его удерживает, `isHeld()` ещё раз проверяет, что его клиент не вошёл ни в один мир, `staysHeld(duration)` проверяет это дольше, например дольше тайм-аута чтения прокси, а `neverJoins(backend)` — что игрок так и не попадает на этот бэкенд. Контрольные точки аддона-примера удерживают игроков, которые указывают `IdenticaNetwork.HOLD_HOST`, на экране загрузки, а игроков, которые указывают `IdenticaNetwork.ASK_HOST`, — на сервере шага; `Administrator.answersFor(username, command)` отвечает за них из консоли:
 
 ```java
-@Identica(providers = Provider.CREDENTIAL, addon = true)
+@Identica(providers = Provider.CREDENTIAL, addons = Addon.EXAMPLE)
 void holdsAPlayerUntilTheyHaveRegistered(ScenarioContext anvil) {
 	Journey alice = Journey.of(anvil, Client.offline("Alice").through(HOLD_HOST)).joinsHeld();
 	Administrator console = Administrator.at(anvil, PROXY);
@@ -150,13 +150,13 @@ alice.waits(LOCKOUT)
 
 ## Примеры [#the-examples]
 
-Каждый тестовый прокси устанавливает провайдер-пример из `examples/provider` рядом с официальными провайдерами; он отключён, если тест не включит его через `providers = Provider.EXAMPLE`. `@Identica(addon = true)` дополнительно устанавливает аддон-пример из `examples/addon` — отдельный плагин, который на Velocity блокирует чат и команды, пока игрок не пройдёт аутентификацию, и на Velocity и BungeeCord удерживает игроков, которые заходят через `IdenticaNetwork.HOLD_HOST` или `IdenticaNetwork.ASK_HOST`, на своих контрольных точках. Тесты в `example` следят за тем, чтобы оба примера работали с текущим API.
+Каждый тестовый прокси устанавливает провайдер-пример из `examples/provider` рядом с официальными провайдерами; он отключён, если тест не включит его через `providers = Provider.EXAMPLE`. `@Identica(addons = Addon.EXAMPLE)` дополнительно устанавливает аддон-пример из `examples/addon` — отдельный плагин, который на Velocity блокирует чат и команды, пока игрок не пройдёт аутентификацию, и на Velocity и BungeeCord удерживает игроков, которые заходят через `IdenticaNetwork.HOLD_HOST` или `IdenticaNetwork.ASK_HOST`, на своих контрольных точках. Тесты в `example` следят за тем, чтобы оба примера работали с текущим API.
 
 Текст, который не относится ни к одному файлу конфигурации, например собственное сообщение аддона или строка чата, сравнивается как обычный текст. `.chat(message)` отправляет сообщение в чат, `.seesText(text)` ждёт сообщение, содержащее этот текст, а `.doesNotSeeText(text)` ожидает, что такое сообщение не придёт. `Administrator.seesOnConsole(texts...)` ожидает строку консоли, содержащую все указанные тексты, после предыдущей команды администратора — например то, что аддон пишет в лог, реагируя на перезагрузку:
 
 ```java
 @Test
-@Identica(providers = Provider.EXAMPLE, addon = true)
+@Identica(providers = Provider.EXAMPLE, addons = Addon.EXAMPLE)
 void holdsBackChat(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)

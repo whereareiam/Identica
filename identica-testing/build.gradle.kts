@@ -39,6 +39,8 @@ dependencies {
 	anvilImplementation(projects.providerCredentialCommon)
 	anvilImplementation(projects.providerPremiumApi)
 	anvilImplementation(projects.providerPremiumRuntime)
+	anvilImplementation(projects.socialCommon)
+	anvilImplementation(testFixtures(projects.socialCommon))
 	anvilImplementation(libs.anvil.yggdrasil.mock)
 	anvilImplementation(libs.commandant)
 	anvilImplementation(libs.configura)
@@ -101,6 +103,7 @@ anvil {
 	artifact("premium", pluginJar(projects.providerPremiumRuntime))
 	artifact("example-provider", pluginJar(projects.exampleProvider))
 	artifact("example-addon", projectJar(projects.exampleAddon))
+	artifact("social", pluginJar(projects.socialPlatformBundle))
 
 	// Each suite runs the journeys of its tag in anvil<Suite>Test, such as anvilJoinTest.
 	suites {

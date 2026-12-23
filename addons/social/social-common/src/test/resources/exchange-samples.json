@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "samples": [
+    {
+      "name": "waiting",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "AQEBAQEBAQEBAQEBAQEBAQ",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":25,\"received\":[\"b-1\"],\"messages\":[]}",
+      "signature": "v1=7134de072de1bfee20e8ca0957872d0861f6178078ca747a4ff1197321d21716",
+      "valid": true
+    },
+    {
+      "name": "nothing-new",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "AgICAgICAgICAgICAgICAg",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[]}",
+      "signature": "v1=e7b51b6472d79137be213067879db073ffbad9e13871c81f67f6f16fb9f35340",
+      "valid": true
+    },
+    {
+      "name": "login-question",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "AwMDAwMDAwMDAwMDAwMDAw",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-login-question\",\"type\":\"login.question\",\"question\":\"q-1\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"},\"address\":\"203.0.113.24\",\"askedAt\":1797966000000,\"expiresAt\":1797966120000}]}",
+      "signature": "v1=f3201d7344e23d61b29e5678e35615cb6ba97e8ba671da926045ad60eb927881",
+      "valid": true
+    },
+    {
+      "name": "login-closed",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "BAQEBAQEBAQEBAQEBAQEBA",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-login-closed\",\"type\":\"login.closed\",\"question\":\"q-1\",\"reason\":\"REPLACED\"}]}",
+      "signature": "v1=e9ca1f1ecf15d80b1ba9bb701d33b8ea3f5687c5028abe190ed8978402466cea",
+      "valid": true
+    },
+    {
+      "name": "login-notice",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "BQUFBQUFBQUFBQUFBQUFBQ",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-login-notice\",\"type\":\"login.notice\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"},\"address\":\"203.0.113.24\",\"newAddress\":true,\"at\":1797966000000}]}",
+      "signature": "v1=181217c50701df22d6c071b1b2da828176ef0b2d9691a5b3ecaeace3e8316b39",
+      "valid": true
+    },
+    {
+      "name": "link-created",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "BgYGBgYGBgYGBgYGBgYGBg",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-link-created\",\"type\":\"link.created\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"}}]}",
+      "signature": "v1=16a6553e8e1e0fd0ea76a88f629f95733b2008272bc3c5d5e0bec5b866589c62",
+      "valid": true
+    },
+    {
+      "name": "link-removed",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "BwcHBwcHBwcHBwcHBwcHBw",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-link-removed\",\"type\":\"link.removed\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"}}]}",
+      "signature": "v1=b031d5e39571b93f720111fe7db8b02a8ad59b331e8b4e36626b9900e49cfb3c",
+      "valid": true
+    },
+    {
+      "name": "link-declined",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "CAgICAgICAgICAgICAgICA",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-link-declined\",\"type\":\"link.declined\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"}}]}",
+      "signature": "v1=aa740ce00e53fd01a0d2019eb7135e5b4fb17944c0eae1920429daa760f78dff",
+      "valid": true
+    },
+    {
+      "name": "result-accounts",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "CQkJCQkJCQkJCQkJCQkJCQ",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-result-accounts\",\"type\":\"result\",\"request\":\"b-account-show\",\"status\":\"OK\",\"accounts\":[{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\",\"online\":true,\"since\":1797965940000,\"lastSeen\":1797966000000,\"confirmation\":false,\"confirmationAvailable\":true,\"notices\":true,\"passwordReset\":true,\"linkedAt\":1797879600000}]}]}",
+      "signature": "v1=5e6d43229b6032b070341b0531627f985e65c1cf13185e1655665b94a7138a52",
+      "valid": true
+    },
+    {
+      "name": "result-redeem",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "CgoKCgoKCgoKCgoKCgoKCg",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-result-redeem\",\"type\":\"result\",\"request\":\"b-link-redeem\",\"status\":\"ASK_IN_GAME\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"}}]}",
+      "signature": "v1=5c950c43cf12330c93d2fcfc7d656de88d2bed09a109f4ea96c62b78b23bb3ea",
+      "valid": true
+    },
+    {
+      "name": "result-reset",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "CwsLCwsLCwsLCwsLCwsLCw",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-result-reset\",\"type\":\"result\",\"request\":\"b-password-reset\",\"status\":\"OK\",\"code\":\"K7QM-4XPA\",\"expiresAt\":1797966600000,\"needsRecoveryCode\":false}]}",
+      "signature": "v1=542a62cb67a185c4c664759b14b7d56fae4a8ba8c2beb7ebf17c2161d294c5de",
+      "valid": true
+    },
+    {
+      "name": "result-links",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "DAwMDAwMDAwMDAwMDAwMDA",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-result-links\",\"type\":\"result\",\"request\":\"b-links-list\",\"status\":\"OK\",\"links\":[{\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"}}]}]}",
+      "signature": "v1=5d66764a6f81b7477c596ecacfb42db7956ab5f3946e6cafc283cba6dc13fb68",
+      "valid": true
+    },
+    {
+      "name": "link-redeem",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "DQ0NDQ0NDQ0NDQ0NDQ0NDQ",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-link-redeem\",\"type\":\"link.redeem\",\"user\":\"100000000000000001\",\"userName\":\"Мосс ✿\",\"code\":\"K7QM-4XPA\"}]}",
+      "signature": "v1=f8773fdbd79bf427f26aa7eef40c20d8ba0a8008b63723080765afb6517694dd",
+      "valid": true
+    },
+    {
+      "name": "account-show",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "Dg4ODg4ODg4ODg4ODg4ODg",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-account-show\",\"type\":\"account.show\",\"user\":\"100000000000000001\"}]}",
+      "signature": "v1=b8a1fa368e8c414b6b6fcfe0aff856fdfbf10ac75a194b883bcbfb82aee6d01a",
+      "valid": true
+    },
+    {
+      "name": "account-kick",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "Dw8PDw8PDw8PDw8PDw8PDw",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-account-kick\",\"type\":\"account.kick\",\"user\":\"100000000000000001\",\"account\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\"}]}",
+      "signature": "v1=c40883da34e5b42818c0ef76c6a8977d125ce78db1532efb9c2e0fb792cf4889",
+      "valid": true
+    },
+    {
+      "name": "account-block",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "EBAQEBAQEBAQEBAQEBAQEA",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-account-block\",\"type\":\"account.block\",\"user\":\"100000000000000001\",\"account\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\"}]}",
+      "signature": "v1=548ee463529df87d1a2965be7cc3250610ffb7e51c2ebf255b72d46a688ed46d",
+      "valid": true
+    },
+    {
+      "name": "account-unblock",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "EREREREREREREREREREREQ",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-account-unblock\",\"type\":\"account.unblock\",\"user\":\"100000000000000001\",\"account\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\"}]}",
+      "signature": "v1=52e96afa4bd80b9abc4f5498d23ffa9ac02a2ce526d65b6bcef7f62de39323ed",
+      "valid": true
+    },
+    {
+      "name": "account-unlink",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "EhISEhISEhISEhISEhISEg",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-account-unlink\",\"type\":\"account.unlink\",\"user\":\"100000000000000001\",\"account\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\"}]}",
+      "signature": "v1=7c73689e7f9894476cb7da2b54006d0ff12b70e245255f97280c7c3330c52905",
+      "valid": true
+    },
+    {
+      "name": "password-reset",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "ExMTExMTExMTExMTExMTEw",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-password-reset\",\"type\":\"password.reset\",\"user\":\"100000000000000001\",\"account\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\"}]}",
+      "signature": "v1=4c10431c254b4ca42e54bcb354e6876c5698b62910e8fed165ceaea512433fcd",
+      "valid": true
+    },
+    {
+      "name": "notices-set",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "FBQUFBQUFBQUFBQUFBQUFA",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-notices-set\",\"type\":\"notices.set\",\"user\":\"100000000000000001\",\"account\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"on\":true}]}",
+      "signature": "v1=a5be276289670c1160dbd7d3e18ba27d2face02d3f7f077a815cdd38bf4ff8f1",
+      "valid": true
+    },
+    {
+      "name": "confirmation-set",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "FRUVFRUVFRUVFRUVFRUVFQ",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-confirmation-set\",\"type\":\"confirmation.set\",\"user\":\"100000000000000001\",\"account\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"on\":true}]}",
+      "signature": "v1=7cac466f37c428a313ce80959350e6d5bff3d0bb37c9ca4984a44dea40e3f5bd",
+      "valid": true
+    },
+    {
+      "name": "login-answer",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "FhYWFhYWFhYWFhYWFhYWFg",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-login-answer\",\"type\":\"login.answer\",\"user\":\"100000000000000001\",\"question\":\"q-1\",\"allow\":true}]}",
+      "signature": "v1=a53e5cddf04d913fbdf82caae77b853519e91ea7e68fe732e564ce44f8d7f074",
+      "valid": true
+    },
+    {
+      "name": "login-undelivered",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "FxcXFxcXFxcXFxcXFxcXFw",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-login-undelivered\",\"type\":\"login.undelivered\",\"question\":\"q-1\"}]}",
+      "signature": "v1=83d44415bc4c7217dce7ca3a57287f14830b31a8efc4f375b6f379aab1d2cc78",
+      "valid": true
+    },
+    {
+      "name": "links-list",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "GBgYGBgYGBgYGBgYGBgYGA",
+      "body": "{\"version\":1,\"received\":[],\"messages\":[{\"id\":\"b-links-list\",\"type\":\"links.list\",\"after\":\"\",\"limit\":500}]}",
+      "signature": "v1=035485bb432a64d424cb944e4cde3164f60005369f75c52a3dcd7d451214c394",
+      "valid": true
+    },
+    {
+      "name": "changed-body",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "AwMDAwMDAwMDAwMDAwMDAw",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-login-question\",\"type\":\"login.question\",\"question\":\"q-1\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"},\"address\":\"203.0.113.25\",\"askedAt\":1797966000000,\"expiresAt\":1797966120000}]}",
+      "signature": "v1=f3201d7344e23d61b29e5678e35615cb6ba97e8ba671da926045ad60eb927881",
+      "valid": false,
+      "problem": "The body was changed after signing."
+    },
+    {
+      "name": "request-as-answer",
+      "direction": "answer",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "AwMDAwMDAwMDAwMDAwMDAw",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-login-question\",\"type\":\"login.question\",\"question\":\"q-1\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"},\"address\":\"203.0.113.24\",\"askedAt\":1797966000000,\"expiresAt\":1797966120000}]}",
+      "signature": "v1=f3201d7344e23d61b29e5678e35615cb6ba97e8ba671da926045ad60eb927881",
+      "valid": false,
+      "problem": "A request sent back as an answer."
+    },
+    {
+      "name": "other-network",
+      "direction": "request",
+      "network": "harbour",
+      "time": 1797966000000,
+      "nonce": "AwMDAwMDAwMDAwMDAwMDAw",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-login-question\",\"type\":\"login.question\",\"question\":\"q-1\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"},\"address\":\"203.0.113.24\",\"askedAt\":1797966000000,\"expiresAt\":1797966120000}]}",
+      "signature": "v1=f3201d7344e23d61b29e5678e35615cb6ba97e8ba671da926045ad60eb927881",
+      "valid": false,
+      "problem": "The network's id was changed."
+    },
+    {
+      "name": "changed-time",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000001,
+      "nonce": "AwMDAwMDAwMDAwMDAwMDAw",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-login-question\",\"type\":\"login.question\",\"question\":\"q-1\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"},\"address\":\"203.0.113.24\",\"askedAt\":1797966000000,\"expiresAt\":1797966120000}]}",
+      "signature": "v1=f3201d7344e23d61b29e5678e35615cb6ba97e8ba671da926045ad60eb927881",
+      "valid": false,
+      "problem": "The time was moved."
+    },
+    {
+      "name": "no-signature",
+      "direction": "request",
+      "network": "lantern",
+      "time": 1797966000000,
+      "nonce": "AwMDAwMDAwMDAwMDAwMDAw",
+      "body": "{\"version\":1,\"networkName\":\"Lantern Network\",\"instance\":\"proxy-1\",\"run\":\"run-1\",\"wait\":0,\"received\":[],\"messages\":[{\"id\":\"n-login-question\",\"type\":\"login.question\",\"question\":\"q-1\",\"user\":\"100000000000000001\",\"account\":{\"id\":\"5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11\",\"name\":\"mossfern\"},\"address\":\"203.0.113.24\",\"askedAt\":1797966000000,\"expiresAt\":1797966120000}]}",
+      "signature": "",
+      "valid": false,
+      "problem": "The signature is missing."
+    }
+  ]
+}

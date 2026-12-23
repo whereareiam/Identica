@@ -1,0 +1,6 @@
+name: Identica-Social
+main: me.whereareiam.identica.addon.social.platform.bungeecord.BungeeCordSocial
+version: ${version}
+author: whereareiam
+description: Links Identica accounts to Discord
+depends: [Identica]

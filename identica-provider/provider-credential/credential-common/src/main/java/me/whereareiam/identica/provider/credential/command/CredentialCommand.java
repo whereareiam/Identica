@@ -134,9 +134,8 @@ public class CredentialCommand extends ProtectedActionCommand<MigrationRequest> 
 	private @NotNull Message confirmation(@NotNull UUID accountUniqueId) {
 		if (!requiresStepUp(accountUniqueId)) return messages.move().confirm();
 
-		return prepareStepUp(accountUniqueId, CONFIRMATION).getStatus() == StepUpPreparation.Status.SELECTION_REQUIRED
-				? verificationMessages.selection().required()
-				: messages.move().verificationRequired();
+		Message refusal = prepareStepUp(accountUniqueId, CONFIRMATION).refusal(verificationMessages);
+		return refusal != null ? refusal : messages.move().verificationRequired();
 	}
 
 	private boolean needsCode(@NotNull Identity identity, @NotNull UUID accountUniqueId) {
@@ -147,17 +146,11 @@ public class CredentialCommand extends ProtectedActionCommand<MigrationRequest> 
 
 	/** Returns why the code does not allow the move, or {@code null} when it does. */
 	private @Nullable Message verify(@NotNull UUID accountUniqueId, @Nullable String code) {
-		StepUpPreparation preparation = prepareStepUp(accountUniqueId, CONFIRMATION);
-		if (preparation.getStatus() == StepUpPreparation.Status.CURRENT_SESSION_REQUIRED) return verificationMessages.sessionRequired();
-		if (preparation.getStatus() == StepUpPreparation.Status.SELECTION_REQUIRED) return verificationMessages.selection().required();
+		Message refusal = prepareStepUp(accountUniqueId, CONFIRMATION).refusal(verificationMessages);
+		if (refusal != null) return refusal;
 		if (code == null || code.isBlank()) return messages.move().verificationRequired();
 
-		return switch (confirmStepUp(accountUniqueId, code, CONFIRMATION).getStatus()) {
-			case INVALID_CODE -> verificationMessages.invalidCode();
-			case CURRENT_SESSION_REQUIRED -> verificationMessages.sessionRequired();
-			case SELECTION_REQUIRED -> verificationMessages.selection().required();
-			case VERIFIED -> null;
-		};
+		return confirmStepUp(accountUniqueId, code, CONFIRMATION).refusal(verificationMessages);
 	}
 
 	private void tell(@NotNull Identity identity, @NotNull MigrationResult result) {

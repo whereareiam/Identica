@@ -1,6 +1,7 @@
 package me.whereareiam.identica.feature.verification.command;
 
 import me.whereareiam.identica.command.SessionBoundCommand;
+import me.whereareiam.identica.feature.verification.VerificationMessages;
 import me.whereareiam.identica.feature.verification.VerificationService;
 import me.whereareiam.identica.feature.verification.model.challenge.VerificationChallengeResult;
 import me.whereareiam.identica.feature.verification.model.interaction.CodeVerificationInteraction;
@@ -9,6 +10,7 @@ import me.whereareiam.identica.feature.verification.model.resolution.Verificatio
 import me.whereareiam.identica.feature.verification.type.status.VerificationChallengeStatus;
 import me.whereareiam.identica.feature.verification.type.status.VerificationResolutionStatus;
 import me.whereareiam.identica.model.Session;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -129,6 +131,21 @@ public abstract class ProtectedActionCommand<T> extends SessionBoundCommand {
 		public @NotNull Status getStatus() {
 			return status;
 		}
+
+		/**
+		 * Returns what the player is told when the code does not permit the action.
+		 *
+		 * @param messages verification's texts
+		 * @return the text, or {@code null} when nothing is in the way
+		 */
+		public @Nullable Message refusal(@NotNull VerificationMessages messages) {
+			return switch (status) {
+				case INVALID_CODE -> messages.invalidCode();
+				case CURRENT_SESSION_REQUIRED -> messages.sessionRequired();
+				case SELECTION_REQUIRED -> messages.selection().required();
+				case VERIFIED -> null;
+			};
+		}
 	}
 
 	/** Outcome of preparing a challenge against the current session provider. */
@@ -164,6 +181,20 @@ public abstract class ProtectedActionCommand<T> extends SessionBoundCommand {
 		/** @return the outcome for command-specific handling */
 		public @NotNull Status getStatus() {
 			return status;
+		}
+
+		/**
+		 * Returns what the player is told when they cannot be asked for a code.
+		 *
+		 * @param messages verification's texts
+		 * @return the text, or {@code null} when nothing is in the way
+		 */
+		public @Nullable Message refusal(@NotNull VerificationMessages messages) {
+			return switch (status) {
+				case CURRENT_SESSION_REQUIRED -> messages.sessionRequired();
+				case SELECTION_REQUIRED -> messages.selection().required();
+				case READY -> null;
+			};
 		}
 	}
 }

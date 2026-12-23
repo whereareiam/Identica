@@ -46,7 +46,9 @@ updates:
 
   # Workflow updates change nothing a reader of the release notices.
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
     commit-message:

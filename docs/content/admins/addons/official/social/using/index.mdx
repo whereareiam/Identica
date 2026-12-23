@@ -1,0 +1,52 @@
+---
+title: What players can do
+description: Linking, confirming logins, blocking an account and choosing a new password.
+---
+
+Everything on this page happens between a player in the game and the same person on the platform they linked, here Discord. The Discord half is worded by your bot, so its buttons can look different.
+
+## Linking and unlinking
+
+1. The player types `/link` in the game. With several platforms, the game lists those it can reach and the player clicks one; `/link discord` answers that at once. The code appears large on the screen and in chat, where it can be copied.
+2. They enter it in Discord.
+3. The game asks **Is this you?** with the name of the Discord account. The player presses **[CONFIRM]**.
+
+The last step protects against a code someone else read, such as on a stream: only the player in the game can finish the link. A code works once and for five minutes. After five wrong codes, a Discord account has to wait ten minutes.
+
+A code works only on the platform it was made for. An account has one link at a time, on one platform. How many accounts one person can link is [your choice](../settings/index.mdx).
+
+A player removes the link with the button in Discord, or with `/link remove` in the game. There the game asks first, and the link goes once the player presses **[CONFIRM]** within five minutes. To change the platform, they remove the link and type `/link` again.
+
+Two things keep someone else in the game from moving the link:
+
+- **Two-factor verification.** A player who set it up also needs a code to unlink in the game: `/link remove confirm <code>`, with a code from their authenticator app or one of its recovery codes. It is a [protected action](../../../../features/verification/provider-policy/index.mdx#protected-actions), so the policy of the provider they logged in with decides whether it applies. If that provider uses none of their methods, the game asks them to choose one with `/2fa use` first.
+- **Confirmed logins.** While logins are confirmed in Discord, the link cannot be removed on either side until that is turned off.
+
+A player who lost both the authenticator app and its recovery codes can still unlink in Discord, or [ask staff](../index.mdx#helping-a-player).
+
+## Confirming logins
+
+When a player turns this on, every login that Identica asks to verify waits until they press a button in Discord. The question shows the server, the address and the time. Saying no ends the login.
+
+It takes both sides to turn it on or off: the player asks for it in Discord and agrees in the game. So a stolen Discord account cannot turn it off. When turning it on, the game shows **recovery codes**. Each of them replaces Discord once, with `/2fa confirm <code>`, when Discord is out of reach. Identica shows them only this one time. When Discord is gone for good, `/2fa disable social` and then `/2fa confirm <recovery code>` turns confirming off, after which the link can be removed.
+
+It is a method of Identica's [verification](../../../../features/verification/index.mdx), next to authenticator apps, so the same rules decide who needs one and when. A login that Identica [recognises](../../../../features/recognition/index.mdx) is not asked about.
+
+## Messages about logins
+
+A linked player gets a message for each login to their account, and can turn them off. A login from an address the account never used stands out. Logins they just confirmed in Discord are left out.
+
+## Kicking and blocking
+
+- **Kick** ends the game of whoever is on the account.
+- **Block** does the same and refuses every login until the player unblocks the account in Discord.
+
+Unlinking a blocked account also unblocks it.
+
+## Choosing a new password
+
+A player who forgot their password gets a code in Discord and types `/resetpassword <code> <new password>` on the login screen. The code works once and for ten minutes, and the new password has to follow the [rules you set](../../../../providers/official/credential/passwords/index.mdx).
+
+While the player confirms logins in Discord, the command also needs a recovery code: `/resetpassword <code> <new password> <recovery code>`. Otherwise a stolen Discord account alone would be enough to take over the game account.
+
+Players who log in with a premium account have no password here, so they are not offered this.

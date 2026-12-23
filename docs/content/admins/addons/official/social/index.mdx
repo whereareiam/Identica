@@ -1,0 +1,97 @@
+---
+title: Overview
+description: Let players link their account to Discord, confirm logins there and look after their account.
+---
+
+The social addon links a player's account to their account on Discord, or on another chat platform you connect. Once linked, players see their accounts there, confirm logins, get a message about each login, kick or block their account when someone else is on it, and get a code for a new password. [What players can do](./using/index.mdx) walks through all of it.
+
+The addon does not talk to Discord itself. It connects your network to a **bot** that does. Each platform has a bot of its own. [Yui](https://github.com/whereareiam/Yui) can be that bot through its Identica plugin. Any other bot works too once it speaks the addon's protocol, which is [documented for developers](../../../../developers/extending/social-bots/index.mdx).
+
+A network without the addon, or with the addon and no connection, works as before.
+
+## What you need
+
+- Identica on Velocity or BungeeCord, with its [verification](../../../features/verification/index.mdx) feature on if players should be able to confirm logins.
+- A bot with an address your proxies can reach. The proxies call the bot; the bot never calls them, so you open no port on them.
+- Several proxies need one shared database, as [for Identica itself](../../../guides/network/several-proxies/index.mdx). Redis is not needed for the addon.
+
+## Set it up
+
+<Steps>
+
+### Add the network to your bot [step]
+
+The bot gives you three things: an **address**, a **network id** and a **key**. In Yui they come from its Identica plugin. Each network has a key of its own.
+
+### Install the addon [step]
+
+Put `Identica-Social-<version>.jar`, from the same release as Identica, into the `plugins/` directory of every proxy and restart them. The addon writes its files to `plugins/identica-social/` on Velocity and `plugins/Identica-Social/` on BungeeCord.
+
+### Connect it [step]
+
+Open `settings.yml` in that directory on every proxy:
+
+```yaml
+platforms:
+  discord:
+    name: "Discord"
+    networkName: "Lantern Network"
+    enabled: true
+    url: "https://bot.example.com/identica"
+    network: "lantern"
+    key: "the key from the bot"
+```
+
+`networkName` is what people read for your network on the platform. `network` is only the id by which the bot finds the right key. Players never see it.
+
+The key is a password: whoever has it can act on every linked account. Do not share the file.
+
+The bot tells several proxies apart by the `serverId` in [`replication.yml`](../../../../configuration/replication/index.mdx). Identica generates a different one for each proxy, so it only needs your attention if you copied that file from one proxy to another.
+
+### Reload and try it [step]
+
+Run `identica admin reload` on each proxy. Then join and type `/link`: you get a code to enter in Discord. If the bot cannot be reached, `/link` says so, and the log says why.
+
+</Steps>
+
+## Offer more than one platform
+
+Add an entry to `platforms` for each, with the address, network id and key its bot gave you:
+
+```yaml
+platforms:
+  discord:
+    name: "Discord"
+    # ...
+  telegram:
+    name: "Telegram"
+    networkName: "Lantern Network"
+    enabled: true
+    url: "https://telegram-bot.example.com/identica"
+    network: "lantern"
+    key: "the key from that bot"
+```
+
+`/link` then lists the platforms to choose from, without those whose bot cannot be reached. An account is linked to one platform at a time; to change it, a player [unlinks first](./using/index.mdx#linking-and-unlinking).
+
+The id of an entry, such as `telegram`, is stored with every link. Keep it when you change the rest: under another id, the links of the old one no longer find their bot.
+
+## When the bot is unreachable
+
+Links stay, and nobody loses access:
+
+- Players who do not confirm logins there notice nothing.
+- Players who do are asked for one of their recovery codes instead. An unreachable bot never counts as a confirmation.
+- Messages about logins reach the platform later, for up to an hour.
+- `/link` and everything players press there say that it does not work right now.
+
+A platform you remove from the settings counts as unreachable for good. Its links stay, and so does the protection of those who confirm logins, until they turn it off with a recovery code or staff unlink the account.
+
+## Helping a player
+
+| Command | What it does |
+|---|---|
+| `/identica admin social unlink <player>` | removes the link, and with it confirming logins and a block |
+| `/identica admin social unblock <player>` | lets a player in again who blocked their account and cannot reach the platform |
+
+Both need the permission `identica.admin.social` and take a username or an account id. A player who lost their account there **and** their recovery codes needs the first one: check who is asking before you run it, because it removes the protection the player chose.

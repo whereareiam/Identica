@@ -4,6 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import me.whereareiam.identica.model.config.persistence.Persistence;
+import me.whereareiam.identica.type.DatabaseEncryption;
+import org.jetbrains.annotations.NotNull;
 
 @Getter
 @Setter
@@ -14,4 +16,5 @@ public abstract class ExternalPersistence extends Persistence {
 	private String database = "identica";
 	private String username = "identica";
 	private String password = "";
+	private @NotNull DatabaseEncryption encryption = DatabaseEncryption.NONE;
 }

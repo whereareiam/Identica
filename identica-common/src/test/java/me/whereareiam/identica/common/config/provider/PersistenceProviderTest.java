@@ -6,6 +6,8 @@ import me.whereareiam.identica.Reloadable;
 import me.whereareiam.identica.model.config.persistence.H2Persistence;
 import me.whereareiam.identica.model.config.persistence.Persistence;
 import me.whereareiam.identica.model.config.persistence.SqlitePersistence;
+import me.whereareiam.identica.model.config.persistence.external.ExternalPersistence;
+import me.whereareiam.identica.type.DatabaseEncryption;
 import me.whereareiam.identica.type.DatabaseType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -68,6 +70,32 @@ class PersistenceProviderTest {
 
 		assertInstanceOf(H2Persistence.class, persistence);
 		assertEquals(DatabaseType.H2, persistence.getType());
+	}
+
+	@DisplayName("A server's file from before the setting existed gets NONE as its encryption, and keeps a value it sets")
+	@Test
+	void encryptionDefaultsToNone(@TempDir Path tempDir) throws Exception {
+		Path persistencePath = tempDir.resolve("persistence.yml");
+		Files.writeString(persistencePath, "type: \"POSTGRES\"\nhost: \"db.example.com\"\n");
+		assertEquals(DatabaseEncryption.NONE, ((ExternalPersistence) provider(tempDir).get()).getEncryption());
+		assertTrue(Files.readString(persistencePath).contains("encryption: \"NONE\""), Files.readString(persistencePath));
+
+		Files.writeString(persistencePath, "type: \"MYSQL\"\nencryption: \"VERIFIED\"\n");
+		assertEquals(DatabaseEncryption.VERIFIED, ((ExternalPersistence) provider(tempDir).get()).getEncryption());
+	}
+
+	@DisplayName("An unknown encryption stops loading with the accepted values and leaves the file untouched")
+	@Test
+	void unknownEncryptionStopsLoading(@TempDir Path tempDir) throws Exception {
+		String content = "type: \"MYSQL\"\nencryption: \"TLS\"\n";
+		Path persistencePath = tempDir.resolve("persistence.yml");
+		Files.writeString(persistencePath, content);
+
+		String messages = messages(assertThrows(ConfigException.class, () -> provider(tempDir).get()));
+
+		for (DatabaseEncryption accepted : DatabaseEncryption.values())
+			assertTrue(messages.contains(accepted.name()), messages);
+		assertEquals(content, Files.readString(persistencePath));
 	}
 
 	@SuppressWarnings("unchecked")

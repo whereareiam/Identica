@@ -46,13 +46,12 @@ public final class DatabaseContainers {
 	}
 
 	/**
-	 * Returns a MySQL server of the given image that signs in with the native password plugin, the one the
-	 * MariaDB driver Identica reaches MySQL through uses.
+	 * Returns a MySQL server of the given image, which signs users in the way that image does by default.
 	 */
 	public static MySQLContainer mysql(String image) {
 		return new MySQLContainer(image)
 				.withTmpFs(DATA_IN_MEMORY)
-				.withCommand(NO_FLUSHES + " --default-authentication-plugin=mysql_native_password")
+				.withCommand(NO_FLUSHES)
 				.withStartupTimeoutSeconds((int) STARTUP_TIMEOUT.toSeconds());
 	}
 }

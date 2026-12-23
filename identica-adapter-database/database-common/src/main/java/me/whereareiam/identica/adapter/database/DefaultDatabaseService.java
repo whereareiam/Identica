@@ -14,6 +14,7 @@ import me.whereareiam.dialectica.adapter.jdbi.entity.EntityAccess;
 import me.whereareiam.identica.adapter.database.config.LoggerConfig;
 import me.whereareiam.identica.adapter.database.connection.DataSourceFactory;
 import me.whereareiam.identica.adapter.database.connection.DatabaseServerRequirement;
+import me.whereareiam.identica.adapter.database.connection.EncryptionRefusal;
 import me.whereareiam.identica.adapter.database.connection.UnsupportedDatabaseServerException;
 import me.whereareiam.identica.database.DatabaseService;
 import me.whereareiam.identica.adapter.database.schema.AccountSchema;
@@ -96,6 +97,7 @@ public class DefaultDatabaseService implements DatabaseService, RuntimeLifecycle
 			throw e;
 		} catch (Exception e) {
 			Logger.severe(e, "Failed to initialize database");
+			if (EncryptionRefusal.isLikely(persistence, e)) Logger.severe("%s", EncryptionRefusal.ADVICE);
 			throw new RuntimeException("Failed to initialize database", e);
 		}
 	}

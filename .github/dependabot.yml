@@ -17,13 +17,29 @@ updates:
       - faststats
     schedule:
       interval: "weekly"
+    # Dependabot waits three days after a release and skips a version without a date. Our registry gives no dates, so
+    # our own libraries do not wait.
+    cooldown:
+      exclude:
+        - "me.whereareiam*"
     commit-message:
       prefix: "Dependency"
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
+    ignore:
+      # Builds named dev-<commit> have no order, so none of them is an update. Dependabot places them below 0.
+      - dependency-name: "me.whereareiam*"
+        versions: ["(,0)"]
     groups:
+      # The exception: our own libraries share one pull request, major updates included.
+      own-libraries:
+        patterns:
+          - "me.whereareiam*"
       gradle-minor-and-patch:
+        # A group without patterns takes every library, so ours are left out here.
+        exclude-patterns:
+          - "me.whereareiam*"
         update-types:
           - "minor"
           - "patch"

@@ -507,7 +507,7 @@ public final class Journey {
 			shownDialog = dialogsShown().shown(dialog -> title.test(dialog.title()) && body.in(String.join("\n", dialog.body())), TIMEOUT);
 			configuredDialog = expected;
 		} catch (IllegalStateException timeout) {
-			fail(name + " was not shown the dialog " + id + "; shown: " + dialogs().history()
+			fail(name + " was not shown the dialog " + id + "; " + receivedDialogs()
 					+ dialogs().confirmation().map(confirmation -> "; a confirmation screen is open: " + confirmation).orElse(""), timeout);
 		}
 		return this;
@@ -535,7 +535,7 @@ public final class Journey {
 
 		MessageText expected = texts.content(List.of(configured));
 		String body = String.join("\n", openDialog().body());
-		assertTrue(expected.in(body), name + " must read " + expected + " in the dialog: " + body);
+		assertTrue(expected.in(body), name + " must read " + expected + " in the dialog: " + body + "; " + receivedDialogs());
 		return this;
 	}
 
@@ -558,7 +558,11 @@ public final class Journey {
 		dialogsShown = dialogs().watch();
 		Map<String, DialogInputValue> typed = new HashMap<>();
 		inputs.forEach((key, value) -> typed.put(key, DialogInputValue.text(value)));
-		dialogs().press(pressed, typed);
+		try {
+			dialogs().press(pressed, typed);
+		} catch (IllegalStateException refused) {
+			fail(name + " could not press " + pressed + "; " + receivedDialogs(), refused);
+		}
 		return this;
 	}
 
@@ -597,8 +601,21 @@ public final class Journey {
 	 * Expects that no dialog has been shown since the previous dialog expectation, after giving it time to.
 	 */
 	public Journey seesNoDialog() {
-		dialogsShown().neverShown(dialog -> true, SETTLE);
+		try {
+			dialogsShown().neverShown(dialog -> true, SETTLE);
+		} catch (IllegalStateException shown) {
+			fail(name + " was shown a dialog; " + receivedDialogs(), shown);
+		}
 		return this;
+	}
+
+	/**
+	 * Lists every dialog the client received since the journey began, oldest first, for the message of a failure.
+	 */
+	private String receivedDialogs() {
+		return dialogs().history().stream()
+				.map(dialog -> "'" + dialog.title() + "' " + dialog.body() + (dialog.configuration() ? " on the loading screen" : ""))
+				.collect(Collectors.joining("; ", "received dialogs: ", ""));
 	}
 
 	private Dialogs dialogs() {

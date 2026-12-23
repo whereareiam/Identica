@@ -1,0 +1,151 @@
+---
+title: Settings
+description: Every setting of the social addon's settings.yml.
+---
+
+`settings.yml` is in the addon's own data directory: `plugins/identica-social/` on Velocity, `plugins/Identica-Social/` on BungeeCord. `identica admin reload` reads it again and connects anew.
+
+```yaml
+platforms:
+  discord:
+    name: "Discord"
+    networkName: "Identica"
+    enabled: false
+    url: "https://bot.example.com/identica"
+    network: "network"
+    key: ""
+    allowUnencrypted: false
+link:
+  codeLifetime: "5m"
+  accountsPerMember: 1
+passwordReset:
+  enabled: true
+  codeLifetime: "10m"
+```
+
+## platforms
+
+An entry for each platform players can link to, in the order they are offered. Its id, such as `discord`, has up to 32 lower-case letters, digits and `-`. Links store it, so do not change it once players have linked.
+
+<Setting
+  name="name"
+  takes="text"
+  default='`"Discord"`'
+  affects="what players read for the platform"
+>
+
+</Setting>
+
+<Setting
+  name="networkName"
+  takes="1 to 64 characters"
+  default='`"Identica"`'
+  affects="what people read for your network on the platform"
+>
+
+The bot uses it in its messages, such as the question about a login. Each platform can have its own, and every proxy of a network uses the same one for it.
+
+</Setting>
+
+<Setting
+  name="enabled"
+  takes="`true` or `false`"
+  default="`false`"
+  affects="whether the proxy connects to the platform's bot"
+>
+
+While it is off, links stay, and players who confirm logins there need a recovery code to log in.
+
+</Setting>
+
+<Setting
+  name="url"
+  takes="an `https` address"
+  default='`"https://bot.example.com/identica"`'
+  affects="where the proxy reaches the bot"
+>
+
+Plain `http` is accepted for a bot on the same machine.
+
+</Setting>
+
+<Setting
+  name="network"
+  takes="the network id the bot gave you"
+  default='`"network"`'
+  affects="which of the bot's networks this one is"
+>
+
+An id of up to 32 lower-case letters, digits and `-`, which players never see. Every proxy of a network uses the same one. Two networks never share one.
+
+</Setting>
+
+<Setting
+  name="key"
+  takes="the key the bot gave you"
+  default="empty"
+  affects="how the network and the bot prove to each other who they are"
+  flag="danger"
+>
+
+Whoever has the key can act on every linked account. Get a new one from the bot when it may have leaked.
+
+</Setting>
+
+<Setting
+  name="allowUnencrypted"
+  takes="`true` or `false`"
+  default="`false`"
+  affects="whether `url` can be plain `http` to another machine"
+  flag="warning"
+>
+
+Only for a bot you reach through a private network. Messages stay signed, but anyone on the way can read them, codes for new passwords included.
+
+</Setting>
+
+## link
+
+<Setting
+  name="codeLifetime"
+  takes="a duration of at least one minute"
+  default='`"5m"`'
+  affects="how long a code from `/link` works"
+>
+
+</Setting>
+
+<Setting
+  name="accountsPerMember"
+  takes="a whole number of at least 1"
+  default="`1`"
+  affects="how many accounts one person can link on a platform"
+>
+
+Lowering it removes no links.
+
+</Setting>
+
+## passwordReset
+
+<Setting
+  name="enabled"
+  takes="`true` or `false`"
+  default="`true`"
+  affects="whether players can get a code for a new password from the bot"
+>
+
+</Setting>
+
+<Setting
+  name="codeLifetime"
+  takes="a duration of at least one minute"
+  default='`"10m"`'
+  affects="how long such a code works"
+>
+
+</Setting>
+
+## Commands and texts
+
+`commands.yml` in the same directory renames or turns off the addon's commands, as [Identica's own](../../../../../configuration/commands/index.mdx) does. The texts are in `languages/`, and `display.yml` decides which of them also appear as a title. Texts on the platform belong to the bot.

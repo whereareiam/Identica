@@ -6,6 +6,7 @@
     "messages",
     "guarantees-and-features",
     "checkpoints",
-    "database-schemas"
+    "database-schemas",
+    "social-bots"
   ]
 }

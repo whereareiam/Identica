@@ -1,0 +1,162 @@
+---
+title: Writing a social bot
+description: The protocol between the social addon and the bot of a network.
+---
+
+The [social addon](../../../admins/addons/official/social/index.mdx) knows nothing about Discord. It links accounts to *members*, whose ids it takes as plain text, and leaves everything they see to a bot. This page is all you need to write one, in any language and for any chat platform.
+
+A bot serves one platform. A network can connect several, each with an address and a key of its own, and yours hears only of its own members.
+
+Your bot offers one HTTPS address. Every proxy of a network calls it; your bot never calls a proxy. It has to:
+
+1. check the signature of a request, and sign its answer;
+2. hold a request open while it has nothing to say, so that a message reaches the proxy at once;
+3. repeat a message until the proxy says it received it.
+
+## The exchange
+
+A proxy sends `POST <address>` with what it has for you, and your answer carries what you have for it. Both are JSON in UTF-8.
+
+```json title="Request"
+{
+  "version": 1,
+  "networkName": "Lantern Network",
+  "instance": "proxy-1",
+  "run": "4f0c",
+  "wait": 25,
+  "received": ["b-17"],
+  "messages": []
+}
+```
+
+```json title="Answer, with status 200"
+{
+  "version": 1,
+  "received": [],
+  "messages": [
+    { "id": "b-18", "type": "account.kick", "user": "100000000000000001", "account": "5f1c1c1e-7d0a-4a55-9b0a-3f1f6f0c2a11" }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `version` | `1`. Answer `426` to a version you do not speak. |
+| `networkName` | what the network calls itself, 1 to 64 characters, in every request |
+| `instance` | which proxy of the network is calling |
+| `run` | changes each time the proxy starts. A new `run` replaces the earlier one of the same `instance`: drop what waits for the earlier one. |
+| `wait` | how many seconds you may hold the request while you have nothing for this proxy, from 0 to 25 |
+| `received` | ids of messages the sender of this document has taken |
+| `messages` | at most 50 messages, each with an `id` and a `type` |
+
+Show members `networkName`, not the id you gave the network. Store it with the network, so that you can also name one that is offline; until a network first connects, you only have its id. Its owner can change it at any time.
+
+A proxy keeps one request with `wait` 25 open and sends its own messages in further requests with `wait` 0. Only an answer to a request with `wait` above 0 may carry messages.
+
+- Repeat a message until its id comes back in `received`, and handle an id you have already handled only once. The proxy does the same.
+- A proxy is online while it holds a request and for 15 seconds after its last one ended.
+- Ignore fields and types you do not know, but return the ids of such messages in `received`.
+- Refuse bodies over 256 KiB with `413`.
+
+A proxy tries again after 1, 2, 4 and up to 60 seconds when an exchange fails. Answer `401` with an empty body when a signature, time, nonce or network is wrong, and write the reason only to your own log; `400` when the body cannot be read; `429` or `5xx` when it should try later.
+
+## Signatures
+
+Each network has an id in your bot (`[a-z0-9-]`, up to 32 characters) and a key of its own: at least 32 random bytes, given to the network's owner as base64url without padding. The key is never sent. Both sides sign what they send with these headers:
+
+| Header | Value |
+|---|---|
+| `Identica-Network` | the network's id |
+| `Identica-Time` | now, in Unix milliseconds |
+| `Identica-Nonce` | in a request 16 random bytes as base64url without padding; in the answer the nonce of its request |
+| `Identica-Signature` | `v1=` and the lower-case hex of the HMAC-SHA256 below |
+
+The signed text is six lines joined with `\n`, the last being the body exactly as sent:
+
+```text
+v1
+request
+<network>
+<time>
+<nonce>
+<body>
+```
+
+An answer has `answer` in place of `request`. Before you read the body, check that the network exists, the time is within 5 minutes of yours, the signature fits, and the nonce was not used in the last 10 minutes. Compare signatures in constant time.
+
+To check your code, sign this request with the key `AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8`:
+
+```text
+Identica-Network: lantern
+Identica-Time: 1797966000000
+Identica-Nonce: AQEBAQEBAQEBAQEBAQEBAQ
+
+{"version":1,"networkName":"Lantern Network","instance":"proxy-1","run":"run-1","wait":25,"received":["b-1"],"messages":[]}
+```
+
+The result has to be `v1=7134de072de1bfee20e8ca0957872d0861f6178078ca747a4ff1197321d21716`. Signed samples of every message are in [`exchange-samples.json`](https://github.com/whereareiam/Identica/blob/dev/addons/social/social-common/src/test/resources/exchange-samples.json), which the addon's own tests read too. A sample with `"valid": false` has to be refused.
+
+## What the network tells you
+
+| Type | Fields | When |
+|---|---|---|
+| `login.question` | `question`, `user`, `account`, `address`, `askedAt`, `expiresAt` | a login waits for the member's yes or no |
+| `login.closed` | `question`, `reason` | the question no longer needs an answer: `ANSWERED` with a recovery code, `REPLACED` by a newer login, the player `LEFT`, or it `EXPIRED`. A question answered through your bot is not closed this way. |
+| `login.notice` | `user`, `account`, `address`, `newAddress`, `at` | someone logged in |
+| `link.created`, `link.removed` | `user`, `account` | an account was linked or unlinked |
+| `link.declined` | `user`, `account` | the player said no to the link in the game |
+| `result` | `request`, `status` and what the action returns | the outcome of your message with the id in `request` |
+
+`user` is the member's id on your platform, `account` an object with `id` and `name`. Times are Unix milliseconds. Show addresses to nobody but the member.
+
+## What you can ask
+
+| Type | Fields | Statuses, and what `OK` returns |
+|---|---|---|
+| `link.redeem` | `user`, `userName`, `code` | `ASK_IN_GAME` with `account`, `UNKNOWN_CODE`, `TOO_MANY_TRIES`, `ALREADY_LINKED`, `TOO_MANY_ACCOUNTS` |
+| `account.show` | `user` | `OK` with `accounts` |
+| `account.kick` | `user`, `account` | `OK`, `NOT_ONLINE` |
+| `account.block` | `user`, `account` | `OK` |
+| `account.unblock` | `user`, `account` | `OK` |
+| `account.unlink` | `user`, `account` | `OK`, `CONFIRMATION_ON` |
+| `notices.set` | `user`, `account`, `on` | `OK` |
+| `confirmation.set` | `user`, `account`, `on` | `ASK_IN_GAME`, `NOT_ONLINE`, `NOT_AVAILABLE`, `OK` when it is so already |
+| `password.reset` | `user`, `account` | `OK` with `code`, `expiresAt` and `needsRecoveryCode`, `TOO_MANY_TRIES`, `NOT_AVAILABLE` |
+| `login.answer` | `user`, `question`, `allow` | `OK`, `NOT_WAITING` |
+| `login.undelivered` | `question` | no result: you could not reach the member, and the game tells the player to use a recovery code |
+| `links.list` | `after`, `limit` | `OK` with `links`, and `next` while there are more |
+
+Here `account` is the account's id. Besides the statuses above, every action with `user` and `account` can answer `NOT_LINKED`, and every action `FAILED` or, from an older addon, `UNKNOWN_ACTION`.
+
+`ASK_IN_GAME` means the player has to agree in the game. A link then ends in `link.created` or `link.declined`.
+
+An entry of `accounts` holds `id`, `name`, `online`, `since` while online, `lastSeen`, `blockedSince` while blocked, `linkedAt`, and whether `confirmation`, `confirmationAvailable`, `notices` and `passwordReset` are on or possible.
+
+### Which proxy to ask
+
+A proxy only knows the players connected to it.
+
+- Send `login.answer` and `login.undelivered` to the proxy that asked the question.
+- Send `account.show`, `account.kick`, `account.block` and `confirmation.set` to **every** online proxy, each message with an id of its own. Take the best answer: `OK`, then `ASK_IN_GAME`, then `NOT_ONLINE`, then the rest. In `account.show`, an account is online when any proxy says so.
+- Send everything else to any one online proxy.
+
+Wait at most 10 seconds for results and use what came. Without any, tell the member that the network cannot be reached, and do not repeat the action by yourself.
+
+## Rules that keep accounts safe
+
+The addon enforces these whatever a bot does, so word your messages to match:
+
+- A code to link works once and only finishes in the game.
+- Confirming logins is turned on and off in the game, and an account cannot be unlinked while it is on.
+- While it is on, a new password also takes a recovery code. `needsRecoveryCode` says so.
+
+These are up to you:
+
+- Take `user` from your platform's own event, never from something the member typed or a button carries.
+- Show the code for a new password only in a reply nobody else sees, and keep it out of logs.
+- Accept an answer to a login question only from the member it was sent to.
+- Keep networks apart: a request signed with one network's key may only touch that network.
+
+## Keeping something per link
+
+If your bot gives linked members a role, `links.list` brings it up to date after an outage. Start with `after` set to `""` and up to 500 links per page, then pass on `next` unchanged until it is missing. A page keeps the accounts of one member together, so it can hold a few links more than you asked for. Do this when your bot starts, when the first proxy of a network connects, and once a day.

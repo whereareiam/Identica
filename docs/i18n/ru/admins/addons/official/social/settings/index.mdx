@@ -1,0 +1,152 @@
+---
+title: Настройки
+description: Все настройки файла settings.yml аддона Social.
+sourceHash: 45ee5513288709c3b824bb9b141a65a23074115c
+---
+
+`settings.yml` лежит в папке самого аддона: `plugins/identica-social/` на Velocity, `plugins/Identica-Social/` на BungeeCord. Команда `identica admin reload` читает его заново и подключается ещё раз.
+
+```yaml
+platforms:
+  discord:
+    name: "Discord"
+    networkName: "Identica"
+    enabled: false
+    url: "https://bot.example.com/identica"
+    network: "network"
+    key: ""
+    allowUnencrypted: false
+link:
+  codeLifetime: "5m"
+  accountsPerMember: 1
+passwordReset:
+  enabled: true
+  codeLifetime: "10m"
+```
+
+## platforms
+
+Запись для каждой платформы, к которой можно привязать аккаунт, в том порядке, в котором они предлагаются. Её идентификатор, например `discord`, содержит до 32 строчных латинских букв, цифр и `-`. Он хранится в привязках, поэтому не меняйте его, когда игроки уже привязали аккаунты.
+
+<Setting
+  name="name"
+  takes="текст"
+  default='`"Discord"`'
+  affects="как платформа называется для игроков"
+>
+
+</Setting>
+
+<Setting
+  name="networkName"
+  takes="от 1 до 64 символов"
+  default='`"Identica"`'
+  affects="как ваша сеть называется на платформе"
+>
+
+Бот использует это название в своих сообщениях, например в вопросе о входе. У каждой платформы оно может быть своим, а у всех прокси одной сети для платформы — одинаковым.
+
+</Setting>
+
+<Setting
+  name="enabled"
+  takes="`true` или `false`"
+  default="`false`"
+  affects="подключается ли прокси к боту платформы"
+>
+
+Пока подключение выключено, привязки сохраняются, а игрокам, которые подтверждают там вход, для входа нужен код восстановления.
+
+</Setting>
+
+<Setting
+  name="url"
+  takes="адрес `https`"
+  default='`"https://bot.example.com/identica"`'
+  affects="по какому адресу прокси обращается к боту"
+>
+
+Обычный `http` допускается для бота на той же машине.
+
+</Setting>
+
+<Setting
+  name="network"
+  takes="идентификатор сети, который выдал бот"
+  default='`"network"`'
+  affects="какая из сетей бота — эта"
+>
+
+Идентификатор содержит до 32 строчных латинских букв, цифр и `-`, игроки его не видят. У всех прокси одной сети он одинаковый. Две сети никогда не используют один идентификатор.
+
+</Setting>
+
+<Setting
+  name="key"
+  takes="ключ, который выдал бот"
+  default="пусто"
+  affects="как сеть и бот доказывают друг другу, кто они"
+  flag="danger"
+>
+
+Тот, у кого есть ключ, может управлять каждым привязанным аккаунтом. Если ключ мог утечь, получите у бота новый.
+
+</Setting>
+
+<Setting
+  name="allowUnencrypted"
+  takes="`true` или `false`"
+  default="`false`"
+  affects="может ли `url` быть обычным `http` на другой машине"
+  flag="warning"
+>
+
+Только для бота, доступного через частную сеть. Сообщения остаются подписанными, но любой на их пути может их прочитать, в том числе коды для нового пароля.
+
+</Setting>
+
+## link
+
+<Setting
+  name="codeLifetime"
+  takes="длительность не меньше минуты"
+  default='`"5m"`'
+  affects="сколько действует код из `/link`"
+>
+
+</Setting>
+
+<Setting
+  name="accountsPerMember"
+  takes="целое число от 1"
+  default="`1`"
+  affects="сколько аккаунтов может привязать один человек на платформе"
+>
+
+Если уменьшить значение, существующие привязки останутся.
+
+</Setting>
+
+## passwordReset
+
+<Setting
+  name="enabled"
+  takes="`true` или `false`"
+  default="`true`"
+  affects="могут ли игроки получить у бота код для нового пароля"
+>
+
+</Setting>
+
+<Setting
+  name="codeLifetime"
+  takes="длительность не меньше минуты"
+  default='`"10m"`'
+  affects="сколько действует такой код"
+>
+
+</Setting>
+
+## Команды и тексты [#commands-and-texts]
+
+`commands.yml` в той же папке переименовывает или отключает команды аддона так же, как [файл самой Identica](../../../../../configuration/commands/index.mdx). Тексты лежат в `languages/`, а `display.yml` определяет, какие из них показываются ещё и крупным заголовком. Тексты на платформе задаёт бот.

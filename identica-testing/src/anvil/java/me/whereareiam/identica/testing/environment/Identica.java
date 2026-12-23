@@ -80,6 +80,11 @@ public @interface Identica {
 	boolean starts() default true;
 
 	/**
+	 * Minecraft version of the backends and of the players' clients.
+	 */
+	MinecraftVersion minecraft() default MinecraftVersion.V1_21_11;
+
+	/**
 	 * Changes to the proxy's configuration files that the other attributes do not cover, applied in order. Each
 	 * class needs a constructor without parameters.
 	 *

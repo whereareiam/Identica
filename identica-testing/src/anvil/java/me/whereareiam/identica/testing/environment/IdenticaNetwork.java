@@ -70,15 +70,17 @@ public final class IdenticaNetwork {
 	 * @param sessionServer session server the proxies verify online players against; BungeeCord only verifies
 	 * against Mojang's
 	 * @param addons addons every proxy runs next to Identica
+	 * @param minecraft version of the backends, and of the clients that join them
 	 */
 	public static AnvilScenario of(
 			String name,
 			Platform platform,
 			Map<String, ProxyConfiguration> proxies,
 			URI sessionServer,
-			Set<Addon> addons
+			Set<Addon> addons,
+			MinecraftVersion minecraft
 	) {
-		return of(name, platform, proxies, Map.of(), sessionServer, addons);
+		return of(name, platform, proxies, Map.of(), sessionServer, addons, minecraft);
 	}
 
 	/**
@@ -94,7 +96,8 @@ public final class IdenticaNetwork {
 			Map<String, ProxyConfiguration> proxies,
 			Map<String, String> stepServers,
 			URI sessionServer,
-			Set<Addon> addons
+			Set<Addon> addons,
+			MinecraftVersion minecraft
 	) {
 		AnvilScenario.AnvilScenarioBuilder scenario = AnvilScenario.builder()
 				.name(name)
@@ -103,8 +106,8 @@ public final class IdenticaNetwork {
 		proxies.keySet().stream()
 				.map(proxy -> stepServers.getOrDefault(proxy, AUTH))
 				.distinct()
-				.forEach(server -> scenario.server(backend(server).build()));
-		scenario.server(backend(LOBBY).build());
+				.forEach(server -> scenario.server(backend(server, minecraft).build()));
+		scenario.server(backend(LOBBY, minecraft).build());
 
 		boolean closed = proxies.values().stream().anyMatch(configuration -> configuration.routesTo(CLOSED));
 		if (closed)
@@ -189,11 +192,11 @@ public final class IdenticaNetwork {
 	 * A backend only has to be there for players to stand on, so it keeps running for the test run and serves one
 	 * network after another instead of starting for every test.
 	 */
-	private static MinecraftServer.MinecraftServerBuilder backend(String name) {
+	private static MinecraftServer.MinecraftServerBuilder backend(String name, MinecraftVersion minecraft) {
 		return MinecraftServer.builder()
 				.name(name)
 				.platform(Platforms.PAPER)
-				.distribution(Distribution.remote("1.21.11", "132"))
+				.distribution(Distribution.remote(minecraft.getVersion(), minecraft.getPaperBuild()))
 				.memoryMegabytes(768)
 				.lifetime(ProcessLifetime.ENGINE);
 	}
@@ -203,7 +206,7 @@ public final class IdenticaNetwork {
 	 * refuses a player who is not on it.
 	 */
 	private static MinecraftServer closedBackend() {
-		return backend(CLOSED)
+		return backend(CLOSED, MinecraftVersion.V1_21_11)
 				.setting("white-list", "true")
 				.setting("enforce-whitelist", "true")
 				.build();

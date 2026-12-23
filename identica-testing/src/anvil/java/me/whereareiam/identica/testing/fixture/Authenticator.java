@@ -1,6 +1,9 @@
 package me.whereareiam.identica.testing.fixture;
 
+import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.identica.testing.environment.ProxyConfiguration;
+import me.whereareiam.identica.testing.journey.Journey;
+import me.whereareiam.semantica.Value;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -9,7 +12,9 @@ import java.nio.ByteBuffer;
 import java.security.GeneralSecurityException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -50,6 +55,31 @@ public final class Authenticator {
 	 */
 	public static Authenticator of(String secret) {
 		return new Authenticator(decode(secret), 6);
+	}
+
+	/**
+	 * Enrolls the authenticator-app verification as a player does in chat: adds the secret Identica shows to an app,
+	 * confirms it with the app's code and saves the recovery codes. The player stands where Identica takes their
+	 * commands, such as on {@code lobby}.
+	 *
+	 * @param player   the player, logged in
+	 * @param provider the provider the player logs in with, which asks for the code from then on
+	 * @return the app holding the player's secret, and the recovery codes Identica showed
+	 */
+	public static Enrollment enroll(Journey player, Provider provider) {
+		Authenticator app = of(player.command("2fa enroll totp")
+				.sees(m -> m.verification().totp().setup(m.any("secret"), Value.nested(m.verification().totp().openQrCode())))
+				.reads("secret"));
+		List<String> recoveryCodes = Arrays.asList(player.command("2fa enroll confirm " + app.code())
+				.sees(m -> m.verification().recoveryCodes().body(m.anyValue("codes"), Value.nested(m.verification().recoveryCodes().confirm()), Value.nested(m.verification().recoveryCodes().cancel())))
+				.reads("codes")
+				.split("\\s+"));
+
+		player.command("2fa enroll confirm saved")
+				.sees(m -> m.verification().enrollment().enabled(NAME))
+				.sees(m -> m.verification().selection().automatic(NAME, provider.getId()));
+
+		return new Enrollment(app, recoveryCodes);
 	}
 
 	/**
@@ -140,6 +170,15 @@ public final class Authenticator {
 
 	private String format(int code) {
 		return String.format(Locale.ROOT, "%0" + digits + "d", code);
+	}
+
+	/**
+	 * An enrolled authenticator app and the recovery codes Identica showed with it.
+	 *
+	 * @param app the app holding the player's secret
+	 * @param recoveryCodes the recovery codes, in the order Identica showed them
+	 */
+	public record Enrollment(Authenticator app, List<String> recoveryCodes) {
 	}
 
 	/**

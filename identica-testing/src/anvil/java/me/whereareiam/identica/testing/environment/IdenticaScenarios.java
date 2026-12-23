@@ -34,7 +34,7 @@ public final class IdenticaScenarios implements AnvilScenarioFactory<Identica> {
 			instantiate(change).accept(proxy);
 
 		AnvilScenario network = IdenticaNetwork.of(name(identica, enabled), identica.platform(), Map.of(IdenticaNetwork.PROXY, proxy),
-				yggdrasil.sessionServer(), Set.copyOf(Arrays.asList(identica.addons())));
+				yggdrasil.sessionServer(), Set.copyOf(Arrays.asList(identica.addons())), identica.minecraft());
 
 		return identica.starts() ? network : network.toBuilder().setupHook(IdenticaStart.FAILS).build();
 	}
@@ -58,7 +58,8 @@ public final class IdenticaScenarios implements AnvilScenarioFactory<Identica> {
 				routing(identica.step(), identica.complete()),
 				identica.database().name(),
 				Arrays.stream(identica.addons()).map(addon -> addon.name() + "-addon").sorted().collect(Collectors.joining("+")),
-				Arrays.stream(identica.configure()).map(Class::getSimpleName).collect(Collectors.joining("+")))
+				Arrays.stream(identica.configure()).map(Class::getSimpleName).collect(Collectors.joining("+")),
+				identica.minecraft() == MinecraftVersion.V1_21_11 ? "" : identica.minecraft().getVersion())
 				.replaceAll("-+$", "").toLowerCase(Locale.ROOT);
 	}
 

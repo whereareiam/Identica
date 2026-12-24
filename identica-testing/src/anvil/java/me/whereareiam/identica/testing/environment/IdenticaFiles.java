@@ -98,6 +98,17 @@ public final class IdenticaFiles {
 		}
 	}
 
+	/**
+	 * Deletes a file, as an administrator does.
+	 */
+	public void delete(String path) {
+		try {
+			if (!files.delete(resolve(path))) throw new IllegalStateException("There is no " + describe(path));
+		} catch (IOException failure) {
+			throw new UncheckedIOException("Could not delete " + describe(path), failure);
+		}
+	}
+
 	private String resolve(String path) {
 		return directory + "/" + path;
 	}

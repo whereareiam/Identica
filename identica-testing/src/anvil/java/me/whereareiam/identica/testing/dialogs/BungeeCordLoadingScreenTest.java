@@ -34,12 +34,12 @@ class BungeeCordLoadingScreenTest {
 	)
 	void registersAndLogsInOnTheLoadingScreen(ScenarioContext anvil) {
 		Journey alice = Journey.offline(anvil, "Alice").joinsHeld()
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().registration(m.player()))
 				.hasNoDialog()
@@ -47,12 +47,12 @@ class BungeeCordLoadingScreenTest {
 
 		alice.leave()
 				.attemptAgain()
-				.seesDialog("login")
+				.seesDialog("credential/login")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", "wrong-password"))
-				.seesDialog("login")
-				.dialogShowsAnswer(m -> m.credential().login().invalid())
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.presses("submit", Map.of("password", "wrong-password"))
+				.seesDialog("credential/login")
+				.dialogShowsError("login.invalid")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.hasNoDialog()
 				.neverJoins(AUTH);
@@ -69,9 +69,9 @@ class BungeeCordLoadingScreenTest {
 	)
 	void leavesTheLoadingScreenThroughTheLeaveButton(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").joinsHeld()
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getExitAction())
-				.disconnectedBy(dialog -> dialog.getExitAction());
+				.presses("leave")
+				.kickedWith(m -> m.dialogs().left());
 	}
 }

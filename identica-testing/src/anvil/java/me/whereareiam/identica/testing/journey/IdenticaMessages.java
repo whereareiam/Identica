@@ -6,6 +6,8 @@ import me.whereareiam.commandant.Commandant;
 import me.whereareiam.commandant.message.CommandantMessages;
 import me.whereareiam.identica.adapter.command.text.CommandMessages;
 import me.whereareiam.identica.adapter.command.text.GeneratedCommandMessages;
+import me.whereareiam.identica.addon.dialogs.text.GeneralDialogMessages;
+import me.whereareiam.identica.addon.dialogs.text.GeneratedGeneralDialogMessages;
 import me.whereareiam.identica.addon.social.text.GeneratedSocialMessages;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
 import me.whereareiam.identica.example.provider.ExampleMessages;
@@ -162,6 +164,14 @@ public final class IdenticaMessages {
 
 	public JoinRestrictionMessages joinRestriction() {
 		return new GeneratedJoinRestrictionMessages();
+	}
+
+	/**
+	 * Returns the words the dialogs addon's dialogs share; the network needs {@code Addon.DIALOGS}. What a dialog says
+	 * itself, {@link Journey#seesDialog} expects by the dialog's name.
+	 */
+	public GeneralDialogMessages dialogs() {
+		return new GeneratedGeneralDialogMessages();
 	}
 
 	/**

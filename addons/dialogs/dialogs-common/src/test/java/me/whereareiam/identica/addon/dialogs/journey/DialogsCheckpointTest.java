@@ -1,7 +1,9 @@
 package me.whereareiam.identica.addon.dialogs.journey;
 
+import me.whereareiam.identica.addon.dialogs.model.DialogCondition;
 import me.whereareiam.identica.addon.dialogs.model.LoadingScreenRule;
 import me.whereareiam.identica.addon.dialogs.platform.DialogPlatform;
+import me.whereareiam.identica.addon.dialogs.type.ConditionType;
 import me.whereareiam.identica.identity.actor.ConnectionIdentity;
 import me.whereareiam.identica.model.checkpoint.CheckpointRequest;
 import me.whereareiam.identica.model.pipeline.journey.stage.step.StepResult;
@@ -24,7 +26,7 @@ import static org.mockito.Mockito.when;
 class DialogsCheckpointTest {
 	private static final UUID ALICE = UUID.randomUUID();
 	private static final LoadingScreenRule ANYONE = LoadingScreenRule.builder().enabled(true).build();
-	private static final LoadingScreenRule EVENT_HOST = LoadingScreenRule.builder().enabled(true).when("host", "event.example.net").build();
+	private static final LoadingScreenRule EVENT_HOST = LoadingScreenRule.builder().enabled(true).condition(new DialogCondition(ConditionType.HOST, List.of("event.example.net"))).build();
 	private static final LoadingScreenRule OFF = LoadingScreenRule.builder().enabled(false).build();
 
 	private final DialogPlatform platform = mock(DialogPlatform.class);

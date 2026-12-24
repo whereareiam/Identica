@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.addon.dialogs.model.Dialog;
 import me.whereareiam.identica.addon.dialogs.model.DialogPart;
 import me.whereareiam.identica.addon.dialogs.platform.DialogDisplay;
-import me.whereareiam.identica.addon.dialogs.platform.DialogText;
 import me.whereareiam.identica.logging.Logger;
 import org.jetbrains.annotations.NotNull;
 
@@ -30,14 +29,14 @@ public final class OpenDialogs {
 	 * @param connectionUniqueId the player's connection
 	 * @param dialog             the dialog
 	 * @param part               what is shown with it
-	 * @param text               words the dialog's texts for the player
+	 * @param words              the dialog's words for the player
 	 * @return the open dialog, to {@link #close} once what showed it is taken down
 	 */
-	@NotNull Opened open(@NotNull UUID connectionUniqueId, @NotNull Dialog dialog, @NotNull DialogPart part, @NotNull DialogText text) {
-		Opened opened = new Opened(dialog, part, text);
+	@NotNull Opened open(@NotNull UUID connectionUniqueId, @NotNull Dialog dialog, @NotNull DialogPart part, @NotNull DialogWords words) {
+		Opened opened = new Opened(dialog, part, words);
 		open.put(connectionUniqueId, opened);
 		Logger.debug("Dialog shown connection=%s dialog=%s", connectionUniqueId, dialog.getId());
-		display.show(connectionUniqueId, dialog, text);
+		display.show(connectionUniqueId, dialog, words);
 
 		return opened;
 	}
@@ -69,7 +68,7 @@ public final class OpenDialogs {
 		if (opened == null) return;
 
 		Logger.debug("Dialog shown again connection=%s dialog=%s", connectionUniqueId, opened.getDialog().getId());
-		display.show(connectionUniqueId, opened.getDialog(), opened.getText());
+		display.show(connectionUniqueId, opened.getDialog(), opened.getWords());
 	}
 
 	void forget(@NotNull UUID connectionUniqueId) {
@@ -85,6 +84,6 @@ public final class OpenDialogs {
 	static final class Opened {
 		private final @NotNull Dialog dialog;
 		private final @NotNull DialogPart part;
-		private final @NotNull DialogText text;
+		private final @NotNull DialogWords words;
 	}
 }

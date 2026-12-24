@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.addon.dialogs.config.DialogsFiles;
 import me.whereareiam.identica.addon.dialogs.model.Dialog;
 import me.whereareiam.identica.addon.dialogs.model.DialogPart;
-import me.whereareiam.identica.addon.dialogs.model.DialogRule;
 import me.whereareiam.identica.event.EventListener;
 import me.whereareiam.identica.event.base.IdenticEvent;
 import me.whereareiam.identica.event.identity.IdentityDetachedEvent;
@@ -18,14 +17,13 @@ import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The running addon behind {@link Dialogs}: the files' dialogs and rules, and the dialogs other plugins show directly.
+ * The running addon behind {@link Dialogs}: the files' dialogs, and those other plugins show directly.
  */
 @RequiredArgsConstructor
 final class DialogsService implements Dialogs, EventListener {
@@ -37,11 +35,6 @@ final class DialogsService implements Dialogs, EventListener {
 	@Override
 	public @NotNull Optional<Dialog> dialog(@NotNull String id) {
 		return Optional.ofNullable(files.dialogs().get(id));
-	}
-
-	@Override
-	public @NotNull List<DialogRule> rules() {
-		return files.rules();
 	}
 
 	@Override

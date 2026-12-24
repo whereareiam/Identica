@@ -65,7 +65,7 @@ public interface DialogPlatform {
 		 *
 		 * @param connectionUniqueId the unique id of the player's connection on the proxy
 		 * @param click the click's ID
-		 * @param values what the click carries, by key: the button's own values and the dialog's inputs
+		 * @param values what the click carries, by key: the button's own values and the dialog's fields
 		 */
 		void clicked(@NotNull UUID connectionUniqueId, @NotNull String click, @NotNull Map<String, String> values);
 

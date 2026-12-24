@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 
 
 class HeldPlayersTest {
-	private static final String LOGIN = "show login: Welcome back! | Enter your password to continue to the server.";
+	private static final String LOGIN = "show credential/login: Welcome back! | Enter your password to continue to the server.";
 	private static final StepResult ASKING = StepResult.waiting(PASSWORD, CREDENTIAL.login().invalid());
 
 	@TempDir
@@ -38,7 +38,7 @@ class HeldPlayersTest {
 
 	@BeforeEach
 	void startTheAddon() throws IOException {
-		bed = new DialogsTestbed(folder, Map.of("display.yml", "credential.login.invalid:\n  dialog: login\n"));
+		bed = new DialogsTestbed(folder, Map.of("display.yml", "credential.login.invalid:\n  dialog: credential/login\n"));
 	}
 
 	@AfterEach

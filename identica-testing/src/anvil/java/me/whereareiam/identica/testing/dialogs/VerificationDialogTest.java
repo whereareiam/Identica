@@ -37,23 +37,23 @@ class VerificationDialogTest {
 		InGameDialogs.use(anvil);
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/register")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY);
 		Authenticator app = Authenticator.enroll(alice, Provider.CREDENTIAL).app();
 
 		alice.leave()
 				.rejoin()
 				.on(AUTH)
-				.seesDialog("login")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/login")
+				.presses("submit", Map.of("password", PASSWORD))
 				.seesDialog("verification")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("code", app.wrongCode()))
+				.presses("submit", Map.of("code", app.wrongCode()))
 				.seesDialog("verification")
-				.dialogShowsAnswer(m -> m.verification().invalidCode())
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("code", app.nextCode()))
+				.dialogShowsError("code.invalid-code")
+				.presses("submit", Map.of("code", app.nextCode()))
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().authentication(m.player()))
 				.hasNoDialog();
@@ -73,7 +73,7 @@ class VerificationDialogTest {
 				.rejoin()
 				.on(AUTH)
 				.seesDialog("verification")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("code", app.nextCode()))
+				.presses("submit", Map.of("code", app.nextCode()))
 				.on(LOBBY)
 				.hasNoDialog();
 	}

@@ -1,8 +1,8 @@
 package me.whereareiam.identica.addon.dialogs.presentation;
 
 import lombok.RequiredArgsConstructor;
-import me.whereareiam.identica.addon.dialogs.model.DialogAction;
 import me.whereareiam.identica.addon.dialogs.model.DialogPart;
+import me.whereareiam.identica.addon.dialogs.model.window.DialogButton;
 import me.whereareiam.identica.addon.dialogs.platform.DialogPlatform;
 import me.whereareiam.identica.addon.dialogs.type.ActionType;
 import me.whereareiam.identica.checkpoint.CheckpointStop;
@@ -44,16 +44,16 @@ public final class DialogButtons implements DialogPlatform.Listener {
 		OpenDialogs.Opened opened = open.find(connectionUniqueId).orElse(null);
 		if (opened == null || !opened.getDialog().getId().equals(values.get(DialogClicks.DIALOG))) return;
 
-		DialogAction action = DialogClicks.action(opened.getDialog(), values.get(DialogClicks.BUTTON));
-		if (action == null) return;
+		DialogButton button = opened.getDialog().getWindow().button(values.getOrDefault(DialogClicks.BUTTON, "")).orElse(null);
+		if (button == null) return;
 
-		if (DialogClicks.DISCONNECT.equals(click) && action.getType() == ActionType.DISCONNECT) {
-			platform.disconnect(connectionUniqueId, opened.getText().render(action.getValue()));
+		if (DialogClicks.DISCONNECT.equals(click) && button.getType() == ActionType.DISCONNECT) {
+			platform.disconnect(connectionUniqueId, opened.getWords().reason(button));
 			return;
 		}
 		if (!DialogClicks.COMMAND.equals(click)) return;
 
-		String command = command(opened.getPart(), action, values);
+		String command = command(opened.getPart(), button, values);
 		if (command != null) run(connectionUniqueId, command);
 	}
 
@@ -67,9 +67,9 @@ public final class DialogButtons implements DialogPlatform.Listener {
 	 * Builds the command a button runs: an answer button's from what the dialog asks for, a command button's from its
 	 * template.
 	 */
-	private @Nullable String command(DialogPart part, DialogAction action, Map<String, String> values) {
-		if (action.getType() == ActionType.COMMAND) return DialogClicks.fill(action.getValue(), values);
-		if (action.getType() != ActionType.ANSWER || part.getPrompt() == null) return null;
+	private @Nullable String command(DialogPart part, DialogButton button, Map<String, String> values) {
+		if (button.getType() == ActionType.COMMAND) return DialogClicks.fill(button.getValue(), values);
+		if (button.getType() != ActionType.ANSWER || part.getPrompt() == null) return null;
 
 		return prompts.answer(part.getPrompt(), values).orElse(null);
 	}
@@ -106,7 +106,6 @@ public final class DialogButtons implements DialogPlatform.Listener {
 			return;
 		}
 
-		Component text = opened.getText().render(part.getText().getSource());
-		messenger.send(identity, Display.chat(Content.of("{text}")).with("text", messenger.value(text)));
+		messenger.send(identity, Display.chat(Content.of("{text}")).with("text", messenger.value(opened.getWords().message())));
 	}
 }

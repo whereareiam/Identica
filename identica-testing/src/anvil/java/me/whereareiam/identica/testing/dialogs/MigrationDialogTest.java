@@ -16,7 +16,7 @@ import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
 
 /**
  * A premium player moves their account to Credential and sets its password in the dialogs addon's registration
- * dialogs, which the shipped rules show for Credential's migration steps as well.
+ * dialogs, which ask for Credential's migration steps as well.
  */
 @Tag("dialogs")
 class MigrationDialogTest {
@@ -37,10 +37,10 @@ class MigrationDialogTest {
 				.kickedWith(m -> m.credential().move().confirmed())
 				.rejoin()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/register")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().migration())
 				.hasNoDialog();

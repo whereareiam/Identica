@@ -1,43 +1,37 @@
 package me.whereareiam.identica.addon.dialogs.config;
 
 import me.whereareiam.configura.Configura;
-import me.whereareiam.configura.merge.defaults.DefaultsProvider;
+import me.whereareiam.configura.exception.ConfigException;
 import me.whereareiam.identica.Reloadable;
-import me.whereareiam.identica.addon.dialogs.config.defaults.LoginDialogDefaults;
-import me.whereareiam.identica.addon.dialogs.config.defaults.RegisterConfirmDialogDefaults;
-import me.whereareiam.identica.addon.dialogs.config.defaults.RegisterDialogDefaults;
-import me.whereareiam.identica.addon.dialogs.config.defaults.RulesDefaults;
-import me.whereareiam.identica.addon.dialogs.config.defaults.VerificationDialogDefaults;
+import me.whereareiam.identica.addon.dialogs.config.document.DialogDocument;
+import me.whereareiam.identica.addon.dialogs.config.document.SettingsDocument;
 import me.whereareiam.identica.addon.dialogs.model.Dialog;
-import me.whereareiam.identica.addon.dialogs.model.DialogRule;
 import me.whereareiam.identica.addon.dialogs.model.LoadingScreenRule;
+import me.whereareiam.identica.logging.Logger;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * The addon's files in its data folder: {@code rules} and one file per dialog in {@code dialogs/}. The shipped
- * dialogs are written once, when {@code dialogs/} does not exist yet, so a dialog an administrator deleted stays
- * deleted. Reloading Identica reads the files again.
+ * The addon's files in its data folder: {@code settings}, and one file per dialog anywhere below {@code dialogs/}, whose
+ * path there is the dialog's ID. The shipped dialogs are written once, when {@code dialogs/} does not exist yet, so a
+ * dialog an administrator deleted stays deleted. Reloading Identica reads the files again.
  */
 public final class DialogsFiles implements Reloadable {
-	private static final Map<String, Class<? extends DefaultsProvider<DialogDocument>>> SHIPPED = Map.of(
-			"login", LoginDialogDefaults.class,
-			"register", RegisterDialogDefaults.class,
-			"register-confirm", RegisterConfirmDialogDefaults.class,
-			"verification", VerificationDialogDefaults.class
-	);
+	private static final List<String> SHIPPED =
+			List.of("credential/login", "credential/register", "credential/repeat-password", "verification");
 
 	private final Configura configura;
 	private final Path folder;
-	private volatile List<DialogRule> rules = List.of();
 	private volatile LoadingScreenRule loadingScreen = LoadingScreenRule.builder().enabled(false).build();
 	private volatile Map<String, Dialog> dialogs = Map.of();
 
@@ -56,55 +50,81 @@ public final class DialogsFiles implements Reloadable {
 	@Override
 	public void reload() {
 		Path dialogsFolder = folder.resolve("dialogs");
-		if (Files.notExists(dialogsFolder)) writeShipped(dialogsFolder);
+		try {
+			if (Files.notExists(dialogsFolder)) writeShipped(dialogsFolder);
 
-		RulesDocument document = configura.withDefaults(RulesDefaults.class).update(folder.resolve("rules"), RulesDocument.class);
-		rules = document.toRules();
-		loadingScreen = document.toLoadingScreen();
-		dialogs = readDialogs(dialogsFolder);
+			loadingScreen = readLoadingScreen();
+			dialogs = readDialogs(dialogsFolder);
+		} catch (IOException failure) {
+			throw new UncheckedIOException("Could not read the files in " + folder, failure);
+		}
 	}
 
-	public @NotNull List<DialogRule> rules() {
-		return rules;
-	}
-
+	/**
+	 * Returns whether and for which connections players are asked on the loading screen.
+	 *
+	 * @return the rule
+	 */
 	public @NotNull LoadingScreenRule loadingScreen() {
 		return loadingScreen;
 	}
 
+	/**
+	 * Returns the dialogs.
+	 *
+	 * @return the dialogs by ID, in its order
+	 */
 	public @NotNull Map<String, Dialog> dialogs() {
 		return dialogs;
 	}
 
-	private void writeShipped(Path dialogsFolder) {
-		createDirectories(dialogsFolder);
-		SHIPPED.forEach((id, defaults) -> configura.withDefaults(defaults).update(dialogsFolder.resolve(id), DialogDocument.class));
+	private LoadingScreenRule readLoadingScreen() {
+		SettingsDocument settings = configura.withDefaults(SettingsDefaults.class).update(folder.resolve("settings"), SettingsDocument.class);
+		try {
+			return settings.toLoadingScreen();
+		} catch (IllegalArgumentException invalid) {
+			Logger.warn("Nobody is asked on the loading screen, because of loadingScreen in the settings of the dialogs: %s", invalid.getMessage());
+
+			return LoadingScreenRule.builder().enabled(false).build();
+		}
 	}
 
-	private Map<String, Dialog> readDialogs(Path dialogsFolder) {
-		Map<String, Dialog> read = new LinkedHashMap<>();
-		try (Stream<Path> files = Files.list(dialogsFolder)) {
-			for (Path file : files.filter(Files::isRegularFile).sorted().toList()) {
-				String id = withoutExtension(file.getFileName().toString());
-				read.put(id, configura.update(dialogsFolder.resolve(id), DialogDocument.class).toDialog(id));
+	private void writeShipped(Path dialogsFolder) throws IOException {
+		for (String id : SHIPPED) {
+			Path file = dialogsFolder.resolve(id + configura.extension());
+			Files.createDirectories(file.getParent());
+			try (InputStream shipped = DialogsFiles.class.getResourceAsStream("shipped/" + id + ".json")) {
+				configura.writeNode(file, configura.readNode(shipped));
 			}
-		} catch (IOException failure) {
-			throw new UncheckedIOException("Could not read the dialogs in " + dialogsFolder, failure);
+		}
+	}
+
+	private Map<String, Dialog> readDialogs(Path dialogsFolder) throws IOException {
+		Map<String, Dialog> read = new LinkedHashMap<>();
+		for (String id : ids(dialogsFolder)) {
+			Path file = dialogsFolder.resolve(id + configura.extension());
+			try {
+				read.put(id, configura.read(file, DialogDocument.class).toDialog(id));
+			} catch (IllegalArgumentException invalid) {
+				Logger.warn("The dialog in %s is left out: %s", file, invalid.getMessage());
+			} catch (ConfigException unreadable) {
+				Logger.warn("The dialog in %s is left out, it cannot be read: %s", file,
+						unreadable.getCause() == null ? unreadable.getMessage() : unreadable.getCause().getMessage());
+			}
 		}
 
-		return Map.copyOf(read);
+		return Collections.unmodifiableMap(read);
 	}
 
-	private static String withoutExtension(String name) {
-		int dot = name.lastIndexOf('.');
-		return dot < 0 ? name : name.substring(0, dot);
-	}
-
-	private static void createDirectories(Path directory) {
-		try {
-			Files.createDirectories(directory);
-		} catch (IOException failure) {
-			throw new UncheckedIOException("Could not create " + directory, failure);
+	private List<String> ids(Path dialogsFolder) throws IOException {
+		String extension = configura.extension();
+		try (Stream<Path> files = Files.walk(dialogsFolder)) {
+			return files.filter(Files::isRegularFile)
+					.map(file -> dialogsFolder.relativize(file).toString().replace('\\', '/'))
+					.filter(path -> path.endsWith(extension))
+					.map(path -> path.substring(0, path.length() - extension.length()))
+					.sorted()
+					.toList();
 		}
 	}
 }

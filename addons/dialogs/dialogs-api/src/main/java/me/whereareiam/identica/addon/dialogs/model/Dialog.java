@@ -1,54 +1,38 @@
 package me.whereareiam.identica.addon.dialogs.model;
 
 import lombok.Builder;
-import lombok.Singular;
 import lombok.Value;
-import me.whereareiam.identica.addon.dialogs.type.AfterAction;
-import me.whereareiam.identica.addon.dialogs.type.DialogType;
+import me.whereareiam.identica.addon.dialogs.model.window.DialogWindow;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.Map;
-
 /**
- * A configured dialog. Its texts are written like a text in a language file: MiniMessage with {@code {placeholders}},
- * and {@code {@key}} for a text of the language files. They are worded for each player it is shown to; a body line that
- * is empty then is left out. A dialog that shows messages has their values, {@code {message}}, their own text, and
- * {@code {answer}}, the dialog's texts for them from {@link #getAnswers()}.
+ * A configured dialog: when it asks, and what its window is made of. Its words are not part of it: they are in the
+ * language files, below the dialog's {@link #textKey()}.
  */
 @Value
 @Builder
 public class Dialog {
+	private static final String TEXTS = "dialogs";
+
 	/**
-	 * The dialog's ID, the name of its file without the extension.
+	 * The dialog's ID, the path of its file below {@code dialogs/} without the extension, such as
+	 * {@code credential/login}.
 	 */
 	@NotNull String id;
-	@NotNull DialogType type;
-	@NotNull String title;
 	/**
-	 * Lines of text above the inputs.
+	 * The question the dialog asks for Identica, or {@code null} for a dialog that is only shown by its ID.
 	 */
-	@NotNull @Singular("body") List<String> body;
-	@NotNull @Singular List<DialogInput> inputs;
+	@Nullable DialogQuestion question;
+	@NotNull DialogWindow window;
+
 	/**
-	 * Buttons in display order: the button of a notice, the confirming button of a confirmation, or every button of
-	 * a multi-action dialog.
+	 * Returns the key of the dialog's words, which are at the same path in the language files as the dialog in the
+	 * addon's folder: {@code dialogs.credential.login} for {@code credential/login}.
+	 *
+	 * @return the key every word of the dialog starts with
 	 */
-	@NotNull @Singular List<DialogAction> actions;
-	/**
-	 * The declining button of a confirmation, or the button below a multi-action dialog's buttons; the client
-	 * presses it when the player closes the dialog with Escape.
-	 */
-	@Nullable DialogAction exitAction;
-	/**
-	 * Texts for {@code {answer}}, by the key of a message the dialog shows, such as {@code credential.login.invalid} for
-	 * a wrong password. Messages the dialog has no text for leave {@code {answer}} empty.
-	 */
-	@NotNull @Singular Map<String, String> answers;
-	/**
-	 * Whether the player may close the dialog with Escape.
-	 */
-	boolean closeWithEscape;
-	@NotNull AfterAction afterAction;
+	public @NotNull String textKey() {
+		return TEXTS + "." + id.replace('/', '.');
+	}
 }

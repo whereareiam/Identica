@@ -47,7 +47,7 @@ import static org.mockito.Mockito.when;
 @Getter
 public final class DialogsTestbed implements AutoCloseable {
 	public static final Prompt PASSWORD = prompt("credential:password");
-	/** A prompt no shipped rule names. */
+	/** A prompt no shipped dialog asks for. */
 	public static final Prompt UNKNOWN = prompt("example:passphrase");
 	public static final CredentialMessages CREDENTIAL = new GeneratedCredentialMessages();
 
@@ -111,7 +111,7 @@ public final class DialogsTestbed implements AutoCloseable {
 	 * Has Alice press a command or answer button.
 	 *
 	 * @param dialog   the dialog the click names
-	 * @param button   the button's index, or {@link DialogClicks#EXIT}
+	 * @param button   the button's name
 	 * @param password what she typed
 	 */
 	public void press(@NotNull String dialog, @NotNull String button, @NotNull String password) {

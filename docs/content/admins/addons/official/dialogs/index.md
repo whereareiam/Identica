@@ -32,36 +32,43 @@ To check it works, join with a 1.21.6 or newer client: on the loading screen, a 
 **Welcome!** and asks for a password. If it does not appear, check the proxy log for `identica-dialogs` on
 Velocity, and that PacketEvents loaded before it, or for `Identica-Dialogs` on BungeeCord.
 
+The folder looks like this:
+
+```text
+settings.yml                    the loading screen
+dialogs/                        what each dialog is made of
+  credential/
+    login.yml
+    register.yml
+    repeat-password.yml
+  verification.yml
+languages/en/dialogs/           the words, in the same folders
+  general.yml                   the words the dialogs share
+  credential/
+    login.yml
+    register.yml
+    repeat-password.yml
+  verification.yml
+```
+
 ## How it decides which dialog to show
 
 What Identica asks a player for is a **prompt** with an ID, such as `credential:password` for an account's password.
-The first ask and every ask again after a wrong password share it. Each text that asks has a key, the one it has in
-`languages/`, such as `credential.login.invalid` for a wrong password.
-
-When Identica asks a player something, the addon tries the rules in `rules.yml` from top to bottom, and the first rule
-whose conditions all match picks the dialog. The dialog asks the whole question, so none of its texts appear in chat.
-If no rule matches, or the rule shows none, Identica asks in chat. The addon closes the dialog when the player has
-answered, or when Identica asks the next question.
+The first ask and every ask again after a wrong password share it. Each file in `dialogs/` is one dialog, and its
+`question` says when it asks:
 
 ```yaml
-rules:
-  - when:
-      prompt: credential:password
-    dialog: login
-  - when:
-      prompt: credential:new-password
-      host: event.example.net
-    dialog: event-register
-  - when:
-      prompt: credential:new-password
-    dialog: register
-  - when:
-      prompt: verification:code
-    dialog: none
+question:
+  prompt: credential:new-password
+  host: event.example.net
 ```
 
-The second rule shows its own registration dialog to players who connect through `event.example.net`; the third
-covers everyone else. The last one keeps two-factor codes in chat: `dialog: none` shows no dialog.
+This dialog asks players who connect through `event.example.net` for a new password. A dialog asks when all of its
+conditions match. If several dialogs match, **the one with more conditions asks**, so the dialog above comes before
+the shipped one, whose only condition is the prompt. Of two with as many conditions, the first by name asks.
+
+The dialog asks the whole question, so none of its texts appear in chat. If no dialog matches, Identica asks in chat.
+The addon closes the dialog when the player has answered, or when Identica asks the next question.
 
 | Condition | Matches |
 |---|---|
@@ -70,21 +77,23 @@ covers everyone else. The last one keeps two-factor codes in chat: `dialog: none
 | `scenario` | `REGISTRATION`, `AUTHENTICATION` or `MIGRATION`, what the player still has to do |
 | `host` | the hostname the player connected through |
 
-A rule without conditions matches every question.
+A condition takes one value, or a list of which one has to match: `host: [play.example.net, event.example.net]`.
+Letter case does not matter. A dialog without conditions asks nothing by itself; it is only shown
+[for another text](#show-other-texts-in-a-dialog) or by another plugin.
 
-Values are compared without regard to letter case.
+### The shipped dialogs
 
-### The shipped rules
-
-| Prompt | Dialog |
+| Dialog | Asks for |
 |---|---|
-| `credential:password` | `login` |
-| `credential:new-password` | `register` |
-| `credential:repeat-password` | `register-confirm` |
-| `verification:code` | `verification` |
+| `credential/login` | `credential:password` |
+| `credential/register` | `credential:new-password` |
+| `credential/repeat-password` | `credential:repeat-password` |
+| `verification` | `verification:code` |
 
 Moving an account from Premium to Credential asks with the same prompts as registering, so it uses the same dialogs.
-A rule for a provider you do not use never matches. Delete it or leave it.
+
+**To ask a question in chat again, delete its dialog.** The shipped dialogs are written only when there is no
+`dialogs/` folder yet, so a dialog you delete stays deleted.
 
 ### Prompts and texts
 
@@ -99,8 +108,8 @@ A rule for a provider you do not use never matches. Delete it or leave it.
 
 ### Show other texts in a dialog
 
-Rules are for questions. To show any other text of Identica in a dialog, name the dialog in the `display.yml` in the
-addon's folder, by the key of the text:
+A dialog's `question` is for what Identica asks. To show any other text of Identica in a dialog, name the dialog in the
+`display.yml` in the addon's folder, by the key of the text:
 
 ```yaml
 login.session.required:
@@ -112,7 +121,7 @@ A player whose client has no dialogs gets the text in chat. The file works like
 
 ### Ask on the loading screen
 
-`loadingScreen` in `rules.yml` decides which players are asked before they enter any server, on both Velocity and
+`loadingScreen` in `settings.yml` decides which players are asked before they enter any server, on both Velocity and
 BungeeCord.
 
 ```yaml
@@ -123,13 +132,12 @@ loadingScreen:
 ```
 
 The addon decides once per connection, when the player's first step waits, so `when` takes the conditions known
-then: `scenario`, `provider`, `host` and `server`. Without `when`, every player with a 1.21.6 or newer client is
+then: `scenario`, `provider`, `host` and `server`, each with one value or a list. Without `when`, every player with a 1.21.6 or newer client is
 asked on the loading screen. Set `enabled: false` to ask everyone in the world of the authentication server instead.
 
 While a player is on the loading screen:
 
-- a question no rule shows as a dialog, such as one with `dialog: none`, sends the player to the authentication
-  server, where they answer in chat and see the remaining dialogs there;
+- a question without a dialog, such as one whose dialog you deleted, sends the player to the authentication server, where they answer in chat and see the remaining dialogs there;
 - what the dialogs show, such as a wrong password, appears in the dialog; Identica's other messages to the player wait until the player has entered a server;
 - a player who does not answer is disconnected once their journey expires, after the scenario's `pipelineTtl` in
   Identica's engine settings.
@@ -139,94 +147,169 @@ sees a connecting player, who enters its world only once they are in.
 
 ## Change the words
 
-The words of the shipped dialogs are in `languages/en/dialogs.yml` in the addon's folder. Change them there, or
-translate them: copy the file to the folder of another language, such as `languages/de/dialogs.yml`, and every player
-reads the dialogs in the language of their client. See [languages/](../../../../configuration/languages/index.mdx).
+The words of a dialog are in `languages/en/dialogs/`, at the same path as the dialog: those of
+`dialogs/credential/register.yml` are in `languages/en/dialogs/credential/register.yml`. Change them there, or translate
+them: copy the folder to another language, such as `languages/de/dialogs/`, and every player reads the dialogs in the
+language of their client. See [languages/](../../../../configuration/languages/index.mdx).
 
 ```yaml
-login:
-  greeting: "<white>Welcome back!</white>"
-  instruction: "<gray>Enter your password to continue to the server.</gray>"
-  refused:
-    wrong-password: "<red>Wrong password. Try again.</red>"
+window:
+  body:
+    - "<white>Welcome!</white>"
+    - "<gray>Create a password to protect your account.</gray>"
+    - "{error}"
+  fields:
+    password: "{@dialogs.general.password}"
+  buttons:
+    submit: "<green>Continue</green>"
+    leave: "{@dialogs.general.leave}"
+
+errors:
+  repeat:
+    mismatch: "<red>The passwords did not match. Choose a password again.</red>"
+  password:
+    too-short: "<red>This password is too short.</red>"
 ```
 
-`refused`, and `repeat` and `password` under `registration`, hold what the dialog says when it asks again.
+- `window` has a `title`, the lines of the `body`, and a label for each field and button by its name in the dialog's file.
+  `title` and `body` are optional.
+- `errors` is what the dialog says when Identica asks again, in place of `{error}`. On the first ask `{error}` is empty,
+  and an empty line is left out.
+- `{message}` holds Identica's own texts of the question, for a dialog that shows them instead of words of its own.
+- `{@dialogs.general.leave}` is the text `leave` of `general.yml`, which the dialogs share. Every text of Identica can be
+  named this way, such as `{@general.prefix}`.
 
 After editing, run `/identica admin reload`. The new texts appear the next time a dialog is shown.
 
 ## Change a dialog
 
-Each file in `dialogs/` is one dialog, named after the file: `dialogs/login.yml` is `login`. It says what the dialog
-is made of. The shipped dialogs are written only on the first start, so a dialog you delete stays deleted. Add a file
-to create your own.
+A file in `dialogs/` has two parts: `question`, what it has to do with Identica, and `window`, what is on the screen.
 
 ```yaml
-type: MULTI_ACTION
-title: ""
-body:
-  - "{@dialogs.login.greeting}"
-  - "{@dialogs.login.instruction}"
-  - "{answer}"
-inputs:
-  - key: password
-    type: TEXT
-    label: "{@dialogs.password}"
-    maxLength: 64
-actions:
-  - label: "{@dialogs.login.submit}"
-    type: ANSWER
-exitAction:
-  label: "{@dialogs.leave}"
-  type: DISCONNECT
-  value: "{@dialogs.left}"
-answers:
-  credential.login.invalid: "{@dialogs.login.refused.wrong-password}"
-  credential.registration.already-registered: "{@dialogs.login.refused.already-registered}"
-closeWithEscape: false
-afterAction: NONE
+question:
+  prompt: credential:new-password
+  errors:
+    repeat: [credential.registration, credential.migration]
+    password: credential.password
+
+window:
+  type: MULTI_ACTION
+  closeWithEscape: false
+  fields:
+    password:
+      type: TEXT
+      maxLength: 64
+  buttons:
+    submit: ANSWER
+    leave: DISCONNECT
 ```
 
-`{@dialogs.login.greeting}` is the text `login.greeting` of `dialogs.yml`; every text of Identica can be named this
-way, such as `{@general.prefix}`. You can also write MiniMessage directly, which every player then reads the same.
+`fields` and `buttons` appear in the order of the file. You choose their names, and give each its label under the same
+name in the language file. A field that answers Identica has the name of what is asked, `password` or `code`.
+Minecraft allows only letters, digits and `_` in the name of a field.
 
-- `{answer}` holds the dialog's own text for each text that asks, from `answers`, such as **Wrong password. Try
-  again.** after a wrong password. On the first ask, and for a text the dialog has no answer for, it is empty, and a
-  body line that is empty is left out.
-- `{message}` holds Identica's own texts of the question, for a dialog that shows them instead of words of its own.
-- An `ANSWER` button answers what the player is asked for, with the inputs whose keys name what is asked, such as
-  `password` or `code`. Identica builds the command, so the button keeps working when you rename its commands. The
-  proxy runs the command as the player, and only the buttons of the dialog the player was shown can run one.
-- A `COMMAND` button runs its own command, without its slash, the same way. `$(password)` is replaced with what the
-  player typed into the input with the key `password`.
-- The `DISCONNECT` button below the form, **Leave**, lets a player who does not want to log in leave the server.
-  `value` is the reason their client shows. Only the button of the dialog the player was shown disconnects them.
-- `afterAction: NONE` keeps the dialog open after a button: after a wrong password the addon shows it again with
-  `{answer}`, and once the player answered the addon closes it.
+A button is written as what it does, or with a value when it needs one:
 
-| Field | Values |
+```yaml
+buttons:
+  submit: ANSWER
+  rules:
+    type: URL
+    value: "https://example.net/rules"
+  leave: DISCONNECT
+```
+
+| Button | Does |
 |---|---|
-| `type` | `MULTI_ACTION` (any number of `actions`, `exitAction` below them), `NOTICE` (the first action only), `CONFIRMATION` (the first action and `exitAction`) |
-| `inputs[].type` | `TEXT` (`initial`, `maxLength`), `BOOLEAN` (`checked`, `onTrue`, `onFalse`), `SINGLE_OPTION` (`options` with `id`, `display`, `initial`), `NUMBER_RANGE` (`start`, `end`, `step`) |
-| `actions[].type` | `ANSWER`, `COMMAND`, `URL`, `COPY` (copies `value`), `CLOSE`, `CHAT`, `DISCONNECT` (with `value` as the reason) |
-| `afterAction` | `NONE`, `CLOSE`, `WAIT_FOR_RESPONSE` |
-| `answers` | text for `{answer}` by the key of the text that asks; see [the texts](#prompts-and-texts) |
+| `ANSWER` | answers what the player is asked for, with the fields. It keeps working when you rename Identica's commands |
+| `COMMAND` | runs `value` as the player, a command without its slash. `$(password)` is replaced with what the player typed into the field `password` |
+| `URL` | opens `value` |
+| `COPY` | copies `value` |
+| `CLOSE` | closes the dialog |
+| `CHAT` | asks the player in chat instead; see [below](#let-players-choose-chat) |
+| `DISCONNECT` | disconnects the player. `value` is the reason their client shows; without it, that is `left` in `general.yml` |
 
-A text input does not hide what the player types, as typing a password into chat does not either.
+The proxy runs a command or an answer only for a button of the dialog the player was shown.
 
-After editing, run `/identica admin reload`. The new texts appear the next time a dialog is shown.
+| `window` | Values |
+|---|---|
+| `type` | `MULTI_ACTION` (any number of buttons; the default), `CONFIRMATION` (the first two buttons), `NOTICE` (the first button only) |
+| `fields.<name>.type` | `TEXT` (`initial`, `maxLength`), `BOOLEAN` (`checked`, `onTrue`, `onFalse`), `SINGLE_OPTION` (`options`, a list of names, and `initial`, one of them; their labels are in the language file as `window.options.<field>.<option>`), `NUMBER_RANGE` (`start`, `end`, `step`) |
+| `closeWithEscape` | whether Escape closes the dialog and presses its last button; `false` by default. In a `MULTI_ACTION` dialog it presses the last one only if that is `CLOSE`, `CHAT` or `DISCONNECT`, which is then also shown below the others |
+| `afterAction` | what the client does after a button: `NONE` (the default; the dialog stays, and the addon shows it again with `{error}` or closes it), `CLOSE`, `WAIT_FOR_RESPONSE` |
+
+A text field does not hide what the player types, as typing a password into chat does not either.
+
+If a file has a mistake, the log names the file and what is wrong when Identica starts or reloads. That dialog is left
+out until you fix it, and its question is asked by another matching dialog or in chat.
+
+### Say why the player is asked again
+
+`errors` connects Identica's texts to words of the dialog. Each name in it is a group, with the start of the keys of
+the texts that belong to it. When Identica asks again with such a text, the dialog shows the word of the same name from
+that group in its language file:
+
+| In `dialogs/credential/register.yml` | Identica's text | The dialog's word |
+|---|---|---|
+| `password: credential.password` | `credential.password.too-short` | `errors.password.too-short` |
+| `repeat: [credential.registration, …]` | `credential.registration.mismatch` | `errors.repeat.mismatch` |
+
+A text without a word in the dialog adds nothing to `{error}`. The words can use the values of Identica's text, such as
+`{remaining}` of `credential.login.attempts-remaining`.
+
+## Add a dialog
+
+Put a file anywhere in `dialogs/`, in folders of your own if you like, and its words at the same path in
+`languages/en/dialogs/`. Letters, digits, `-` and `_` are allowed in the names. This one greets players who register
+through an event's hostname:
+
+```yaml
+# dialogs/events/spring/register.yml
+question:
+  prompt: credential:new-password
+  host: event.example.net
+
+window:
+  fields:
+    password:
+      maxLength: 64
+  buttons:
+    submit: ANSWER
+```
+
+```yaml
+# languages/en/dialogs/events/spring/register.yml
+window:
+  title: "<gold>Spring Event"
+  body: "<white>Choose a password to take part."
+  fields:
+    password: "{@dialogs.general.password}"
+  buttons:
+    submit: "<green>Take part"
+```
+
+To move or rename a dialog, move both files. A label you forgot appears in the dialog as the key it is missing under,
+such as `{@dialogs.events.spring.register.window.buttons.submit}`.
 
 ## Let players choose chat
 
-The shipped dialogs keep players in dialogs. To let them answer in chat instead, add a button with `type: CHAT` to a
-dialog's `actions`, next to its main button:
+The shipped dialogs keep players in dialogs. To let them answer in chat instead, add a `CHAT` button to a dialog, and
+its label to the dialog's language file:
 
 ```yaml
-actions:
-  - label: "{@dialogs.login.submit}"
-    type: ANSWER
-  - label: "<white>Use chat instead"
-    type: CHAT
+# dialogs/credential/login.yml
+window:
+  buttons:
+    submit: ANSWER
+    chat: CHAT
+    leave: DISCONNECT
+```
+
+```yaml
+# languages/en/dialogs/credential/login.yml
+window:
+  buttons:
+    chat: "<white>Use chat instead"
 ```
 
 The button closes the dialog, asks the player in chat, and shows them no more dialogs until they

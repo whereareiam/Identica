@@ -3,19 +3,21 @@ package me.whereareiam.identica.addon.dialogs.presentation;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.identica.addon.dialogs.model.Dialog;
 import me.whereareiam.identica.addon.dialogs.model.DialogPart;
-import me.whereareiam.identica.addon.dialogs.platform.DialogText;
 import me.whereareiam.identica.logging.Logger;
+import me.whereareiam.identica.text.TextService;
 import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -30,17 +32,18 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public final class DialogKind implements PartKind<DialogPart, String> {
 	/**
-	 * Placeholder of the dialog's own texts for the messages it shows.
+	 * Name of the value that holds the messages' own text.
 	 */
-	private static final String ANSWER = "{answer}";
+	static final String MESSAGE = "message";
 	/**
-	 * Placeholder of the messages' own text.
+	 * Name of the value that holds the dialog's own words for the messages.
 	 */
-	private static final String MESSAGE = "{message}";
+	private static final String ERROR = "error";
 
 	private final DialogViewers viewers;
 	private final OpenDialogs open;
 	private final Supplier<Map<String, Dialog>> dialogs;
+	private final TextService texts;
 
 	@Override
 	public @NotNull String name() {
@@ -59,7 +62,7 @@ public final class DialogKind implements PartKind<DialogPart, String> {
 
 	@Override
 	public @NotNull Optional<DialogPart> read(@NotNull String document, @Nullable Message own) {
-		if (document.isBlank()) throw new IllegalArgumentException("dialog needs the name of a file in dialogs/");
+		if (document.isBlank()) throw new IllegalArgumentException("dialog needs the path of a file in dialogs/");
 
 		return Optional.of(own != null ? DialogPart.of(document, own) : DialogPart.of(document));
 	}
@@ -85,18 +88,45 @@ public final class DialogKind implements PartKind<DialogPart, String> {
 				return Outcome.unsupported(texts(part).stream().map(Chat::of).toArray(Part[]::new));
 			if (!viewers.reaches(connectionUniqueId)) return Outcome.notYet();
 
-			OpenDialogs.Opened opened = open.open(connectionUniqueId, dialog, part, text(viewer, dialog, part));
+			OpenDialogs.Opened opened = open.open(connectionUniqueId, dialog, part, words(viewer, dialog, part));
 
 			return Outcome.shown(() -> open.close(connectionUniqueId, opened));
 		};
 	}
 
-	private static DialogText text(Viewer viewer, Dialog dialog, DialogPart part) {
-		String answers = part.getMessages().stream()
-				.map(message -> dialog.getAnswers().get(message.getKey()))
-				.filter(Objects::nonNull)
-				.collect(Collectors.joining("\n"));
+	/**
+	 * Words the messages first, with the values they are shown with, so that the dialog's words can place them anywhere.
+	 */
+	private DialogWords words(Viewer viewer, Dialog dialog, DialogPart part) {
+		Map<String, Value> values = new HashMap<>();
+		values.put(MESSAGE, value(viewer.text(part.getText())));
+		values.put(ERROR, value(viewer.text(Content.of(errors(dialog, part.getMessages())))));
 
-		return source -> viewer.text(Content.of(source.replace(ANSWER, answers).replace(MESSAGE, part.getText().getSource())));
+		return new DialogWords(viewer, dialog, Map.copyOf(values), texts::has);
+	}
+
+	private Value value(Component text) {
+		return texts.messenger().value(text);
+	}
+
+	private String errors(Dialog dialog, List<Message> messages) {
+		return messages.stream()
+				.flatMap(message -> error(dialog, message.getKey()).stream())
+				.map(word -> "{@" + word + "}")
+				.collect(Collectors.joining("\n"));
+	}
+
+	/**
+	 * Finds the dialog's own word for a text of Identica: the one of the same name in an error group the text belongs to.
+	 */
+	private Optional<String> error(Dialog dialog, String text) {
+		if (dialog.getQuestion() == null) return Optional.empty();
+
+		return dialog.getQuestion().getErrors().entrySet().stream()
+				.flatMap(group -> group.getValue().stream()
+						.filter(prefix -> text.startsWith(prefix + "."))
+						.map(prefix -> dialog.textKey() + ".errors." + group.getKey() + text.substring(prefix.length())))
+				.filter(texts::has)
+				.findFirst();
 	}
 }

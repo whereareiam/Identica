@@ -5,11 +5,11 @@ package me.whereareiam.identica.addon.dialogs.type;
  */
 public enum ActionType {
 	/**
-	 * Runs its command as the player, with each {@code $(key)} replaced by the value of that input.
+	 * Runs its command as the player, with each {@code $(key)} replaced by the value of that field.
 	 */
 	COMMAND,
 	/**
-	 * Answers what Identica's message asks for, with the inputs named like the fields of its prompt, such as
+	 * Answers what Identica's message asks for, with the fields named like those of its prompt, such as
 	 * {@code password}: Identica builds the command line from its configured commands, so a renamed command keeps
 	 * working.
 	 */
@@ -34,5 +34,15 @@ public enum ActionType {
 	/**
 	 * Disconnects the player from the proxy, with its text as the reason their client shows.
 	 */
-	DISCONNECT
+	DISCONNECT;
+
+	/**
+	 * Tells whether the button leads away from the dialog instead of doing something with it, as closing it, switching
+	 * to chat and leaving the server do.
+	 *
+	 * @return whether it leads away
+	 */
+	public boolean isLeaving() {
+		return this == CLOSE || this == CHAT || this == DISCONNECT;
+	}
 }

@@ -44,6 +44,15 @@ public interface TextService {
 	@NotNull Component reason(@Nullable Actor actor, @NotNull List<Message> messages);
 
 	/**
+	 * Tells whether a text exists, for one a player only sees when an administrator wrote it, such as a dialog's own
+	 * word for one of Identica's errors.
+	 *
+	 * @param key the text's key, such as {@code credential.login.invalid}
+	 * @return whether any language has it, among the declared defaults and the language files
+	 */
+	boolean has(@NotNull String key);
+
+	/**
 	 * Adds an owner's texts: the defaults its jar declares, below the files of {@code languages/} in its folder, and
 	 * its display file, {@code display.yml} in its folder. Adding texts for an owner that has some replaces them.
 	 * An owner that shows some of its texts as more than chat ships a {@code display.yml} beside the anchor class; it

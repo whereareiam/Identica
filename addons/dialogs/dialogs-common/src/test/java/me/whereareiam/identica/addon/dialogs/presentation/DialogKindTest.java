@@ -20,9 +20,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class DialogKindTest {
 	private static final String QUOTE = """
-			type: NOTICE
-			body:
-			  - "Identica says: {message}"
+			question:
+			  errors:
+			    login: credential.login
+			window:
+			  type: NOTICE
+			""";
+	private static final String WORDS = """
+			window:
+			  title: "For {@dialogs.general.password}"
+			  body: "Identica says: {message}\\n{error}"
+			errors:
+			  login:
+			    attempts-remaining: "Only {remaining} left!"
 			""";
 
 	@TempDir
@@ -31,7 +41,7 @@ class DialogKindTest {
 
 	@BeforeEach
 	void startTheAddon() throws IOException {
-		bed = new DialogsTestbed(folder, Map.of("dialogs/quote.yml", QUOTE));
+		bed = new DialogsTestbed(folder, Map.of("dialogs/quote.yml", QUOTE, "languages/en/dialogs/quote.yml", WORDS));
 	}
 
 	@AfterEach
@@ -45,7 +55,19 @@ class DialogKindTest {
 
 		send(DialogPart.question("quote", UNKNOWN, List.of(CREDENTIAL.login().invalid(), CREDENTIAL.login().invalid())));
 
-		assertEquals(List.of("show quote: Identica says: Identica | Invalid password.\nIdentica | Invalid password."), bed.getPlatform().getCalls());
+		assertEquals(List.of("show quote: Identica says: Identica | Invalid password. | Identica | Invalid password."), bed.getPlatform().getCalls());
+	}
+
+	/**
+	 * Only a text the dialog has a word for shows one, with the text's values.
+	 */
+	@Test
+	void showsItsOwnWordForATextOfAnErrorGroup() {
+		bed.enterWorld();
+
+		send(DialogPart.question("quote", UNKNOWN, List.of(CREDENTIAL.login().invalid(), CREDENTIAL.login().attemptsRemaining(2))));
+
+		assertEquals("Only 2 left!", bed.getPlatform().getCalls().getFirst().replaceFirst(".* \\| ", ""));
 	}
 
 	@Test

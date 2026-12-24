@@ -32,21 +32,21 @@ class BungeeCordDialogsTest {
 		InGameDialogs.use(anvil);
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/register")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().registration(m.player()))
 				.hasNoDialog();
 
 		alice.rejoin()
 				.on(AUTH)
-				.seesDialog("login")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", "wrong-password"))
-				.seesDialog("login")
-				.dialogShowsAnswer(m -> m.credential().login().invalid())
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/login")
+				.presses("submit", Map.of("password", "wrong-password"))
+				.seesDialog("credential/login")
+				.dialogShowsError("login.invalid")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.hasNoDialog();
 	}
@@ -62,12 +62,12 @@ class BungeeCordDialogsTest {
 	)
 	void answersInChatAfterSwitchingToChat(ScenarioContext anvil) {
 		InGameDialogs.use(anvil);
-		ChatButton.addTo(anvil, "register");
+		ChatButton.addTo(anvil, "credential/register");
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getExitAction())
+				.seesDialog("credential/register")
+				.presses("chat")
 				.hasNoDialog()
 				.register(PASSWORD)
 				.on(LOBBY)
@@ -87,8 +87,8 @@ class BungeeCordDialogsTest {
 		InGameDialogs.use(anvil);
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getExitAction())
-				.disconnectedBy(dialog -> dialog.getExitAction());
+				.seesDialog("credential/register")
+				.presses("leave")
+				.kickedWith(m -> m.dialogs().left());
 	}
 }

@@ -5,7 +5,7 @@ import lombok.Singular;
 import lombok.Value;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
+import java.util.List;
 
 /**
  * Whether players are asked on the loading screen, before they join any server, instead of on the step's server.
@@ -20,8 +20,7 @@ public class LoadingScreenRule {
 	 */
 	boolean enabled;
 	/**
-	 * Conditions by attribute name; each matches when the connection's attribute has its value, ignoring case. A
-	 * condition on another attribute never matches.
+	 * Which connections are asked there: every condition has to match. Without one, every connection is.
 	 */
-	@NotNull @Singular("when") Map<String, String> when;
+	@NotNull @Singular List<DialogCondition> conditions;
 }

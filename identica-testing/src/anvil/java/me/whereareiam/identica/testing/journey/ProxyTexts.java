@@ -2,9 +2,8 @@ package me.whereareiam.identica.testing.journey;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.identica.addon.dialogs.text.DialogsMessages;
+import me.whereareiam.identica.addon.dialogs.text.GeneralDialogMessages;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
-import me.whereareiam.identica.common.text.testing.TestPlayer;
 import me.whereareiam.identica.common.text.testing.TestTexts;
 import me.whereareiam.identica.example.provider.ExampleMessages;
 import me.whereareiam.identica.provider.credential.CredentialMessages;
@@ -12,8 +11,6 @@ import me.whereareiam.identica.provider.premium.PremiumMessages;
 import me.whereareiam.identica.testing.environment.Addon;
 import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Provider;
-import me.whereareiam.keystone.model.Display;
-import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -30,6 +27,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
@@ -55,7 +53,7 @@ final class ProxyTexts {
 	);
 
 	private static final Map<Addon, Class<?>> ADDONS = Map.of(
-			Addon.DIALOGS, DialogsMessages.class,
+			Addon.DIALOGS, GeneralDialogMessages.class,
 			Addon.SOCIAL, SocialMessages.class
 	);
 
@@ -93,16 +91,21 @@ final class ProxyTexts {
 	}
 
 	/**
-	 * Words a text written in an addon's file, such as a dialog's, with the texts it refers to. A line that only holds
-	 * a value, such as {@code {message}}, is left out, since the journey does not know what the proxy fills in.
+	 * Words a part of a dialog of the dialogs addon. A line that only holds a value, such as {@code {error}}, is left out,
+	 * since the journey does not know what the proxy fills in.
+	 *
+	 * @param dialog the dialog's ID, such as {@code credential/login}
+	 * @param part   the part, as its language file names it, such as {@code window.buttons.submit}
+	 * @return the text, or empty when the dialog's language file has none for the part
 	 */
-	MessageText content(List<String> written) {
+	Optional<MessageText> dialog(String dialog, String part) {
 		TestTexts texts = READ.computeIfAbsent(files(), ProxyTexts::read);
-		TestPlayer reader = texts.join("Reader");
-		for (String line : written)
-			if (!VALUE.matcher(line).matches()) texts.getService().messenger().send(reader, Display.chat(Content.of(line)));
+		String key = "dialogs." + dialog.replace('/', '.') + "." + part;
+		if (!texts.getService().has(key)) return Optional.empty();
 
-		return new MessageText(reader.getAudience().chat());
+		return Optional.of(new MessageText(word(texts, Message.of(key)).stream()
+				.filter(line -> !VALUE.matcher(line).matches())
+				.toList()));
 	}
 
 	private static List<String> word(TestTexts texts, Message message) {

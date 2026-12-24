@@ -2,22 +2,20 @@ package me.whereareiam.identica.addon.dialogs;
 
 import me.whereareiam.identica.addon.dialogs.model.Dialog;
 import me.whereareiam.identica.addon.dialogs.model.DialogPart;
-import me.whereareiam.identica.addon.dialogs.model.DialogRule;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * The dialogs addon: the dialogs and rules an administrator configured, and showing dialogs to players directly.
+ * The dialogs addon: the dialogs an administrator configured, and showing them to players directly.
  *
- * <p>The addon asks Identica's questions in dialogs: the first of its rules whose conditions match picks the dialog. A
- * player whose client cannot show dialogs, or who switched to chat, is asked in chat. Another plugin asks a question in
- * a dialog of its own choice with {@link DialogPart#question}.</p>
+ * <p>The addon asks Identica's questions in dialogs: each dialog says which ones it asks, and the one with the most
+ * matching conditions asks. A player whose client cannot show dialogs, or who switched to chat, is asked in chat. Another
+ * plugin asks a question in a dialog of its own choice with {@link DialogPart#question}.</p>
  *
  * <pre>{@code
  * Dialogs.whenReady(dialogs -> dialogs.show(connectionUniqueId, "welcome", Map.of("player", name)));
@@ -44,7 +42,7 @@ public interface Dialogs {
 	}
 
 	/**
-	 * Runs the action once the addon is running, with its dialogs and rules loaded. When it already is, the action
+	 * Runs the action once the addon is running, with its dialogs loaded. When it already is, the action
 	 * runs immediately; otherwise it runs once, on the thread that starts the addon.
 	 *
 	 * @param action action to run with the addon
@@ -76,17 +74,11 @@ public interface Dialogs {
 	/**
 	 * Finds a configured dialog.
 	 *
-	 * @param id the dialog's ID, the name of its file without the extension
+	 * @param id the dialog's ID, the path of its file below {@code dialogs/} without the extension, such as
+	 *           {@code credential/login}
 	 * @return the dialog, or empty when none has that ID
 	 */
 	@NotNull Optional<Dialog> dialog(@NotNull String id);
-
-	/**
-	 * Returns the configured rules in the order they are tried.
-	 *
-	 * @return the rules
-	 */
-	@NotNull List<DialogRule> rules();
 
 	/**
 	 * Shows a configured dialog to a player. A player whose client cannot show dialogs, or who switched to chat,

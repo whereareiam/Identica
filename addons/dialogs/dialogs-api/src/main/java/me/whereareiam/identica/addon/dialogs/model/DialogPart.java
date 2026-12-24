@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Shows one of the addon's dialogs. The addon asks with it for every prompt its rules name; a plugin or provider asks
+ * Shows one of the addon's dialogs. The addon asks with it for every prompt a dialog names; a plugin or provider asks
  * its own question in a dialog of its choice through Identica's prompt presenters:
  *
  * <pre>{@code
@@ -39,7 +39,7 @@ public final class DialogPart implements Part {
 	private static final String MESSAGE = "message";
 
 	/**
-	 * ID of the dialog, the name of its file without the extension.
+	 * ID of the dialog, the path of its file below {@code dialogs/} without the extension.
 	 */
 	private final @NotNull String dialog;
 	/**
@@ -47,7 +47,7 @@ public final class DialogPart implements Part {
 	 */
 	private final @Nullable Prompt prompt;
 	/**
-	 * The messages the dialog shows, whose keys pick its answers; empty for a dialog shown for itself.
+	 * The messages the dialog shows, whose keys pick its errors; empty for a dialog shown for itself.
 	 */
 	private final @NotNull List<Message> messages;
 	/**

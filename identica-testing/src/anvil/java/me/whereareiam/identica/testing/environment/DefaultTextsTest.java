@@ -4,7 +4,7 @@ import me.whereareiam.commandant.message.CommandantMessages;
 import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.identica.adapter.command.text.CommandMessages;
-import me.whereareiam.identica.addon.dialogs.text.DialogsMessages;
+import me.whereareiam.identica.addon.dialogs.text.GeneralDialogMessages;
 import me.whereareiam.identica.addon.social.text.SocialMessages;
 import me.whereareiam.identica.feature.restriction.join.JoinRestrictionMessages;
 import me.whereareiam.identica.feature.sentinel.SentinelMessages;
@@ -42,10 +42,10 @@ class DefaultTextsTest {
 			CredentialMessages.class,
 			PremiumMessages.class,
 			SocialMessages.class,
-			DialogsMessages.class
+			GeneralDialogMessages.class
 	);
-	private static final Set<String> FOLDERS = Set.of("login", "account", "command", "feature");
-	private static final Set<String> FILES = Set.of("general", "credential", "premium", "social", "dialogs");
+	private static final Set<String> FOLDERS = Set.of("login", "account", "command", "feature", "dialogs");
+	private static final Set<String> FILES = Set.of("general", "credential", "premium", "social");
 
 	@Test
 	void resolvesEveryReference() {

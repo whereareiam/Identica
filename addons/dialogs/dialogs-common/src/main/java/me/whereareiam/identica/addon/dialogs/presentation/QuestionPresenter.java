@@ -1,8 +1,8 @@
 package me.whereareiam.identica.addon.dialogs.presentation;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.identica.addon.dialogs.condition.DialogChooser;
 import me.whereareiam.identica.addon.dialogs.model.DialogPart;
-import me.whereareiam.identica.addon.dialogs.rule.DialogChooser;
 import me.whereareiam.identica.identity.actor.Identity;
 import me.whereareiam.identica.model.prompt.Prompt;
 import me.whereareiam.identica.prompt.PromptPresenter;
@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Asks Identica's questions in the dialogs the rules pick. A question no rule shows, and one for a player who is shown
- * no dialogs, stays with its texts.
+ * Asks Identica's questions in the dialogs written for them. A question no dialog asks, and one for a player who is
+ * shown no dialogs, stays with its texts.
  */
 @RequiredArgsConstructor
 public final class QuestionPresenter implements PromptPresenter {

@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 class DialogsAddonTest {
-	private static final String LOGIN = "show login: Welcome back! | Enter your password to continue to the server.";
+	private static final String LOGIN = "show credential/login: Welcome back! | Enter your password to continue to the server.";
 	private static final String QUESTION = "Identica | Log in with /login <password>";
 
 	@TempDir
@@ -32,7 +32,7 @@ class DialogsAddonTest {
 
 	@BeforeEach
 	void startTheAddon() throws IOException {
-		bed = new DialogsTestbed(folder, Map.of("display.yml", "credential.login.invalid:\n  dialog: login\n"));
+		bed = new DialogsTestbed(folder, Map.of("display.yml", "credential.login.invalid:\n  dialog: credential/login\n"));
 	}
 
 	@AfterEach
@@ -51,7 +51,7 @@ class DialogsAddonTest {
 		bed.getPrompts().open(bed.getAlice(), PASSWORD, List.of(CREDENTIAL.login().prompt()));
 		bed.getPrompts().open(bed.getAlice(), PASSWORD, List.of(CREDENTIAL.login().invalid(), CREDENTIAL.login().attemptsRemaining(2)));
 
-		assertEquals(List.of(LOGIN, LOGIN + " | Wrong password. Try again.\n2 tries left."), bed.getPlatform().getCalls());
+		assertEquals(List.of(LOGIN, LOGIN + " | Wrong password. Try again. | 2 tries left."), bed.getPlatform().getCalls());
 		assertEquals(List.of(), bed.getAlice().getAudience().chat());
 	}
 
@@ -82,7 +82,7 @@ class DialogsAddonTest {
 	}
 
 	@Test
-	void leavesAQuestionWithoutARuleToChat() {
+	void leavesAQuestionNoDialogAsksToChat() {
 		bed.enterWorld();
 
 		bed.getPrompts().open(bed.getAlice(), UNKNOWN, List.of(CREDENTIAL.login().invalid()));

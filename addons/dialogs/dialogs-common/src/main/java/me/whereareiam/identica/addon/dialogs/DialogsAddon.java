@@ -1,6 +1,7 @@
 package me.whereareiam.identica.addon.dialogs;
 
 import me.whereareiam.identica.IdenticaAPI;
+import me.whereareiam.identica.addon.dialogs.condition.DialogChooser;
 import me.whereareiam.identica.addon.dialogs.config.DialogsFiles;
 import me.whereareiam.identica.addon.dialogs.journey.DialogsCheckpoint;
 import me.whereareiam.identica.addon.dialogs.journey.HeldPlayers;
@@ -12,8 +13,7 @@ import me.whereareiam.identica.addon.dialogs.presentation.DialogKind;
 import me.whereareiam.identica.addon.dialogs.presentation.DialogViewers;
 import me.whereareiam.identica.addon.dialogs.presentation.OpenDialogs;
 import me.whereareiam.identica.addon.dialogs.presentation.QuestionPresenter;
-import me.whereareiam.identica.addon.dialogs.rule.DialogChooser;
-import me.whereareiam.identica.addon.dialogs.text.DialogsMessages;
+import me.whereareiam.identica.addon.dialogs.text.GeneralDialogMessages;
 import me.whereareiam.identica.event.EventListener;
 import me.whereareiam.identica.event.base.IdenticEvent;
 import me.whereareiam.identica.event.lifecycle.IdenticaShutdownEvent;
@@ -31,7 +31,7 @@ import java.nio.file.Path;
 /**
  * Starts and stops the addon on a proxy, the same way on every platform: once Identica is ready, it reads the files and
  * texts, starts the platform and the display it picks, adds dialogs to the kinds of parts Identica shows, asks the
- * questions its rules name in them, registers its checkpoint for the loading screen, and registers {@link Dialogs}.
+ * questions its dialogs name in them, registers its checkpoint for the loading screen, and registers {@link Dialogs}.
  */
 public final class DialogsAddon implements EventListener {
 	private static final String OWNER = "dialogs";
@@ -59,10 +59,10 @@ public final class DialogsAddon implements EventListener {
 		display.start(buttons);
 
 		// The kind comes before the addon's texts, whose display file may name it.
-		messenger.parts().add(OWNER, new DialogKind(viewers, open, files::dialogs));
-		texts = identica.getTextService().add(OWNER, DialogsMessages.class, folder);
+		messenger.parts().add(OWNER, new DialogKind(viewers, open, files::dialogs, identica.getTextService()));
+		texts = identica.getTextService().add(OWNER, GeneralDialogMessages.class, folder);
 
-		questions = new QuestionPresenter(viewers, new DialogChooser(identica.getPendingScenarioService(), files::rules, files::dialogs));
+		questions = new QuestionPresenter(viewers, new DialogChooser(identica.getPendingScenarioService(), files::dialogs));
 		HeldPlayers held = new HeldPlayers(viewers, identities, prompts, messenger, files::dialogs);
 		checkpoint = new DialogsCheckpoint(platform, held, files::loadingScreen);
 		journeys = new JourneyListener(viewers, open, held);

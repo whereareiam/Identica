@@ -44,9 +44,8 @@ public final class RecordingPlatform implements DialogPlatform, DialogDisplay {
 
 	@Override
 	public void show(@NotNull UUID connectionUniqueId, @NotNull Dialog dialog, @NotNull DialogText text) {
-		calls.add("show " + dialog.getId() + dialog.getBody().stream()
-				.map(line -> plain(text.render(line)))
-				.filter(line -> !line.isEmpty())
+		calls.add("show " + dialog.getId() + text.body().stream()
+				.map(RecordingPlatform::plain)
 				.collect(Collectors.joining(" | ", ": ", "")));
 	}
 
@@ -70,7 +69,7 @@ public final class RecordingPlatform implements DialogPlatform, DialogDisplay {
 	 *
 	 * @param connectionUniqueId the player's connection
 	 * @param click              the click's ID
-	 * @param values             the button's values and the inputs
+	 * @param values             the button's values and the fields
 	 */
 	public void click(@NotNull UUID connectionUniqueId, @NotNull String click, @NotNull Map<String, String> values) {
 		listener.clicked(connectionUniqueId, click, values);

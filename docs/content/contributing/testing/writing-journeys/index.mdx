@@ -180,7 +180,7 @@ void holdsBackChat(ScenarioContext anvil) {
 
 ## The dialogs addon
 
-`@Identica(addons = Addon.DIALOGS)` installs the official dialogs addon from `addons/dialogs`, together with PacketEvents on Velocity; on BungeeCord the addon shows dialogs through BungeeCord's own API. A journey answers its dialogs as a player does: `.seesDialog(id)` waits for the dialog whose file in the addon's `dialogs/` is named `id`, matching its title and body, and `.presses(button, inputs)` fills inputs and presses a button named through that file. `.dialogShowsAnswer(m -> m.credential().login().invalid())` expects the dialog to show its own text for a message, here the one for a wrong password, and `.hasNoDialog()` expects no dialog open:
+`@Identica(addons = Addon.DIALOGS)` installs the official dialogs addon from `addons/dialogs`, together with PacketEvents on Velocity; on BungeeCord the addon shows dialogs through BungeeCord's own API. A journey answers its dialogs as a player does: `.seesDialog(id)` waits for the dialog whose file has the path `id` in the addon's `dialogs/`, matching its title and body, and `.presses(button, fields)` fills fields and presses a button by the names they have in that file. `.dialogShowsError("login.invalid")` expects the dialog to show one of its own errors, by its name in the dialog's language file, here the one for a wrong password, and `.hasNoDialog()` expects no dialog open:
 
 ```java
 @Test
@@ -188,13 +188,13 @@ void holdsBackChat(ScenarioContext anvil) {
 void logsInThroughTheDialog(ScenarioContext anvil) {
 	Journey.offline(anvil, "Alice").join()
 			.on(AUTH)
-			.seesDialog("register")
-			.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD));
+			.seesDialog("credential/register")
+			.presses("submit", Map.of("password", PASSWORD));
 }
 ```
 
-`.seesNoDialog()` expects that no dialog was shown since the previous dialog expectation, such as for a step a rule keeps in chat.
+`.seesNoDialog()` expects that no dialog was shown since the previous dialog expectation, such as for a question whose dialog was deleted.
 
-`ProxyConfiguration.editGenerated(anvil, Addon.DIALOGS, path, type, change)` changes a file the addon generated on the running proxy through its own models, such as `RulesDocument` for `rules.yml` or `DialogDocument` for a dialog; `generated` reads one and `putGenerated` adds one, such as a dialog of your own. `Administrator.reloads()` makes the addon read them again.
+`ProxyConfiguration.editGenerated(anvil, Addon.DIALOGS, path, type, change)` changes a file the addon generated on the running proxy, through one of its models such as `SettingsDocument` for `settings.yml`, or as an `ObjectNode`. `editText(anvil, Addon.DIALOGS, file, key, text)` changes one of its texts, `putGenerated` adds a file, such as a dialog of your own, and `deleteGenerated` deletes one. `Administrator.reloads()` makes the addon read them again.
 
 Test backends run Minecraft 1.21.11 and every journey's client the same version, so every client has dialogs. `@Identica(minecraft = MinecraftVersion.V1_21_1)` runs the backends and clients on 1.21.1 instead, a client from before dialogs.

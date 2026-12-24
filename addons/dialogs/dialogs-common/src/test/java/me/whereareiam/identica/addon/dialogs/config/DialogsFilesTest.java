@@ -4,26 +4,26 @@ import me.whereareiam.configura.Config;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
 import me.whereareiam.identica.addon.dialogs.model.Dialog;
-import me.whereareiam.identica.addon.dialogs.model.DialogAction;
-import me.whereareiam.identica.addon.dialogs.model.DialogRule;
+import me.whereareiam.identica.addon.dialogs.model.DialogCondition;
+import me.whereareiam.identica.addon.dialogs.model.window.DialogButton;
+import me.whereareiam.identica.addon.dialogs.model.window.DialogWindow;
 import me.whereareiam.identica.addon.dialogs.type.ActionType;
 import me.whereareiam.identica.addon.dialogs.type.AfterAction;
-import me.whereareiam.identica.feature.verification.VerificationMessages;
-import me.whereareiam.identica.provider.credential.CredentialMessages;
-import me.whereareiam.identica.text.IdenticaMessages;
-import me.whereareiam.semantica.catalog.Layer;
-import me.whereareiam.semantica.common.Semantica;
-import me.whereareiam.semantica.source.file.ClasspathSource;
-import me.whereareiam.semantica.syntax.icu.IcuSyntax;
+import me.whereareiam.identica.addon.dialogs.type.ConditionType;
+import me.whereareiam.identica.addon.dialogs.type.DialogType;
+import me.whereareiam.identica.addon.dialogs.type.FieldType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,76 +31,122 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DialogsFilesTest {
+	private static final Set<String> SHIPPED = Set.of("credential/login", "credential/register", "credential/repeat-password", "verification");
+
 	private final Configura configura = Config.builder().format(Format.YAML).build();
 
-	@Test
-	void writesTheShippedRulesAndDialogsOnTheFirstStart(@TempDir Path folder) {
-		DialogsFiles files = new DialogsFiles(configura, folder);
+	@TempDir
+	private Path folder;
 
-		assertTrue(Files.exists(folder.resolve("rules.yml")));
-		assertEquals(Set.of("login", "register", "register-confirm", "verification"), files.dialogs().keySet());
-		assertEquals(DialogRule.builder().when("prompt", "credential:password").dialog("login").build(),
-				files.rules().getFirst());
-		assertEquals(4, files.rules().size());
+	@ParameterizedTest
+	@EnumSource(value = Format.class, names = {"YAML", "JSON"})
+	void writesTheShippedFilesOnTheFirstStart(Format format) {
+		DialogsFiles files = new DialogsFiles(Config.builder().format(format).build(), folder);
 
-		Dialog login = files.dialogs().get("login");
-		assertEquals(List.of(new DialogAction("{@dialogs.login.submit}", ActionType.ANSWER, "")), login.getActions());
-		assertEquals(new DialogAction("{@dialogs.leave}", ActionType.DISCONNECT, "{@dialogs.left}"), login.getExitAction());
-		assertEquals(List.of("{@dialogs.login.greeting}", "{@dialogs.login.instruction}", "{answer}"), login.getBody());
-		assertEquals("", login.getTitle());
-		assertEquals("{@dialogs.login.refused.wrong-password}", login.getAnswers().get("credential.login.invalid"));
-		assertEquals("password", login.getInputs().getFirst().getKey());
-		assertEquals(64, login.getInputs().getFirst().getMaxLength());
-		assertEquals(AfterAction.NONE, login.getAfterAction());
-		assertFalse(login.isCloseWithEscape());
-	}
+		assertEquals(SHIPPED, files.dialogs().keySet());
+		assertTrue(files.loadingScreen().isEnabled());
+		assertEquals(List.of(), files.loadingScreen().getConditions());
 
-	/**
-	 * An answer is found by the key of the text it stands for, so a key no text has would never show.
-	 */
-	@Test
-	void answersOnlyTextsIdenticaHas(@TempDir Path folder) {
-		Semantica.Builder texts = Semantica.builder().syntax(new IcuSyntax()).watch(false);
-		for (Class<?> owner : List.of(IdenticaMessages.class, CredentialMessages.class, VerificationMessages.class))
-			texts.layer(Layer.of(ClasspathSource.of(owner, Config.builder().build()), Layer.DEFAULTS));
+		Dialog register = files.dialogs().get("credential/register");
+		assertEquals("dialogs.credential.register", register.textKey());
+		assertEquals(List.of(new DialogCondition(ConditionType.PROMPT, List.of("credential:new-password"))), register.getQuestion().getConditions());
+		assertEquals(Map.of(
+				"repeat", List.of("credential.registration", "credential.migration"),
+				"password", List.of("credential.password")
+		), register.getQuestion().getErrors());
 
-		Set<String> unknown = new DialogsFiles(configura, folder).dialogs().values().stream()
-				.flatMap(dialog -> dialog.getAnswers().keySet().stream())
-				.collect(Collectors.toSet());
-		try (Semantica built = texts.build()) {
-			unknown.removeAll(built.getCatalog().keys(Locale.ENGLISH));
-		}
-
-		assertEquals(Set.of(), unknown);
+		DialogWindow window = register.getWindow();
+		assertEquals(List.of(new DialogButton("submit", ActionType.ANSWER, "")), window.actions());
+		assertEquals(Optional.of(new DialogButton("leave", ActionType.DISCONNECT, "")), window.exit());
+		assertEquals("password", window.getFields().getFirst().getName());
+		assertEquals(64, window.getFields().getFirst().getMaxLength());
+		assertEquals(AfterAction.NONE, window.getAfterAction());
+		assertFalse(window.isCloseWithEscape());
 	}
 
 	@Test
-	void keepsADeletedShippedDialogDeletedAndReadsAnAdministratorsOwn(@TempDir Path folder) throws Exception {
+	void keepsADeletedShippedDialogDeletedAndReadsAnAdministratorsOwnFromAnyFolder() throws IOException {
 		DialogsFiles files = new DialogsFiles(configura, folder);
 		Files.delete(folder.resolve("dialogs/verification.yml"));
-		Files.writeString(folder.resolve("dialogs/rules.yml"), """
-				type: NOTICE
-				title: "Server rules"
-				body:
-				  - "Be nice."
-				afterAction: CLOSE
+		write("events/spring/login", """
+				# My notes
+				question:
+				  prompt: [credential:password, credential:old-password]
+				  host: event.example.net
+				window:
+				  fields:
+				    password: TEXT
+				    realm: { type: SINGLE_OPTION, options: [east, west], initial: west }
+				  buttons:
+				    submit: ANSWER
+				    shop:
+				      type: URL
+				      value: "https://example.net"
 				""");
-		Files.writeString(folder.resolve("rules.yml"), """
-				rules:
-				  - when:
-				      prompt: credential:new-password
-				    dialog: rules
-				  - when:
-				      prompt: credential:password
-				    dialog: none
-				""");
+		String written = Files.readString(folder.resolve("dialogs/events/spring/login.yml"));
 
 		files.reload();
 
-		assertEquals(Set.of("login", "register", "register-confirm", "rules"), files.dialogs().keySet());
-		assertEquals("Server rules", files.dialogs().get("rules").getTitle());
-		assertEquals(List.of("Be nice."), files.dialogs().get("rules").getBody());
-		assertEquals("rules", files.rules().getFirst().getDialog());
-		assertNull(files.rules().get(1).getDialog());
+		assertEquals(Set.of("credential/login", "credential/register", "credential/repeat-password", "events/spring/login"), files.dialogs().keySet());
+		Dialog login = files.dialogs().get("events/spring/login");
+		assertEquals(List.of(
+				new DialogCondition(ConditionType.PROMPT, List.of("credential:password", "credential:old-password")),
+				new DialogCondition(ConditionType.HOST, List.of("event.example.net"))
+		), login.getQuestion().getConditions());
+		assertEquals(DialogType.MULTI_ACTION, login.getWindow().getType());
+		assertEquals(List.of(FieldType.TEXT, FieldType.SINGLE_OPTION), login.getWindow().getFields().stream().map(field -> field.getType()).toList());
+		assertEquals(List.of("east", "west"), login.getWindow().getFields().getLast().getOptions());
+		assertEquals(new DialogButton("shop", ActionType.URL, "https://example.net"), login.getWindow().getButtons().getLast());
+		assertEquals(Optional.empty(), login.getWindow().exit(), "a last button that does not leave the dialog is one like the others");
+		assertEquals(written, Files.readString(folder.resolve("dialogs/events/spring/login.yml")), "an administrator's file stays as they wrote it");
+	}
+
+	/**
+	 * One file with a mistake leaves the other dialogs working.
+	 */
+	@Test
+	void leavesOutADialogItCannotShow() throws IOException {
+		DialogsFiles files = new DialogsFiles(configura, folder);
+		write("no-window", "question:\n  prompt: credential:password\n");
+		write("no-buttons", "window:\n  type: MULTI_ACTION\n");
+		write("one-button", "window:\n  type: CONFIRMATION\n  buttons:\n    yes: CLOSE\n");
+		write("unknown-condition", "question:\n  hosts: example.net\nwindow:\n  type: NOTICE\n");
+		write("unknown-type", "window:\n  type: PARTY\n");
+		write("unknown-button", "window:\n  buttons:\n    yes: PARTY\n");
+		write("field-name", "window:\n  type: NOTICE\n  fields:\n    real-name: TEXT\n");
+		write("no.name", "window:\n  type: NOTICE\n");
+		write("not-yaml", "window: [\n");
+		write("notice", "window:\n  type: NOTICE\n");
+
+		files.reload();
+
+		assertEquals(Set.of("credential/login", "credential/register", "credential/repeat-password", "verification", "notice"), files.dialogs().keySet());
+		assertNull(files.dialogs().get("notice").getQuestion());
+	}
+
+	@Test
+	void readsWhichConnectionsAreAskedOnTheLoadingScreen() throws IOException {
+		Files.writeString(folder.resolve("settings.yml"), """
+				loadingScreen:
+				  enabled: true
+				  when:
+				    scenario: REGISTRATION
+				    host: [play.example.net, event.example.net]
+				""");
+		DialogsFiles files = new DialogsFiles(configura, folder);
+		assertEquals(List.of(
+				new DialogCondition(ConditionType.SCENARIO, List.of("REGISTRATION")),
+				new DialogCondition(ConditionType.HOST, List.of("play.example.net", "event.example.net"))
+		), files.loadingScreen().getConditions());
+
+		Files.writeString(folder.resolve("settings.yml"), "loadingScreen:\n  enabled: true\n  when:\n    prompt: credential:password\n");
+		files.reload();
+		assertFalse(files.loadingScreen().isEnabled(), "what is asked is not known yet there");
+	}
+
+	private void write(String id, String content) throws IOException {
+		Path file = folder.resolve("dialogs/" + id + ".yml");
+		Files.createDirectories(file.getParent());
+		Files.writeString(file, content);
 	}
 }

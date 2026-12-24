@@ -12,6 +12,7 @@ import me.whereareiam.anvil.capability.commands.type.CommandCheck;
 import me.whereareiam.anvil.capability.dialogs.DialogWatch;
 import me.whereareiam.anvil.capability.dialogs.Dialogs;
 import me.whereareiam.anvil.capability.dialogs.input.model.DialogInputValue;
+import me.whereareiam.anvil.capability.dialogs.model.Dialog;
 import me.whereareiam.anvil.capability.dialogs.model.DialogButton;
 import me.whereareiam.anvil.capability.messages.MessageWatch;
 import me.whereareiam.anvil.capability.messages.Messages;
@@ -19,11 +20,7 @@ import me.whereareiam.anvil.capability.players.PlayerWatch;
 import me.whereareiam.anvil.capability.players.Players;
 import me.whereareiam.anvil.capability.session.Session;
 import me.whereareiam.anvil.player.api.text.model.Text;
-import me.whereareiam.identica.addon.dialogs.model.Dialog;
-import me.whereareiam.identica.addon.dialogs.model.DialogAction;
 import me.whereareiam.identica.testing.console.ConsoleLines;
-import me.whereareiam.identica.testing.environment.Addon;
-import me.whereareiam.identica.testing.environment.IdenticaFiles;
 import me.whereareiam.identica.testing.environment.Platform;
 import me.whereareiam.identica.testing.environment.Provider;
 import me.whereareiam.semantica.Message;
@@ -43,7 +40,6 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -80,7 +76,6 @@ public final class Journey {
 	private final ConsoleLines proxy;
 	private final IdenticaMessages identica;
 	private final ProxyTexts texts;
-	private final AddonDialogs addonDialogs;
 
 	private String playedAs;
 	/** Backend the player was last expected on. */
@@ -96,8 +91,9 @@ public final class Journey {
 	private MessageText matchedMessage;
 	/** Dialogs the player is shown from the journey's start, or from the latest press; empty for a client before dialogs. */
 	private DialogWatch dialogsShown;
-	private me.whereareiam.anvil.capability.dialogs.model.Dialog shownDialog;
-	private Dialog configuredDialog;
+	private Dialog shownDialog;
+	/** ID of the dialog {@link #seesDialog} matched last. */
+	private String dialog;
 
 	private Journey(ScenarioContext anvil, SimulatedPlayer player, String name, String address, String proxy) {
 		this.name = name;
@@ -118,7 +114,6 @@ public final class Journey {
 		this.proxy = ConsoleLines.from(anvil.processes().proxy(proxy).console());
 		this.identica = new IdenticaMessages(() -> playedAs);
 		this.texts = ProxyTexts.of(anvil, proxy);
-		this.addonDialogs = new AddonDialogs(IdenticaFiles.of(anvil, proxy, Addon.DIALOGS));
 		this.dialogsShown = player.hasCapability(Dialogs.class) ? dialogs().watch() : null;
 	}
 
@@ -489,23 +484,22 @@ public final class Journey {
 	}
 
 	/**
-	 * Expects a dialog of the dialogs addon, shown after the previous dialog expectation, with the configured
-	 * dialog's title, or none when the configured title is empty, and every line of text of its body; a line that only holds a placeholder, such as
-	 * {@code {message}}, matches anything.
+	 * Expects a dialog of the dialogs addon, shown after the previous dialog expectation, with the title its language
+	 * file has, or none, and every line of its body; a line that only holds a value, such as {@code {error}}, matches
+	 * anything.
 	 *
 	 * <pre>{@code
-	 * player.seesDialog("register").presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD));
+	 * player.seesDialog("credential/register").presses("submit", Map.of("password", PASSWORD));
 	 * }</pre>
 	 *
-	 * @param id the dialog's ID, the name of its file in the addon's {@code dialogs/}
+	 * @param id the dialog's ID, the path of its file in the addon's {@code dialogs/}
 	 */
 	public Journey seesDialog(String id) {
-		Dialog expected = addonDialogs.dialog(id);
-		Predicate<String> title = expected.getTitle().isBlank() ? String::isBlank : texts.content(List.of(expected.getTitle()))::in;
-		MessageText body = texts.content(expected.getBody());
+		Predicate<String> title = texts.dialog(id, "window.title").<Predicate<String>>map(expected -> expected::in).orElse(String::isBlank);
+		MessageText body = texts.dialog(id, "window.body").orElseThrow(() -> new IllegalArgumentException("The dialog " + id + " has no body to know it by"));
 		try {
 			shownDialog = dialogsShown().shown(dialog -> title.test(dialog.title()) && body.in(String.join("\n", dialog.body())), TIMEOUT);
-			configuredDialog = expected;
+			dialog = id;
 		} catch (IllegalStateException timeout) {
 			fail(name + " was not shown the dialog " + id + "; " + receivedDialogs()
 					+ dialogs().confirmation().map(confirmation -> "; a confirmation screen is open: " + confirmation).orElse(""), timeout);
@@ -523,33 +517,29 @@ public final class Journey {
 	}
 
 	/**
-	 * Expects the dialog matched by the previous {@link #seesDialog} to show its own text for the message it shows,
-	 * such as its text for a wrong password.
+	 * Expects the dialog matched by the previous {@link #seesDialog} to show one of its own errors, such as its text for
+	 * a wrong password.
 	 *
-	 * @param message selects the message
+	 * @param error the error, as the dialog's language file names it below {@code errors}, such as {@code login.invalid}
 	 */
-	public Journey dialogShowsAnswer(Function<IdenticaMessages, Message> message) {
-		String key = message.apply(identica).getKey();
-		String configured = configuredDialog.getAnswers().get(key);
-		assertNotNull(configured, "the dialog " + configuredDialog.getId() + " has no text for the message " + key);
-
-		MessageText expected = texts.content(List.of(configured));
+	public Journey dialogShowsError(String error) {
+		MessageText expected = dialogWord("errors." + error);
 		String body = String.join("\n", openDialog().body());
 		assertTrue(expected.in(body), name + " must read " + expected + " in the dialog: " + body + "; " + receivedDialogs());
 		return this;
 	}
 
 	/**
-	 * Fills text inputs of the dialog matched by the previous {@link #seesDialog} and presses one of its buttons, named
-	 * through the configured dialog. The next dialog expectation only considers dialogs shown after the press, so a
-	 * dialog the proxy showed again before it cannot satisfy the expectation.
+	 * Fills text fields of the dialog matched by the previous {@link #seesDialog} and presses one of its buttons. The
+	 * next dialog expectation only considers dialogs shown after the press, so a dialog the proxy showed again before it
+	 * cannot satisfy the expectation.
 	 *
-	 * @param button selects the button from the configured dialog
-	 * @param inputs values by input key
+	 * @param button the button's name in the dialog's file
+	 * @param fields values by the fields' names
 	 */
-	public Journey presses(Function<Dialog, DialogAction> button, Map<String, String> inputs) {
+	public Journey presses(String button, Map<String, String> fields) {
 		var shown = openDialog();
-		MessageText label = texts.content(List.of(button.apply(configuredDialog).getLabel()));
+		MessageText label = dialogWord("window.buttons." + button);
 		String pressed = shown.buttons().stream()
 				.map(DialogButton::label)
 				.filter(label::in)
@@ -557,7 +547,7 @@ public final class Journey {
 				.orElseGet(() -> fail(name + "'s dialog has no button " + label + "; buttons: " + shown.buttons()));
 		dialogsShown = dialogs().watch();
 		Map<String, DialogInputValue> typed = new HashMap<>();
-		inputs.forEach((key, value) -> typed.put(key, DialogInputValue.text(value)));
+		fields.forEach((key, value) -> typed.put(key, DialogInputValue.text(value)));
 		try {
 			dialogs().press(pressed, typed);
 		} catch (IllegalStateException refused) {
@@ -567,26 +557,12 @@ public final class Journey {
 	}
 
 	/**
-	 * Presses a button of the dialog matched by the previous {@link #seesDialog} with every input at its initial
-	 * value.
-	 */
-	public Journey presses(Function<Dialog, DialogAction> button) {
-		return presses(button, Map.of());
-	}
-
-	/**
-	 * Expects the proxy to disconnect the player through a disconnect button of the dialog matched by the previous
-	 * {@link #seesDialog}, with the button's text as the reason the client shows.
+	 * Presses a button of the dialog matched by the previous {@link #seesDialog} with every field at its initial value.
 	 *
-	 * @param button selects the disconnect button from the configured dialog
+	 * @param button the button's name in the dialog's file
 	 */
-	public Journey disconnectedBy(Function<Dialog, DialogAction> button) {
-		MessageText reason = texts.content(List.of(button.apply(configuredDialog).getValue()));
-		String received = session.kicked(TIMEOUT);
-		assertFalse(session.state().connected(), name + " must be disconnected");
-		assertEquals(DisconnectCause.SERVER, session.state().disconnectCause());
-		assertTrue(reason.in(received), name + " was disconnected with: " + received);
-		return this;
+	public Journey presses(String button) {
+		return presses(button, Map.of());
 	}
 
 	/**
@@ -618,6 +594,10 @@ public final class Journey {
 				.collect(Collectors.joining("; ", "received dialogs: ", ""));
 	}
 
+	private MessageText dialogWord(String part) {
+		return texts.dialog(dialog, part).orElseThrow(() -> new IllegalArgumentException("The dialog " + dialog + " has no word for " + part));
+	}
+
 	private Dialogs dialogs() {
 		return player.capability(Dialogs.class);
 	}
@@ -627,7 +607,7 @@ public final class Journey {
 		return dialogsShown;
 	}
 
-	private me.whereareiam.anvil.capability.dialogs.model.Dialog openDialog() {
+	private Dialog openDialog() {
 		if (shownDialog == null) throw new IllegalStateException(name + " has not seen a dialog yet");
 		return shownDialog;
 	}

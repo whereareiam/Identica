@@ -1,8 +1,8 @@
 package me.whereareiam.identica.addon.dialogs.journey;
 
+import me.whereareiam.identica.addon.dialogs.condition.ConditionMatcher;
 import me.whereareiam.identica.addon.dialogs.model.LoadingScreenRule;
 import me.whereareiam.identica.addon.dialogs.platform.DialogPlatform;
-import me.whereareiam.identica.addon.dialogs.rule.RuleMatcher;
 import me.whereareiam.identica.checkpoint.Checkpoint;
 import me.whereareiam.identica.checkpoint.CheckpointStop;
 import me.whereareiam.identica.model.checkpoint.CheckpointRequest;
@@ -54,7 +54,7 @@ public final class DialogsCheckpoint implements Checkpoint {
 
 	@Override
 	public boolean accepts(@NotNull CheckpointRequest request) {
-		return platform.supports(request.getConnectionUniqueId()) && RuleMatcher.onLoadingScreen(rule.get(), request);
+		return platform.supports(request.getConnectionUniqueId()) && ConditionMatcher.onLoadingScreen(rule.get(), request);
 	}
 
 	@Override

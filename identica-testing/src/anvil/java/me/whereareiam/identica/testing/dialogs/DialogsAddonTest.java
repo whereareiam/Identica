@@ -26,21 +26,21 @@ class DialogsAddonTest {
 		InGameDialogs.use(anvil);
 		Journey alice = Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/register")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().registration(m.player()))
 				.hasNoDialog();
 
 		alice.rejoin()
 				.on(AUTH)
-				.seesDialog("login")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", "wrong-password"))
-				.seesDialog("login")
-				.dialogShowsAnswer(m -> m.credential().login().invalid())
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/login")
+				.presses("submit", Map.of("password", "wrong-password"))
+				.seesDialog("credential/login")
+				.dialogShowsError("login.invalid")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.hasNoDialog();
 	}
@@ -54,7 +54,7 @@ class DialogsAddonTest {
 		InGameDialogs.use(anvil);
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.seesNoDialog();
 	}
 
@@ -68,15 +68,15 @@ class DialogsAddonTest {
 		InGameDialogs.use(anvil);
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", "Other-456"))
-				.seesDialog("register")
-				.dialogShowsAnswer(m -> m.credential().registration().mismatch())
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/register")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", "Other-456"))
+				.seesDialog("credential/register")
+				.dialogShowsError("repeat.mismatch")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().registration(m.player()));
 	}
@@ -85,12 +85,12 @@ class DialogsAddonTest {
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
 	void answersInChatAfterSwitchingToChat(ScenarioContext anvil) {
 		InGameDialogs.use(anvil);
-		ChatButton.addTo(anvil, "register");
+		ChatButton.addTo(anvil, "credential/register");
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getExitAction())
+				.seesDialog("credential/register")
+				.presses("chat")
 				.hasNoDialog()
 				.command("pass " + PASSWORD)
 				.sees(m -> m.credential().registration().repeatPrompt())
@@ -107,20 +107,20 @@ class DialogsAddonTest {
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
 	void showsDialogsAgainAfterReconnectingFromChat(ScenarioContext anvil) {
 		InGameDialogs.use(anvil);
-		ChatButton.addTo(anvil, "register");
+		ChatButton.addTo(anvil, "credential/register");
 
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getExitAction())
+				.seesDialog("credential/register")
+				.presses("chat")
 				.hasNoDialog()
 				.register(PASSWORD)
 				.on(LOBBY)
 				.leave()
 				.rejoin()
 				.on(AUTH)
-				.seesDialog("login")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/login")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.hasNoDialog();
 	}
@@ -135,9 +135,9 @@ class DialogsAddonTest {
 		InGameDialogs.use(anvil);
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.command("pass " + PASSWORD)
-				.seesDialog("register-confirm")
+				.seesDialog("credential/repeat-password")
 				.command("passconfirm " + PASSWORD)
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().registration(m.player()))
@@ -153,8 +153,8 @@ class DialogsAddonTest {
 		InGameDialogs.use(anvil);
 		Journey.offline(anvil, "Alice").join()
 				.on(AUTH)
-				.seesDialog("register")
-				.presses(dialog -> dialog.getExitAction())
-				.disconnectedBy(dialog -> dialog.getExitAction());
+				.seesDialog("credential/register")
+				.presses("leave")
+				.kickedWith(m -> m.dialogs().left());
 	}
 }

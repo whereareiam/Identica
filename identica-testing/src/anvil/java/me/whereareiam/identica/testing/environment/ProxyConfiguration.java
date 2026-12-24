@@ -328,6 +328,15 @@ public final class ProxyConfiguration {
 		edit(anvil, provider.getDirectory() + "/" + languageFile(file), key, text);
 	}
 
+	/**
+	 * Changes one of an addon's English texts in the running proxy.
+	 *
+	 * @see #editText(ScenarioContext, String, String, String)
+	 */
+	public static void editText(ScenarioContext anvil, Addon addon, String file, String key, String text) {
+		editGenerated(anvil, addon, languageFile(file), ObjectNode.class, texts -> put(texts, key, text));
+	}
+
 	private static void edit(ScenarioContext anvil, String path, String key, String text) {
 		ObjectNode texts = (ObjectNode) generated(anvil, path);
 		put(texts, key, text);
@@ -366,7 +375,7 @@ public final class ProxyConfiguration {
 	 *
 	 * @param anvil running network
 	 * @param addon addon whose file it is
-	 * @param path path inside the addon's data directory, such as {@code dialogs/login.yml}
+	 * @param path path inside the addon's data directory, such as {@code settings.yml}
 	 * @param type addon model to read the file as
 	 */
 	public static <T> T generated(ScenarioContext anvil, Addon addon, String path, Class<T> type) {
@@ -415,10 +424,21 @@ public final class ProxyConfiguration {
 	 * @param anvil running network
 	 * @param addon addon whose file it is
 	 * @param path path inside the addon's data directory, such as {@code dialogs/event.yml}
-	 * @param document addon model to write
+	 * @param content what the administrator writes into it
 	 */
-	public static void putGenerated(ScenarioContext anvil, Addon addon, String path, Object document) {
-		IdenticaFiles.of(anvil, anvil.definition().entrypoint(), addon).write(path, write(document));
+	public static void putGenerated(ScenarioContext anvil, Addon addon, String path, String content) {
+		IdenticaFiles.of(anvil, anvil.definition().entrypoint(), addon).write(path, content);
+	}
+
+	/**
+	 * Deletes a file an addon generated on the running proxy, as an administrator does who does not want it.
+	 *
+	 * @param anvil running network
+	 * @param addon addon whose file it is
+	 * @param path path inside the addon's data directory, such as {@code dialogs/verification.yml}
+	 */
+	public static void deleteGenerated(ScenarioContext anvil, Addon addon, String path) {
+		IdenticaFiles.of(anvil, anvil.definition().entrypoint(), addon).delete(path);
 	}
 
 	/**

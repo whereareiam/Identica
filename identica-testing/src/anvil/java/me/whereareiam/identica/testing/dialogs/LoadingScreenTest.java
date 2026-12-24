@@ -1,7 +1,6 @@
 package me.whereareiam.identica.testing.dialogs;
 
 import me.whereareiam.anvil.api.scenario.ScenarioContext;
-import me.whereareiam.identica.addon.dialogs.config.RulesDocument;
 import me.whereareiam.identica.testing.environment.Addon;
 import me.whereareiam.identica.testing.environment.Identica;
 import me.whereareiam.identica.testing.environment.Provider;
@@ -13,8 +12,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -43,13 +40,13 @@ class LoadingScreenTest {
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
 	void registersAndLogsInOnTheLoadingScreen(ScenarioContext anvil) {
 		Journey alice = Journey.offline(anvil, "Alice").joinsHeld()
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.onLoadingScreen()
 				.staysHeld(PAST_THE_READ_TIMEOUT)
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.doesNotSee(m -> m.credential().registration().prompt())
 				.sees(m -> m.credential().completion().registration(m.player()))
@@ -58,13 +55,13 @@ class LoadingScreenTest {
 
 		alice.leave()
 				.attemptAgain()
-				.seesDialog("login")
+				.seesDialog("credential/login")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", "wrong-password"))
-				.seesDialog("login")
+				.presses("submit", Map.of("password", "wrong-password"))
+				.seesDialog("credential/login")
 				.onLoadingScreen()
-				.dialogShowsAnswer(m -> m.credential().login().invalid())
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.dialogShowsError("login.invalid")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.doesNotSee(m -> m.credential().login().prompt())
 				.hasNoDialog()
@@ -79,17 +76,17 @@ class LoadingScreenTest {
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
 	void registersAfterRepeatingThePasswordWronglyOnTheLoadingScreen(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").joinsHeld()
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", "Other-456"))
-				.seesDialog("register")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", "Other-456"))
+				.seesDialog("credential/register")
 				.onLoadingScreen()
-				.dialogShowsAnswer(m -> m.credential().registration().mismatch())
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.dialogShowsError("repeat.mismatch")
+				.presses("submit", Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.sees(m -> m.credential().completion().registration(m.player()))
 				.neverJoins(AUTH);
@@ -106,7 +103,7 @@ class LoadingScreenTest {
 	)
 	void disconnectsAPlayerWhoseRegistrationExpires(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").joinsHeld()
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.onLoadingScreen()
 				.kickedWith(m -> m.scenarios().expired(PipelineType.REGISTRATION))
 				.neverJoins(AUTH)
@@ -114,28 +111,21 @@ class LoadingScreenTest {
 	}
 
 	/**
-	 * A rule shows no dialog for registration: the proxy lets Alice go to the authentication server, where she is
+	 * No dialog asks for a new password: the proxy lets Alice go to the authentication server, where she is
 	 * asked in chat, and the next step's dialog is shown there.
 	 */
 	@Test
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
 	void sendsAPlayerToTheAuthenticationServerForAStepWithoutADialog(ScenarioContext anvil) {
-		ProxyConfiguration.editGenerated(anvil, Addon.DIALOGS, "rules.yml", RulesDocument.class, rules -> {
-			List<RulesDocument.Rule> changed = new ArrayList<>(rules.getRules());
-			RulesDocument.Rule chat = new RulesDocument.Rule();
-			chat.setWhen(Map.of("prompt", "credential:new-password"));
-			chat.setDialog("none");
-			changed.addFirst(chat);
-			rules.setRules(changed);
-		});
+		ProxyConfiguration.deleteGenerated(anvil, Addon.DIALOGS, "dialogs/credential/register.yml");
 		Administrator.at(anvil, PROXY).reloads();
 
 		Journey.offline(anvil, "Alice").attempt()
 				.on(AUTH)
 				.sees(m -> m.credential().registration().prompt())
 				.command("pass " + PASSWORD)
-				.seesDialog("register-confirm")
-				.presses(dialog -> dialog.getActions().getFirst(), Map.of("password", PASSWORD))
+				.seesDialog("credential/repeat-password")
+				.presses("submit", Map.of("password", PASSWORD))
 				.on(LOBBY)
 				.hasNoDialog();
 	}
@@ -147,12 +137,12 @@ class LoadingScreenTest {
 	@Test
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
 	void sendsAPlayerWhoSwitchesToChatToTheAuthenticationServer(ScenarioContext anvil) {
-		ChatButton.addTo(anvil, "register");
+		ChatButton.addTo(anvil, "credential/register");
 
 		Journey.offline(anvil, "Alice").joinsHeld()
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getExitAction())
+				.presses("chat")
 				.on(AUTH)
 				.sees(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
@@ -166,10 +156,10 @@ class LoadingScreenTest {
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
 	void leavesTheLoadingScreenThroughTheLeaveButton(ScenarioContext anvil) {
 		Journey.offline(anvil, "Alice").joinsHeld()
-				.seesDialog("register")
+				.seesDialog("credential/register")
 				.onLoadingScreen()
-				.presses(dialog -> dialog.getExitAction())
-				.disconnectedBy(dialog -> dialog.getExitAction())
+				.presses("leave")
+				.kickedWith(m -> m.dialogs().left())
 				.neverJoins(AUTH)
 				.neverJoins(LOBBY);
 	}

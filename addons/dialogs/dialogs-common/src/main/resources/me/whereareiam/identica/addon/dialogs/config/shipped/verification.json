@@ -1,0 +1,22 @@
+{
+  "question": {
+    "prompt": "verification:code",
+    "errors": {
+      "code": "feature.verification"
+    }
+  },
+  "window": {
+    "type": "MULTI_ACTION",
+    "closeWithEscape": false,
+    "fields": {
+      "code": {
+        "type": "TEXT",
+        "maxLength": 32
+      }
+    },
+    "buttons": {
+      "submit": "ANSWER",
+      "leave": "DISCONNECT"
+    }
+  }
+}

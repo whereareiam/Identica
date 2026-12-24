@@ -18,10 +18,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class DialogsServiceTest {
 	private static final String EVENT = """
-			type: NOTICE
-			body:
-			  - "Hello, {name}!"
+			window:
+			  type: NOTICE
 			""";
+
+	private static final String WORDS = "window:\n  body: \"Hello, {name}!\"\n";
 
 	@TempDir
 	private Path folder;
@@ -29,7 +30,7 @@ class DialogsServiceTest {
 
 	@BeforeEach
 	void startTheAddon() throws IOException {
-		bed = new DialogsTestbed(folder, Map.of("dialogs/event.yml", EVENT));
+		bed = new DialogsTestbed(folder, Map.of("dialogs/event.yml", EVENT, "languages/en/dialogs/event.yml", WORDS));
 	}
 
 	@AfterEach

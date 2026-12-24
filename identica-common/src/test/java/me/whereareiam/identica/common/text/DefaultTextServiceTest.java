@@ -49,6 +49,19 @@ class DefaultTextServiceTest {
 		assertEquals(List.of(REQUIRED), alice.getAudience().chat());
 	}
 
+	@DisplayName("Tells whether any language has a text, among the defaults and an administrator's own")
+	@Test
+	void tellsWhetherATextExists() throws IOException {
+		assertTrue(texts.getService().has(messages.required().getKey()));
+		assertFalse(texts.getService().has("welcome.greeting"));
+
+		Path file = folder.resolve("own/languages/en/welcome.yml");
+		Files.createDirectories(file.getParent());
+		Files.writeString(file, "greeting: Hello\n");
+
+		assertTrue(new TestTexts(folder.resolve("own")).getService().has("welcome.greeting"));
+	}
+
 	@DisplayName("Holds a text until the client joined its first server, and while it switches servers")
 	@Test
 	void holdsATextWhileTheClientShowsNoWorld() {

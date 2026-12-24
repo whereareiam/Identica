@@ -22,6 +22,7 @@ import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.exception.DisplayFileException;
 import me.whereareiam.keystone.platform.LanguageOptions;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.catalog.Catalog;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
@@ -127,6 +128,13 @@ public class DefaultTextService implements TextService, RuntimeLifecycle, EventL
 				.toList();
 
 		return Component.join(JoinConfiguration.newlines(), lines);
+	}
+
+	@Override
+	public boolean has(@NotNull String key) {
+		Catalog catalog = semantica.getCatalog();
+
+		return catalog.getLocales().stream().anyMatch(locale -> catalog.entry(locale, key).isPresent());
 	}
 
 	@Override

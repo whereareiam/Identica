@@ -107,6 +107,8 @@ Remove both when the addon is disabled. Keystone's documentation covers how a ki
 
 The messenger stays the same across reloads, so an addon adds its kind once.
 
+`textService.has(key)` tells whether a text exists in any language, for words an administrator may leave out, such as the title of a dialog. Ask each time you show the text: a language file can gain it at any moment.
+
 ## Showing a whole question
 
 A kind of part shows one text. A question can have several, such as a wrong password and the attempts left, and a dialog has to show them together. A `PromptPresenter` gets the prompt with all its texts and returns one display for them:

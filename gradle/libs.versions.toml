@@ -37,7 +37,7 @@ cloud-minecraft-extras = "dev-2ac9f72"
 
 # platform api
 bungeecord = "26.1-R0.1-SNAPSHOT"
-velocity = "3.5.1"
+velocity = "4.4.1"
 packetevents = "2.14.0"
 
 # database

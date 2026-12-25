@@ -270,8 +270,8 @@ class DefaultCheckpointsTest {
 		verify(routing).accept(signal.capture());
 		assertEquals("password-authentication-password", signal.getValue().getStep().getName());
 		assertEquals(PipelineType.AUTHENTICATION, signal.getValue().getPipelineType());
-		assertEquals(List.of(), connection.releases);
-		assertEquals(List.of("auth"), connection.handOvers);
+		assertEquals(List.of("auth"), connection.releases);
+		assertEquals(1, connection.resumes);
 		assertFalse(checkpoints.holds(ALICE));
 		assertEquals(Optional.empty(), checkpoints.select(request()));
 
@@ -407,13 +407,11 @@ class DefaultCheckpointsTest {
 	}
 
 	/**
-	 * A held connection that records its resumes, releases and hand-overs and completes its release on the first
-	 * release or hand-over.
+	 * A held connection that records its resumes and releases and completes its release on the first release.
 	 */
 	private static final class RecordingConnection implements HeldConnection {
 		private final Runnable onResume;
 		private final List<@Nullable String> releases = new ArrayList<>();
-		private final List<@Nullable String> handOvers = new ArrayList<>();
 		private final CompletableFuture<Void> released = new CompletableFuture<>();
 		private int resumes;
 
@@ -428,12 +426,6 @@ class DefaultCheckpointsTest {
 		@Override
 		public void release(@Nullable String destination) {
 			releases.add(destination);
-			released.complete(null);
-		}
-
-		@Override
-		public void handOver(@Nullable String destination) {
-			handOvers.add(destination);
 			released.complete(null);
 		}
 

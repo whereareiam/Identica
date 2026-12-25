@@ -132,7 +132,7 @@ class LoadingScreenTest {
 
 	/**
 	 * Alice switches to chat on the loading screen, which shows none: she goes on to the authentication server and
-	 * answers there.
+	 * is asked there once.
 	 */
 	@Test
 	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
@@ -145,7 +145,29 @@ class LoadingScreenTest {
 				.presses("chat")
 				.on(AUTH)
 				.sees(m -> m.credential().registration().prompt())
+				.doesNotSee(m -> m.credential().registration().prompt())
 				.register(PASSWORD)
+				.on(LOBBY);
+	}
+
+	/**
+	 * No dialog asks Alice to repeat her password: after the first dialog she goes on from the loading screen to the
+	 * authentication server and is asked there once.
+	 */
+	@Test
+	@Identica(providers = Provider.CREDENTIAL, addons = Addon.DIALOGS)
+	void asksOnceInChatForALaterStepWithoutADialog(ScenarioContext anvil) {
+		ProxyConfiguration.deleteGenerated(anvil, Addon.DIALOGS, "dialogs/credential/repeat-password.yml");
+		Administrator.at(anvil, PROXY).reloads();
+
+		Journey.offline(anvil, "Alice").joinsHeld()
+				.seesDialog("credential/register")
+				.onLoadingScreen()
+				.presses("submit", Map.of("password", PASSWORD))
+				.on(AUTH)
+				.sees(m -> m.credential().registration().repeatPrompt())
+				.doesNotSee(m -> m.credential().registration().repeatPrompt())
+				.command("passconfirm " + PASSWORD)
 				.on(LOBBY);
 	}
 

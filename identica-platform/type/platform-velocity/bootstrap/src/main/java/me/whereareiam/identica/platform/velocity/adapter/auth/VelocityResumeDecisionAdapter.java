@@ -54,7 +54,7 @@ public class VelocityResumeDecisionAdapter implements PlatformResumeDecisionAdap
 
 	/**
 	 * Resumes the journey of a player held at a checkpoint before their first server. Reaching that server later
-	 * does not resume it again.
+	 * does not resume it again, also when a step still waits there, since the step has asked its question already.
 	 *
 	 * @param player the held player
 	 * @return the journey's decision
@@ -65,8 +65,7 @@ public class VelocityResumeDecisionAdapter implements PlatformResumeDecisionAdap
 	}
 
 	/**
-	 * Lets reaching the first server resume the player's journey again: for a player who left before reaching it, or
-	 * one handed over to the step's server, where the journey still waits.
+	 * Forgets a player who left, who may not have reached their first server.
 	 *
 	 * @param player the player
 	 */

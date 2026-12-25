@@ -5,6 +5,8 @@ import me.whereareiam.identica.testing.environment.Addon;
 import me.whereareiam.identica.testing.environment.Identica;
 import me.whereareiam.identica.testing.environment.Platform;
 import me.whereareiam.identica.testing.environment.Provider;
+import me.whereareiam.identica.testing.environment.ProxyConfiguration;
+import me.whereareiam.identica.testing.journey.Administrator;
 import me.whereareiam.identica.testing.journey.Journey;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -13,6 +15,7 @@ import java.util.Map;
 
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.AUTH;
 import static me.whereareiam.identica.testing.environment.IdenticaNetwork.LOBBY;
+import static me.whereareiam.identica.testing.environment.IdenticaNetwork.PROXY;
 
 /**
  * The dialogs addon asks a player on the loading screen on BungeeCord: Identica holds them in the configuration of
@@ -56,6 +59,55 @@ class BungeeCordLoadingScreenTest {
 				.on(LOBBY)
 				.hasNoDialog()
 				.neverJoins(AUTH);
+	}
+
+	/**
+	 * Alice switches to chat on the loading screen, which shows none: she goes on to the authentication server and
+	 * is asked there once.
+	 */
+	@Test
+	@Identica(
+			platform = Platform.BUNGEECORD,
+			providers = Provider.CREDENTIAL,
+			addons = Addon.DIALOGS
+	)
+	void sendsAPlayerWhoSwitchesToChatToTheAuthenticationServer(ScenarioContext anvil) {
+		ChatButton.addTo(anvil, "credential/register");
+
+		Journey.offline(anvil, "Alice").joinsHeld()
+				.seesDialog("credential/register")
+				.onLoadingScreen()
+				.presses("chat")
+				.on(AUTH)
+				.sees(m -> m.credential().registration().prompt())
+				.doesNotSee(m -> m.credential().registration().prompt())
+				.register(PASSWORD)
+				.on(LOBBY);
+	}
+
+	/**
+	 * No dialog asks Alice to repeat her password: after the first dialog she goes on from the loading screen to the
+	 * authentication server and is asked there once.
+	 */
+	@Test
+	@Identica(
+			platform = Platform.BUNGEECORD,
+			providers = Provider.CREDENTIAL,
+			addons = Addon.DIALOGS
+	)
+	void asksOnceInChatForALaterStepWithoutADialog(ScenarioContext anvil) {
+		ProxyConfiguration.deleteGenerated(anvil, Addon.DIALOGS, "dialogs/credential/repeat-password.yml");
+		Administrator.at(anvil, PROXY).reloads();
+
+		Journey.offline(anvil, "Alice").joinsHeld()
+				.seesDialog("credential/register")
+				.onLoadingScreen()
+				.presses("submit", Map.of("password", PASSWORD))
+				.on(AUTH)
+				.sees(m -> m.credential().registration().repeatPrompt())
+				.doesNotSee(m -> m.credential().registration().repeatPrompt())
+				.command("passconfirm " + PASSWORD)
+				.on(LOBBY);
 	}
 
 	/**

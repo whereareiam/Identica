@@ -22,7 +22,9 @@ public interface HeldConnection {
 
 	/**
 	 * Continues the connection's journey where it is held: steps that waited for the player to be online run, and a
-	 * step that waits for input asks for it. Identica calls it once the checkpoint has received the connection.
+	 * step that waits for input asks for it. Identica calls it once the checkpoint has received the connection. The
+	 * platform does not continue the journey again when the player reaches a server, also when it still waits there:
+	 * its step has asked already, and a second time would show the player the same question twice.
 	 *
 	 * @return the journey's decision
 	 */
@@ -36,15 +38,6 @@ public interface HeldConnection {
 	 *                    nowhere, such as for a cancelled journey
 	 */
 	void release(@Nullable String destination);
-
-	/**
-	 * Ends the hold of a connection handed over to the step's server. The journey still waits there, so the platform
-	 * continues it once the player reaches that server, exactly as for a player who was never held.
-	 *
-	 * @param destination the step's server routing sends the player to, or {@code null} when routing sends the player
-	 *                    nowhere
-	 */
-	void handOver(@Nullable String destination);
 
 	/**
 	 * Completes once the hold has ended, also when the player left.

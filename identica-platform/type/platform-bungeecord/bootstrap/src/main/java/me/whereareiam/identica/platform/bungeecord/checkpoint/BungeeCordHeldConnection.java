@@ -47,11 +47,6 @@ final class BungeeCordHeldConnection implements HeldConnection {
 	}
 
 	@Override
-	public void handOver(@Nullable String destination) {
-		release(destination);
-	}
-
-	@Override
 	public @NotNull CompletionStage<Void> released() {
 		return released.thenApply(destination -> null);
 	}

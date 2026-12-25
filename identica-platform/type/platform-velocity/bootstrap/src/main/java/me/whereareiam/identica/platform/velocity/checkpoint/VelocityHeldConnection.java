@@ -43,12 +43,6 @@ final class VelocityHeldConnection implements HeldConnection {
 	}
 
 	@Override
-	public void handOver(@Nullable String destination) {
-		resumeAdapter.forget(player);
-		release(destination);
-	}
-
-	@Override
 	public @NotNull CompletionStage<Void> released() {
 		return released;
 	}

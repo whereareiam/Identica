@@ -313,11 +313,6 @@ public class DefaultCheckpoints implements Checkpoints, EventListener {
 		if (connection == null) return;
 
 		Logger.debug("Checkpoint releases connection=%s destination=%s", connectionUniqueId, destination);
-		if (handedOver.contains(connectionUniqueId)) {
-			connection.handOver(destination);
-			return;
-		}
-
 		connection.release(destination);
 	}
 
@@ -348,11 +343,6 @@ public class DefaultCheckpoints implements Checkpoints, EventListener {
 
 		@Override
 		public void release(@Nullable String destination) {
-			released.complete(null);
-		}
-
-		@Override
-		public void handOver(@Nullable String destination) {
 			released.complete(null);
 		}
 

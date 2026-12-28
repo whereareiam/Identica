@@ -25,7 +25,7 @@ jedis = "7.0.0"
 statistica = "1.0.0"
 
 # adventure
-adventure = "4.25.0"
+adventure = "5.2.0"
 adventure-platform = "4.4.1"
 
 # cloud

@@ -21,7 +21,7 @@ strata = "dev-bab8644"
 
 guice = "7.0.0"
 annotations = "26.1.0"
-jedis = "7.0.0"
+jedis = "8.1.0"
 statistica = "1.0.0"
 
 # adventure

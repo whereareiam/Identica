@@ -17,7 +17,7 @@ commandant = "2.0.0-dev.27+684427c"
 keystone = "2.0.0-dev.50+54ca2d1"
 semantica = "0.0.1-dev.67+8b39e49"
 dialectica = "5.0.0-dev.10+4862bdb"
-strata = "dev-bab8644"
+strata = "4.0.0"
 
 guice = "7.0.0"
 annotations = "26.1.0"
